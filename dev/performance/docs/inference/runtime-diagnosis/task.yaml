@@ -1,0 +1,22 @@
+schema_version: 1
+mode: single
+name: request-progress
+target:
+  type: command
+  command: [python3, -B, workload.py, normal]
+hardware:
+  vendor: ascend
+  device: npu:0
+profile:
+  preset: perf-lite
+monitor:
+  enabled: true
+  topology: agent
+  root: ./node
+  diagnose: true
+collection:
+  timeout: 120
+output:
+  dir: ./jobs
+  verify: true
+  report: true
