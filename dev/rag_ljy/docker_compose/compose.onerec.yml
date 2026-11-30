@@ -1,4 +1,4 @@
-# Two-die workflow on physical NPU3: generation=die6, embedding/rerank=die7.
+# Two-die workflow on physical NPU0 by default: generation=die0, embedding/rerank=die1.
 # Each process pins its own die and uses logical npu:0.
 # Privileged mode exposes host devices; this is application selection, not isolation.
 # Append to compose.vllm.yml. Preserve the existing embedding/reranker mount.
@@ -21,18 +21,22 @@ services:
         - CMD
         - /workspace/dev/rag_ljy/.venv/bin/python
         - -c
-        - "import json, urllib.request; h=json.load(urllib.request.build_opener(urllib.request.ProxyHandler({})).open('http://127.0.0.1:8088/health', timeout=5)); assert h['status']=='ready'; assert all(h.get('device_memory_by_stage', {}).get(stage, {}).get('physical_die')==die and h['device_memory_by_stage'][stage].get('status')=='ok' for stage, die in [('embedding_rerank',7),('generation',6)])"
+        - "import os, json, urllib.request; h=json.load(urllib.request.build_opener(urllib.request.ProxyHandler({})).open('http://127.0.0.1:8088/health', timeout=5)); assert h['status']=='ready'; assert all(h.get('device_memory_by_stage', {}).get(stage, {}).get('physical_die')==die and h['device_memory_by_stage'][stage].get('status')=='ok' for stage, die in [('embedding_rerank',int(os.environ['RAG_WORKFLOW_EMBEDDING_DIE'])),('generation',int(os.environ['RAG_WORKFLOW_GENERATION_DIE']))])"
       interval: 15s
       timeout: 8s
       start_period: 180s
       retries: 3
     environment:
-      - ASCEND_RT_VISIBLE_DEVICES=7
-      - RAG_ASCEND_PINNED_DIE=7
+      - ASCEND_RT_VISIBLE_DEVICES=${RAG_WORKFLOW_EMBEDDING_DIE:-1}
+      - RAG_ASCEND_PINNED_DIE=${RAG_WORKFLOW_EMBEDDING_DIE:-1}
+      - RAG_WORKFLOW_EMBEDDING_DIE=${RAG_WORKFLOW_EMBEDDING_DIE:-1}
+      - RAG_WORKFLOW_GENERATION_DIE=${RAG_WORKFLOW_GENERATION_DIE:-0}
+      - RAG_GENERATION_MEMORY_FRACTION=${RAG_GENERATION_MEMORY_FRACTION:-0.84}
+      - RAG_GENERATION_SLEEP_MODE=${RAG_GENERATION_SLEEP_MODE:-1}
       - RAG_WORKFLOW_BACKEND=${RAG_WORKFLOW_BACKEND:-elasticsearch}
     devices: !override
-      - /dev/davinci6:/dev/davinci6
-      - /dev/davinci7:/dev/davinci7
+      - /dev/davinci${RAG_WORKFLOW_GENERATION_DIE:-0}:/dev/davinci${RAG_WORKFLOW_GENERATION_DIE:-0}
+      - /dev/davinci${RAG_WORKFLOW_EMBEDDING_DIE:-1}:/dev/davinci${RAG_WORKFLOW_EMBEDDING_DIE:-1}
       - /dev/davinci_manager:/dev/davinci_manager
       - /dev/devmm_svm:/dev/devmm_svm
       - /dev/hisi_hdc:/dev/hisi_hdc

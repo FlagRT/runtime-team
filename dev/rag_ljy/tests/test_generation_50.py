@@ -15,6 +15,8 @@ SCRIPT=Path(__file__).resolve().parents[1]/'scripts/checks/check_generation_50.p
 
 @pytest.fixture
 def checker(monkeypatch):
+    monkeypatch.setenv("RAG_WORKFLOW_EMBEDDING_DIE", "7")
+    monkeypatch.setenv("RAG_WORKFLOW_GENERATION_DIE", "6")
     monkeypatch.syspath_prepend(str(SCRIPT.parent))
     spec=importlib.util.spec_from_file_location('generation_50_checker',SCRIPT)
     module=importlib.util.module_from_spec(spec)
@@ -216,3 +218,17 @@ def test_fifty_requests_select_backend_explicitly_on_dual_service(checker,tmp_pa
         assert result['status']=='passed'
         assert len(service['posts'])==50
         assert all(p['retrieval_backend']=='elasticsearch' for p in service['posts'])
+
+
+def test_npu0_workflow_uses_configured_physical_dies(checker, monkeypatch):
+    monkeypatch.setenv('RAG_WORKFLOW_EMBEDDING_DIE', '1')
+    monkeypatch.setenv('RAG_WORKFLOW_GENERATION_DIE', '0')
+    h = ready_health()
+    h['generation']['execution_profile']['backend'] = 'vllm'
+    h['device_memory_by_stage'] = {
+        stage: {'physical_die': die, 'source': 'device-context.runtime.memory_stats'}
+        for stage, die in [('embedding_rerank', 1), ('generation', 0)]}
+    checker.validate_vllm_workflow(h)
+    h['device_memory_by_stage']['generation']['physical_die'] = 6
+    with pytest.raises(RuntimeError):
+        checker.validate_vllm_workflow(h)
