@@ -14,6 +14,7 @@ import hashlib
 import importlib.metadata
 import json
 import math
+import os
 from pathlib import Path
 import re
 import shutil
@@ -134,7 +135,7 @@ def validate_vllm_workflow(health):
     if health.get('generation', {}).get('execution_profile', {}).get('backend') != 'vllm':
         raise RuntimeError('This test requires the complete RAG-to-vLLM generation workflow')
     readings = health.get('device_memory_by_stage', {})
-    for stage, die in (('embedding_rerank', 7), ('generation', 6)):
+    for stage, die in (('embedding_rerank', int(os.getenv('RAG_WORKFLOW_EMBEDDING_DIE', '7'))), ('generation', int(os.getenv('RAG_WORKFLOW_GENERATION_DIE', '6')))):
         reading = readings.get(stage, {})
         if reading.get('physical_die') != die or reading.get('source') != 'device-context.runtime.memory_stats':
             raise RuntimeError(f'{stage} must have verified device-context telemetry for physical die {die}')
@@ -347,6 +348,7 @@ def main():
     parser.add_argument('--backend',choices=['milvus','elasticsearch'],required=True)
     parser.add_argument('--url',default='http://127.0.0.1:8088')
     parser.add_argument('--queries',type=Path,default=ROOT/'data/queries/nfcorpus-50.jsonl')
+    parser.add_argument('--output-root',type=Path,default=ROOT/'experiment_outputs/benchmarks')
     parser.add_argument('--parallel',type=int,default=1)
     parser.add_argument('--require-vllm-generation',action='store_true')
     parser.add_argument('--priority-cycle',action='store_true',
@@ -374,7 +376,7 @@ def main():
         return 0
     with open('/tmp/rag-watermarks-modes.lock','w') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
-        out=ROOT/'experiment_outputs/benchmarks'/('priority_generation_50' if args.priority_cycle else 'generation_50')/args.backend/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
+        out=args.output_root/('priority_generation_50' if args.priority_cycle else 'generation_50')/args.backend/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
         out.mkdir(parents=True)
         print('OUTPUT='+str(out),flush=True)
         shutil.copyfile(args.queries,out/'queries.jsonl')

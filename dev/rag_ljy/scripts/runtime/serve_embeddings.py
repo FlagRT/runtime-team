@@ -10,6 +10,7 @@ import sys as _sys
 from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
 import argparse
+import json
 import os
 from pathlib import Path
 import sys
@@ -17,11 +18,23 @@ import sys
 from _bootstrap import load_project_env
 
 
+def pooler_config(model_path, family):
+    config = json.loads((Path(model_path)/'config.json').read_text())
+    if family == 'bge-m3':
+        if config.get('model_type') != 'xlm-roberta' or config.get('hidden_size') != 1024:
+            raise ValueError('BGE-M3 requires its XLM-RoBERTa checkpoint')
+        return {'pooling_type':'CLS','use_activation':True}
+    if family != 'qwen3' or config.get('model_type') != 'qwen3':
+        raise ValueError('Embedding family and checkpoint do not match')
+    return {'pooling_type':'LAST','use_activation':True}
+
+
 def main():
     load_project_env()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--model', type=Path, default=Path(os.getenv('EMBEDDING_MODEL_PATH', '/mnt/raid/jliu171/models/Qwen/Qwen3-Embedding-0.6B')))
     parser.add_argument('--port', type=int, default=8089)
+    parser.add_argument('--family', choices=('qwen3','bge-m3'), default=os.getenv('RAG_EMBEDDING_FAMILY','qwen3'))
     parser.add_argument('--memory-fraction', type=float, default=0.15)
     parser.add_argument('--device-index', type=int, default=0)
     parser.add_argument('--synchronous', action='store_true',
@@ -51,7 +64,7 @@ def main():
            '--model', str(args.model), '--served-model-name', 'rag-embedding',
            '--runner', 'pooling', '--dtype', 'bfloat16', '--enforce-eager',
            '--no-enable-prefix-caching', '--no-enable-chunked-prefill', '--block-size', '128',
-           '--pooler-config', '{"pooling_type":"LAST","use_activation":true}',
+           '--pooler-config', json.dumps(pooler_config(args.model,args.family)),
            '--gpu-memory-utilization', str(args.memory_fraction), '--max-model-len', '8192',
            '--max-num-seqs', '8', '--host', '127.0.0.1', '--port', str(args.port)]
     os.execv(sys.executable, cmd)

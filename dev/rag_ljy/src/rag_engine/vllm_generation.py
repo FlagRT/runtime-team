@@ -20,7 +20,8 @@ def call_json(url, body=None, timeout=300):
                       headers={'Content-Type': 'application/json'})
     try:
         with build_opener(ProxyHandler({})).open(request, timeout=timeout) as response:
-            return json.load(response)
+            raw = response.read()
+            return json.loads(raw) if raw else {}
     except Exception as error:
         raise GenerationServiceError('OneRec vLLM request failed') from error
 
@@ -47,7 +48,9 @@ def verify_engine(model_path, url, physical_die, *, proc_root=Path('/proc')):
                     or env.get('RAG_ASCEND_PINNED_DIE') != str(physical_die)):
                 raise ValueError('OneRec service model/dtype/device differs from monitored configuration')
             matches.append({'pid': int(path.parent.name), 'max_model_len': int(flag('--max-model-len')),
-                            'max_num_seqs': int(flag('--max-num-seqs')), 'physical_die': physical_die})
+                            'max_num_seqs': int(flag('--max-num-seqs')), 'physical_die': physical_die,
+                            'memory_fraction': float(flag('--gpu-memory-utilization') or .55),
+                            'sleep_mode': '--enable-sleep-mode' in argv})
         except (FileNotFoundError, ProcessLookupError):
             continue
     if len(matches) != 1:
@@ -59,8 +62,8 @@ class VLLMOneRecGenerator:
     backend = 'vllm'
 
     def __init__(self, model_path, *, url='http://127.0.0.1:8090', physical_die=6, limits=None):
-        if physical_die not in (6, 7):
-            raise ValueError('This deployment uses physical card 3, die 6 or 7')
+        if physical_die not in range(16):
+            raise ValueError('Physical die must be in 0..15')
         if str(physical_die) == os.getenv('RAG_ASCEND_PINNED_DIE'):
             raise ValueError('Remote generation must use its dedicated die, separate from reranking')
         self.model_path = Path(model_path)
@@ -70,6 +73,11 @@ class VLLMOneRecGenerator:
         engine = verify_engine(self.model_path, self.url, physical_die)
         if engine['max_model_len'] < self.limits.max_input_tokens + self.limits.max_new_tokens:
             raise ValueError('Generation token limits exceed vLLM context length')
+        self.sleep_enabled = engine['sleep_mode']
+        self._power_lock = threading.Lock()
+        self._active_generations = 0
+        self._sleeping = bool(call_json(self.url+'/is_sleeping', timeout=5).get('is_sleeping')) if self.sleep_enabled else False
+        self.lifecycle_error = None
         self.manifest = checkpoint_manifest(self.model_path)
         models = call_json(self.url+'/v1/models', timeout=5)
         if 'onerec-8b' not in {model['id'] for model in models['data']}:
@@ -90,11 +98,48 @@ class VLLMOneRecGenerator:
         # Per-device admission runs in the API event loop, not the HTTP worker.
         self.safety_mib = safety_mib
 
+    @property
+    def memory_lifecycle(self):
+        # Observational only: never block the API event loop on a device transition.
+        return {'sleep_enabled': self.sleep_enabled, 'sleeping': self._sleeping,
+                'active_generations': self._active_generations, 'error': self.lifecycle_error}
+
     def validate_request(self, query, max_new_tokens):
         if not 1 <= max_new_tokens <= self.limits.max_new_tokens:
             raise ValueError('max_new_tokens exceeds configured generation limit')
         with self._tokenizer_lock:
             self.builder.validate_query(query)
+
+    def reclaim_unused_memory(self):
+        """Release vLLM weights/KV only when no generation call owns the engine."""
+        if not self.sleep_enabled:
+            return False
+        with self._power_lock:
+            if self._active_generations or self._sleeping:
+                return False
+            try:
+                call_json(self.url+'/sleep?level=1&mode=wait', {}, timeout=180)
+            except Exception as error:
+                self.lifecycle_error = repr(error)
+                raise
+            self._sleeping = True
+            return True
+
+    def _complete(self, body):
+        if not getattr(self, 'sleep_enabled', False):
+            return call_json(self.url+'/v1/completions', body)
+        with self._power_lock:
+            if getattr(self, 'lifecycle_error', None):
+                raise GenerationServiceError(self.lifecycle_error)
+            if self._sleeping:
+                call_json(self.url+'/wake_up', {}, timeout=180)
+                self._sleeping = False
+            self._active_generations += 1
+        try:
+            return call_json(self.url+'/v1/completions', body)
+        finally:
+            with self._power_lock:
+                self._active_generations -= 1
 
     def generate(self, query, hits, max_new_tokens=256):
         self.validate_request(query, max_new_tokens)
@@ -102,7 +147,7 @@ class VLLMOneRecGenerator:
             prompt = self.builder.build(query, hits)
         count = len(prompt['input_ids'])
         # Exact locally assembled chat tokens: no second template or truncation.
-        result = call_json(self.url+'/v1/completions', {'model': 'onerec-8b',
+        result = self._complete({'model': 'onerec-8b',
             'prompt': prompt['input_ids'], 'max_tokens': max_new_tokens, 'temperature': 0,
             'stream': False})
         choice, usage = result['choices'][0], result['usage']

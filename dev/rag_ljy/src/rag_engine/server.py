@@ -94,6 +94,8 @@ def create_app(
         app.state.memory_monitor = None
         app.state.generation_memory_monitor = None
         app.state.generation_memory_admission = None
+        app.state.generation_reclaim_task = None
+        app.state.generation_reclaim_attempted = False
         app.state.cache_reclaim_task = None
         app.state.cache_reclaim_attempted = False
         app.state.memory_admission = MemoryAdmissionController(memory_admission)
@@ -146,7 +148,24 @@ def create_app(
                              IsolatedMemoryProbe('npu:0', physical_die=generator.physical_die))
                     app.state.generation_memory_monitor = DeviceMemoryMonitor('npu:0',
                         interval_s=memory_probe_interval_s, probe=probe)
-                    app.state.generation_memory_monitor.on_sample = app.state.generation_memory_admission.snapshot
+                    def report_generation_reclaim(future):
+                        if not future.cancelled() and future.exception() is not None:
+                            logger.error('Generation memory release failed: %s', future.exception())
+                    def observe_generation_memory(sample):
+                        pressure = app.state.generation_memory_admission.snapshot(sample)
+                        pending = app.state.generation_reclaim_task
+                        if pressure.get('status') == 'ready' and (pending is None or pending.done()):
+                            app.state.generation_reclaim_attempted = False
+                        if (app.state.ready and not app.state.tasks
+                                and pressure.get('reason') == 'memory_pressure'
+                                and getattr(generator, 'sleep_enabled', False)
+                                and not app.state.generation_reclaim_attempted
+                                and (pending is None or pending.done())):
+                            app.state.generation_reclaim_attempted = True
+                            app.state.generation_reclaim_task = asyncio.get_running_loop().run_in_executor(
+                                generation_executor, generator.reclaim_unused_memory)
+                            app.state.generation_reclaim_task.add_done_callback(report_generation_reclaim)
+                    app.state.generation_memory_monitor.on_sample = observe_generation_memory
                     app.state.generation_memory_monitor.start()
                 # Local Transformers still stays on its initialization thread;
                 # remote vLLM calls use their own pool so reranking can progress.
@@ -190,6 +209,8 @@ def create_app(
             # Drain all stages before closing the pipeline or either executor.
             try:
                 await asyncio.gather(*list(app.state.tasks), return_exceptions=True)
+                if app.state.generation_reclaim_task is not None:
+                    await asyncio.gather(app.state.generation_reclaim_task, return_exceptions=True)
                 if app.state.cache_reclaim_task is not None:
                     await app.state.cache_reclaim_task
                 for queue in app.state.stage_queues.values():
@@ -224,6 +245,12 @@ def create_app(
         extra = {}
         if hasattr(app.state.pipeline, 'stores'):
             extra['retrieval_backends'] = sorted(app.state.pipeline.stores)
+            extra['retrieval_resources'] = {name:getattr(store,'resource_name',None)
+                                            for name,store in app.state.pipeline.stores.items()}
+        embedder = getattr(app.state.pipeline,'embedder',None)
+        if getattr(embedder,'family',None):
+            extra['embedding'] = {'family':embedder.family,'model_path':str(embedder.model_path),
+                                  'backend':embedder.backend,'dimensions':embedder.output_dims}
         if app.state.generation_memory_monitor is not None:
             generation_memory = app.state.generation_memory_monitor.snapshot()
             generation_state = app.state.generation_memory_admission.snapshot(generation_memory)
@@ -250,7 +277,8 @@ def create_app(
                     "dispatch_evidence": True},
                 "stage_queues": {name: queue.snapshot()
                                  for name, queue in app.state.stage_queues.items()},
-                **({'generation': {'enabled': True, 'execution_profile': generation.execution_profile}}
+                **({'generation': {'enabled': True, 'execution_profile': generation.execution_profile,
+                                   'memory_lifecycle': getattr(generation, 'memory_lifecycle', None)}}
                    if generation is not None else {})}
 
     async def process(request, request_id):
@@ -398,6 +426,9 @@ def create_app(
             # owns KV capacity. It still independently gates new requests on
             # measured high/low watermarks, fresh telemetry and 5GiB headroom.
             if request.generate and app.state.generation_memory_monitor is not None:
+                if getattr(app.state.pipeline.generator, 'lifecycle_error', None):
+                    raise HTTPException(status_code=503, detail={'reason': 'generation_lifecycle_fault'},
+                                        headers={**headers, 'Retry-After': '1'})
                 generation_sample = app.state.generation_memory_monitor.snapshot()
                 generation_state = app.state.generation_memory_admission.snapshot(generation_sample)
                 if generation_state['status'] != 'ready':
@@ -406,8 +437,11 @@ def create_app(
                         json.dumps(admission.reject_unestimated(request_id, reason)))
                     raise HTTPException(status_code=503, detail={'reason': reason, 'stage': 'generation',
                         'physical_die': getattr(app.state.pipeline.generator, 'physical_die', None),
+                        'decision_monotonic': monotonic(),
                         'admission_snapshot': {'memory_admission': generation_state, 'device_memory': generation_sample}},
                         headers={**headers, 'Retry-After': '1'})
+                response.headers['X-Generation-Admission-Used-Percent'] = str(generation_state['measured_used_percent'])
+                response.headers['X-Generation-Admission-Physical-Die'] = str(generation_sample.get('physical_die'))
             sample = app.state.memory_monitor.snapshot()
             decision = admission.reserve(request_id, sample,
                 request_budget_mib=estimate['estimated_incremental_mib'] if estimate else None,
