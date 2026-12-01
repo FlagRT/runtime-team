@@ -1,0 +1,2362 @@
+{
+  "date": "2026-12-01",
+  "result": "PASS",
+  "revision": "4ba9d54624adfca9c591205020c4da38640ef144",
+  "regression": {
+    "passed": 361,
+    "skipped": 6
+  },
+  "device": "NVIDIA RTX A6000",
+  "vllm": "0.21.0",
+  "torch": "2.11.0+cu130",
+  "model_scope_assumption": "MMoE is the sixth model below the visible rows of the screenshot.",
+  "models": {
+    "Qwen3-Embedding-0.6B": {
+      "equal_priority_application_path_ab": "text-stock-ab.json",
+      "stock_result_and_checks": {
+        "checks": [
+          {
+            "check": "[FlagNativeScheduler] \u5168\u90e8\u5019\u9009\u5b8c\u6210",
+            "pass": true,
+            "detail": {
+              "r0": "completed",
+              "r1": "completed",
+              "r2": "completed",
+              "r3": "completed",
+              "r4": "completed",
+              "r5": "completed",
+              "r6": "completed",
+              "r7": "completed"
+            }
+          },
+          {
+            "check": "[FlagNativeScheduler] \u5411\u91cf\u7ef4\u5ea6\u4e00\u81f4\u4e14\u5168\u90e8\u4e3a\u6709\u9650\u6570",
+            "pass": true,
+            "detail": {
+              "dims": [
+                1024
+              ],
+              "requests": 8
+            }
+          },
+          {
+            "check": "[FlagNativeScheduler] \u5f15\u64ce\u6838\u5fc3\u4e3a\u6bcf\u4e2a\u5019\u9009\u5199\u56de\u4e00\u6b21\u9009\u4e2d\u8bb0\u5f55",
+            "pass": true,
+            "detail": {
+              "steps": 5,
+              "request_ids": [
+                "r0",
+                "r1",
+                "r2",
+                "r3",
+                "r4",
+                "r5",
+                "r6",
+                "r7"
+              ]
+            }
+          },
+          {
+            "check": "[FlagNativeScheduler] \u6bcf\u6b65\u4e0d\u8d85\u8fc7 token \u9884\u7b97",
+            "pass": true,
+            "detail": [
+              512,
+              125,
+              219,
+              345,
+              199
+            ]
+          },
+          {
+            "check": "[FlagScheduler] \u5168\u90e8\u5019\u9009\u5b8c\u6210",
+            "pass": true,
+            "detail": {
+              "r0": "completed",
+              "r1": "completed",
+              "r2": "completed",
+              "r3": "completed",
+              "r4": "completed",
+              "r5": "completed",
+              "r6": "completed",
+              "r7": "completed"
+            }
+          },
+          {
+            "check": "[FlagScheduler] \u5411\u91cf\u7ef4\u5ea6\u4e00\u81f4\u4e14\u5168\u90e8\u4e3a\u6709\u9650\u6570",
+            "pass": true,
+            "detail": {
+              "dims": [
+                1024
+              ],
+              "requests": 8
+            }
+          },
+          {
+            "check": "[FlagScheduler] \u5f15\u64ce\u6838\u5fc3\u4e3a\u6bcf\u4e2a\u5019\u9009\u5199\u56de\u4e00\u6b21\u9009\u4e2d\u8bb0\u5f55",
+            "pass": true,
+            "detail": {
+              "steps": 5,
+              "request_ids": [
+                "r0",
+                "r1",
+                "r5",
+                "r3",
+                "r7",
+                "r2",
+                "r6",
+                "r4"
+              ]
+            }
+          },
+          {
+            "check": "[FlagScheduler] \u6bcf\u6b65\u4e0d\u8d85\u8fc7 token \u9884\u7b97",
+            "pass": true,
+            "detail": [
+              512,
+              125,
+              459,
+              194,
+              167
+            ]
+          },
+          {
+            "check": "[control] \u5f15\u64ce\u6309\u5230\u8fbe\u5e8f\u9009\u4e2d\uff08\u539f\u751f\u51b3\u7b56\uff09",
+            "pass": true,
+            "detail": [
+              "r0",
+              "r1",
+              "r2",
+              "r3",
+              "r4",
+              "r5",
+              "r6",
+              "r7"
+            ]
+          },
+          {
+            "check": "[policy] \u540c\u4f18\u5148\u7ea7\u5185\u6309\u5269\u4f59 token \u975e\u964d\u5e8f",
+            "pass": true,
+            "detail": [
+              [
+                "r0"
+              ],
+              [
+                "r1",
+                "r5"
+              ],
+              [
+                "r3",
+                "r7",
+                "r2"
+              ],
+              [
+                "r6"
+              ],
+              [
+                "r4"
+              ]
+            ]
+          },
+          {
+            "check": "[policy] \u9009\u4e2d\u987a\u5e8f\u4e0e\u5bf9\u7167\u4e0d\u540c",
+            "pass": true,
+            "detail": [
+              [
+                "r0"
+              ],
+              [
+                "r1",
+                "r5"
+              ],
+              [
+                "r3",
+                "r7",
+                "r2"
+              ],
+              [
+                "r6"
+              ],
+              [
+                "r4"
+              ]
+            ]
+          }
+        ]
+      },
+      "mixed_priority": {
+        "cases": [
+          {
+            "id": "low-long",
+            "priority": -1,
+            "modality": "text",
+            "prompt_tokens": 143,
+            "dimensions": 1024
+          },
+          {
+            "id": "high-long",
+            "priority": 3,
+            "modality": "text",
+            "prompt_tokens": 102,
+            "dimensions": 1024
+          },
+          {
+            "id": "normal-long",
+            "priority": 0,
+            "modality": "text",
+            "prompt_tokens": 76,
+            "dimensions": 1024
+          },
+          {
+            "id": "high-short",
+            "priority": 3,
+            "modality": "text",
+            "prompt_tokens": 3,
+            "dimensions": 1024
+          },
+          {
+            "id": "normal-short",
+            "priority": 0,
+            "modality": "text",
+            "prompt_tokens": 3,
+            "dimensions": 1024
+          },
+          {
+            "id": "low-short",
+            "priority": -1,
+            "modality": "text",
+            "prompt_tokens": 2,
+            "dimensions": 1024
+          }
+        ],
+        "cases_per_arm": 6,
+        "controls": {
+          "policy": "priority",
+          "prefix_caching": false,
+          "max_num_seqs": 2,
+          "max_num_batched_tokens": 512,
+          "candidates_before_first_step": 6
+        },
+        "arms": {
+          "native": [
+            {
+              "sequence": 2,
+              "waiting_before": 6,
+              "running_after": 2,
+              "token_budget": 512,
+              "selected": [
+                "high-long",
+                "high-short"
+              ],
+              "new_tokens": [
+                102,
+                3
+              ],
+              "resumed": []
+            },
+            {
+              "sequence": 3,
+              "waiting_before": 4,
+              "running_after": 2,
+              "token_budget": 512,
+              "selected": [
+                "normal-long",
+                "normal-short"
+              ],
+              "new_tokens": [
+                76,
+                3
+              ],
+              "resumed": []
+            },
+            {
+              "sequence": 4,
+              "waiting_before": 2,
+              "running_after": 2,
+              "token_budget": 512,
+              "selected": [
+                "low-long",
+                "low-short"
+              ],
+              "new_tokens": [
+                143,
+                2
+              ],
+              "resumed": []
+            }
+          ],
+          "custom": [
+            {
+              "sequence": 2,
+              "waiting_before": 6,
+              "running_after": 2,
+              "token_budget": 512,
+              "selected": [
+                "high-short",
+                "high-long"
+              ],
+              "new_tokens": [
+                3,
+                102
+              ],
+              "resumed": []
+            },
+            {
+              "sequence": 3,
+              "waiting_before": 4,
+              "running_after": 2,
+              "token_budget": 512,
+              "selected": [
+                "normal-short",
+                "normal-long"
+              ],
+              "new_tokens": [
+                3,
+                76
+              ],
+              "resumed": []
+            },
+            {
+              "sequence": 4,
+              "waiting_before": 2,
+              "running_after": 2,
+              "token_budget": 512,
+              "selected": [
+                "low-short",
+                "low-long"
+              ],
+              "new_tokens": [
+                2,
+                143
+              ],
+              "resumed": []
+            }
+          ]
+        },
+        "first_batch_members_differ": false,
+        "minimum_cosine": 1.0,
+        "max_abs_difference": 0.0,
+        "sources": [
+          "qwen-text-native.json",
+          "qwen-text-custom.json",
+          "qwen-text-native.trace.jsonl",
+          "qwen-text-custom.trace.jsonl"
+        ]
+      }
+    },
+    "Qwen3-VL-Embedding-8B": {
+      "weight_revision": "2c4565515e0f265c6511776e7193b22c0968ddc7",
+      "runtime_path": "vLLM 0.21.0 engine scheduler plugin, pooling; no FlagScheduler V2 multimodal input",
+      "mixed_priority": {
+        "cases": [
+          {
+            "id": "low-long",
+            "priority": -1,
+            "modality": "text",
+            "prompt_tokens": 162,
+            "dimensions": 4096
+          },
+          {
+            "id": "high-long",
+            "priority": 3,
+            "modality": "image+text",
+            "prompt_tokens": 187,
+            "dimensions": 4096
+          },
+          {
+            "id": "normal-long",
+            "priority": 0,
+            "modality": "image",
+            "prompt_tokens": 86,
+            "dimensions": 4096
+          },
+          {
+            "id": "high-short",
+            "priority": 3,
+            "modality": "text",
+            "prompt_tokens": 22,
+            "dimensions": 4096
+          },
+          {
+            "id": "normal-short",
+            "priority": 0,
+            "modality": "text",
+            "prompt_tokens": 22,
+            "dimensions": 4096
+          },
+          {
+            "id": "low-short",
+            "priority": -1,
+            "modality": "image+text",
+            "prompt_tokens": 87,
+            "dimensions": 4096
+          }
+        ],
+        "cases_per_arm": 6,
+        "controls": {
+          "policy": "priority",
+          "prefix_caching": false,
+          "max_num_seqs": 2,
+          "max_num_batched_tokens": 512,
+          "candidates_before_first_step": 6
+        },
+        "arms": {
+          "native": [
+            {
+              "sequence": 2,
+              "waiting_before": 6,
+              "running_after": 2,
+              "token_budget": 512,
+              "selected": [
+                "high-long",
+                "high-short"
+              ],
+              "new_tokens": [
+                187,
+                22
+              ],
+              "resumed": []
+            },
+            {
+              "sequence": 3,
+              "waiting_before": 4,
+              "running_after": 2,
+              "token_budget": 512,
+              "selected": [
+                "normal-long",
+                "normal-short"
+              ],
+              "new_tokens": [
+                86,
+                22
+              ],
+              "resumed": []
+            },
+            {
+              "sequence": 4,
+              "waiting_before": 2,
+              "running_after": 2,
+              "token_budget": 512,
+              "selected": [
+                "low-long",
+                "low-short"
+              ],
+              "new_tokens": [
+                162,
+                87
+              ],
+              "resumed": []
+            }
+          ],
+          "custom": [
+            {
+              "sequence": 2,
+              "waiting_before": 6,
+              "running_after": 2,
+              "token_budget": 512,
+              "selected": [
+                "high-short",
+                "high-long"
+              ],
+              "new_tokens": [
+                22,
+                187
+              ],
+              "resumed": []
+            },
+            {
+              "sequence": 3,
+              "waiting_before": 4,
+              "running_after": 2,
+              "token_budget": 512,
+              "selected": [
+                "normal-short",
+                "normal-long"
+              ],
+              "new_tokens": [
+                22,
+                86
+              ],
+              "resumed": []
+            },
+            {
+              "sequence": 4,
+              "waiting_before": 2,
+              "running_after": 2,
+              "token_budget": 512,
+              "selected": [
+                "low-short",
+                "low-long"
+              ],
+              "new_tokens": [
+                87,
+                162
+              ],
+              "resumed": []
+            }
+          ]
+        },
+        "first_batch_members_differ": false,
+        "minimum_cosine": 1.0,
+        "max_abs_difference": 0.0,
+        "sources": [
+          "qwen-vl-native.json",
+          "qwen-vl-custom.json",
+          "qwen-vl-native.trace.jsonl",
+          "qwen-vl-custom.trace.jsonl"
+        ]
+      },
+      "mixed_priority_three_high": {
+        "cases": [
+          {
+            "id": "low-long",
+            "priority": -1,
+            "modality": "text",
+            "prompt_tokens": 162,
+            "dimensions": 4096
+          },
+          {
+            "id": "high-long",
+            "priority": 3,
+            "modality": "image+text",
+            "prompt_tokens": 187,
+            "dimensions": 4096
+          },
+          {
+            "id": "normal-long",
+            "priority": 0,
+            "modality": "image",
+            "prompt_tokens": 86,
+            "dimensions": 4096
+          },
+          {
+            "id": "high-short",
+            "priority": 3,
+            "modality": "text",
+            "prompt_tokens": 22,
+            "dimensions": 4096
+          },
+          {
+            "id": "high-short-later",
+            "priority": 3,
+            "modality": "text",
+            "prompt_tokens": 22,
+            "dimensions": 4096
+          },
+          {
+            "id": "low-short",
+            "priority": -1,
+            "modality": "image+text",
+            "prompt_tokens": 87,
+            "dimensions": 4096
+          }
+        ],
+        "cases_per_arm": 6,
+        "controls": {
+          "policy": "priority",
+          "prefix_caching": false,
+          "max_num_seqs": 2,
+          "max_num_batched_tokens": 512,
+          "candidates_before_first_step": 6
+        },
+        "arms": {
+          "native": [
+            {
+              "sequence": 2,
+              "waiting_before": 6,
+              "running_after": 2,
+              "token_budget": 512,
+              "selected": [
+                "high-long",
+                "high-short"
+              ],
+              "new_tokens": [
+                187,
+                22
+              ],
+              "resumed": []
+            },
+            {
+              "sequence": 3,
+              "waiting_before": 4,
+              "running_after": 2,
+              "token_budget": 512,
+              "selected": [
+                "high-short-later",
+                "normal-long"
+              ],
+              "new_tokens": [
+                22,
+                86
+              ],
+              "resumed": []
+            },
+            {
+              "sequence": 4,
+              "waiting_before": 2,
+              "running_after": 2,
+              "token_budget": 512,
+              "selected": [
+                "low-long",
+                "low-short"
+              ],
+              "new_tokens": [
+                162,
+                87
+              ],
+              "resumed": []
+            }
+          ],
+          "custom": [
+            {
+              "sequence": 2,
+              "waiting_before": 6,
+              "running_after": 2,
+              "token_budget": 512,
+              "selected": [
+                "high-short",
+                "high-short-later"
+              ],
+              "new_tokens": [
+                22,
+                22
+              ],
+              "resumed": []
+            },
+            {
+              "sequence": 3,
+              "waiting_before": 4,
+              "running_after": 2,
+              "token_budget": 512,
+              "selected": [
+                "high-long",
+                "normal-long"
+              ],
+              "new_tokens": [
+                187,
+                86
+              ],
+              "resumed": []
+            },
+            {
+              "sequence": 4,
+              "waiting_before": 2,
+              "running_after": 2,
+              "token_budget": 512,
+              "selected": [
+                "low-short",
+                "low-long"
+              ],
+              "new_tokens": [
+                87,
+                162
+              ],
+              "resumed": []
+            }
+          ]
+        },
+        "first_batch_members_differ": true,
+        "minimum_cosine": 0.9986935974268112,
+        "max_abs_difference": 0.006063933135010302,
+        "sources": [
+          "qwen-vl-native-three-high.json",
+          "qwen-vl-custom-three-high.json",
+          "qwen-vl-native-three-high.trace.jsonl",
+          "qwen-vl-custom-three-high.trace.jsonl"
+        ]
+      }
+    },
+    "ESMM": {
+      "weight_sha256": "9b85f60b7cef8aead0926678e12fff8489f79b4f2390f8a7787c97df9800e776",
+      "weights_origin": "Public CriteoPrivateAd sample, locally trained reference checkpoint",
+      "cases_per_arm": 16,
+      "arms": {
+        "fifo-single": {
+          "batch_sizes": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "dispatch_reasons": {
+            "batch_limit": 16
+          },
+          "dispatch_order": [
+            "esmm-00",
+            "esmm-01",
+            "esmm-02",
+            "esmm-03",
+            "esmm-04",
+            "esmm-05",
+            "esmm-06",
+            "esmm-07",
+            "esmm-08",
+            "esmm-09",
+            "esmm-10",
+            "esmm-11",
+            "esmm-12",
+            "esmm-13",
+            "esmm-14",
+            "esmm-15"
+          ],
+          "max_abs_difference_vs_fifo": 0.0
+        },
+        "priority-single": {
+          "batch_sizes": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "dispatch_reasons": {
+            "batch_limit": 16
+          },
+          "dispatch_order": [
+            "esmm-01",
+            "esmm-05",
+            "esmm-09",
+            "esmm-13",
+            "esmm-03",
+            "esmm-07",
+            "esmm-11",
+            "esmm-15",
+            "esmm-00",
+            "esmm-04",
+            "esmm-08",
+            "esmm-12",
+            "esmm-02",
+            "esmm-06",
+            "esmm-10",
+            "esmm-14"
+          ],
+          "max_abs_difference_vs_fifo": 0.0
+        },
+        "priority-batched": {
+          "batch_sizes": [
+            8,
+            8
+          ],
+          "dispatch_reasons": {
+            "batch_limit": 2
+          },
+          "dispatch_order": [
+            "esmm-01",
+            "esmm-05",
+            "esmm-09",
+            "esmm-13",
+            "esmm-03",
+            "esmm-07",
+            "esmm-11",
+            "esmm-15",
+            "esmm-00",
+            "esmm-04",
+            "esmm-08",
+            "esmm-12",
+            "esmm-02",
+            "esmm-06",
+            "esmm-10",
+            "esmm-14"
+          ],
+          "max_abs_difference_vs_fifo": 2.9802322387695312e-08
+        }
+      }
+    },
+    "DLRM": {
+      "weight_sha256": "a05921c61c0df2d7586e5eff103473830bbb9ace92ea90c5073eaf4f4d85bab9",
+      "weights_origin": "Public CriteoPrivateAd sample, locally trained reference checkpoint",
+      "cases_per_arm": 16,
+      "arms": {
+        "fifo-single": {
+          "batch_sizes": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "dispatch_reasons": {
+            "batch_limit": 16
+          },
+          "dispatch_order": [
+            "dlrm-00",
+            "dlrm-01",
+            "dlrm-02",
+            "dlrm-03",
+            "dlrm-04",
+            "dlrm-05",
+            "dlrm-06",
+            "dlrm-07",
+            "dlrm-08",
+            "dlrm-09",
+            "dlrm-10",
+            "dlrm-11",
+            "dlrm-12",
+            "dlrm-13",
+            "dlrm-14",
+            "dlrm-15"
+          ],
+          "max_abs_difference_vs_fifo": 0.0
+        },
+        "priority-single": {
+          "batch_sizes": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "dispatch_reasons": {
+            "batch_limit": 16
+          },
+          "dispatch_order": [
+            "dlrm-01",
+            "dlrm-05",
+            "dlrm-09",
+            "dlrm-13",
+            "dlrm-03",
+            "dlrm-07",
+            "dlrm-11",
+            "dlrm-15",
+            "dlrm-00",
+            "dlrm-04",
+            "dlrm-08",
+            "dlrm-12",
+            "dlrm-02",
+            "dlrm-06",
+            "dlrm-10",
+            "dlrm-14"
+          ],
+          "max_abs_difference_vs_fifo": 0.0
+        },
+        "priority-batched": {
+          "batch_sizes": [
+            8,
+            8
+          ],
+          "dispatch_reasons": {
+            "batch_limit": 2
+          },
+          "dispatch_order": [
+            "dlrm-01",
+            "dlrm-05",
+            "dlrm-09",
+            "dlrm-13",
+            "dlrm-03",
+            "dlrm-07",
+            "dlrm-11",
+            "dlrm-15",
+            "dlrm-00",
+            "dlrm-04",
+            "dlrm-08",
+            "dlrm-12",
+            "dlrm-02",
+            "dlrm-06",
+            "dlrm-10",
+            "dlrm-14"
+          ],
+          "max_abs_difference_vs_fifo": 5.960464477539063e-08
+        }
+      }
+    },
+    "PLE": {
+      "weight_sha256": "1b2fa13d2381ab10b994540484282040bf8b4e11b09a8f3664da73105503d243",
+      "weights_origin": "Public CriteoPrivateAd sample, locally trained reference checkpoint",
+      "cases_per_arm": 16,
+      "arms": {
+        "fifo-single": {
+          "batch_sizes": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "dispatch_reasons": {
+            "batch_limit": 16
+          },
+          "dispatch_order": [
+            "ple-00",
+            "ple-01",
+            "ple-02",
+            "ple-03",
+            "ple-04",
+            "ple-05",
+            "ple-06",
+            "ple-07",
+            "ple-08",
+            "ple-09",
+            "ple-10",
+            "ple-11",
+            "ple-12",
+            "ple-13",
+            "ple-14",
+            "ple-15"
+          ],
+          "max_abs_difference_vs_fifo": 0.0
+        },
+        "priority-single": {
+          "batch_sizes": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "dispatch_reasons": {
+            "batch_limit": 16
+          },
+          "dispatch_order": [
+            "ple-01",
+            "ple-05",
+            "ple-09",
+            "ple-13",
+            "ple-03",
+            "ple-07",
+            "ple-11",
+            "ple-15",
+            "ple-00",
+            "ple-04",
+            "ple-08",
+            "ple-12",
+            "ple-02",
+            "ple-06",
+            "ple-10",
+            "ple-14"
+          ],
+          "max_abs_difference_vs_fifo": 0.0
+        },
+        "priority-batched": {
+          "batch_sizes": [
+            8,
+            8
+          ],
+          "dispatch_reasons": {
+            "batch_limit": 2
+          },
+          "dispatch_order": [
+            "ple-01",
+            "ple-05",
+            "ple-09",
+            "ple-13",
+            "ple-03",
+            "ple-07",
+            "ple-11",
+            "ple-15",
+            "ple-00",
+            "ple-04",
+            "ple-08",
+            "ple-12",
+            "ple-02",
+            "ple-06",
+            "ple-10",
+            "ple-14"
+          ],
+          "max_abs_difference_vs_fifo": 1.1920928955078125e-07
+        }
+      }
+    },
+    "MMoE": {
+      "weight_sha256": "e65dc7222c65ede2f93c68fdc7d661ec195b9a7462ae09ad7dfc7bb5348e57e9",
+      "weights_origin": "Public CriteoPrivateAd sample, locally trained reference checkpoint",
+      "cases_per_arm": 16,
+      "arms": {
+        "fifo-single": {
+          "batch_sizes": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "dispatch_reasons": {
+            "batch_limit": 16
+          },
+          "dispatch_order": [
+            "mmoe-00",
+            "mmoe-01",
+            "mmoe-02",
+            "mmoe-03",
+            "mmoe-04",
+            "mmoe-05",
+            "mmoe-06",
+            "mmoe-07",
+            "mmoe-08",
+            "mmoe-09",
+            "mmoe-10",
+            "mmoe-11",
+            "mmoe-12",
+            "mmoe-13",
+            "mmoe-14",
+            "mmoe-15"
+          ],
+          "max_abs_difference_vs_fifo": 0.0
+        },
+        "priority-single": {
+          "batch_sizes": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "dispatch_reasons": {
+            "batch_limit": 16
+          },
+          "dispatch_order": [
+            "mmoe-01",
+            "mmoe-05",
+            "mmoe-09",
+            "mmoe-13",
+            "mmoe-03",
+            "mmoe-07",
+            "mmoe-11",
+            "mmoe-15",
+            "mmoe-00",
+            "mmoe-04",
+            "mmoe-08",
+            "mmoe-12",
+            "mmoe-02",
+            "mmoe-06",
+            "mmoe-10",
+            "mmoe-14"
+          ],
+          "max_abs_difference_vs_fifo": 0.0
+        },
+        "priority-batched": {
+          "batch_sizes": [
+            8,
+            8
+          ],
+          "dispatch_reasons": {
+            "batch_limit": 2
+          },
+          "dispatch_order": [
+            "mmoe-01",
+            "mmoe-05",
+            "mmoe-09",
+            "mmoe-13",
+            "mmoe-03",
+            "mmoe-07",
+            "mmoe-11",
+            "mmoe-15",
+            "mmoe-00",
+            "mmoe-04",
+            "mmoe-08",
+            "mmoe-12",
+            "mmoe-02",
+            "mmoe-06",
+            "mmoe-10",
+            "mmoe-14"
+          ],
+          "max_abs_difference_vs_fifo": 5.960464477539063e-08
+        }
+      }
+    }
+  },
+  "ctr_lifecycle": {
+    "ESMM": {
+      "wait_and_queued_timeout": {
+        "initial_stages": {
+          "queued-timeout": "queued",
+          "underfilled-0": "queued",
+          "underfilled-1": "queued",
+          "underfilled-2": "queued"
+        },
+        "queue_slo_ms": 35,
+        "batch_wait_ms": 180,
+        "expired": {
+          "schema_version": 1,
+          "request_id": "queued-timeout",
+          "binding": "esmm",
+          "status": "timed_out",
+          "elapsed_ms": 35.756667,
+          "detail": "queue deadline exceeded (slo_ms)"
+        },
+        "dispatch": {
+          "seq": 7,
+          "kind": "batch_dispatched",
+          "batch_id": "batch-000001",
+          "binding": "esmm",
+          "request_ids": [
+            "underfilled-0",
+            "underfilled-1",
+            "underfilled-2"
+          ],
+          "size": 3,
+          "reason": "wait_limit",
+          "at_mono_ns": 1814426775097627
+        },
+        "completed": [
+          {
+            "schema_version": 1,
+            "request_id": "underfilled-0",
+            "binding": "esmm",
+            "status": "completed",
+            "elapsed_ms": 182.012038,
+            "queue_ms": 181.242397,
+            "execution_ms": 0.771206
+          },
+          {
+            "schema_version": 1,
+            "request_id": "underfilled-1",
+            "binding": "esmm",
+            "status": "completed",
+            "elapsed_ms": 182.305924,
+            "queue_ms": 181.242397,
+            "execution_ms": 1.06419
+          },
+          {
+            "schema_version": 1,
+            "request_id": "underfilled-2",
+            "binding": "esmm",
+            "status": "completed",
+            "elapsed_ms": 183.02354,
+            "queue_ms": 181.242397,
+            "execution_ms": 1.781719
+          }
+        ]
+      },
+      "selected_boundary": {
+        "initial_stages": {
+          "held-submitted": "submitted",
+          "selected-timeout": "selected",
+          "selected-cancel": "selected",
+          "after-release": "selected"
+        },
+        "slo_ms": 80,
+        "observation_ms": 201.06103201396763,
+        "stages_after_slo_before_release": {
+          "held-submitted": "submitted",
+          "selected-timeout": null,
+          "selected-cancel": null,
+          "after-release": "selected"
+        },
+        "expired_before_backend_release": true,
+        "selected_timer_result": "PASS",
+        "backend_call_ids": [
+          "warm",
+          "held-submitted",
+          "after-release"
+        ],
+        "results": [
+          {
+            "schema_version": 1,
+            "request_id": "held-submitted",
+            "binding": "esmm",
+            "status": "completed",
+            "elapsed_ms": 204.689269,
+            "queue_ms": 4.942501,
+            "execution_ms": 199.748726
+          },
+          {
+            "schema_version": 1,
+            "request_id": "selected-timeout",
+            "binding": "esmm",
+            "status": "timed_out",
+            "elapsed_ms": 81.075993,
+            "detail": "deadline exceeded after batcher selection, before backend submission"
+          },
+          {
+            "schema_version": 1,
+            "request_id": "selected-cancel",
+            "binding": "esmm",
+            "status": "cancelled",
+            "elapsed_ms": 6.341078,
+            "detail": "cancelled after batcher selection, before backend submission"
+          },
+          {
+            "schema_version": 1,
+            "request_id": "after-release",
+            "binding": "esmm",
+            "status": "completed",
+            "elapsed_ms": 205.19459,
+            "queue_ms": 204.831179,
+            "execution_ms": 0.364548
+          }
+        ]
+      }
+    },
+    "DLRM": {
+      "wait_and_queued_timeout": {
+        "initial_stages": {
+          "queued-timeout": "queued",
+          "underfilled-0": "queued",
+          "underfilled-1": "queued",
+          "underfilled-2": "queued"
+        },
+        "queue_slo_ms": 35,
+        "batch_wait_ms": 180,
+        "expired": {
+          "schema_version": 1,
+          "request_id": "queued-timeout",
+          "binding": "dlrm",
+          "status": "timed_out",
+          "elapsed_ms": 36.102618,
+          "detail": "queue deadline exceeded (slo_ms)"
+        },
+        "dispatch": {
+          "seq": 7,
+          "kind": "batch_dispatched",
+          "batch_id": "batch-000001",
+          "binding": "dlrm",
+          "request_ids": [
+            "underfilled-0",
+            "underfilled-1",
+            "underfilled-2"
+          ],
+          "size": 3,
+          "reason": "wait_limit",
+          "at_mono_ns": 1814427179202560
+        },
+        "completed": [
+          {
+            "schema_version": 1,
+            "request_id": "underfilled-0",
+            "binding": "dlrm",
+            "status": "completed",
+            "elapsed_ms": 182.642867,
+            "queue_ms": 181.635374,
+            "execution_ms": 1.009367
+          },
+          {
+            "schema_version": 1,
+            "request_id": "underfilled-1",
+            "binding": "dlrm",
+            "status": "completed",
+            "elapsed_ms": 183.088073,
+            "queue_ms": 181.635374,
+            "execution_ms": 1.453419
+          },
+          {
+            "schema_version": 1,
+            "request_id": "underfilled-2",
+            "binding": "dlrm",
+            "status": "completed",
+            "elapsed_ms": 183.779424,
+            "queue_ms": 181.635374,
+            "execution_ms": 2.144575
+          }
+        ]
+      },
+      "selected_boundary": {
+        "initial_stages": {
+          "held-submitted": "submitted",
+          "selected-timeout": "selected",
+          "selected-cancel": "selected",
+          "after-release": "selected"
+        },
+        "slo_ms": 80,
+        "observation_ms": 200.58572688139975,
+        "stages_after_slo_before_release": {
+          "held-submitted": "submitted",
+          "selected-timeout": null,
+          "selected-cancel": null,
+          "after-release": "selected"
+        },
+        "expired_before_backend_release": true,
+        "selected_timer_result": "PASS",
+        "backend_call_ids": [
+          "warm",
+          "held-submitted",
+          "after-release"
+        ],
+        "results": [
+          {
+            "schema_version": 1,
+            "request_id": "held-submitted",
+            "binding": "dlrm",
+            "status": "completed",
+            "elapsed_ms": 203.913035,
+            "queue_ms": 4.817934,
+            "execution_ms": 199.097852
+          },
+          {
+            "schema_version": 1,
+            "request_id": "selected-timeout",
+            "binding": "dlrm",
+            "status": "timed_out",
+            "elapsed_ms": 80.640317,
+            "detail": "deadline exceeded after batcher selection, before backend submission"
+          },
+          {
+            "schema_version": 1,
+            "request_id": "selected-cancel",
+            "binding": "dlrm",
+            "status": "cancelled",
+            "elapsed_ms": 17.471963,
+            "detail": "cancelled after batcher selection, before backend submission"
+          },
+          {
+            "schema_version": 1,
+            "request_id": "after-release",
+            "binding": "dlrm",
+            "status": "completed",
+            "elapsed_ms": 206.279367,
+            "queue_ms": 204.102262,
+            "execution_ms": 2.178341
+          }
+        ]
+      }
+    },
+    "PLE": {
+      "wait_and_queued_timeout": {
+        "initial_stages": {
+          "queued-timeout": "queued",
+          "underfilled-0": "queued",
+          "underfilled-1": "queued",
+          "underfilled-2": "queued"
+        },
+        "queue_slo_ms": 35,
+        "batch_wait_ms": 180,
+        "expired": {
+          "schema_version": 1,
+          "request_id": "queued-timeout",
+          "binding": "ple",
+          "status": "timed_out",
+          "elapsed_ms": 35.84066,
+          "detail": "queue deadline exceeded (slo_ms)"
+        },
+        "dispatch": {
+          "seq": 7,
+          "kind": "batch_dispatched",
+          "batch_id": "batch-000001",
+          "binding": "ple",
+          "request_ids": [
+            "underfilled-0",
+            "underfilled-1",
+            "underfilled-2"
+          ],
+          "size": 3,
+          "reason": "wait_limit",
+          "at_mono_ns": 1814427592691143
+        },
+        "completed": [
+          {
+            "schema_version": 1,
+            "request_id": "underfilled-0",
+            "binding": "ple",
+            "status": "completed",
+            "elapsed_ms": 183.022306,
+            "queue_ms": 181.375597,
+            "execution_ms": 1.648337
+          },
+          {
+            "schema_version": 1,
+            "request_id": "underfilled-1",
+            "binding": "ple",
+            "status": "completed",
+            "elapsed_ms": 185.123476,
+            "queue_ms": 181.375597,
+            "execution_ms": 3.748589
+          },
+          {
+            "schema_version": 1,
+            "request_id": "underfilled-2",
+            "binding": "ple",
+            "status": "completed",
+            "elapsed_ms": 185.807271,
+            "queue_ms": 181.375597,
+            "execution_ms": 4.43213
+          }
+        ]
+      },
+      "selected_boundary": {
+        "initial_stages": {
+          "held-submitted": "submitted",
+          "selected-timeout": "selected",
+          "selected-cancel": "selected",
+          "after-release": "selected"
+        },
+        "slo_ms": 80,
+        "observation_ms": 200.32443199306726,
+        "stages_after_slo_before_release": {
+          "held-submitted": "submitted",
+          "selected-timeout": null,
+          "selected-cancel": null,
+          "after-release": "selected"
+        },
+        "expired_before_backend_release": true,
+        "selected_timer_result": "PASS",
+        "backend_call_ids": [
+          "warm",
+          "held-submitted",
+          "after-release"
+        ],
+        "results": [
+          {
+            "schema_version": 1,
+            "request_id": "held-submitted",
+            "binding": "ple",
+            "status": "completed",
+            "elapsed_ms": 205.318749,
+            "queue_ms": 19.344202,
+            "execution_ms": 185.97653
+          },
+          {
+            "schema_version": 1,
+            "request_id": "selected-timeout",
+            "binding": "ple",
+            "status": "timed_out",
+            "elapsed_ms": 80.836023,
+            "detail": "deadline exceeded after batcher selection, before backend submission"
+          },
+          {
+            "schema_version": 1,
+            "request_id": "selected-cancel",
+            "binding": "ple",
+            "status": "cancelled",
+            "elapsed_ms": 22.050556,
+            "detail": "cancelled after batcher selection, before backend submission"
+          },
+          {
+            "schema_version": 1,
+            "request_id": "after-release",
+            "binding": "ple",
+            "status": "completed",
+            "elapsed_ms": 206.547047,
+            "queue_ms": 205.462118,
+            "execution_ms": 1.086014
+          }
+        ]
+      }
+    },
+    "MMoE": {
+      "wait_and_queued_timeout": {
+        "initial_stages": {
+          "queued-timeout": "queued",
+          "underfilled-0": "queued",
+          "underfilled-1": "queued",
+          "underfilled-2": "queued"
+        },
+        "queue_slo_ms": 35,
+        "batch_wait_ms": 180,
+        "expired": {
+          "schema_version": 1,
+          "request_id": "queued-timeout",
+          "binding": "mmoe",
+          "status": "timed_out",
+          "elapsed_ms": 35.797308,
+          "detail": "queue deadline exceeded (slo_ms)"
+        },
+        "dispatch": {
+          "seq": 7,
+          "kind": "batch_dispatched",
+          "batch_id": "batch-000001",
+          "binding": "mmoe",
+          "request_ids": [
+            "underfilled-0",
+            "underfilled-1",
+            "underfilled-2"
+          ],
+          "size": 3,
+          "reason": "wait_limit",
+          "at_mono_ns": 1814428076632334
+        },
+        "completed": [
+          {
+            "schema_version": 1,
+            "request_id": "underfilled-0",
+            "binding": "mmoe",
+            "status": "completed",
+            "elapsed_ms": 182.459244,
+            "queue_ms": 181.338436,
+            "execution_ms": 1.123438
+          },
+          {
+            "schema_version": 1,
+            "request_id": "underfilled-1",
+            "binding": "mmoe",
+            "status": "completed",
+            "elapsed_ms": 184.599192,
+            "queue_ms": 181.338436,
+            "execution_ms": 3.261915
+          },
+          {
+            "schema_version": 1,
+            "request_id": "underfilled-2",
+            "binding": "mmoe",
+            "status": "completed",
+            "elapsed_ms": 185.221643,
+            "queue_ms": 181.338436,
+            "execution_ms": 3.883852
+          }
+        ]
+      },
+      "selected_boundary": {
+        "initial_stages": {
+          "held-submitted": "submitted",
+          "selected-timeout": "selected",
+          "selected-cancel": "selected",
+          "after-release": "selected"
+        },
+        "slo_ms": 80,
+        "observation_ms": 201.09348488040268,
+        "stages_after_slo_before_release": {
+          "held-submitted": "submitted",
+          "selected-timeout": null,
+          "selected-cancel": null,
+          "after-release": "selected"
+        },
+        "expired_before_backend_release": true,
+        "selected_timer_result": "PASS",
+        "backend_call_ids": [
+          "warm",
+          "held-submitted",
+          "after-release"
+        ],
+        "results": [
+          {
+            "schema_version": 1,
+            "request_id": "held-submitted",
+            "binding": "mmoe",
+            "status": "completed",
+            "elapsed_ms": 204.762219,
+            "queue_ms": 19.007105,
+            "execution_ms": 185.757378
+          },
+          {
+            "schema_version": 1,
+            "request_id": "selected-timeout",
+            "binding": "mmoe",
+            "status": "timed_out",
+            "elapsed_ms": 80.523099,
+            "detail": "deadline exceeded after batcher selection, before backend submission"
+          },
+          {
+            "schema_version": 1,
+            "request_id": "selected-cancel",
+            "binding": "mmoe",
+            "status": "cancelled",
+            "elapsed_ms": 19.785734,
+            "detail": "cancelled after batcher selection, before backend submission"
+          },
+          {
+            "schema_version": 1,
+            "request_id": "after-release",
+            "binding": "mmoe",
+            "status": "completed",
+            "elapsed_ms": 205.877409,
+            "queue_ms": 204.916435,
+            "execution_ms": 0.962094
+          }
+        ]
+      }
+    }
+  },
+  "text_engine_lifecycle_and_mixed_execution": {
+    "result": "PASS",
+    "held_candidate_timeout": {
+      "schema_version": 1,
+      "request_id": "expire-behind-engine",
+      "binding": "embedding",
+      "status": "timed_out",
+      "elapsed_ms": 36.089548,
+      "detail": "deadline exceeded after batcher selection, before backend submission"
+    },
+    "cancelled_tokens": 3599,
+    "max_inflight": 1,
+    "cancel": {
+      "schema_version": 1,
+      "request_id": "cancel-after-selection",
+      "status": "cancel_pending",
+      "abort_requested": true
+    },
+    "first": {
+      "schema_version": 1,
+      "request_id": "cancel-after-selection",
+      "binding": "embedding",
+      "status": "cancelled",
+      "elapsed_ms": 116.151396,
+      "queue_ms": 13.513642,
+      "execution_ms": 102.640291,
+      "engine_selected": true,
+      "detail": "aborted by backend after cancel; result discarded"
+    },
+    "after_cancel": {
+      "schema_version": 1,
+      "request_id": "after-cancel",
+      "binding": "embedding",
+      "status": "completed",
+      "elapsed_ms": 471.920112,
+      "queue_ms": 117.902219,
+      "execution_ms": 354.022275,
+      "engine_selected": true
+    },
+    "after_cancel_dims": 1024,
+    "inflight_after": {
+      "embedding": 0
+    },
+    "independent_execution": {
+      "at_embedding_completion": {
+        "queued": 0,
+        "selected": 0,
+        "submitted": 1
+      },
+      "engine_selection": [
+        {
+          "ts": 1796122461.7111366,
+          "seq": 3,
+          "event": "engine_selected",
+          "scheduler": "FlagScheduler",
+          "decision": "shortest_remaining_first",
+          "admitted": [
+            {
+              "request_id": "embedding-during-esmm",
+              "new_tokens": 4,
+              "engine_request_id": "embedding-during-esmm-8ed77f60"
+            }
+          ],
+          "resumed": [],
+          "waiting_before": 1,
+          "running_after": 1,
+          "token_budget": 16
+        }
+      ],
+      "embedding": {
+        "schema_version": 1,
+        "request_id": "embedding-during-esmm",
+        "binding": "embedding",
+        "status": "completed",
+        "elapsed_ms": 15.316405,
+        "queue_ms": 1.318822,
+        "execution_ms": 13.998994,
+        "engine_selected": true
+      },
+      "esmm_after_gate_release": {
+        "schema_version": 1,
+        "request_id": "held-esmm",
+        "binding": "esmm",
+        "status": "completed",
+        "elapsed_ms": 216.076977,
+        "queue_ms": 1.446279,
+        "execution_ms": 214.633927
+      }
+    },
+    "queued_during_sync_execution": {
+      "slo_ms": 35,
+      "observation_ms": 121.04136007837951,
+      "stage_before_new_work": null,
+      "timed_out_before_new_work": true,
+      "terminal": {
+        "schema_version": 1,
+        "request_id": "queued-during-esmm",
+        "binding": "esmm",
+        "status": "timed_out",
+        "elapsed_ms": 35.873008,
+        "detail": "queue deadline exceeded (slo_ms)"
+      }
+    },
+    "submit_error_recovery": {
+      "fault": {
+        "schema_version": 1,
+        "request_id": "injected-submit-error",
+        "binding": "embedding",
+        "status": "failed",
+        "elapsed_ms": 2.776498,
+        "queue_ms": 2.072034,
+        "execution_ms": 0.705914,
+        "error": {
+          "type": "RuntimeError",
+          "message": "intentional submission fault at backend boundary"
+        }
+      },
+      "next_request": {
+        "schema_version": 1,
+        "request_id": "after-submit-error",
+        "binding": "embedding",
+        "status": "completed",
+        "elapsed_ms": 18.471144,
+        "queue_ms": 4.17849,
+        "execution_ms": 14.293985,
+        "engine_selected": true
+      }
+    }
+  },
+  "http_v1_priority_cancel_timeout": {
+    "ESMM": {
+      "result": "PASS",
+      "device": "NVIDIA RTX A6000",
+      "transport": "FlagScheduler loopback HTTP V1",
+      "status_code_and_timed_out": [
+        200,
+        {
+          "schema_version": 1,
+          "request_id": "http-queue-timeout",
+          "binding": "esmm",
+          "status": "timed_out",
+          "elapsed_ms": 50.324663,
+          "detail": "queue deadline exceeded (slo_ms)"
+        }
+      ],
+      "status_code_and_cancelled": [
+        200,
+        {
+          "schema_version": 1,
+          "request_id": "http-cancel",
+          "binding": "esmm",
+          "status": "cancelled",
+          "elapsed_ms": 3.70513,
+          "detail": "cancelled before dispatch"
+        }
+      ],
+      "queued_observations": {
+        "http-priority-0": {
+          "schema_version": 1,
+          "request_id": "http-priority-0",
+          "status": "pending",
+          "stage": "queued"
+        },
+        "http-priority-1": {
+          "schema_version": 1,
+          "request_id": "http-priority-1",
+          "status": "pending",
+          "stage": "queued"
+        },
+        "http-priority-2": {
+          "schema_version": 1,
+          "request_id": "http-priority-2",
+          "status": "pending",
+          "stage": "queued"
+        },
+        "http-cancel": {
+          "schema_version": 1,
+          "request_id": "http-cancel",
+          "status": "pending",
+          "stage": "queued"
+        }
+      },
+      "accepted": [
+        {
+          "seq": 1,
+          "kind": "request_accepted",
+          "request_id": "http-priority-0",
+          "binding": "esmm",
+          "priority": 0,
+          "cost": 1,
+          "at_mono_ns": 1814438244790638
+        },
+        {
+          "seq": 2,
+          "kind": "request_accepted",
+          "request_id": "http-priority-1",
+          "binding": "esmm",
+          "priority": 2,
+          "cost": 1,
+          "at_mono_ns": 1814438267304041
+        },
+        {
+          "seq": 3,
+          "kind": "request_accepted",
+          "request_id": "http-priority-2",
+          "binding": "esmm",
+          "priority": -1,
+          "cost": 1,
+          "at_mono_ns": 1814438271592400
+        },
+        {
+          "seq": 4,
+          "kind": "request_accepted",
+          "request_id": "http-priority-3",
+          "binding": "esmm",
+          "priority": 1,
+          "cost": 1,
+          "at_mono_ns": 1814438275037596
+        },
+        {
+          "seq": 12,
+          "kind": "request_accepted",
+          "request_id": "http-queue-timeout",
+          "binding": "esmm",
+          "priority": 10,
+          "cost": 1,
+          "at_mono_ns": 1814438367722840
+        },
+        {
+          "seq": 14,
+          "kind": "request_accepted",
+          "request_id": "http-cancel",
+          "binding": "esmm",
+          "priority": 10,
+          "cost": 1,
+          "at_mono_ns": 1814438419599294
+        }
+      ],
+      "dispatch": {
+        "seq": 6,
+        "kind": "batch_dispatched",
+        "batch_id": "batch-000001",
+        "binding": "esmm",
+        "request_ids": [
+          "http-priority-1",
+          "http-priority-3",
+          "http-priority-0",
+          "http-priority-2"
+        ],
+        "size": 4,
+        "reason": "batch_limit",
+        "at_mono_ns": 1814438275918256
+      },
+      "terminal_snapshot": {
+        "active": 0,
+        "stages": {
+          "queued": 0,
+          "selected": 0,
+          "submitted": 0
+        },
+        "completed": 4,
+        "timed_out": 1,
+        "cancelled": 1,
+        "failed": 0
+      }
+    },
+    "DLRM": {
+      "result": "PASS",
+      "device": "NVIDIA RTX A6000",
+      "transport": "FlagScheduler loopback HTTP V1",
+      "status_code_and_timed_out": [
+        200,
+        {
+          "schema_version": 1,
+          "request_id": "http-queue-timeout",
+          "binding": "dlrm",
+          "status": "timed_out",
+          "elapsed_ms": 50.240004,
+          "detail": "queue deadline exceeded (slo_ms)"
+        }
+      ],
+      "status_code_and_cancelled": [
+        200,
+        {
+          "schema_version": 1,
+          "request_id": "http-cancel",
+          "binding": "dlrm",
+          "status": "cancelled",
+          "elapsed_ms": 0.991824,
+          "detail": "cancelled before dispatch"
+        }
+      ],
+      "queued_observations": {
+        "http-priority-0": {
+          "schema_version": 1,
+          "request_id": "http-priority-0",
+          "status": "pending",
+          "stage": "queued"
+        },
+        "http-priority-1": {
+          "schema_version": 1,
+          "request_id": "http-priority-1",
+          "status": "pending",
+          "stage": "queued"
+        },
+        "http-priority-2": {
+          "schema_version": 1,
+          "request_id": "http-priority-2",
+          "status": "pending",
+          "stage": "queued"
+        },
+        "http-cancel": {
+          "schema_version": 1,
+          "request_id": "http-cancel",
+          "status": "pending",
+          "stage": "queued"
+        }
+      },
+      "accepted": [
+        {
+          "seq": 1,
+          "kind": "request_accepted",
+          "request_id": "http-priority-0",
+          "binding": "dlrm",
+          "priority": 0,
+          "cost": 2,
+          "at_mono_ns": 1814438434708567
+        },
+        {
+          "seq": 2,
+          "kind": "request_accepted",
+          "request_id": "http-priority-1",
+          "binding": "dlrm",
+          "priority": 2,
+          "cost": 2,
+          "at_mono_ns": 1814438436088577
+        },
+        {
+          "seq": 3,
+          "kind": "request_accepted",
+          "request_id": "http-priority-2",
+          "binding": "dlrm",
+          "priority": -1,
+          "cost": 2,
+          "at_mono_ns": 1814438437917011
+        },
+        {
+          "seq": 4,
+          "kind": "request_accepted",
+          "request_id": "http-priority-3",
+          "binding": "dlrm",
+          "priority": 1,
+          "cost": 2,
+          "at_mono_ns": 1814438441219864
+        },
+        {
+          "seq": 12,
+          "kind": "request_accepted",
+          "request_id": "http-queue-timeout",
+          "binding": "dlrm",
+          "priority": 10,
+          "cost": 2,
+          "at_mono_ns": 1814438535941012
+        },
+        {
+          "seq": 14,
+          "kind": "request_accepted",
+          "request_id": "http-cancel",
+          "binding": "dlrm",
+          "priority": 10,
+          "cost": 2,
+          "at_mono_ns": 1814438587639794
+        }
+      ],
+      "dispatch": {
+        "seq": 6,
+        "kind": "batch_dispatched",
+        "batch_id": "batch-000001",
+        "binding": "dlrm",
+        "request_ids": [
+          "http-priority-1",
+          "http-priority-3",
+          "http-priority-0",
+          "http-priority-2"
+        ],
+        "size": 4,
+        "reason": "batch_limit",
+        "at_mono_ns": 1814438441951816
+      },
+      "terminal_snapshot": {
+        "active": 0,
+        "stages": {
+          "queued": 0,
+          "selected": 0,
+          "submitted": 0
+        },
+        "completed": 4,
+        "timed_out": 1,
+        "cancelled": 1,
+        "failed": 0
+      }
+    },
+    "PLE": {
+      "result": "PASS",
+      "device": "NVIDIA RTX A6000",
+      "transport": "FlagScheduler loopback HTTP V1",
+      "status_code_and_timed_out": [
+        200,
+        {
+          "schema_version": 1,
+          "request_id": "http-queue-timeout",
+          "binding": "ple",
+          "status": "timed_out",
+          "elapsed_ms": 50.262069,
+          "detail": "queue deadline exceeded (slo_ms)"
+        }
+      ],
+      "status_code_and_cancelled": [
+        200,
+        {
+          "schema_version": 1,
+          "request_id": "http-cancel",
+          "binding": "ple",
+          "status": "cancelled",
+          "elapsed_ms": 3.686115,
+          "detail": "cancelled before dispatch"
+        }
+      ],
+      "queued_observations": {
+        "http-priority-0": {
+          "schema_version": 1,
+          "request_id": "http-priority-0",
+          "status": "pending",
+          "stage": "queued"
+        },
+        "http-priority-1": {
+          "schema_version": 1,
+          "request_id": "http-priority-1",
+          "status": "pending",
+          "stage": "queued"
+        },
+        "http-priority-2": {
+          "schema_version": 1,
+          "request_id": "http-priority-2",
+          "status": "pending",
+          "stage": "queued"
+        },
+        "http-cancel": {
+          "schema_version": 1,
+          "request_id": "http-cancel",
+          "status": "pending",
+          "stage": "queued"
+        }
+      },
+      "accepted": [
+        {
+          "seq": 1,
+          "kind": "request_accepted",
+          "request_id": "http-priority-0",
+          "binding": "ple",
+          "priority": 0,
+          "cost": 1,
+          "at_mono_ns": 1814438608887421
+        },
+        {
+          "seq": 2,
+          "kind": "request_accepted",
+          "request_id": "http-priority-1",
+          "binding": "ple",
+          "priority": 2,
+          "cost": 1,
+          "at_mono_ns": 1814438612332273
+        },
+        {
+          "seq": 3,
+          "kind": "request_accepted",
+          "request_id": "http-priority-2",
+          "binding": "ple",
+          "priority": -1,
+          "cost": 1,
+          "at_mono_ns": 1814438613386938
+        },
+        {
+          "seq": 4,
+          "kind": "request_accepted",
+          "request_id": "http-priority-3",
+          "binding": "ple",
+          "priority": 1,
+          "cost": 1,
+          "at_mono_ns": 1814438616690452
+        },
+        {
+          "seq": 12,
+          "kind": "request_accepted",
+          "request_id": "http-queue-timeout",
+          "binding": "ple",
+          "priority": 10,
+          "cost": 1,
+          "at_mono_ns": 1814438634609595
+        },
+        {
+          "seq": 14,
+          "kind": "request_accepted",
+          "request_id": "http-cancel",
+          "binding": "ple",
+          "priority": 10,
+          "cost": 1,
+          "at_mono_ns": 1814438686311392
+        }
+      ],
+      "dispatch": {
+        "seq": 6,
+        "kind": "batch_dispatched",
+        "batch_id": "batch-000001",
+        "binding": "ple",
+        "request_ids": [
+          "http-priority-1",
+          "http-priority-3",
+          "http-priority-0",
+          "http-priority-2"
+        ],
+        "size": 4,
+        "reason": "batch_limit",
+        "at_mono_ns": 1814438617350660
+      },
+      "terminal_snapshot": {
+        "active": 0,
+        "stages": {
+          "queued": 0,
+          "selected": 0,
+          "submitted": 0
+        },
+        "completed": 4,
+        "timed_out": 1,
+        "cancelled": 1,
+        "failed": 0
+      }
+    },
+    "MMoE": {
+      "result": "PASS",
+      "device": "NVIDIA RTX A6000",
+      "transport": "FlagScheduler loopback HTTP V1",
+      "status_code_and_timed_out": [
+        200,
+        {
+          "schema_version": 1,
+          "request_id": "http-queue-timeout",
+          "binding": "mmoe",
+          "status": "timed_out",
+          "elapsed_ms": 50.213309,
+          "detail": "queue deadline exceeded (slo_ms)"
+        }
+      ],
+      "status_code_and_cancelled": [
+        200,
+        {
+          "schema_version": 1,
+          "request_id": "http-cancel",
+          "binding": "mmoe",
+          "status": "cancelled",
+          "elapsed_ms": 0.933327,
+          "detail": "cancelled before dispatch"
+        }
+      ],
+      "queued_observations": {
+        "http-priority-0": {
+          "schema_version": 1,
+          "request_id": "http-priority-0",
+          "status": "pending",
+          "stage": "queued"
+        },
+        "http-priority-1": {
+          "schema_version": 1,
+          "request_id": "http-priority-1",
+          "status": "pending",
+          "stage": "queued"
+        },
+        "http-priority-2": {
+          "schema_version": 1,
+          "request_id": "http-priority-2",
+          "status": "pending",
+          "stage": "queued"
+        },
+        "http-cancel": {
+          "schema_version": 1,
+          "request_id": "http-cancel",
+          "status": "pending",
+          "stage": "queued"
+        }
+      },
+      "accepted": [
+        {
+          "seq": 1,
+          "kind": "request_accepted",
+          "request_id": "http-priority-0",
+          "binding": "mmoe",
+          "priority": 0,
+          "cost": 1,
+          "at_mono_ns": 1814438700045746
+        },
+        {
+          "seq": 2,
+          "kind": "request_accepted",
+          "request_id": "http-priority-1",
+          "binding": "mmoe",
+          "priority": 2,
+          "cost": 1,
+          "at_mono_ns": 1814438703610014
+        },
+        {
+          "seq": 3,
+          "kind": "request_accepted",
+          "request_id": "http-priority-2",
+          "binding": "mmoe",
+          "priority": -1,
+          "cost": 1,
+          "at_mono_ns": 1814438708545758
+        },
+        {
+          "seq": 4,
+          "kind": "request_accepted",
+          "request_id": "http-priority-3",
+          "binding": "mmoe",
+          "priority": 1,
+          "cost": 1,
+          "at_mono_ns": 1814438709320485
+        },
+        {
+          "seq": 12,
+          "kind": "request_accepted",
+          "request_id": "http-queue-timeout",
+          "binding": "mmoe",
+          "priority": 10,
+          "cost": 1,
+          "at_mono_ns": 1814438723872087
+        },
+        {
+          "seq": 14,
+          "kind": "request_accepted",
+          "request_id": "http-cancel",
+          "binding": "mmoe",
+          "priority": 10,
+          "cost": 1,
+          "at_mono_ns": 1814438775616727
+        }
+      ],
+      "dispatch": {
+        "seq": 6,
+        "kind": "batch_dispatched",
+        "batch_id": "batch-000001",
+        "binding": "mmoe",
+        "request_ids": [
+          "http-priority-1",
+          "http-priority-3",
+          "http-priority-0",
+          "http-priority-2"
+        ],
+        "size": 4,
+        "reason": "batch_limit",
+        "at_mono_ns": 1814438710045392
+      },
+      "terminal_snapshot": {
+        "active": 0,
+        "stages": {
+          "queued": 0,
+          "selected": 0,
+          "submitted": 0
+        },
+        "completed": 4,
+        "timed_out": 1,
+        "cancelled": 1,
+        "failed": 0
+      }
+    }
+  },
+  "text_embedding_oip_v2": {
+    "result": "PASS",
+    "endpoint": "POST /v2/models/qwen3-embedding/infer",
+    "served_priority": 3,
+    "served_slo_ms": 1000,
+    "valid_status": 200,
+    "valid_shape": [
+      2,
+      1024
+    ],
+    "valid_count": 2,
+    "invalid_status": 400,
+    "invalid_admitted": 0,
+    "health_and_metadata": 200,
+    "non_v2_route": 404,
+    "server_exit": 0
+  },
+  "gpu_idle_baseline": {
+    "before": [
+      " 1 MiB",
+      " 0 %"
+    ],
+    "after": [
+      " 1 MiB",
+      " 0 %"
+    ]
+  },
+  "artifacts": {
+    "ctr-fifo-single.trace.jsonl": "f74e8e7ee25f205d59dba34a792bd04ae857fd3796721f90159c7a2cb912dcf9",
+    "ctr-priority-batched.trace.jsonl": "764df9d9e9d45df4c50b4596d71acbf2ff265d00a489cac05a5bb7964b4e37e0",
+    "ctr-priority-single.trace.jsonl": "bcf2d17d7b3a6d70a7b05d15f1aa4cac1d802caace0754ee5ac07baa38806518",
+    "ctr-selected-boundary-dlrm.trace.jsonl": "cfa7ad0e55461d15c562576cbe4473f4ddf5e89cba665babd8d743a789c88d99",
+    "ctr-selected-boundary-esmm.trace.jsonl": "181ed1fab550370ae036780246ef7377a2a839e448d818e52cde3d26922a4c40",
+    "ctr-selected-boundary-mmoe.trace.jsonl": "d11c44c2e6fd67c53d0edbddb48927f2e15b6c2927a13d02fdcca513b90948d9",
+    "ctr-selected-boundary-ple.trace.jsonl": "9f3d47aecee226871f2f1cd18b1927336f6814546f4a9f1a951f47c498342c9c",
+    "ctr-wait-and-queued-timeout-dlrm.trace.jsonl": "a9d2899f9f17e618279ae43783cd2a08d5a9b80630a14d572c12cdfdfcd5ced2",
+    "ctr-wait-and-queued-timeout-esmm.trace.jsonl": "23bbdd0133ca15517c489148e6efdc9b3daf4a6b8f10658591f1b99f7b617375",
+    "ctr-wait-and-queued-timeout-mmoe.trace.jsonl": "d05575e2f0a1d1437961a31d63d5697bbf74bfd9123dff07d2a040e9c01608a9",
+    "ctr-wait-and-queued-timeout-ple.trace.jsonl": "383a238dd5274a93d458393bdc5bd7f4ee03e58df7629860a1dd0f75bc2136ef",
+    "http-scheduling-dlrm.trace.jsonl": "55e3eb7e34573652f8b6401a7814de0f7511f3a45d92335cf1447ccfb833ab87",
+    "http-scheduling-esmm.trace.jsonl": "a0985003716e54dc7ec5d63c2f0f3c61d1133d66aa6a7c7e8e04a2c2b4bb3d82",
+    "http-scheduling-mmoe.trace.jsonl": "a8cf9ef8b88953ea9f2a28d6ceb79fc876afec5cce8b186f4355953c06a51b19",
+    "http-scheduling-ple.trace.jsonl": "dc586d8dd43f53ba24785a90c1ac557188762adef3bec37dfaea20d599ef36d5",
+    "qwen-text-custom.trace.jsonl": "59912fa477d5f70b7b091a962c8b9bb2feeba0131b9a19e089d27db8eccff1e3",
+    "qwen-text-native.trace.jsonl": "5c35c5fbae10f10124f700a0fda694ac4ed4fd3630454b51900ef01f99d58b80",
+    "qwen-text-v2.trace.jsonl": "ddf433428cd492bdb0ce0ff976e1b8ba5d5431f1e6086484c90218eec4b3fb4d",
+    "qwen-vl-custom-three-high.trace.jsonl": "35c855d449a1c7afefa01dc5af202b6b4cd930750fff7994694315b8a55bf88c",
+    "qwen-vl-custom.trace.jsonl": "ccfe5a88997b9b5de7422d5b31182deaf1c9d8528321c455d1f494e8c52a28e2",
+    "qwen-vl-native-three-high.trace.jsonl": "38ffff6a6d1731a76356a191e71d8cc1ad01eb6830397f3df66e14d009a51297",
+    "qwen-vl-native.trace.jsonl": "d045144839a5cf7c3c0925b16ab2f37708b753a452aab20d3e232449caed5a52",
+    "text-engine-boundaries.trace.jsonl": "abba1d06510715dfbcdfe1b3f73d0a97315e4794cc234cd1ee71a2b385bc8ca6"
+  }
+}

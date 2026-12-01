@@ -1,0 +1,22 @@
+{"seq": 1, "kind": "request_accepted", "request_id": "warm", "binding": "mmoe", "priority": 0, "cost": 1, "at_mono_ns": 1814428088981688}
+{"seq": 2, "kind": "batch_selected", "batch_id": "batch-000001", "binding": "mmoe", "request_ids": ["warm"], "size": 1, "reason": "batch_limit", "at_mono_ns": 1814428089107494}
+{"seq": 3, "kind": "batch_dispatched", "batch_id": "batch-000001", "binding": "mmoe", "request_ids": ["warm"], "size": 1, "reason": "batch_limit", "at_mono_ns": 1814428104788584}
+{"seq": 4, "kind": "request_finished", "request_id": "warm", "binding": "mmoe", "status": "completed", "at_mono_ns": 1814428106269506}
+{"seq": 5, "kind": "batch_finished", "batch_id": "batch-000001", "binding": "mmoe", "size": 1, "reason": "batch_limit", "execution_ms": 1.49635, "at_mono_ns": 1814428106288266}
+{"seq": 6, "kind": "request_accepted", "request_id": "held-submitted", "binding": "mmoe", "priority": 0, "cost": 1, "at_mono_ns": 1814428106365564}
+{"seq": 7, "kind": "request_accepted", "request_id": "selected-timeout", "binding": "mmoe", "priority": 0, "cost": 1, "at_mono_ns": 1814428106365564}
+{"seq": 8, "kind": "request_accepted", "request_id": "selected-cancel", "binding": "mmoe", "priority": 0, "cost": 1, "at_mono_ns": 1814428106365564}
+{"seq": 9, "kind": "request_accepted", "request_id": "after-release", "binding": "mmoe", "priority": 0, "cost": 1, "at_mono_ns": 1814428106365564}
+{"seq": 10, "kind": "batch_selected", "batch_id": "batch-000002", "binding": "mmoe", "request_ids": ["held-submitted"], "size": 1, "reason": "batch_limit", "at_mono_ns": 1814428109156189}
+{"seq": 11, "kind": "batch_selected", "batch_id": "batch-000003", "binding": "mmoe", "request_ids": ["selected-timeout"], "size": 1, "reason": "batch_limit", "at_mono_ns": 1814428109607811}
+{"seq": 12, "kind": "batch_selected", "batch_id": "batch-000004", "binding": "mmoe", "request_ids": ["selected-cancel"], "size": 1, "reason": "batch_limit", "at_mono_ns": 1814428110196255}
+{"seq": 13, "kind": "batch_selected", "batch_id": "batch-000005", "binding": "mmoe", "request_ids": ["after-release"], "size": 1, "reason": "batch_limit", "at_mono_ns": 1814428125291515}
+{"seq": 14, "kind": "batch_dispatched", "batch_id": "batch-000002", "binding": "mmoe", "request_ids": ["held-submitted"], "size": 1, "reason": "batch_limit", "at_mono_ns": 1814428125372669}
+{"seq": 15, "kind": "request_cancel_requested", "request_id": "selected-cancel", "outcome": "cancelled_before_submission", "at_mono_ns": 1814428125737554}
+{"seq": 16, "kind": "request_finished", "request_id": "selected-cancel", "binding": "mmoe", "status": "cancelled", "at_mono_ns": 1814428126161853}
+{"seq": 17, "kind": "request_finished", "request_id": "selected-timeout", "binding": "mmoe", "status": "timed_out", "at_mono_ns": 1814428186903565}
+{"seq": 18, "kind": "request_finished", "request_id": "held-submitted", "binding": "mmoe", "status": "completed", "at_mono_ns": 1814428311140775}
+{"seq": 19, "kind": "batch_finished", "batch_id": "batch-000002", "binding": "mmoe", "size": 1, "reason": "batch_limit", "execution_ms": 185.796417, "at_mono_ns": 1814428311173210}
+{"seq": 20, "kind": "batch_dispatched", "batch_id": "batch-000005", "binding": "mmoe", "request_ids": ["after-release"], "size": 1, "reason": "batch_limit", "at_mono_ns": 1814428311281999}
+{"seq": 21, "kind": "request_finished", "request_id": "after-release", "binding": "mmoe", "status": "completed", "at_mono_ns": 1814428312250621}
+{"seq": 22, "kind": "batch_finished", "batch_id": "batch-000005", "binding": "mmoe", "size": 1, "reason": "batch_limit", "execution_ms": 1.343556, "at_mono_ns": 1814428312628227}

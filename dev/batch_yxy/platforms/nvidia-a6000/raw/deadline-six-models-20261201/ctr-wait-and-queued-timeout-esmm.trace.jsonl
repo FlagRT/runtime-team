@@ -1,0 +1,11 @@
+{"seq": 1, "kind": "request_accepted", "request_id": "queued-timeout", "binding": "esmm", "priority": 5, "cost": 1, "at_mono_ns": 1814426593855230}
+{"seq": 2, "kind": "request_accepted", "request_id": "underfilled-0", "binding": "esmm", "priority": 0, "cost": 3, "at_mono_ns": 1814426593855230}
+{"seq": 3, "kind": "request_accepted", "request_id": "underfilled-1", "binding": "esmm", "priority": 0, "cost": 2, "at_mono_ns": 1814426593855230}
+{"seq": 4, "kind": "request_accepted", "request_id": "underfilled-2", "binding": "esmm", "priority": 0, "cost": 5, "at_mono_ns": 1814426593855230}
+{"seq": 5, "kind": "request_finished", "request_id": "queued-timeout", "binding": "esmm", "status": "timed_out", "at_mono_ns": 1814426629626402}
+{"seq": 6, "kind": "batch_selected", "batch_id": "batch-000001", "binding": "esmm", "request_ids": ["underfilled-0", "underfilled-1", "underfilled-2"], "size": 3, "reason": "wait_limit", "at_mono_ns": 1814426775037229}
+{"seq": 7, "kind": "batch_dispatched", "batch_id": "batch-000001", "binding": "esmm", "request_ids": ["underfilled-0", "underfilled-1", "underfilled-2"], "size": 3, "reason": "wait_limit", "at_mono_ns": 1814426775097627}
+{"seq": 8, "kind": "request_finished", "request_id": "underfilled-0", "binding": "esmm", "status": "completed", "at_mono_ns": 1814426775877629}
+{"seq": 9, "kind": "request_finished", "request_id": "underfilled-1", "binding": "esmm", "status": "completed", "at_mono_ns": 1814426776165534}
+{"seq": 10, "kind": "request_finished", "request_id": "underfilled-2", "binding": "esmm", "status": "completed", "at_mono_ns": 1814426776882159}
+{"seq": 11, "kind": "batch_finished", "batch_id": "batch-000001", "binding": "esmm", "size": 3, "reason": "wait_limit", "execution_ms": 2.419261, "at_mono_ns": 1814426777520027}

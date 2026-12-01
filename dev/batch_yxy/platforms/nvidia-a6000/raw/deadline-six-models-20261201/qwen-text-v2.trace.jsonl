@@ -1,0 +1,11 @@
+{"seq": 1, "kind": "api_received", "request_id": "v2-text-valid", "model": "qwen3-embedding", "request_ids": ["v2-text-valid:0", "v2-text-valid:1"], "at_mono_ns": 1814766999607159}
+{"seq": 2, "kind": "request_accepted", "request_id": "v2-text-valid:0", "binding": "qwen3-embedding", "priority": 3, "cost": 3, "at_mono_ns": 1814767007023947}
+{"seq": 3, "kind": "request_accepted", "request_id": "v2-text-valid:1", "binding": "qwen3-embedding", "priority": 3, "cost": 3, "at_mono_ns": 1814767007023947}
+{"seq": 4, "kind": "batch_selected", "batch_id": "batch-000001", "binding": "qwen3-embedding", "request_ids": ["v2-text-valid:0", "v2-text-valid:1"], "size": 2, "reason": "wait_limit", "at_mono_ns": 1814767020136107}
+{"seq": 5, "kind": "batch_dispatched", "batch_id": "batch-000001", "binding": "qwen3-embedding", "request_ids": ["v2-text-valid:0", "v2-text-valid:1"], "size": 2, "reason": "wait_limit", "at_mono_ns": 1814767020377314}
+{"seq": 1, "kind": "engine_selected", "at_mono_ns": 1814767074904319, "request_ids": ["v2-text-valid:0"], "admitted": [{"request_id": "v2-text-valid:0", "new_tokens": 3, "engine_request_id": "v2-text-valid:0-90f7fe0b"}], "resumed": [], "scheduler": "FlagScheduler", "decision": "shortest_remaining_first"}
+{"seq": 7, "kind": "request_finished", "request_id": "v2-text-valid:0", "binding": "qwen3-embedding", "status": "completed", "at_mono_ns": 1814767535643831}
+{"seq": 2, "kind": "engine_selected", "at_mono_ns": 1814767535843845, "request_ids": ["v2-text-valid:1"], "admitted": [{"request_id": "v2-text-valid:1", "new_tokens": 3, "engine_request_id": "v2-text-valid:1-9c320074"}], "resumed": [], "scheduler": "FlagScheduler", "decision": "shortest_remaining_first"}
+{"seq": 9, "kind": "request_finished", "request_id": "v2-text-valid:1", "binding": "qwen3-embedding", "status": "completed", "at_mono_ns": 1814767545315555}
+{"seq": 10, "kind": "batch_finished", "batch_id": "batch-000001", "binding": "qwen3-embedding", "size": 2, "reason": "wait_limit", "execution_ms": 524.956953, "at_mono_ns": 1814767545346750}
+{"seq": 11, "kind": "api_received", "request_id": "v2-text-invalid", "model": "qwen3-embedding", "request_ids": ["v2-text-invalid:0", "v2-text-invalid:1"], "at_mono_ns": 1814767571511413}

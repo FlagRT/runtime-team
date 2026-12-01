@@ -1,0 +1,16 @@
+{"seq": 1, "kind": "request_accepted", "request_id": "http-priority-0", "binding": "ple", "priority": 0, "cost": 1, "at_mono_ns": 1814438608887421}
+{"seq": 2, "kind": "request_accepted", "request_id": "http-priority-1", "binding": "ple", "priority": 2, "cost": 1, "at_mono_ns": 1814438612332273}
+{"seq": 3, "kind": "request_accepted", "request_id": "http-priority-2", "binding": "ple", "priority": -1, "cost": 1, "at_mono_ns": 1814438613386938}
+{"seq": 4, "kind": "request_accepted", "request_id": "http-priority-3", "binding": "ple", "priority": 1, "cost": 1, "at_mono_ns": 1814438616690452}
+{"seq": 5, "kind": "batch_selected", "batch_id": "batch-000001", "binding": "ple", "request_ids": ["http-priority-1", "http-priority-3", "http-priority-0", "http-priority-2"], "size": 4, "reason": "batch_limit", "at_mono_ns": 1814438616794309}
+{"seq": 6, "kind": "batch_dispatched", "batch_id": "batch-000001", "binding": "ple", "request_ids": ["http-priority-1", "http-priority-3", "http-priority-0", "http-priority-2"], "size": 4, "reason": "batch_limit", "at_mono_ns": 1814438617350660}
+{"seq": 7, "kind": "request_finished", "request_id": "http-priority-1", "binding": "ple", "status": "completed", "at_mono_ns": 1814438631620318}
+{"seq": 8, "kind": "request_finished", "request_id": "http-priority-3", "binding": "ple", "status": "completed", "at_mono_ns": 1814438631643536}
+{"seq": 9, "kind": "request_finished", "request_id": "http-priority-0", "binding": "ple", "status": "completed", "at_mono_ns": 1814438632876339}
+{"seq": 10, "kind": "request_finished", "request_id": "http-priority-2", "binding": "ple", "status": "completed", "at_mono_ns": 1814438632887135}
+{"seq": 11, "kind": "batch_finished", "batch_id": "batch-000001", "binding": "ple", "size": 4, "reason": "batch_limit", "execution_ms": 15.542189, "at_mono_ns": 1814438632895899}
+{"seq": 12, "kind": "request_accepted", "request_id": "http-queue-timeout", "binding": "ple", "priority": 10, "cost": 1, "at_mono_ns": 1814438634609595}
+{"seq": 13, "kind": "request_finished", "request_id": "http-queue-timeout", "binding": "ple", "status": "timed_out", "at_mono_ns": 1814438684885813}
+{"seq": 14, "kind": "request_accepted", "request_id": "http-cancel", "binding": "ple", "priority": 10, "cost": 1, "at_mono_ns": 1814438686311392}
+{"seq": 15, "kind": "request_cancel_requested", "request_id": "http-cancel", "outcome": "removed", "at_mono_ns": 1814438689979496}
+{"seq": 16, "kind": "request_finished", "request_id": "http-cancel", "binding": "ple", "status": "cancelled", "at_mono_ns": 1814438690010641}
