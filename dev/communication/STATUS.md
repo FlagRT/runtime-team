@@ -2,11 +2,11 @@
 
 ## 本周状态（1203）
 
-昇腾 910C：ESMM、DLRM、PLE、OneRec-8B、Qwen3-Embedding-0.6B 和
-Qwen3-VL-Embedding-8B 已完成双卡数据并行功能验证。HCCL 与组内锁定
-FlagCX 各 6/6，按模型和芯片计 6/18，不是 12 个模型。三款大模型为
-真实检查点局部微调；不据此宣称全参训练或精度复现。见[实验和复现说明](docs/SIX_MODEL_PLATFORM.md)
-及[逐模型两条路径数据](results/20261203-ascend-six/dual-route-summary.json)。
+昇腾 910C：在首轮[通信冒烟](docs/SIX_MODEL_PLATFORM.md)后，重新验证 ESMM、
+DLRM、PLE、OneRec-8B 以及两款 Qwen Embedding。OneRec 与文本 Qwen 全参训练，
+图文 Qwen 使用覆盖 36 层的 LoRA，三款表格模型逐步对照独立 CPU 训练。
+按芯片与模型计双卡训练通信功能，不按后端重复计数。
+任务指标、样本规模和 A100 联合验收状态见[补测报告](docs/SIX_MODEL_TRAINING_GATE.md)。
 P800 空闲卡对首次 AllReduce 超时，[两端记录](https://github.com/FlagRT/FlagCX/pull/3)已归档。
 下一款按期推进平头哥 PPU，P800 并行排查。
 

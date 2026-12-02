@@ -1,5 +1,10 @@
 # Six training consumers: platform qualification
 
+**Historical first-pass communication check.** For real backbone/adaptor
+training, held-out metrics and the separate project acceptance criteria, use
+the [follow-up training report](SIX_MODEL_TRAINING_GATE.md). This page's
+6/6 count does not sign off a platform's accuracy or efficiency.
+
 Scope: single-node **two-device data-parallel communication**, not end-to-end
 quality, inference, full-parameter tuning or TP/PP. Count one cell per chip and
 model; a host control, an old fixture, or a weight-only download earns no cell.
