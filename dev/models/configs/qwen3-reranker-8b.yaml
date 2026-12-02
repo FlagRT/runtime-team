@@ -1,0 +1,91 @@
+# Copyright 2026 Suscom Lab, The Hong Kong University of Science and Technology (Guangzhou)
+model: Qwen/Qwen3-Reranker-8B
+configurations:
+  t2ranking-batch16:
+    train:
+      attention_backend: flash
+      skip_nonfinite: false
+      master_dtype: fp32
+      deterministic: false
+      name: qwen3-reranker-8b
+      task: reranker
+      seed: 42
+      batch_size: 16
+      gradient_accumulation_steps: 1
+      epochs: 3
+      model:
+        model_type: qwen3_reranker
+        model_path: ${oc.env:RETRIEVAL_MODEL_DIR}
+        max_length: 640
+        torch_dtype: bf16
+        freeze_backbone: false
+        use_score_head: false
+        gradient_checkpointing: true
+      data:
+        path: ${oc.env:RETRIEVAL_T2RANKING}
+        validation_path: ${oc.env:RETRIEVAL_T2RANKING}
+        test_path: ${oc.env:RETRIEVAL_T2RANKING}
+        train_split: train
+        validation_split: validation
+        test_split: test
+        eval_max_samples: 256
+        split_modulo: 20
+        shuffle_buffer: 20000
+        length_sort_window: 256
+        num_negatives: 1
+        max_samples: null
+        num_workers: 0
+        shuffle_seed: 42
+        format: triplet
+      optimizer:
+        name: adamw
+        lr: 1.0e-05
+        lr_decay_style: cosine
+        min_lr: 1.0e-06
+        warmup_steps: 200
+        weight_decay: 0.01
+        max_grad_norm: 1.0
+  t2ranking-batch32:
+    train:
+      attention_backend: flash
+      skip_nonfinite: false
+      master_dtype: fp32
+      deterministic: false
+      name: qwen3-reranker-8b
+      task: reranker
+      seed: 42
+      batch_size: 32
+      gradient_accumulation_steps: 1
+      epochs: 3
+      model:
+        model_type: qwen3_reranker
+        model_path: ${oc.env:RETRIEVAL_MODEL_DIR}
+        max_length: 640
+        torch_dtype: bf16
+        freeze_backbone: false
+        use_score_head: false
+        gradient_checkpointing: true
+      data:
+        path: ${oc.env:RETRIEVAL_T2RANKING}
+        validation_path: ${oc.env:RETRIEVAL_T2RANKING}
+        test_path: ${oc.env:RETRIEVAL_T2RANKING}
+        train_split: train
+        validation_split: validation
+        test_split: test
+        eval_max_samples: 256
+        split_modulo: 20
+        shuffle_buffer: 20000
+        length_sort_window: 256
+        num_negatives: 1
+        max_samples: null
+        num_workers: 0
+        shuffle_seed: 42
+        format: triplet
+      optimizer:
+        name: adamw
+        lr: 1.0e-05
+        lr_decay_style: cosine
+        min_lr: 1.0e-06
+        warmup_steps: 200
+        weight_decay: 0.01
+        max_grad_norm: 1.0

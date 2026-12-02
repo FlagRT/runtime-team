@@ -1,0 +1,97 @@
+# Copyright 2026 Suscom Lab, The Hong Kong University of Science and Technology (Guangzhou)
+model: DSSM
+configurations:
+  movielens-1m:
+    profile:
+      model: DSSM
+      dataset: MovieLens-1M
+      module: rec
+      sequence_length: 50
+    train:
+      name: dssm
+      task: two_tower
+      seed: 2022
+      batch_size: 4096
+      eval_batch_size: 4096
+      epochs: 10
+      eval_every: 1
+      select_metric: hit@100
+      topk:
+      - 10
+      - 50
+      - 100
+      model:
+        model_type: dssm
+        torch_dtype: fp32
+        embedding_dim: 16
+        tower_hidden:
+        - 256
+        - 128
+        - 64
+        activation: prelu
+        dropout: 0.0
+        temperature: 1.0
+        user_fields:
+        - user_id
+        - gender
+        - age
+        - occupation
+        - zip
+      data:
+        path: ${oc.env:MODEL_DATA_DIR}
+        num_workers: 2
+        max_samples: null
+        eval_max_samples: null
+      optimizer:
+        name: adam
+        lr: 0.0001
+        weight_decay: 1.0e-06
+        betas:
+        - 0.9
+        - 0.999
+      early_stop_patience: 0
+  movielens-20m:
+    profile:
+      model: DSSM
+      dataset: MovieLens-20M
+      module: rec
+      sequence_length: 50
+    train:
+      name: dssm_ml20m
+      task: two_tower
+      seed: 2022
+      batch_size: 4096
+      eval_batch_size: 4096
+      epochs: 10
+      eval_every: 1
+      select_metric: hit@100
+      topk:
+      - 10
+      - 50
+      - 100
+      model:
+        model_type: dssm
+        torch_dtype: fp32
+        embedding_dim: 16
+        tower_hidden:
+        - 256
+        - 128
+        - 64
+        activation: prelu
+        dropout: 0.0
+        temperature: 1.0
+        user_fields:
+        - user_id
+      data:
+        path: ${oc.env:MODEL_DATA_DIR}
+        num_workers: 2
+        max_samples: null
+        eval_max_samples: null
+      optimizer:
+        lr: 0.0001
+        weight_decay: 1.0e-06
+        name: adam
+        betas:
+        - 0.9
+        - 0.999
+      early_stop_patience: 0

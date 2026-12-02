@@ -1,0 +1,55 @@
+# Copyright 2026 Suscom Lab, The Hong Kong University of Science and Technology (Guangzhou)
+model: DIN
+configurations:
+  amazon-electronics:
+    profile:
+      model: DIN
+      dataset: Amazon Electronics
+      module: ads
+      sequence_length: 100
+    train:
+      name: din_paper
+      seed: 1234
+      batch_size: 32
+      eval_batch_size: 8192
+      epochs: 50
+      early_stop_patience: 0
+      monitor: gAUC
+      model:
+        model_type: din
+        torch_dtype: fp32
+        embedding_dim: 64
+        attention_hidden_units:
+        - 80
+        - 40
+        attention_hidden_activations: prelu
+        attention_dropout: 0.0
+        din_use_softmax: false
+        dnn_hidden_units:
+        - 80
+        - 40
+        dnn_activations: prelu
+        net_dropout: 0.0
+        batch_norm: true
+        embedding_init: normal
+      data:
+        path: ${oc.env:MODEL_DATA_DIR}
+        valid_split: test
+        group_key: user_id
+        num_workers: 2
+        max_samples: null
+        eval_max_samples: null
+      optimizer:
+        name: sgd
+        lr: 1
+        momentum: 0.0
+        weight_decay: 0.0
+        embedding_regularizer: 0.0
+        max_gradient_norm: 5
+      scheduler:
+        type: step
+        gamma: 0.1
+        step_size_steps: 336000
+        min_lr: 0.1
+        warmup_steps: 0
+      loss: bce

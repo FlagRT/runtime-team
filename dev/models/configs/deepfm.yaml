@@ -1,0 +1,45 @@
+# Copyright 2026 Suscom Lab, The Hong Kong University of Science and Technology (Guangzhou)
+model: DeepFM
+configurations:
+  criteo-kaggle:
+    profile:
+      model: DeepFM
+      dataset: Criteo Kaggle
+      module: ads
+    train:
+      name: deepfm_paper
+      seed: 2021
+      batch_size: 4096
+      eval_batch_size: 65536
+      epochs: ${oc.env:ADREC_DEEPFM_EPOCHS}
+      early_stop_patience: 0
+      early_stop_min_delta: 0.0
+      monitor: AUC
+      model:
+        model_type: deepfm
+        torch_dtype: fp32
+        embedding_dim: 10
+        hidden_units:
+        - 400
+        - 400
+        - 400
+        hidden_activations: relu
+        net_dropout: 0.5
+        batch_norm: false
+      data:
+        path: ${oc.env:MODEL_DATA_DIR}
+        valid_split: valid
+        group_key: null
+        num_workers: 2
+        max_samples: null
+        eval_max_samples: null
+      optimizer:
+        name: adam
+        lr: 0.001
+        weight_decay: 0.0
+        embedding_regularizer: 0.0
+        max_gradient_norm: 0
+      scheduler:
+        type: none
+        warmup_steps: 0
+      loss: bce
