@@ -79,7 +79,12 @@ def run(a):
         idx = mask.shape[1] - 1 - mask.flip(1).long().argmax(1)
         return F.normalize(result.last_hidden_state[torch.arange(len(items),device=device),idx].float(),dim=-1)
 
-    backend = {"ascend":"hccl","kunlun":"flagcx","ppu":"nccl"}[a.platform]
+    default = {"ascend":"hccl","kunlun":"flagcx","ppu":"nccl"}[a.platform]
+    backend = a.collective or default
+    if backend != default and (a.platform, backend) != ("ascend", "flagcx"):
+        raise ValueError("unsupported platform / collective pair")
+    if (a.platform, backend) == ("ascend", "flagcx"):
+        import flagcx  # c10d extension provided by the locked consumer image
     dist.init_process_group(backend, timeout=timedelta(seconds=90))
     evidence = []
     initial = digest(w)
@@ -104,6 +109,7 @@ def run(a):
                 loss = F.cross_entropy(q @ docs.T / .05, torch.tensor([rank], device=device))
             loss.backward()
             raw = w.grad.detach().float().cpu().clone()
+            getattr(torch,device.type).synchronize()
             dist.all_reduce(w.grad)
             getattr(torch,device.type).synchronize()
             w.grad.div_(2)
@@ -113,7 +119,14 @@ def run(a):
                 raise ValueError("invalid gradient or loss")
             # OneRec smoke uses the beginning of the 500-step author warmup.
             # Short retrieval runs use a bounded linear schedule after warmup.
-            factor = ((step+1)/warm if step<warm else max((a.steps-step)/max(1,a.steps-warm),0.))
+            if step < warm:
+                factor = (step + 1) / warm
+            elif causal:
+                # Source SFT horizon 5,000; cosine from 2e-4 down to 1e-4.
+                fraction = min(1., (step - warm) / (5000 - warm))
+                factor = .5 + .25 * (1 + math.cos(math.pi * fraction))
+            else:
+                factor = max((a.steps-step)/max(1,a.steps-warm),0.)
             optimizer.param_groups[0]["lr"] = base_lr * factor
             optimizer.step()
             evidence.append(dict(raw=raw,mean=mean,loss=float(loss.detach()),grad_norm=float(grad_norm)))
@@ -155,6 +168,7 @@ if __name__ == "__main__":
     runp.add_argument("--weights",type=Path,required=True)
     runp.add_argument("--data",type=Path,required=True)
     runp.add_argument("--platform",choices=("ascend","kunlun","ppu"),required=True)
+    runp.add_argument("--collective",choices=("hccl","flagcx","nccl"))
     runp.add_argument("--runtime-root",type=Path,default=Path("dev/device-context/prototype"))
     runp.add_argument("--steps",type=int,default=4)
     for cmd in (runp,sub.add_parser("verify")):

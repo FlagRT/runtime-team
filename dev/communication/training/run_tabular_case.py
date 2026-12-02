@@ -30,6 +30,9 @@ def run(args):
     torch.set_num_threads(1)
     torch.manual_seed(1203)
     routes = {"cpu": "gloo", "ascend": "hccl", "kunlun": "flagcx", "ppu": "nccl"}
+    backend = args.collective or routes[args.platform]
+    if backend != routes[args.platform] and (args.platform, backend) != ("ascend", "flagcx"):
+        raise ValueError("unsupported platform / collective pair")
     if args.platform == "cpu":
         device, chip = torch.device("cpu"), "CPU"
     else:
@@ -42,6 +45,8 @@ def run(args):
         chip = vendor.get_device_name(rank)
         if args.platform == "ascend":
             torch.npu.matmul.allow_hf32 = False
+            if backend == "flagcx":
+                import flagcx  # register the locked c10d extension
     rows = list(samples(args.model, args.data, args.steps * args.batch))
     if len(rows) != args.steps * args.batch:
         raise ValueError("not enough real training examples")
@@ -55,7 +60,7 @@ def run(args):
     initial = fingerprint(model.parameters())
     gmax = pmax = 0.
     norms, losses = [], []
-    dist.init_process_group(routes[args.platform], timeout=timedelta(seconds=45))
+    dist.init_process_group(backend, timeout=timedelta(seconds=45))
     try:
         for i in range(args.steps):
             start = i * args.batch
@@ -94,8 +99,11 @@ def run(args):
     finally:
         dist.destroy_process_group()
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.save_final and rank == 0:
+        with (args.out/"final.pt").open("xb") as f:
+            torch.save(values, f)
     with (args.out / f"rank-{rank}.json").open("x") as f:
-        json.dump(dict(model=args.model, platform=args.platform, chip=chip, backend=routes[args.platform],
+        json.dump(dict(model=args.model, platform=args.platform, chip=chip, backend=backend,
                        rank=rank, samples=len(rows), steps=args.steps, batch=args.batch, torch=str(torch.__version__),
                        label_totals=y.sum(0).tolist(), recipe={"optimizer":optim.__name__, "learning_rate":lr, "warmup":0, "scheduler":"constant",
                                "early_stop":False, "weight_decay":0, "grad_clip":None},
@@ -125,10 +133,12 @@ if __name__ == "__main__":
     r = sub.add_parser("run")
     r.add_argument("--model", choices=("ple", "esmm", "dlrm"), required=True)
     r.add_argument("--platform", choices=("cpu", "ascend", "kunlun", "ppu"), required=True)
+    r.add_argument("--collective", choices=("hccl", "flagcx", "nccl", "gloo"))
     r.add_argument("--runtime-root", type=Path, default=Path("dev/device-context/prototype"))
     r.add_argument("--data", type=Path, required=True)
     r.add_argument("--steps", type=int, default=50)
     r.add_argument("--batch", type=int, default=32)
+    r.add_argument("--save-final", action="store_true", help="private cross-run numerical comparison")
     for sp in (r, sub.add_parser("verify")):
         sp.add_argument("--out", type=Path, required=True)
     a = p.parse_args()

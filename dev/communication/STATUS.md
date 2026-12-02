@@ -1,6 +1,16 @@
 # 通信方向状态
 
-## 本周状态（1126）
+## 本周状态（1203）
+
+昇腾 910C：ESMM、DLRM、PLE、OneRec-8B、Qwen3-Embedding-0.6B 和
+Qwen3-VL-Embedding-8B 已完成双卡数据并行功能验证。HCCL 与组内锁定
+FlagCX 各 6/6，按模型和芯片计 6/18，不是 12 个模型。三款大模型为
+真实检查点局部微调；不据此宣称全参训练或精度复现。见[实验和复现说明](docs/SIX_MODEL_PLATFORM.md)
+及[逐模型两条路径数据](results/20261203-ascend-six/dual-route-summary.json)。
+P800 空闲卡对首次 AllReduce 超时，[两端记录](https://github.com/FlagRT/FlagCX/pull/3)已归档。
+下一款按期推进平头哥 PPU，P800 并行排查。
+
+## 历史状态（1126）
 
 平头哥接入公共设备原型，单机双卡 AllReduce / AllGather 共 40/40 项逐端检查通过。DeepFM 两种显式梯度同步各 3 轮、每轮 50 步，6/6 正常结束；DCN-Mix 和 SASRec 各完成 50 步，逐步对照通过，两端最终参数一致。见[测试报告](docs/PPU_TRAINING_20261126.md)和[脱敏结果](results/20261126-ppu-training/summary.json)。
 

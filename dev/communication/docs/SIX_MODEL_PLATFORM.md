@@ -15,6 +15,14 @@ container with only the selected idle pair, mount data read-only, and provide a
 fresh evidence directory. Use an outer launcher timeout. No datasets, weights
 or individual training examples are distributed in this repository.
 
+For scheduled runs use `training/run_six_on_platform.py` and
+`training/six_model_inputs.json` (relative paths under your private data
+root). Pass `--platform`, `--collective`, `--inputs`, `--manifest`,
+`--output` and `--runtime-root`. `--check-only` records input presence
+without grabbing devices or marking a training pass. Execution is sequential
+on the selected pair. A missing input stays missing; a failed worker or
+timeout stops later submissions. Use a fresh output directory for each run.
+
 ```sh
 # From the repository root in that container (single node).
 T=dev/communication/training
@@ -54,3 +62,83 @@ rank/batch agreement, fail-stop). By Dec 21: all six on Kunlun P800;
 qualify its first collective independently before loading models. Dec 22–31
 is reserved for fixes, reruns and C15 handoff (operation, rank, group,
 duration and error fields, phase report). These are targets, not test results.
+
+## 910C results and qualification boundary
+
+Both local ranks ran on the Ascend 910C (`Ascend910_9382`) using two dies on
+different physical NPUs (6 and 7). HCCL and the released FlagCX extension
+were tested in separate fresh process groups on the same input, using explicit
+gradient averaging, not the native DDP wrapper. FlagCX on Ascend itself uses
+the HCCL hardware adaptor: these are two software paths, not two independent
+interconnects. See [both runs per model](../results/20261203-ascend-six/dual-route-summary.json).
+
+| Model | Steps per path / source data used | Worst gradient difference across both paths |
+|---|---|---:|
+| ESMM | 50 / 1,600 labeled Ali-CCP examples incl. 4 purchases | 2.39e-7 |
+| DLRM | 50 / 1,600 Criteo DAC sample examples incl. 333 clicks | 2.61e-7 |
+| PLE | 50 / 1,600 Census-Income training rows, income + marital status | 2.99e-8 |
+| OneRec-8B | 4 / 8 conversations, OpenOneRec-General-SFT train | 0 |
+| Qwen3-Embedding-0.6B | 4 / 8 positive STS-B train pairs | 0 |
+| Qwen3-VL-Embedding-8B | 4 / 8 real COCO train2017 images with captions | 0 |
+
+For the last three rows, the error is the comparison of the reduced **trainable**
+gradients against the host average of both rank-local gradients, not a quality
+metric or an independent full-checkpoint CPU run. The three checkpoint runs
+trained 4,096 / 1,024 / 4,096 final RMSNorm weights respectively. Every launch
+ended with bit-identical parameters between its own ranks. Across fresh HCCL
+and FlagCX launches, four models were bit-identical; ESMM and DLRM met the
+numerical oracle on both paths but were not bit-identical between launches.
+We reran those two models on both paths for another 50 steps per launch and
+compared every final parameter directly on the host. ESMM: 581,668 parameters,
+maximum absolute path difference 8.94e-7; DLRM: 65,513 parameters, 2.38e-7.
+These four diagnostic reruns do not increase model coverage.
+
+Consumer base: published Ascend train-comm v3 image ID `e13a15d0d02b`.
+The **baked** extension (`4e0e0cb`) aborted both PLE workers with
+`free(): invalid pointer` (SIGABRT), not a pass. The **current env/v2**
+FlagCX overlay (`62fe6153852658f17e729a06be4da1c766201ef7`, native extension
+SHA-256 `b189f3fe2df5791b2c2014bd531ffefd1080520a330ee252f213d4b8ba5f1343`)
+passed all six. This exercise loaded that verified extension inside an isolated
+consumer container; it did not reinstall the host environment or certify the
+other env/v2 packages. With the overlay active, pass `--collective flagcx`
+on Ascend to repeat the comparison. To rebuild the summary, put receipts in
+model-named folders under each path and run `compare_six_routes.py HCCL_DIR FLAGCX_DIR`.
+
+### Seven settings used in these functional runs
+
+Values below describe exactly the bounded runs, not unreported original
+training settings. Source priority: matching paper stage, author recipe, then
+explicit device/test choice. No early stopping was used: all runs had a fixed
+step budget. Recorded gradient norms are pre-clipping L2 norms. Warmup and
+clipping below are distinct from monitoring the observed gradient norm.
+
+| Model | Base/peak LR | Warmup | Optimizer | LR schedule | Early stop | Weight decay | Grad clip |
+|---|---:|---:|---|---|---|---:|---|
+| ESMM | 1e-3 | 0 | Adam, paper β=(.9,.999), ε=1e-8 | constant | off | 0 | none |
+| DLRM | 0.1 | 0 | SGD | constant | off | 0 | none |
+| PLE | .01 | 0 | SGD | constant | off | 0 | none |
+| OneRec-8B | 2e-4 | 500 steps | AdamW | author warmup → cosine; ran first 4 warmup steps only | off | .1 | 1.0 |
+| Qwen3-Embedding-0.6B | 6e-6 | 0 | AdamW | short linear decay | off | 0 | 1.0 |
+| Qwen3-VL-Embedding-8B | 5e-5 | 5%, one step here | AdamW | warmup → short linear decay | off | 0 | 1.0 |
+
+ESMM optimizer is specified in the paper; DLRM uses the Kaggle SGD recipe.
+PLE's short-run optimizer settings are communication controls, not a claim to
+reproduce the reported AUC. OneRec uses the named SFT script above for LR,
+warmup, decay, clipping and schedule. For the two Qwens the text example
+above and the [VL integration recipe](https://github.com/modelscope/ms-swift/blob/main/examples/train/embedding/qwen3/qwen3_vl_emb.sh)
+provide the respective LRs; VL warmup also follows that recipe. Where a
+setting is not attributed here, it is a functional-run choice or optimizer
+default. The author/framework training examples are not the original proprietary
+pretraining mixture. All 8 large weight files matched the published checkpoint
+hashes before sign-off: [OneRec](https://huggingface.co/OpenOneRec/OneRec-8B/tree/29f95b3da63a4bbc00a1cd3aeee948efb2ff40ff),
+[Qwen text](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/tree/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3),
+[Qwen VL](https://huggingface.co/Qwen/Qwen3-VL-Embedding-8B/tree/2c4565515e0f265c6511776e7193b22c0968ddc7).
+
+For the exact input selection, use the first 8 conversations (source
+field `messages` is JSON-encoded) from `filtered_0_000000.parquet` in
+[General-SFT](https://huggingface.co/datasets/OpenOneRec/OpenOneRec-General-SFT/tree/4b8e43913aeb8e6c66b9253df4ab64ecc77dfd6c).
+For STS-B take the first 8 positive pairs (score ≥0.75, original train order)
+from [the pinned train split](https://huggingface.co/datasets/sentence-transformers/stsb/tree/ab7a5ac0e35aa22088bdcf23e7fd99b220e53308).
+For COCO use the first caption from the [train caption index](https://huggingface.co/datasets/phiyodr/coco2017/tree/036f3f8291db64d17faad9b09e59dd30bb65c4d7)
+and the original train2017 images, in this order: 391895, 522418, 184613,
+318219, 554625, 574769, 60623, 309022.
