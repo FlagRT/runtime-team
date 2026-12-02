@@ -9,9 +9,21 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "training"))
 from tabular_case import DLRM, ESMM, PLE, samples
 from run_tabular_case import summary
+from tabular_validation import auc
 
 
 class Consumers(unittest.TestCase):
+    def test_auc_ties(self):
+        self.assertEqual(auc([0,1,0,1],[1,1,2,3]),.625)
+        with self.assertRaises(ValueError):
+            auc([0,0],[0.,.1])
+
+    def test_first_ali_feature_is_not_metadata(self):
+        with TemporaryDirectory() as tmp:
+            p=Path(tmp)/"rows.csv"
+            p.write_text("a,0,0,101:1,121:2\nb,0,0,101:3,121:2\n")
+            rows=list(samples("esmm",p,2))
+            self.assertNotEqual(rows[0][0], rows[1][0])
     def test_task_and_shared_experts_receive_gradients(self):
         net = PLE()
         net.loss(torch.randn(8, 64), torch.randint(2,(8,2)).float()).backward()
