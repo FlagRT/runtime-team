@@ -97,12 +97,12 @@ ALI_FIELDS = ("101","109_14","110_14","127_14","150_14","121","122","124","125",
               "127","128","129","205","206","207","210","216","508","509","702","853","301")
 
 
-def samples(name, path, count):
+def samples(name, path, count, *, census_test=False):
     if name == "ple":
         with zipfile.ZipFile(path) as archive, archive.open("census.tar.gz") as nested, \
                 tarfile.open(fileobj=nested, mode="r:gz") as tar:
             for member in tar:
-                if member.name != "census-income.data":
+                if member.name != ("census-income.test" if census_test else "census-income.data"):
                     continue
                 rows = csv.reader(io.TextIOWrapper(tar.extractfile(member), encoding="ascii"), skipinitialspace=True)
                 for row in islice(rows, count):
@@ -119,15 +119,16 @@ def samples(name, path, count):
                 dense = [math.log1p(max(0, int(x or 0))) for x in row[1:14]]
                 yield dense + [int(x, 16) % 255 + 1 if x else 0 for x in row[14:]], [float(row[0])]
     elif name == "esmm":
-        # PaddleRec's joined Ali-CCP training subset: metadata, click, purchase,
-        # metadata, field:id ... . Do not encode sample IDs or either label.
+        # PaddleRec's joined Ali-CCP extract: metadata, click, purchase, field:id ...
         with path.open() as f:
             for row in islice(csv.reader(f), count):
                 click, buy = map(int, row[1:3])
                 if click not in (0, 1) or buy not in (0, 1) or buy > click:
                     raise ValueError("Invalid Ali-CCP impression")
                 ids = {key: [] for key in ALI_FIELDS}
-                for value in row[4:]:
+                for value in row[3:]:
+                    if ":" not in value:
+                        continue
                     k, v = value.strip().split(":")
                     if k in ids and len(ids[k]) < 3:
                         ids[k].append(int(v) % 255 + 1)

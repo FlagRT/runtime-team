@@ -54,6 +54,11 @@ def run(args):
     xdev, ydev = x.to(device), y.to(device)
     ref = {"ple": PLE, "esmm": ESMM, "dlrm": DLRM}[args.model]()
     model = deepcopy(ref).to(device)
+    held=None
+    if args.held_data:
+        from tabular_validation import held_rows, evaluate
+        vx,vy=held_rows(args.model,args.held_data,rows,args.held_rows)
+        initial_metrics,_=evaluate(model,args.model,vx,vy,device)
     lr = {"ple": .01, "esmm": .001, "dlrm": .1}[args.model]
     optim = torch.optim.Adam if args.model == "esmm" else torch.optim.SGD
     opt, refopt = [optim(m.parameters(), lr=lr, foreach=False) for m in (model, ref)]
@@ -94,6 +99,12 @@ def run(args):
             pmax = max(pmax, float((values - expected_values).abs().max()))
             losses.append(float(loss.detach().cpu()))
         final = fingerprint(model.parameters())
+        if args.held_data:
+            dev_metrics,pdev=evaluate(model,args.model,vx,vy,device)
+            cpu_metrics,pcpu=evaluate(ref,args.model,vx,vy,torch.device("cpu"))
+            torch.testing.assert_close(pdev,pcpu,atol=3e-4,rtol=1e-3)
+            held=dict(rows=len(vx),initial=initial_metrics,final=dev_metrics,cpu_global_batch=cpu_metrics,
+                      max_prediction_error=float((pdev-pcpu).abs().max()))
         if initial == final or not all(map(math.isfinite, losses + norms)):
             raise AssertionError("invalid loss/gradient or unchanged model")
     finally:
@@ -110,7 +121,7 @@ def run(args):
                        scope="bounded communication qualification; not paper accuracy or convergence",
                        max_gradient_error=gmax, max_parameter_error=pmax, max_grad_norm=max(norms),
                        first_local_loss=losses[0], last_local_loss=losses[-1],
-                       initial_sha256=initial, final_sha256=final, closed=True), f)
+                       initial_sha256=initial, final_sha256=final, held_out=held, closed=True), f)
 
 
 def summary(out):
@@ -118,10 +129,11 @@ def summary(out):
     if ([a["rank"], b["rank"]] != [0, 1] or not all(r["closed"] for r in (a, b)) or
         not all(a[k] == b[k] for k in ("model", "platform", "chip", "backend", "steps", "batch", "samples",
                                         "recipe", "initial_sha256", "final_sha256")) or
-        a["initial_sha256"] == a["final_sha256"]):
+        a["initial_sha256"] == a["final_sha256"] or a.get("held_out")!=b.get("held_out")):
         raise ValueError("rank receipts do not agree")
     return {**{k: a[k] for k in ("model", "platform", "chip", "backend", "steps", "batch", "samples",
                                   "torch", "scope", "recipe", "final_sha256")},
+            **({"held_out":a["held_out"]} if a.get("held_out") else {}),
             "max_gradient_error":max(a["max_gradient_error"], b["max_gradient_error"]),
             "max_parameter_error":max(a["max_parameter_error"], b["max_parameter_error"]),
             "ranks":2, "closed":True}
@@ -139,6 +151,8 @@ if __name__ == "__main__":
     r.add_argument("--steps", type=int, default=50)
     r.add_argument("--batch", type=int, default=32)
     r.add_argument("--save-final", action="store_true", help="private cross-run numerical comparison")
+    r.add_argument("--held-data",type=Path,help="Census archive (test split), separate Ali-CCP test CSV or held-out Criteo rows")
+    r.add_argument("--held-rows",type=int,default=8192)
     for sp in (r, sub.add_parser("verify")):
         sp.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
