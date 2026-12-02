@@ -87,6 +87,6 @@ COCO 下载后，RETRIEVAL_COCO_TRAIN 和 RETRIEVAL_COCO_TEST 分别指向发布
 | RETRIEVAL_COCO_TRAIN | COCO captions2017 训练数据目录 |
 | RETRIEVAL_COCO_TEST | COCO captions2017 测试数据目录 |
 
-下载页采用发布者维护的资源版本。团队任务中共同记录所用数据与权重的 snapshot/revision，并使用同一份预处理产物。
+按上述下载地址准备数据和权重，并使用对应配置的预处理方式及数据划分。
 
 Copyright 2026 Suscom Lab, The Hong Kong University of Science and Technology (Guangzhou)

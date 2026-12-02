@@ -1,5 +1,8 @@
 # Copyright 2026 Suscom Lab, The Hong Kong University of Science and Technology (Guangzhou)
 model: LightGCN
+# Excel Our 区第 25–27 行列出验证集 patience=20，第 33 行注释说明无法启用早停。
+# 当前三组按该注释关闭早停。eval_every=20 表示评估间隔，单位为 epoch。
+# 图构造与第 0–3 层平均由固定版本数据加载器和模型实现，见 PARAMETERS.md。
 configurations:
   amazon-book:
     profile:
@@ -13,6 +16,8 @@ configurations:
       batch_size: 2048
       epochs: 1000
       eval_every: 20
+      # 按 Excel 第 33 行注释关闭早停。
+      early_stop_patience: 0
       select_metric: recall@20
       topk:
       - 20
@@ -34,7 +39,6 @@ configurations:
         betas:
         - 0.9
         - 0.999
-      early_stop_patience: 0
   gowalla:
     profile:
       model: LightGCN
@@ -47,6 +51,7 @@ configurations:
       batch_size: 1024
       epochs: 1000
       eval_every: 20
+      # 按 Excel 第 33 行注释关闭早停。
       early_stop_patience: 0
       select_metric: recall@20
       topk:
@@ -81,6 +86,7 @@ configurations:
       batch_size: 1024
       epochs: 1000
       eval_every: 20
+      # 按 Excel 第 33 行注释关闭早停。
       early_stop_patience: 0
       select_metric: recall@20
       topk:

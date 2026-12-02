@@ -26,11 +26,37 @@ Reranker 的 batch16 和 batch32 对应两组 batch 参数。团队比较同一�
 | Qwen3-Reranker-8B / T2Ranking triplet-15 | [t2ranking-batch32](configs/qwen3-reranker-8b.yaml) | 32 / 1 | adamw / 1e-05 | fp32 / bf16 | 3 |
 | Qwen3-VL-Embedding-8B / COCO captions2017 | [coco](configs/qwen3-vl-embedding-8b.yaml) | 8 / 4 | adafactor / 1e-05 | bf16 / bf16 | 3 |
 
-SASRec 的 1000 epoch 为训练上限，同时使用验证集 NDCG@10、耐心值 20 的早停。LightGCN 按模型组工作簿注释关闭早停。DIN Amazon Electronics 按模型组说明复用 test 作验证并关闭早停。
+SASRec 的 1000 epoch 为训练上限，同时使用验证集 NDCG@10、耐心值 20 的早停。DIN Amazon Electronics 按模型组说明复用 test 作验证并关闭早停。
 
 DeepFM 的网络、优化器、学习率、batch 和精度已对齐，正式 epoch 仍需模型组确认。YAML 用 ADREC_DEEPFM_EPOCHS 表示这一待定预算。
 
 ESMM、DLRM、PLE 的模型组对齐参数待补充。
+
+## Excel 对照与早停设置
+
+工作簿《广告推荐六模型参数(1).xlsx》的“六模型参数”工作表中，Our 区为第 19–31 行，共 13 组。当前目录包含其中 12 组，另有 DSSM MovieLens-1M 补充配置和 6 组检索配置，共 19 组。DIN MovieLens-20M 对应第 20 行，独立验证集方案仍待确认。
+
+LightGCN 的 G25–G27 写有“(验证集)20”，同一工作表 A33 的说明为原文。
+
+> 注：LightGCN 论文中 early stop 为 20；论文按数据集划分出验证集但未说明划分方式，因此我们无法启用 early stop。表中 “None / 关闭” 表示该参数未使用或未启用。
+
+三组 LightGCN 因此采用 `early_stop_patience: 0`。`eval_every: 20` 表示每 20 个 epoch 评估一次，`epochs: 1000` 表示配置的训练预算。正常完成时按该预算执行，外部中断或运行失败仍会使任务停止。
+
+| 当前配置 | Excel 依据 | early_stop_patience | 评估与停止规则 |
+|---|---|---:|---|
+| DIN Amazon Electronics | G19 关闭 | 0 | 按模型组说明复用 test 作验证 |
+| DeepFM Criteo | G21 关闭 | 0 | 使用 valid，正式 epoch 待确认 |
+| DCN-Mix 两组 | G22、G23 关闭 | 0 | 使用 valid |
+| DSSM MovieLens-20M | G24 关闭 | 0 | 当前入口监控 test |
+| DSSM MovieLens-1M | 年度清单及模型组源码配置 | 0 | 当前入口监控 test |
+| LightGCN 三组 | G25–G27 结合 A33 注释 | 0 | 每 20 epoch 监控 test，关闭早停 |
+| SASRec 四组 | G28–G31 为 20 | 20 | 每 epoch 评估 validation，连续 20 次无改善后早停 |
+
+patience 的计数单位是评估次数。Warmup、scheduler 和梯度裁剪的有效设置按所引用训练入口核对。DSSM、LightGCN、SASRec 的固定版本 `train_rec.py` 使用固定学习率，并且训练循环中没有预热或梯度裁剪步骤。
+
+LightGCN 的图规则由固定版本的 `flagscale/train/datasets/rec.py` 和 `flagscale/models/rec/lightgcn.py` 实现。图仅使用训练集交互，添加双向边，按 `D^-1/2 A D^-1/2` 归一化，`self_loops=false` 关闭自环，`num_layers=3` 后取第 0–3 层表示的均值。迁移到其他模块时需一并实现这些规则。
+
+Our 区没有 epoch 列。当前 epoch、batch、seed、初始化、评估频率和 Adam betas 等补充字段取自对应模型组源码配置或入口默认值。LightGCN 的 Amazon Book 使用 normal 初始化，Gowalla 和 Yelp2018 使用 Xavier uniform，这些差异保留自对应源码配置。检索参数来源及精度调整见 README 的“参数来源”。
 
 ## 学习率调度与目标函数
 
