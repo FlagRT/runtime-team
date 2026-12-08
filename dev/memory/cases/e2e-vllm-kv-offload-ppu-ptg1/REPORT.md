@@ -44,3 +44,5 @@ Docker 数据目录位于 `/bmcp_lvm_fs/docker`。运行目录、服务缓存和
 - 自动选卡第一次执行的完整日志目录为 `/tmp/xliu969-ppu-ptg1-e2e-20261208/run-20261208-162753-8jFoyI`。
 - 随提交归档 [前后快照截选](evidence/card-preflight.txt) 与 [机器判定](evidence/summary.json)。
 - 基线 runtime-team 为 `ac9a9494f257813216365e2dabf274df88a59643`，FlagMemory 为 `3b7cdb1df0a59ea0dd935ab6fef0432ca7301dc6`。本地分支为 `xliu969/e2e-vllm-kv-offload-ppu-ptg1-20261208`。
+
+本轮 case 与证据的本地提交为 `7342a23028468cb28f7d281a18428e5018a080c4`。分支最后一笔提交将该 SHA 记入报告。
