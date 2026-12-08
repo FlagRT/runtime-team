@@ -1,0 +1,87 @@
+# e2e-vllm-kv-offload-ascend 证据截选
+# 生成：scripts/make_summary.py 2026-12-08T09:57:44+08:00｜执行机 npu1-11｜完整日志目录 /tmp/e2e-vllm-kv-offload-ascend-20261208-095727
+# 每段开头标注来源文件与行号（行号从 1 起）；标「窗口」的长行只截命中点前后一段。
+
+## 判定
+result: ERROR
+中止于阶段: gate_devices
+- env_up_strict: 未执行
+- acl_init_probe: 未执行
+- connector_import_probe: 未执行
+- service_ready: 未执行
+- cp1_worker_registered: 未执行
+- cp2_host_memory_mode_logged: 未执行
+- request_completed: 未执行
+- request_content_sane: 未执行
+- teardown_clean: 未执行
+
+## 前置核对输出（最后一次核对，止于这一步，未起任何容器）
+来源：run.log:4-41
+```
+== [0] 前置核对 第 1 次 2026-12-08T09:57:27+08:00
+[INFO] npu-smi 各 die 占用（die = Phy-ID = /dev/davinci<N> 的 N）：
+  die 0  AICore=0   HBM已用=25952 MB 进程数=1 1509169(22879MB)
+  die 1  AICore=0   HBM已用=25777 MB 进程数=1 1509170(22939MB)
+  die 2  AICore=23  HBM已用=27198 MB 进程数=1 1509171(24121MB)
+  die 3  AICore=56  HBM已用=25749 MB 进程数=1 1509172(22923MB)
+  die 4  AICore=46  HBM已用=26666 MB 进程数=1 1509173(23603MB)
+  die 5  AICore=0   HBM已用=25741 MB 进程数=1 1509174(22905MB)
+  die 6  AICore=0   HBM已用=28657 MB 进程数=1 1509175(25603MB)
+  die 7  AICore=14  HBM已用=25816 MB 进程数=1 1509176(22983MB)
+  die 8  AICore=45  HBM已用=26782 MB 进程数=1 1509177(23719MB)
+  die 9  AICore=0   HBM已用=25953 MB 进程数=1 1509178(23120MB)
+  die 10 AICore=55  HBM已用=26112 MB 进程数=1 1509179(23047MB)
+  die 11 AICore=18  HBM已用=25756 MB 进程数=1 1509180(22919MB)
+  die 12 AICore=43  HBM已用=26137 MB 进程数=1 1509181(23061MB)
+  die 13 AICore=17  HBM已用=25766 MB 进程数=1 1509182(22941MB)
+  die 14 AICore=40  HBM已用=26374 MB 进程数=1 1509183(23299MB)
+  die 15 AICore=12  HBM已用=27228 MB 进程数=1 1509184(24401MB)
+[ERROR] 机器已有带卡容器在跑（一机只一个带卡容器纪律，见 env/v1 compose 头注【设备纪律】）：
+  npu-eval	/dev/davinci2 /dev/davinci3 /dev/davinci4 /dev/davinci5 /dev/davinci6 /dev/davinci7 /dev/davinci8 /dev/davinci9 /dev/davinci10 /dev/davinci11 /dev/davinci12 /dev/davinci13 /dev/davinci14 /dev/davinci15 /dev/davinci_manager /dev/devmm_svm /dev/hisi_hdc 
+  adrec3-acc	[privileged] 
+  adrec3-run	[privileged] 
+  adrec3-new2	[privileged] 
+  adrec3-new	[privileged] 
+  fs-acc	[privileged] 
+  flagos-op-ascend-daizijian	/dev/davinci0 /dev/davinci1 /dev/davinci_manager /dev/devmm_svm /dev/hisi_hdc 
+  归属（dev/memory/container_who.sh --table，OWNER/NAME/IMAGE/DEVICES 列）：
+  OWNER       NAME                        IMAGE                                     DEVICES                                                                                                               
+  daizijian   flagos-op-ascend-daizijian  ….5-routeA-cann9.0-py311-torch2.10-arm64  davinci0,davinci1,devmm_svm                                                                                           
+  huyongquan  npu-eval                    ….5-routeA-cann9.0-py311-torch2.10-arm64  davinci2,davinci3,davinci4,davinci5,davinci6,davinci7,davinci8,davinci9,davinci10,davinci11,davinci12,davinci13,davinc
+  jiangxuhui  adrec3-acc                  427top5-rec-ascend:v1.0                   -                                                                                                                     
+  jiangxuhui  adrec3-new                  flagscale-last:adrec3                     -                                                                                                                     
+  jiangxuhui  adrec3-new2                 flagscale-last:adrec3                     -                                                                                                                     
+  jiangxuhui  adrec3-run                  flagscale-last:adrec3                     -                                                                                                                     
+  jiangxuhui  fs-acc                      flagscale-last:adrec3                     -                                                                                                                     
+  ⇒ 不替别人让位、不动别人的容器；等其退出或与属主协调后重跑。
+     （若列表里是本环境自己的残留容器 flagrt-infer-v1-env-v1-910c，用 compose down 清掉再重跑。）
+[ERROR] 没有空闲 die：16 张 die 全部有进程占用，按纪律不与他人共卡
+```
+
+## 收尾后机器状态（只列在跑的容器）
+来源：docker-ps-after.txt（docker ps）与 die-table-after.txt（npu-smi 按 die 汇总）
+```
+docker ps: npu-eval	Up 16 hours	flagrt/ascend-operator-runtime:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-arm64
+docker ps: adrec3-acc	Up 3 days	427top5-rec-ascend:v1.0
+docker ps: adrec3-run	Up 6 days	flagscale-last:adrec3
+docker ps: adrec3-new2	Up 6 days	8be1737d079a
+docker ps: adrec3-new	Up 6 days	c279543e7aba
+docker ps: fs-acc	Up 6 days	f017046a6d10
+docker ps: flagos-op-ascend-daizijian	Up 11 days	flagrt/ascend-operator-runtime:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-arm64
+npu-smi die 0: AICore=16% HBM已用=25952MB 进程数=1 1509169(22879MB)
+npu-smi die 1: AICore=43% HBM已用=25777MB 进程数=1 1509170(22939MB)
+npu-smi die 2: AICore=49% HBM已用=27197MB 进程数=1 1509171(24121MB)
+npu-smi die 3: AICore=4% HBM已用=25749MB 进程数=1 1509172(22923MB)
+npu-smi die 4: AICore=37% HBM已用=26667MB 进程数=1 1509173(23603MB)
+npu-smi die 5: AICore=46% HBM已用=25741MB 进程数=1 1509174(22905MB)
+npu-smi die 6: AICore=0% HBM已用=28657MB 进程数=1 1509175(25603MB)
+npu-smi die 7: AICore=25% HBM已用=25816MB 进程数=1 1509176(22983MB)
+npu-smi die 8: AICore=51% HBM已用=26782MB 进程数=1 1509177(23719MB)
+npu-smi die 9: AICore=0% HBM已用=25953MB 进程数=1 1509178(23120MB)
+npu-smi die 10: AICore=15% HBM已用=26112MB 进程数=1 1509179(23047MB)
+npu-smi die 11: AICore=20% HBM已用=25756MB 进程数=1 1509180(22919MB)
+npu-smi die 12: AICore=0% HBM已用=26137MB 进程数=1 1509181(23061MB)
+npu-smi die 13: AICore=0% HBM已用=25766MB 进程数=1 1509182(22941MB)
+npu-smi die 14: AICore=6% HBM已用=26373MB 进程数=1 1509183(23299MB)
+npu-smi die 15: AICore=50% HBM已用=27228MB 进程数=1 1509184(24401MB)
+```

@@ -1,0 +1,75 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "case": "e2e-vllm-kv-offload-ascend",
+  "executed_at": "2026-12-08T09:57:27+08:00",
+  "finished_at": "2026-12-08T09:57:44+08:00",
+  "result": "ERROR",
+  "aborted_at_stage": "gate_devices",
+  "criteria": {
+    "env_up_strict": null,
+    "acl_init_probe": null,
+    "connector_import_probe": null,
+    "service_ready": null,
+    "cp1_worker_registered": null,
+    "cp2_host_memory_mode_logged": null,
+    "request_completed": null,
+    "request_content_sane": null,
+    "teardown_clean": null
+  },
+  "gate": {
+    "attempts": 1,
+    "dies_total": 16,
+    "dies_busy": 16,
+    "card_containers": 7,
+    "card_container_names": [
+      "npu-eval",
+      "adrec3-acc",
+      "adrec3-run",
+      "adrec3-new2",
+      "adrec3-new",
+      "fs-acc",
+      "flagos-op-ascend-daizijian"
+    ]
+  },
+  "checkpoints": null,
+  "requests": [],
+  "observational_connector_markers": null,
+  "scope_note": "判据＝RUNBOOK §4 检查点 1/2/4（connector 经真实 vLLM 服务路径加载并初始化 + 请求正常应答）。检查点 3 的「与关 connector 基线一致」需要开关对照腿，本样例只记录池数字、不下判定；observational_connector_markers 只记录 scheduler↔worker 是否真走过 store/load，不计入判定。",
+  "image": {
+    "ref": null,
+    "id": null
+  },
+  "env": {
+    "dir": "dev/images/ascend-infer-vllm/v1/env/v1",
+    "container": "flagrt-infer-v1-env-v1-910c"
+  },
+  "die": null,
+  "model": {
+    "name": null,
+    "path_in_container": null,
+    "num_hidden_layers": null
+  },
+  "flagmemory": {
+    "commit": null,
+    "dirty_tracked_files": null,
+    "connector_module": "flagmemory.tiering.offload.npu"
+  },
+  "kv_transfer_config": null,
+  "serve_standard_env": null,
+  "serve_standard_sha256": null,
+  "runtime_team": {
+    "head": "d0804ed3d23d266330f0121e124bbc615b15e79f",
+    "branch": "xliu969/e2e-vllm-kv-offload-ascend-20261207",
+    "case_dir_uncommitted_entries": 1
+  },
+  "teardown": {
+    "container_removed": true,
+    "leftover_pids": 0,
+    "die_procs_after": null
+  },
+  "logs": {
+    "host": "npu1-11",
+    "dir": "/tmp/e2e-vllm-kv-offload-ascend-20261208-095727",
+    "vllm_serve_log_sha256": null
+  }
+}
