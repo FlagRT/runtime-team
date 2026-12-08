@@ -1,0 +1,308 @@
+#!/usr/bin/env python3
+"""Select one P800 card, run the isolated case and retain the result."""
+
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import signal
+import socket
+import stat
+import subprocess
+import tempfile
+from datetime import datetime
+
+CASE = Path(__file__).resolve().parents[1]
+ROOT = CASE.parents[3]
+ENV = ROOT / "dev/images/kunlun-infer-vllm/v1/env/v1"
+FM_COMMIT = "3b7cdb1df0a59ea0dd935ab6fef0432ca7301dc6"
+MODEL = Path(os.getenv("MODEL_DIR", "/data2/xliu969/models/Qwen2.5-1.5B"))
+FM = Path(os.getenv("FLAGMEMORY_ROOT", Path.home() / "runtime-team/FlagMemory"))
+LOG = Path(tempfile.mkdtemp(prefix=f"{CASE.name}-"))
+ARTIFACTS = (
+    "vllm.log", "models.json", "request.json", "response.json", "probe.json", "checkpoints.txt",
+    *(f"w2x_marker_{name}.txt" for name in ("swap", "register", "diag", "transfers")),
+)
+
+
+def run(*args, **kwargs):
+    return subprocess.run(args, text=True, check=True, **kwargs)
+
+
+def capture(filename, *args):
+    path = LOG / filename
+    with path.open("w") as stream:
+        run(*args, stdout=stream, stderr=subprocess.STDOUT, timeout=30)
+    return path.read_text()
+
+
+def snapshot(when):
+    xpu = capture(f"xpu-smi-{when}.txt", "xpu-smi")
+    ps = capture(f"docker-ps-{when}.txt", "docker", "ps", "--no-trunc")
+    ids = [line.split()[0] for line in ps.splitlines()[1:] if line.strip()]
+    inspect = [json.loads(run("docker", "inspect", "--format", "{{json .HostConfig}}", cid,
+                              capture_output=True).stdout) for cid in ids]
+    names = [line.split()[-1] for line in ps.splitlines()[1:] if line.strip()]
+    cards = {}
+    for number, used, util in re.findall(
+        r"^\|\s+(\d+)\s+P800[^\n]*\n[^\n]*?\|\s+(\d+)MiB\s*/\s*\d+MiB\s*\|\s+(\d+)%",
+        xpu, re.MULTILINE,
+    ):
+        cards[int(number)] = {"memory_mib": int(used), "util_percent": int(util),
+                              "pids": [], "containers": []}
+
+    if set(cards) != set(range(8)) or "| Processes:" not in xpu:
+        raise RuntimeError("xpu-smi did not identify all eight P800 cards and the process table")
+    processes = xpu.split("| Processes:", 1)[1]
+    for card, pid in re.findall(r"^\|\s+(\d+)\s+\S+\s+\S+\s+(\d+)\s+", processes, re.MULTILINE):
+        cards[int(card)]["pids"].append(int(pid))
+
+    devices = {i: Path(f"/dev/xpu{i}").stat().st_rdev for i in cards}
+    for name, config in zip(names, inspect):
+        all_cards = config["Privileged"] or config.get("DeviceRequests")
+        paths = [Path(d["PathOnHost"]) for d in config.get("Devices") or []]
+        paths += [Path(b.split(":", 1)[0]) for b in config.get("Binds") or []]
+        paths += [Path(m["Source"]) for m in config.get("Mounts") or []
+                  if m["Type"] == "bind"]
+        direct = set()
+        for path in paths:
+            path = path.resolve()
+            if path == Path("/dev"):
+                all_cards = True
+            for card in cards:
+                if path == Path(f"/dev/xpu{card}"):
+                    direct.add(card)
+            try:
+                device = path.stat()
+            except OSError:
+                continue
+            if stat.S_ISCHR(device.st_mode):
+                direct.update(card for card in cards if device.st_rdev == devices[card])
+        for card, device in devices.items():
+            for rule in config.get("DeviceCgroupRules") or []:
+                kind, numbers, _ = rule.split()
+                major, minor = numbers.split(":")
+                if (kind in ("a", "c") and major in ("*", str(os.major(device)))
+                        and minor in ("*", str(os.minor(device)))):
+                    direct.add(card)
+            if all_cards or card in direct:
+                cards[card]["containers"].append(name)
+
+    (LOG / f"device-mappings-{when}.json").write_text(json.dumps(cards, indent=2) + "\n")
+    return cards, names
+
+
+def idle(card):
+    return not any(card.values())
+
+
+def prepare_environment(project):
+    import yaml
+
+    config = yaml.safe_load((ENV / "docker-compose.yml").read_text())
+    baseline = yaml.safe_load((ENV / "env.baseline.yaml").read_text())
+    fm = FM.resolve(strict=True)
+    model = MODEL.resolve(strict=True)
+    commit = run("git", "-C", str(fm), "rev-parse", "HEAD", capture_output=True).stdout.strip()
+    dirty = run("git", "-C", str(fm), "status", "--porcelain", capture_output=True).stdout
+    if commit != FM_COMMIT or dirty:
+        raise RuntimeError(f"requires clean FlagMemory at {FM_COMMIT}, found {commit}")
+    for filename in ("config.json", "tokenizer.json", "model.safetensors"):
+        if not (model / filename).is_file():
+            raise RuntimeError(f"model file is missing: {model / filename}")
+
+    config["name"] = project
+    config["x-flagrt"]["image_baseline"] = str((ENV / baseline["image"]["baseline"]).resolve())
+    baseline["image"]["baseline"] = config["x-flagrt"]["image_baseline"]
+    baseline["mounted_repos"]["FlagMemory"]["host_path"] = str(fm)
+    baseline["mounted_repos"]["FlagMemory"]["commit"] = FM_COMMIT
+    baseline["mounted_repos"]["FlagMemory"].pop("info", None)
+    service = config["services"]["runtime-xpu-infer"]
+    service["container_name"] = project
+    service["pull_policy"] = "never"
+    service["volumes"] = [
+        {"type": "bind", "source": str(source), "target": target,
+         "read_only": True, "bind": {"create_host_path": False}}
+        for source, target in ((fm, "/workspace/FlagMemory"), (model, "/case-model"))
+    ]
+    env_dir = LOG / "env"
+    env_dir.mkdir()
+    (env_dir / "docker-compose.yml").write_text(yaml.safe_dump(config, sort_keys=False))
+    (env_dir / "env.baseline.yaml").write_text(yaml.safe_dump(baseline, sort_keys=False))
+    return env_dir, baseline["image"]
+
+
+def write_evidence(summary, snapshots):
+    evidence = CASE / "evidence"
+    evidence.mkdir(exist_ok=True)
+    for when, (cards, names) in snapshots.items():
+        lines = [
+            f"来源 {LOG}/xpu-smi-{when}.txt、docker-ps-{when}.txt、device-mappings-{when}.json",
+            "截取范围：所有卡的显存、利用率、进程数与有效容器映射，以及 docker ps 容器名列。",
+            "卡\t显存 MiB\t利用率 %\tXPU 进程数\t映射容器",
+        ]
+        for card, state in cards.items():
+            lines.append(f"{card}\t{state['memory_mib']}\t{state['util_percent']}\t"
+                         f"{len(state['pids'])}\t{', '.join(state['containers']) or '无'}")
+        lines += ["", "docker ps 容器名", *names]
+        (evidence / f"occupancy-{when}.txt").write_text("\n".join(lines) + "\n")
+    temp = evidence / ".summary.json.tmp"
+    temp.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
+    temp.replace(evidence / "summary.json")
+
+
+def main():
+    preferred = int(os.getenv("XPU_CARD", "5"))
+    if preferred not in range(8):
+        raise ValueError("XPU_CARD must be a physical index from 0 to 7")
+    project = "xliu969-fm-kv-e2e-" + LOG.name.rsplit("-", 1)[1].lower().replace("_", "z")
+    snapshots = {}
+    steps = dict.fromkeys(("card_available", "strict_container", "vllm_ready",
+                           "inference", "connector_offload", "cleanup"), "NOT_RUN")
+    summary = {
+        "schema": "flagrt.case-summary/v1",
+        "case": CASE.name,
+        "executed_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "host": socket.gethostname(),
+        "log_dir": str(LOG),
+        "runtime_team_commit": run("git", "-C", str(ROOT), "rev-parse", "HEAD",
+                                   capture_output=True).stdout.strip(),
+        "preferred_card": preferred,
+        "selected_card": None,
+        "container": None,
+        "model_dir": str(MODEL),
+        "flagmemory_target_commit": FM_COMMIT,
+        "steps": steps,
+        "result": "ERROR",
+    }
+    stage = "card_available"
+    compose = None
+    compose_env = dict(os.environ)
+    for key in ("COMPOSE_PROJECT_NAME", "COMPOSE_FILE", "COMPOSE_ENV_FILES", "COMPOSE_PROFILES",
+                "COMPOSE_COMPATIBILITY", "XPU_EVENT_KL3_ENABLE"):
+        compose_env.pop(key, None)
+    print(f"证据目录 {LOG}", flush=True)
+    for filename in ("occupancy-before.txt", "occupancy-after.txt", "checkpoints.txt"):
+        (CASE / "evidence" / filename).unlink(missing_ok=True)
+    try:
+        snapshots["before"] = snapshot("before")
+        before, _ = snapshots["before"]
+        candidates = [preferred, *(card for card in before if card != preferred)]
+        card = next((card for card in candidates if idle(before[card])), None)
+        if card is None:
+            raise RuntimeError("没有同时满足零显存、零负载、无进程、无容器映射的卡")
+        summary["selected_card"] = card
+        steps[stage] = "PASS"
+
+        stage = "strict_container"
+        env_dir, summary["image"] = prepare_environment(project)
+        compose_env.update(XPU_CARD=str(card), FLAGRT_WORKSPACE_ROOT=str(ROOT),
+                           WORKSPACE_ROOT=str(ROOT))
+        candidate_compose = ("docker", "compose", "-p", project, "--project-directory", str(env_dir),
+                             "-f", str(env_dir / "docker-compose.yml"))
+        plan = json.loads(run(*candidate_compose, "config", "--format", "json",
+                              env=compose_env, capture_output=True).stdout)
+        service = plan["services"]["runtime-xpu-infer"]
+        expected_devices = {f"/dev/xpu{card}:/dev/xpu{card}", "/dev/xpuctrl:/dev/xpuctrl"}
+        actual_devices = set()
+        for item in service["devices"]:
+            if isinstance(item, str):
+                actual_devices.add(":".join(item.split(":")[:2]))
+            else:
+                actual_devices.add(f"{item['source']}:{item['target']}")
+        if (actual_devices != expected_devices or service.get("privileged")
+                or service.get("network_mode") != "none" or service.get("ports")):
+            raise RuntimeError("compose configuration violates the single-card or network boundary")
+        active, _ = snapshot("prelaunch")
+        if not idle(active[card]):
+            raise RuntimeError(f"physical card {card} was acquired by another workload before launch")
+
+        existing = run("docker", "ps", "-aq", "--filter",
+                       f"label=com.docker.compose.project={project}", capture_output=True)
+        if existing.stdout.strip():
+            raise RuntimeError(f"compose project already exists: {project}")
+        compose = candidate_compose
+        summary["container"] = project
+        with (LOG / "up-strict.log").open("w") as stream:
+            run("bash", str(ROOT / "dev/lib/up.sh"), str(env_dir), "--strict",
+                env=compose_env, stdout=stream, stderr=subprocess.STDOUT)
+        container_id = run(*compose, "ps", "-q", "runtime-xpu-infer", env=compose_env,
+                           capture_output=True).stdout.strip()
+        if not re.fullmatch(r"[0-9a-f]{12,64}", container_id):
+            raise RuntimeError("the case container is absent")
+        steps[stage] = "PASS"
+
+        stage = "vllm_ready"
+        interpreter = "/root/miniconda/envs/python310_torch29_cuda/bin/python"
+        try:
+            with (CASE / "scripts/serve.py").open() as source, (LOG / "probe.log").open("w") as log:
+                probe = subprocess.run(("docker", "exec", "-i", container_id, interpreter, "-"),
+                                       stdin=source, stdout=log, stderr=subprocess.STDOUT, timeout=600)
+        finally:
+            for filename in ARTIFACTS:
+                subprocess.run(("docker", "cp", f"{container_id}:/tmp/fm-case/{filename}", str(LOG)),
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+        observed = json.loads((LOG / "probe.json").read_text())
+        summary["service"] = observed
+        for name in ("vllm_ready", "inference", "connector_offload"):
+            steps[name] = observed["steps"][name]
+        summary["result"] = {0: "PASS", 1: "FAIL", 2: "ERROR"}.get(probe.returncode, "ERROR")
+        if "reason" in observed:
+            summary["reason"] = observed["reason"]
+        if (LOG / "checkpoints.txt").is_file():
+            (CASE / "evidence/checkpoints.txt").write_text(
+                f"来源 {LOG}/checkpoints.txt。截取范围为负载脚本采集的检查点。\n"
+                + (LOG / "checkpoints.txt").read_text())
+    except (Exception, KeyboardInterrupt) as exc:
+        steps[stage] = "ERROR"
+        summary["reason"] = str(exc) or type(exc).__name__
+    finally:
+        try:
+            if compose is not None:
+                with (LOG / "down.log").open("w") as stream:
+                    down = (*compose, "down", "--timeout", "10")
+                    if subprocess.run(down, env=compose_env, stdout=stream,
+                                      stderr=subprocess.STDOUT).returncode:
+                        run(*down, env=compose_env, stdout=stream, stderr=subprocess.STDOUT)
+                remaining = capture("docker-ps-case-after.txt", "docker", "ps", "-aq",
+                                    "--filter", f"label=com.docker.compose.project={project}")
+                if remaining.strip():
+                    raise RuntimeError(f"case containers remain: {remaining.strip()}")
+        except Exception as exc:
+            steps["cleanup"] = "ERROR"
+            summary["cleanup_error"] = str(exc)
+        try:
+            snapshots["after"] = snapshot("after")
+            if compose is not None and not idle(snapshots["after"][0][card]):
+                raise RuntimeError(f"could not verify physical card {card} returned to idle")
+            if steps["cleanup"] != "ERROR":
+                steps["cleanup"] = "PASS"
+        except Exception as exc:
+            steps["cleanup"] = "ERROR"
+            summary["cleanup_error"] = str(exc)
+        if steps["cleanup"] == "ERROR":
+            summary["result"] = "ERROR"
+        summary["created_container_attempted"] = compose is not None
+        summary["docker_ps_names_unchanged"] = (
+            "before" in snapshots and "after" in snapshots
+            and set(snapshots["before"][1]) == set(snapshots["after"][1]))
+        summary["device_occupancy_unchanged"] = (
+            "before" in snapshots and "after" in snapshots
+            and snapshots["before"][0] == snapshots["after"][0])
+        write_evidence(summary, snapshots)
+    if "reason" in summary:
+        print(summary["reason"])
+    print("overall:", summary["result"], flush=True)
+    return {"PASS": 0, "FAIL": 1, "ERROR": 2}[summary["result"]]
+
+
+def interrupt(_signum, _frame):
+    raise KeyboardInterrupt
+
+
+if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, interrupt)
+    lock = os.open(CASE, os.O_RDONLY)
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    raise SystemExit(main())

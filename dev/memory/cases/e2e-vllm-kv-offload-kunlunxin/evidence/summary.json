@@ -1,0 +1,26 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "case": "e2e-vllm-kv-offload-kunlunxin",
+  "executed_at": "2026-12-08T12:41:53+08:00",
+  "host": "VM-20-44-ubuntu",
+  "log_dir": "/tmp/e2e-vllm-kv-offload-kunlunxin-kw2a1_24",
+  "runtime_team_commit": "d0804ed3d23d266330f0121e124bbc615b15e79f",
+  "preferred_card": 5,
+  "selected_card": null,
+  "container": null,
+  "model_dir": "/data2/xliu969/models/Qwen2.5-1.5B",
+  "flagmemory_target_commit": "3b7cdb1df0a59ea0dd935ab6fef0432ca7301dc6",
+  "steps": {
+    "card_available": "ERROR",
+    "strict_container": "NOT_RUN",
+    "vllm_ready": "NOT_RUN",
+    "inference": "NOT_RUN",
+    "connector_offload": "NOT_RUN",
+    "cleanup": "PASS"
+  },
+  "result": "ERROR",
+  "reason": "没有同时满足零显存、零负载、无进程、无容器映射的卡",
+  "created_container_attempted": false,
+  "docker_ps_names_unchanged": true,
+  "device_occupancy_unchanged": true
+}
