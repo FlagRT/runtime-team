@@ -1,0 +1,42 @@
+PTG_0，采样时间 UTC 2026-12-08T07:42:57.397360+00:00
+来源 /bmcp_lvm_fs/xliu969/e2e-vllm-kv-offload-ppu-20261208-154257-YPaUyd/before.ppu-smi.txt 及同前缀的 cards.csv 和 pids.csv
+来源 /bmcp_lvm_fs/xliu969/e2e-vllm-kv-offload-ppu-20261208-154257-YPaUyd/before.docker-ps.txt，摘录容器名
+来源 /bmcp_lvm_fs/xliu969/e2e-vllm-kv-offload-ppu-20261208-154257-YPaUyd/before.inventory.json，摘录 docker inspect 显式授卡
+
+PPU  PCI Bus ID            MiB  Util%  Compute PIDs
+  0  00000001:c9:00.0       3187     0  286562,930891,2734057
+  1  00000001:c8:00.0         35     0  -
+  2  00000001:80:00.0      33831   100  2605931
+  3  00000001:81:00.0         35     0  -
+  4  00000000:7e:00.0        195     0  286562,2598696
+  5  00000000:7f:00.0         35     0  -
+  6  00000000:c7:00.0         35     0  -
+  7  00000000:c6:00.0         35     0  -
+  8  00000001:a5:00.0         35     0  -
+  9  00000001:a4:00.0         35     0  -
+ 10  00000001:0a:00.0      69643   100  1870649
+ 11  00000001:0b:00.0         43     0  2796064
+ 12  00000000:08:00.0         35     0  -
+ 13  00000000:09:00.0       1487     0  1951095
+ 14  00000000:a3:00.0       1069     0  1422138
+ 15  00000000:a2:00.0         35     0  -
+
+docker ps
+x-model-test-zhujian
+x-model-Pingtouge-v1.0-1202
+fc-ppu-verify
+x-benchmark
+zxie-ppu
+flagos-ppu-wt-vllm
+cuml-ppu-build
+xgb-ppu
+easyrec-ppu
+torchrec-dev
+zhenghaojia-EVALX-PPU-ALL
+flagos-ppu-wt-dev
+
+docker inspect 显式映射全卡的运行中容器
+x-model-test-zhujian  /dev/alixpu_ppu0 /dev/alixpu_ppu1 /dev/alixpu_ppu2 /dev/alixpu_ppu3 /dev/alixpu_ppu4 /dev/alixpu_ppu5 /dev/alixpu_ppu6 /dev/alixpu_ppu7 /dev/alixpu_ppu8 /dev/alixpu_ppu9 /dev/alixpu_ppu10 /dev/alixpu_ppu11 /dev/alixpu_ppu12 /dev/alixpu_ppu13 /dev/alixpu_ppu14 /dev/alixpu_ppu15
+x-model-Pingtouge-v1.0-1202  /dev/alixpu_ppu0 /dev/alixpu_ppu1 /dev/alixpu_ppu2 /dev/alixpu_ppu3 /dev/alixpu_ppu4 /dev/alixpu_ppu5 /dev/alixpu_ppu6 /dev/alixpu_ppu7 /dev/alixpu_ppu8 /dev/alixpu_ppu9 /dev/alixpu_ppu10 /dev/alixpu_ppu11 /dev/alixpu_ppu12 /dev/alixpu_ppu13 /dev/alixpu_ppu14 /dev/alixpu_ppu15
+x-benchmark  /dev/alixpu_ppu0 /dev/alixpu_ppu1 /dev/alixpu_ppu2 /dev/alixpu_ppu3 /dev/alixpu_ppu4 /dev/alixpu_ppu5 /dev/alixpu_ppu6 /dev/alixpu_ppu7 /dev/alixpu_ppu8 /dev/alixpu_ppu9 /dev/alixpu_ppu10 /dev/alixpu_ppu11 /dev/alixpu_ppu12 /dev/alixpu_ppu13 /dev/alixpu_ppu14 /dev/alixpu_ppu15
+zhenghaojia-EVALX-PPU-ALL  /dev/alixpu_ppu0 /dev/alixpu_ppu1 /dev/alixpu_ppu2 /dev/alixpu_ppu3 /dev/alixpu_ppu4 /dev/alixpu_ppu5 /dev/alixpu_ppu6 /dev/alixpu_ppu7 /dev/alixpu_ppu8 /dev/alixpu_ppu9 /dev/alixpu_ppu10 /dev/alixpu_ppu11 /dev/alixpu_ppu12 /dev/alixpu_ppu13 /dev/alixpu_ppu14 /dev/alixpu_ppu15

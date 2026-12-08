@@ -1,0 +1,89 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "case": "e2e-vllm-kv-offload-ppu",
+  "result": "ERROR",
+  "overall": "ERROR",
+  "stage": "card_selection",
+  "detail": "当前没有同时满足零显存、零利用率、无进程和无容器映射的可用卡",
+  "checks": {
+    "card_selection": "ERROR",
+    "environment": "NOT_RUN",
+    "device_probe": "NOT_RUN",
+    "service_start": "NOT_RUN",
+    "inference": "NOT_RUN",
+    "connector": "NOT_RUN",
+    "cleanup": "PASS"
+  },
+  "counts": {
+    "PASS": 1,
+    "FAIL": 0,
+    "ERROR": 1,
+    "NOT_RUN": 5
+  },
+  "host": "PTG_0",
+  "runtime_team_commit": "d0804ed3d23d266330f0121e124bbc615b15e79f",
+  "flagmemory_commit": "3b7cdb1df0a59ea0dd935ab6fef0432ca7301dc6",
+  "image": {
+    "ref": "harbor.baai.ac.cn/flagrelease-public/flagrelease_ppu_vllm024_gems_540:1012",
+    "id": "sha256:6cd05dcdcf306fa292b1a9f766e92cdb6654a50a330323d4d672af8ce8108527",
+    "digest": "sha256:399937f1d77a0565ffcfae386d6abc0b9f4f16b1546e9ae46f49d7d75355bb03",
+    "verified_in_run": false
+  },
+  "model": "/bmcp_lvm_fs/xliu969/models/Qwen2.5-0.5B-Instruct",
+  "requested_card": "auto",
+  "selected_card": null,
+  "containers": {
+    "probe": null,
+    "service": null,
+    "remaining": []
+  },
+  "before": {
+    "utc": "2026-12-08T07:42:57.397360+00:00",
+    "running_containers": 12,
+    "zero_memory_cards": [],
+    "no_process_zero_util_cards": [
+      1,
+      3,
+      5,
+      6,
+      7,
+      8,
+      9,
+      12,
+      15
+    ],
+    "unmapped_cards": [],
+    "explicit_all_cards": [
+      "x-model-test-zhujian",
+      "x-model-Pingtouge-v1.0-1202",
+      "x-benchmark",
+      "zhenghaojia-EVALX-PPU-ALL"
+    ],
+    "card_state": null
+  },
+  "after": {
+    "utc": "2026-12-08T07:42:57.832988+00:00",
+    "running_containers": 12,
+    "zero_memory_cards": [],
+    "no_process_zero_util_cards": [
+      1,
+      3,
+      5,
+      6,
+      7,
+      8,
+      9,
+      12,
+      15
+    ],
+    "unmapped_cards": [],
+    "explicit_all_cards": [
+      "x-model-test-zhujian",
+      "x-model-Pingtouge-v1.0-1202",
+      "x-benchmark",
+      "zhenghaojia-EVALX-PPU-ALL"
+    ],
+    "card_state": null
+  },
+  "log_dir": "/bmcp_lvm_fs/xliu969/e2e-vllm-kv-offload-ppu-20261208-154257-YPaUyd"
+}
