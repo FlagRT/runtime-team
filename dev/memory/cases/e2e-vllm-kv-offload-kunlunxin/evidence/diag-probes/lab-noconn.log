@@ -1,0 +1,78 @@
+log dir /tmp/e2e-vllm-kv-offload-kunlunxin-g8dkwz44
+card 6 0000:b6:00.0 /dev/xpu5
+container 53d569b8bec3d5c37ac3f43360781b636c1fc3346293a74df36750d8f1c9b82b
+{
+  "tag": "noconn",
+  "script": "/diag/serve_diag.py",
+  "script_args": [],
+  "script_env": [
+    "KV_TRANSFER_CONFIG=none",
+    "READY_TIMEOUT=240",
+    "DUMP_AT=60,120,180",
+    "PROFILE_AT=10000"
+  ],
+  "shm_size": null,
+  "ptrace": true,
+  "log_dir": "/tmp/e2e-vllm-kv-offload-kunlunxin-g8dkwz44",
+  "selected_card": 6,
+  "selected_pci": "0000:b6:00.0",
+  "selected_device_node": "/dev/xpu5",
+  "preferred_cards": [
+    5
+  ],
+  "idle_cards": [
+    6
+  ],
+  "container": "xliu969-fm-kv-noconn-g8dkwz44",
+  "image": {
+    "ref": "harbor.baai.ac.cn/flagrelease-public/kunlunxin001-gems5.0.0-treenone-triton3.0.0-cx0.13.0-plugin0.2.0-vllm0.20.2-cp310-pt29-x64-v5.0.21.43:tele4",
+    "id": "sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1",
+    "baseline": "/data2/xliu969/code/runtime-team-e2e-vllm-kv-offload-kunlunxin-20261208/dev/images/kunlun-infer-vllm/v1/image.baseline.yaml"
+  },
+  "started": "2026-12-08 15:01:15",
+  "command": [
+    "docker",
+    "exec",
+    "-e",
+    "KV_TRANSFER_CONFIG=none",
+    "-e",
+    "READY_TIMEOUT=240",
+    "-e",
+    "DUMP_AT=60,120,180",
+    "-e",
+    "PROFILE_AT=10000",
+    "53d569b8bec3d5c37ac3f43360781b636c1fc3346293a74df36750d8f1c9b82b",
+    "/root/miniconda/envs/python310_torch29_cuda/bin/python",
+    "/diag/serve_diag.py"
+  ],
+  "script_exit": 1,
+  "containers_remaining": "none",
+  "card_before": {
+    "pci_bus_id": "0000:b6:00.0",
+    "memory_mib": 0,
+    "util_percent": 0,
+    "pids": [],
+    "containers": [],
+    "device_node": "/dev/xpu5"
+  },
+  "card_after": {
+    "pci_bus_id": "0000:b6:00.0",
+    "memory_mib": 0,
+    "util_percent": 0,
+    "pids": [],
+    "containers": [],
+    "device_node": "/dev/xpu5"
+  },
+  "docker_ps_names_unchanged": true,
+  "fm-diag": {
+    "ready": false,
+    "ready_timeout_s": 240.0,
+    "pyspy": "/root/miniconda/envs/python310_torch29_cuda/bin/py-spy",
+    "kv_transfer_config": "none",
+    "service_env_overrides": {},
+    "api_pid": 14,
+    "failed_stage": "vllm_ready",
+    "reason": "RuntimeError: vLLM readiness timed out",
+    "total_s": 240.2
+  }
+}
