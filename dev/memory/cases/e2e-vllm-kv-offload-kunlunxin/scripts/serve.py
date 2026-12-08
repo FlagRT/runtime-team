@@ -89,6 +89,8 @@ def main():
         env = dict(os.environ)
         env.pop("XPU_EVENT_KL3_ENABLE", None)
         env.update(
+            # Gloo tried eth0 in this stack; the isolated container has loopback only.
+            GLOO_SOCKET_IFNAME="lo",
             CUDA_VISIBLE_DEVICES="0", DC_BACKEND="kunlun", SERVE_HOST=HOST, SERVE_PORT=PORT,
             VLLM_FL_PLATFORM="kunlunxin", VLLM_FL_PREFER="vendor", GEMS_VENDOR="kunlunxin",
             USE_FLAGGEMS="0", KLX_USE_AUTOTUNE="0", HF_HUB_OFFLINE="1",

@@ -37,6 +37,26 @@ def capture(filename, *args):
     return path.read_text()
 
 
+def pci_address(address):
+    domain, suffix = address.lower().split(":", 1)
+    return f"{int(domain, 16):04x}:{suffix}"
+
+
+def device_nodes():
+    nodes = {}
+    for number in range(8):
+        node = Path(f"/dev/xpu{number}")
+        info = node.stat()
+        if not stat.S_ISCHR(info.st_mode):
+            raise RuntimeError(f"not an XPU character device: {node}")
+        major, minor = os.major(info.st_rdev), os.minor(info.st_rdev)
+        pci = Path(f"/sys/dev/char/{major}:{minor}/device").resolve(strict=True).name.lower()
+        if pci in nodes:
+            raise RuntimeError(f"multiple XPU device nodes report PCI address {pci}")
+        nodes[pci] = (node, info.st_rdev)
+    return nodes
+
+
 def snapshot(when):
     xpu = capture(f"xpu-smi-{when}.txt", "xpu-smi")
     ps = capture(f"docker-ps-{when}.txt", "docker", "ps", "--no-trunc")
@@ -45,20 +65,28 @@ def snapshot(when):
                               capture_output=True).stdout) for cid in ids]
     names = [line.split()[-1] for line in ps.splitlines()[1:] if line.strip()]
     cards = {}
-    for number, used, util in re.findall(
-        r"^\|\s+(\d+)\s+P800[^\n]*\n[^\n]*?\|\s+(\d+)MiB\s*/\s*\d+MiB\s*\|\s+(\d+)%",
+    for number, address, used, util in re.findall(
+        r"^\|\s+(\d+)\s+P800[^|\n]*\|\s+([0-9a-fA-F:.]+)[^\n]*\n"
+        r"[^\n]*?\|\s+(\d+)MiB\s*/\s*\d+MiB\s*\|\s+(\d+)%",
         xpu, re.MULTILINE,
     ):
-        cards[int(number)] = {"memory_mib": int(used), "util_percent": int(util),
+        cards[int(number)] = {"pci_bus_id": pci_address(address),
+                              "memory_mib": int(used), "util_percent": int(util),
                               "pids": [], "containers": []}
 
     if set(cards) != set(range(8)) or "| Processes:" not in xpu:
         raise RuntimeError("xpu-smi did not identify all eight P800 cards and the process table")
+    nodes = device_nodes()
+    if {card["pci_bus_id"] for card in cards.values()} != nodes.keys():
+        raise RuntimeError("could not match xpu-smi cards to XPU device nodes by PCI address")
+    devices = {}
+    for card, state in cards.items():
+        node, devices[card] = nodes[state["pci_bus_id"]]
+        state["device_node"] = str(node)
     processes = xpu.split("| Processes:", 1)[1]
     for card, pid in re.findall(r"^\|\s+(\d+)\s+\S+\s+\S+\s+(\d+)\s+", processes, re.MULTILINE):
         cards[int(card)]["pids"].append(int(pid))
 
-    devices = {i: Path(f"/dev/xpu{i}").stat().st_rdev for i in cards}
     for name, config in zip(names, inspect):
         all_cards = config["Privileged"] or config.get("DeviceRequests")
         paths = [Path(d["PathOnHost"]) for d in config.get("Devices") or []]
@@ -71,7 +99,7 @@ def snapshot(when):
             if path == Path("/dev"):
                 all_cards = True
             for card in cards:
-                if path == Path(f"/dev/xpu{card}"):
+                if path == Path(cards[card]["device_node"]):
                     direct.add(card)
             try:
                 device = path.stat()
@@ -94,7 +122,7 @@ def snapshot(when):
 
 
 def idle(card):
-    return not any(card.values())
+    return not any(card[key] for key in ("memory_mib", "util_percent", "pids", "containers"))
 
 
 def prepare_environment(project):
@@ -140,10 +168,11 @@ def write_evidence(summary, snapshots):
         lines = [
             f"来源 {LOG}/xpu-smi-{when}.txt、docker-ps-{when}.txt、device-mappings-{when}.json",
             "截取范围：所有卡的显存、利用率、进程数与有效容器映射，以及 docker ps 容器名列。",
-            "卡\t显存 MiB\t利用率 %\tXPU 进程数\t映射容器",
+            "xpu-smi 索引\tPCI 地址\t设备节点\t显存 MiB\t利用率 %\tXPU 进程数\t映射容器",
         ]
         for card, state in cards.items():
-            lines.append(f"{card}\t{state['memory_mib']}\t{state['util_percent']}\t"
+            lines.append(f"{card}\t{state['pci_bus_id']}\t{state['device_node']}\t"
+                         f"{state['memory_mib']}\t{state['util_percent']}\t"
                          f"{len(state['pids'])}\t{', '.join(state['containers']) or '无'}")
         lines += ["", "docker ps 容器名", *names]
         (evidence / f"occupancy-{when}.txt").write_text("\n".join(lines) + "\n")
@@ -193,18 +222,21 @@ def main():
         if card is None:
             raise RuntimeError("没有同时满足零显存、零负载、无进程、无容器映射的卡")
         summary["selected_card"] = card
+        summary["selected_pci_bus_id"] = before[card]["pci_bus_id"]
+        device = Path(before[card]["device_node"])
+        summary["selected_device_node"] = str(device)
         steps[stage] = "PASS"
 
         stage = "strict_container"
         env_dir, summary["image"] = prepare_environment(project)
-        compose_env.update(XPU_CARD=str(card), FLAGRT_WORKSPACE_ROOT=str(ROOT),
+        compose_env.update(XPU_CARD=device.name[3:], FLAGRT_WORKSPACE_ROOT=str(ROOT),
                            WORKSPACE_ROOT=str(ROOT))
         candidate_compose = ("docker", "compose", "-p", project, "--project-directory", str(env_dir),
                              "-f", str(env_dir / "docker-compose.yml"))
         plan = json.loads(run(*candidate_compose, "config", "--format", "json",
                               env=compose_env, capture_output=True).stdout)
         service = plan["services"]["runtime-xpu-infer"]
-        expected_devices = {f"/dev/xpu{card}:/dev/xpu{card}", "/dev/xpuctrl:/dev/xpuctrl"}
+        expected_devices = {f"{device}:{device}", "/dev/xpuctrl:/dev/xpuctrl"}
         actual_devices = set()
         for item in service["devices"]:
             if isinstance(item, str):
@@ -215,8 +247,8 @@ def main():
                 or service.get("network_mode") != "none" or service.get("ports")):
             raise RuntimeError("compose configuration violates the single-card or network boundary")
         active, _ = snapshot("prelaunch")
-        if not idle(active[card]):
-            raise RuntimeError(f"physical card {card} was acquired by another workload before launch")
+        if active[card] != before[card] or not idle(active[card]):
+            raise RuntimeError(f"availability or device mapping changed for xpu-smi index {card}")
 
         existing = run("docker", "ps", "-aq", "--filter",
                        f"label=com.docker.compose.project={project}", capture_output=True)
@@ -274,8 +306,8 @@ def main():
             summary["cleanup_error"] = str(exc)
         try:
             snapshots["after"] = snapshot("after")
-            if compose is not None and not idle(snapshots["after"][0][card]):
-                raise RuntimeError(f"could not verify physical card {card} returned to idle")
+            if compose is not None and snapshots["after"][0][card] != before[card]:
+                raise RuntimeError(f"could not verify xpu-smi index {card} returned to its idle state")
             if steps["cleanup"] != "ERROR":
                 steps["cleanup"] = "PASS"
         except Exception as exc:

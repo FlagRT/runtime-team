@@ -1,0 +1,5 @@
+来源 /tmp/e2e-vllm-kv-offload-kunlunxin-zvvemxox/vllm.log。截取第 90 至 102 行的关键调用与首个 RuntimeError。
+首轮在分布式初始化时退出，case 退出码为 2，收尾判定为 PASS。
+(EngineCore pid=282) ERROR 12-08 13:29:29 [core.py:1136]   File 「/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/distributed/parallel_state.py」, line 345, in __init__
+(EngineCore pid=282) ERROR 12-08 13:29:29 [core.py:1136]     backend_class = ProcessGroupGloo(
+(EngineCore pid=282) ERROR 12-08 13:29:29 [core.py:1136] RuntimeError: [enforce fail at /pytorch/third_party/gloo/gloo/transport/tcp/device.cc:84] ifa != nullptr. Unable to find address for: eth0
