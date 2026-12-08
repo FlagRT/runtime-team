@@ -48,3 +48,5 @@ env -u PPU_SERVE_IMAGE_ID PPU_CARD=auto MODEL_DIR=/bmcp_lvm_fs/cusa/models/Qwen3
 - 完整日志位于 PTG_1 任务目录下的 `run-20261208-163741-VZpkDM`（0.24）、`run-20261208-163937-p12lpN`（0.26）和 `run-20261208-164750-WCVClC`（0.23）。
 - 随 case 归档 [前后快照](evidence/card-preflight.txt)、[服务检查点](evidence/service-checkpoints.txt) 与 [机器判定](evidence/summary.json)。
 - 开始时 runtime-team HEAD 为 `4415edcf4c1a91a51283bca9cdd6ed6b1371606a`，FlagMemory 为 `3b7cdb1df0a59ea0dd935ab6fef0432ca7301dc6`。沿用本地分支 `xliu969/e2e-vllm-kv-offload-ppu-ptg1-20261208`。
+
+本轮 case 与证据的本地提交为 `46390ecc54f2af800101342d38ee6d216b4c1d7f`。随后一笔提交将该 SHA 记入报告。
