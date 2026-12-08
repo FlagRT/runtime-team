@@ -1,0 +1,39 @@
+PTG_1 /tmp/xliu969-ppu-ptg1-e2e-20261208/run-20261208-164750-WCVClC
+result ERROR
+
+probe-image.txt
+flagrt/thead-ppu-runtime:1.0.0-ppu3.6-py312-torch2.10.0-flagtree0.7.0-triton3.6.0-x86_64 sha256:1ba7ead15378160ba9aa1dafcfb77686de6b16732590ffab062bab19c60c32b8
+
+device-probe.log
+Setup environment for CUDA
+PPU nodes: [/dev/alixpu_ppu3] torch: 2.10.0
+PYTORCH_PPU_PROBE_PASS
+
+image.txt
+local image override sha256:4fcc52c92ce7d806143a621d51dea6c7eae4690536fbc712843b618c5e441160
+
+service-device-map.txt
+/xliu969-ptg1-kv-run-20261208-164750-WCVClC-serve sha256:4fcc52c92ce7d806143a621d51dea6c7eae4690536fbc712843b618c5e441160 privileged=false
+/dev/alixpu → /dev/alixpu
+/dev/alixpu_ctl → /dev/alixpu_ctl
+/dev/alixpu_ppu3 → /dev/alixpu_ppu3
+
+serve-container.log 摘录
+(APIServer pid=1) INFO 12-08 16:48:20 [api_utils.py:339]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.23.0
+(EngineCore pid=398) INFO 12-08 16:49:07 [model_runner.py:319] Model loading took 61.03 GiB and 12.111941 seconds
+(EngineCore pid=398) INFO 12-08 16:49:10 [factory.py:62] Creating v1 connector with name: PpuSimpleCPUOffloadConnector and engine_id: a7f88459-d858-40de-98bd-e98a49c2c236
+(EngineCore pid=398) INFO 12-08 16:51:11 [core.py:363] init engine (profile, create kv cache, warmup model) took 124.15 s
+(EngineCore pid=398) INFO 12-08 16:51:12 [factory.py:62] Creating v1 connector with name: PpuSimpleCPUOffloadConnector and engine_id: a7f88459-d858-40de-98bd-e98a49c2c236
+(EngineCore pid=398) ERROR 12-08 16:51:12 [core.py:1264] AttributeError: KVCacheTensor object has no attribute block_stride
+(EngineCore pid=398) AttributeError: KVCacheTensor object has no attribute block_stride
+(APIServer pid=1) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+
+其余两次尝试
+0.24 定档拉取 ERROR · run-20261208-163741-VZpkDM/image-pull.log
+Docker daemon 等待 Harbor 响应头超时。
+Harbor 清单可经 SNI 指定 IP 获取，清单 SHA256 与 RUNBOOK digest 相符。
+清单共 76 层，压缩体积 21.85 GiB。直连一次层范围请求于 25 秒收到 32171 字节。
+
+0.26 本机镜像 ERROR · run-20261208-163937-p12lpN/serve-container.log
+Creating v1 connector with name: PpuSimpleCPUOffloadConnector
+TypeError: get_kv_cache_coordinator() got an unexpected keyword argument max_num_batched_tokens

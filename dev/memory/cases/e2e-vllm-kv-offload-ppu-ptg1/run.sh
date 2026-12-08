@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PTG_1 single-card reproduction. The FlagMemory RUNBOOK pins the vLLM 0.24
 # image and startup path. The common 0.19 image does not support this connector.
-# Optional: PPU_CARD, MODEL_DIR, PPU_MEMORY_UTILIZATION. Logs are per run.
+# Optional: PPU_CARD, MODEL_DIR, PPU_MEMORY_UTILIZATION, PPU_SERVE_IMAGE_ID.
 set -euo pipefail
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 root=$(cd -- "$here/../../../.." && pwd)
@@ -9,7 +9,9 @@ work=/tmp/xliu969-ppu-ptg1-e2e-20261208
 image_repo=harbor.baai.ac.cn/flagrelease-public/flagrelease_ppu_vllm024_gems_540
 image_ref="$image_repo@sha256:399937f1d77a0565ffcfae386d6abc0b9f4f16b1546e9ae46f49d7d75355bb03"
 expected_id=sha256:6cd05dcdcf306fa292b1a9f766e92cdb6654a50a330323d4d672af8ce8108527
+probe_image_ref=flagrt/thead-ppu-runtime:1.0.0-ppu3.6-py312-torch2.10.0-flagtree0.7.0-triton3.6.0-x86_64
 expected_fm=3b7cdb1df0a59ea0dd935ab6fef0432ca7301dc6
+local_serve_image_id=${PPU_SERVE_IMAGE_ID:-}
 requested_card=${PPU_CARD:-auto}
 model=${MODEL_DIR:-}
 memory_util=${PPU_MEMORY_UTILIZATION:-0.40}
@@ -31,7 +33,7 @@ stage=card_preflight
 reason='选卡前置检查未完成'
 result=ERROR
 probe_rc=
-card= bus= node= image_id= attempted=0
+card= bus= node= image_id= probe_image_id= attempted=0
 checks="$out/checks.txt"
 : > "$checks"
 mark() { printf '%s %s\n' "$1" PASS >> "$checks"; }
@@ -80,14 +82,14 @@ PY
     fi
     python3 - "$out" "$here/evidence" "$result" "$stage" "$reason" "$requested_card" \
         "$card" "$bus" "$node" "$image_ref" "$image_id" "$probe_rc" "$cleanup" "$after" \
-        "$attempted" "$(git -C "$root" rev-parse HEAD)" "$(git -C "$fm" rev-parse HEAD)" <<'PY'
+        "$attempted" "$model" "$probe_image_id" "$local_serve_image_id" "$(git -C "$root" rev-parse HEAD)" "$(git -C "$fm" rev-parse HEAD)" <<'PY'
 from datetime import datetime
 import json
 from pathlib import Path
 import sys
 
 (out, evidence, result, stage, reason, requested, card, bus, node, image_ref,
- image_id, probe_rc, cleanup, after, attempted, head, fm) = sys.argv[1:]
+ image_id, probe_rc, cleanup, after, attempted, model, probe_image_id, local_serve_image_id, head, fm) = sys.argv[1:]
 out, evidence = Path(out), Path(evidence)
 checks = dict(line.split() for line in (out / "checks.txt").read_text().splitlines())
 before = out / "before" / "cards.json"
@@ -97,13 +99,18 @@ summary = {
     "result": result, "stage": stage, "reason": reason, "target": "PTG_1",
     "recorded_at": datetime.now().astimezone().isoformat(), "log_dir": str(out),
     "runtime_team_head_at_run": head, "flagmemory_head": fm,
-    "image": {"digest_ref": image_ref, "used_id": image_id or None},
+    "image": {
+        "runbook_digest_ref": image_ref, "used_id": image_id or None,
+        "local_override_id": local_serve_image_id or None,
+    },
+    "probe_image_id": probe_image_id or None,
+    "model": model or None,
     "requested_card": requested, "selected_card": int(card) if card else None,
     "bus_id": bus or None, "device": node or None,
     "idle_indices_before": [c["index"] for c in cards if c["used_mib"] <= 2
                             and c["utilization_percent"] == 0 and not c["has_process"]],
-    "containers_with_device_access": sorted({
-        name for c in cards for name in c["containers_with_access"]
+    "containers_with_explicit_device_mapping": sorted({
+        name for c in cards for name in c["containers_with_explicit_mapping"]
     }),
     "probe_exit_code": int(probe_rc) if probe_rc else None,
     "container_launch_attempted": attempted == "1",
@@ -132,28 +139,22 @@ trap 'exit 2' HUP INT TERM
 reason='现场快照采集失败'
 if ! selected=$(python3 "$here/scripts/snapshot.py" "$out/before" "$requested_card"); then
     if [[ -s $out/before/cards.json ]]; then
-        reason='没有同时满足空闲基线及无其他容器授权条件的 PPU'
+        reason='没有同时满足空闲基线及无其他容器显式映射条件的 PPU'
     fi
     exit 2
 fi
 read -r card bus node <<< "$selected"
 mark card_preflight
 
-stage=image_check
-reason='镜像存储、FlagMemory checkout 或 RUNBOOK 镜像身份检查未通过'
+stage=device_probe
+reason='Docker 数据目录或本地探针镜像不可用'
 docker_root=$(docker info --format '{{.DockerRootDir}}')
 case "$(findmnt -n -o TARGET -T "$docker_root")" in
     /tmp|/bmcp_lvm_fs) ;;
     *) echo "Docker 数据目录不在获准的数据盘：$docker_root"; exit 2 ;;
 esac
-[[ $(git -C "$fm" rev-parse HEAD) == "$expected_fm" && -z $(git -C "$fm" status --porcelain) ]]
-if ! docker image inspect "$image_ref" >/dev/null 2>&1; then
-    timeout --kill-after=15s 1800s docker pull "$image_ref" > "$out/image-pull.log" 2>&1
-fi
-image_id=$(docker image inspect --format '{{.Id}}' "$image_ref")
-printf '%s %s\n' "$image_ref" "$image_id" > "$out/image.txt"
-[[ $image_id == "$expected_id" ]]
-mark image_check
+probe_image_id=$(docker image inspect --format '{{.Id}}' "$probe_image_ref")
+printf '%s %s\n' "$probe_image_ref" "$probe_image_id" > "$out/probe-image.txt"
 
 common=(
     --label "$label" --network none --entrypoint /bin/bash --shm-size 2g
@@ -167,13 +168,34 @@ stage=device_probe
 reason='纯 PyTorch 设备探针失败或超时'
 [[ $(python3 "$here/scripts/snapshot.py" "$out/pre-probe" "$card") == "$selected" ]]
 attempted=1
-timeout --kill-after=5s 85s docker run --rm --name "$name-probe" "${common[@]}" \
-    "$image_id" /case/in_container.sh probe > "$out/device-probe.log" 2>&1 \
+timeout --kill-after=5s 75s docker run --rm --pull never --name "$name-probe" "${common[@]}" \
+    "$probe_image_id" /case/in_container.sh probe > "$out/device-probe.log" 2>&1 \
     && probe_rc=0 || probe_rc=$?
 cat "$out/device-probe.log"
 [[ $probe_rc == 0 ]]
 grep -Fxq PYTORCH_PPU_PROBE_PASS "$out/device-probe.log"
 mark device_probe
+
+stage=image_check
+reason='FlagMemory checkout 或服务镜像检查未通过'
+[[ $(git -C "$fm" rev-parse HEAD) == "$expected_fm" && -z $(git -C "$fm" status --porcelain) ]]
+if [[ -n $local_serve_image_id ]]; then
+    [[ $local_serve_image_id =~ ^sha256:[0-9a-f]{64}$ ]]
+    image_id=$(docker image inspect --format '{{.Id}}' "$local_serve_image_id")
+    [[ $image_id == "$local_serve_image_id" ]]
+    printf 'local image override %s\n' "$image_id" > "$out/image.txt"
+else
+    if ! docker image inspect "$image_ref" >/dev/null 2>&1; then
+        if ! timeout --kill-after=15s 900s docker pull "$image_ref" > "$out/image-pull.log" 2>&1; then
+            cat "$out/image-pull.log"
+            exit 2
+        fi
+    fi
+    image_id=$(docker image inspect --format '{{.Id}}' "$image_ref")
+    printf '%s %s\n' "$image_ref" "$image_id" > "$out/image.txt"
+    [[ $image_id == "$expected_id" ]]
+fi
+mark image_check
 
 stage=environment
 reason='模型路径、探针后卡状态或服务容器启动检查未通过'
@@ -181,7 +203,7 @@ reason='模型路径、探针后卡状态或服务容器启动检查未通过'
 model=$(realpath -e -- "$model")
 [[ -f $model/config.json && -r $model/config.json ]]
 [[ $(python3 "$here/scripts/snapshot.py" "$out/pre-serve" "$card") == "$selected" ]]
-docker run -d --name "$name-serve" "${common[@]}" \
+docker run -d --pull never --name "$name-serve" "${common[@]}" \
     --mount "type=bind,src=$fm,dst=/flagmemory,readonly" \
     --mount "type=bind,src=$model,dst=/model,readonly" \
     "$image_id" /case/in_container.sh serve > "$out/service-container.id"

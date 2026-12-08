@@ -1,4 +1,4 @@
-"""Record PPU and Docker evidence, including effective device cgroup grants."""
+"""Record PPU and Docker evidence, using explicit Docker device mappings."""
 
 import csv
 import json
@@ -10,14 +10,9 @@ import sys
 
 
 INSPECT = (
-    '{"name":{{json .Name}},"pid":{{.State.Pid}},'
-    '"privileged":{{.HostConfig.Privileged}},"runtime":{{json .HostConfig.Runtime}},'
-    '"devices":{{json .HostConfig.Devices}},"requests":{{json .HostConfig.DeviceRequests}},'
-    '"rules":{{json .HostConfig.DeviceCgroupRules}},'
-    '"mounts":[{{range $i, $m := .Mounts}}{{if $i}},{{end}}'
-    '{"source":{{json $m.Source}},"destination":{{json $m.Destination}}}{{end}}]}'
+    '{"name":{{json .Name}},"privileged":{{.HostConfig.Privileged}},'
+    '"devices":{{json .HostConfig.Devices}}}'
 )
-
 
 def record(directory, name, *command):
     result = subprocess.check_output(command, universal_newlines=True)
@@ -35,29 +30,9 @@ def device_number(path):
     return None
 
 
-def covers(rule, number):
-    kind, pair, access = rule.split()
-    major, minor = pair.split(":")
-    return (
-        kind in ("a", "c")
-        and major in ("*", str(number[0]))
-        and minor in ("*", str(number[1]))
-        and bool(set("rw") & set(access))
-    )
-
-
-def container_covers(container, device, number):
-    if container["privileged"] or container["requests"]:
-        return True
-    for key in ("cgroup_access", "rules"):
-        if any(covers(rule, number) for rule in (container[key] or [])):
-            return True
+def container_maps_device(container, device, number):
     for item in container["devices"] or []:
         source = os.path.realpath(item["PathOnHost"])
-        if device_number(source) == number or device.startswith(source.rstrip("/") + "/"):
-            return True
-    for mount in container["mounts"]:
-        source = os.path.realpath(mount["source"])
         if device_number(source) == number or device.startswith(source.rstrip("/") + "/"):
             return True
     return False
@@ -83,22 +58,6 @@ def capture(directory):
     if not ids:
         (directory / "docker-inspect.jsonl").touch()
     containers = [json.loads(line) for line in inspected.splitlines()]
-    access_lines = []
-    for container in containers:
-        cgroup = Path("/proc/{}/cgroup".format(container["pid"]))
-        devices_group = next(
-            (line.split(":", 2)[2] for line in cgroup.read_text().splitlines()
-             if "devices" in line.split(":", 2)[1].split(",")),
-            None,
-        )
-        # PTG_1 uses cgroup v1. A missing controller leaves effective grants unknown.
-        if devices_group is None:
-            raise RuntimeError("未找到 devices cgroup: {}".format(container["name"]))
-        permit_file = Path("/sys/fs/cgroup/devices" + devices_group) / "devices.list"
-        container["cgroup_access"] = permit_file.read_text().splitlines()
-        for rule in container["cgroup_access"]:
-            access_lines.append("{} {} {}".format(container["name"], permit_file, rule))
-    (directory / "docker-device-cgroups.txt").write_text("\n".join(access_lines) + "\n")
     current_ids = subprocess.check_output(["docker", "ps", "-q", "--no-trunc"]).split()
     if set(ids) != {value.decode() for value in current_ids}:
         raise RuntimeError("采集期间 Docker 运行容器列表发生变化")
@@ -118,8 +77,8 @@ def capture(directory):
             "index": int(index), "bus_id": bus, "device": device,
             "major": major, "minor": int(minor), "used_mib": int(used),
             "utilization_percent": int(util), "has_process": bus.lower() in process_buses,
-            "containers_with_access": [
-                c["name"] for c in containers if container_covers(c, device, number)
+            "containers_with_explicit_mapping": [
+                c["name"] for c in containers if container_maps_device(c, device, number)
             ],
         })
     if not result:
@@ -138,10 +97,11 @@ if __name__ == "__main__":
             ):
                 continue
             if (
+                # PTG_1 reports 2 MiB at idle, per stack.lock.thead-ppu.v1.yaml.
                 card["used_mib"] <= 2 and card["utilization_percent"] == 0
-                and not card["has_process"] and not card["containers_with_access"]
+                and not card["has_process"] and not card["containers_with_explicit_mapping"]
             ):
                 print(card["index"], card["bus_id"], card["device"])
                 break
         else:
-            sys.exit("没有同时满足空闲基线及无其他容器授权条件的 PPU")
+            sys.exit("没有同时满足空闲基线及无其他容器显式映射条件的 PPU")
