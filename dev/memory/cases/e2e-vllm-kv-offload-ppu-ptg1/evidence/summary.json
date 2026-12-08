@@ -1,0 +1,62 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "case": "e2e-vllm-kv-offload-ppu-ptg1",
+  "result": "ERROR",
+  "stage": "card_preflight",
+  "reason": "没有同时满足空闲基线及无其他容器授权条件的 PPU",
+  "target": "PTG_1",
+  "recorded_at": "2026-12-08T16:28:45.085919+08:00",
+  "log_dir": "/tmp/xliu969-ppu-ptg1-e2e-20261208/run-20261208-162844-GAYIOh",
+  "runtime_team_head_at_run": "ac9a9494f257813216365e2dabf274df88a59643",
+  "flagmemory_head": "3b7cdb1df0a59ea0dd935ab6fef0432ca7301dc6",
+  "image": {
+    "digest_ref": "harbor.baai.ac.cn/flagrelease-public/flagrelease_ppu_vllm024_gems_540@sha256:399937f1d77a0565ffcfae386d6abc0b9f4f16b1546e9ae46f49d7d75355bb03",
+    "used_id": null
+  },
+  "requested_card": "3",
+  "selected_card": null,
+  "bus_id": null,
+  "device": null,
+  "idle_indices_before": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "containers_with_device_access": [
+    "/dengyuzhi-f09-ppu",
+    "/dengyuzhi-flexwave-asllm",
+    "/dengyuzhi-flexwave-v3",
+    "/dengyuzhi-novel-rewriter",
+    "/gyx-dev",
+    "/hjd-dev-ppu1",
+    "/lijing-dev-ppu",
+    "/mwy-dev-ppu",
+    "/mwy-dev-ppu2",
+    "/torchrec_dev",
+    "/xtx-dev-ppu"
+  ],
+  "probe_exit_code": null,
+  "container_launch_attempted": false,
+  "checks": {
+    "card_preflight": "ERROR",
+    "image_check": "NOT_RUN",
+    "device_probe": "NOT_RUN",
+    "environment": "NOT_RUN",
+    "service_ready": "NOT_RUN",
+    "inference": "NOT_RUN",
+    "scheduler_log": "NOT_RUN",
+    "dma_store_log": "NOT_RUN"
+  },
+  "cleanup": "PASS",
+  "after_snapshot": "PASS"
+}

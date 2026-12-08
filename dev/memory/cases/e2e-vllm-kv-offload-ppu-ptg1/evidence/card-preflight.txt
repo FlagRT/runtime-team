@@ -1,0 +1,93 @@
+PTG_1
+Source: /tmp/xliu969-ppu-ptg1-e2e-20261208/run-20261208-162844-GAYIOh
+Extract from ppu-cards.csv, cards.json,
+docker-ps.txt, docker-inspect.jsonl, docker-device-cgroups.txt and own-containers-after.txt.
+
+[before]
+index,bus_id,device,major:minor,MiB,util%,process,container_grants
+0,00000001:C9:00.0,/dev/alixpu_ppu0,241:1,290,0,True,11
+1,00000001:C8:00.0,/dev/alixpu_ppu1,241:2,290,0,True,11
+2,00000001:80:00.0,/dev/alixpu_ppu2,241:3,290,0,True,11
+3,00000001:81:00.0,/dev/alixpu_ppu3,241:4,2,0,False,11
+4,00000000:7E:00.0,/dev/alixpu_ppu4,241:5,2,0,False,11
+5,00000000:7F:00.0,/dev/alixpu_ppu5,241:6,2,0,False,11
+6,00000000:C7:00.0,/dev/alixpu_ppu6,241:7,2,0,False,11
+7,00000000:C6:00.0,/dev/alixpu_ppu7,241:8,2,0,False,11
+8,00000001:A5:00.0,/dev/alixpu_ppu8,241:9,2,0,False,11
+9,00000001:A4:00.0,/dev/alixpu_ppu9,241:10,2,0,False,11
+10,00000001:0A:00.0,/dev/alixpu_ppu10,241:11,2,0,False,11
+11,00000001:0B:00.0,/dev/alixpu_ppu11,241:12,2,0,False,11
+12,00000000:08:00.0,/dev/alixpu_ppu12,241:13,2,0,False,11
+13,00000000:09:00.0,/dev/alixpu_ppu13,241:14,2,0,False,11
+14,00000000:A3:00.0,/dev/alixpu_ppu14,241:15,2,0,False,11
+15,00000000:A2:00.0,/dev/alixpu_ppu15,241:16,2,0,False,11
+Docker ps (container ID, name):
+c8b66d0e187d dengyuzhi-novel-rewriter
+1dd7aabb34d6 hjd-dev-ppu1
+f5ac76e90da6 mwy-dev-ppu2
+d2933594f223 dengyuzhi-flexwave-asllm
+88266644acc6 dengyuzhi-flexwave-v3
+0c946c96116c dengyuzhi-f09-ppu
+5cea96374c4e lijing-dev-ppu
+39b3c45a4bfb xtx-dev-ppu
+397f8b91fbc5 gyx-dev
+a3a30aa1da12 mwy-dev-ppu
+b249cb0817f4 torchrec_dev
+Docker inspect and cgroup devices.list:
+/dengyuzhi-novel-rewriter runtime=runc privileged=True explicit=- effective=a *:* rwm
+/hjd-dev-ppu1 runtime=runc privileged=True explicit=- effective=a *:* rwm
+/mwy-dev-ppu2 runtime=runc privileged=True explicit=- effective=a *:* rwm
+/dengyuzhi-flexwave-asllm runtime=runc privileged=True explicit=- effective=a *:* rwm
+/dengyuzhi-flexwave-v3 runtime=runc privileged=True explicit=- effective=a *:* rwm
+/dengyuzhi-f09-ppu runtime=runc privileged=True explicit=- effective=a *:* rwm
+/lijing-dev-ppu runtime=runc privileged=True explicit=- effective=a *:* rwm
+/xtx-dev-ppu runtime=runc privileged=True explicit=- effective=a *:* rwm
+/gyx-dev runtime=runc privileged=True explicit=/dev/alixpu_ctl effective=a *:* rwm
+/mwy-dev-ppu runtime=runc privileged=True explicit=- effective=a *:* rwm
+/torchrec_dev runtime=runc privileged=True explicit=- effective=a *:* rwm
+
+[after]
+index,bus_id,device,major:minor,MiB,util%,process,container_grants
+0,00000001:C9:00.0,/dev/alixpu_ppu0,241:1,290,0,True,11
+1,00000001:C8:00.0,/dev/alixpu_ppu1,241:2,290,0,True,11
+2,00000001:80:00.0,/dev/alixpu_ppu2,241:3,290,0,True,11
+3,00000001:81:00.0,/dev/alixpu_ppu3,241:4,2,0,False,11
+4,00000000:7E:00.0,/dev/alixpu_ppu4,241:5,2,0,False,11
+5,00000000:7F:00.0,/dev/alixpu_ppu5,241:6,2,0,False,11
+6,00000000:C7:00.0,/dev/alixpu_ppu6,241:7,2,0,False,11
+7,00000000:C6:00.0,/dev/alixpu_ppu7,241:8,2,0,False,11
+8,00000001:A5:00.0,/dev/alixpu_ppu8,241:9,2,0,False,11
+9,00000001:A4:00.0,/dev/alixpu_ppu9,241:10,2,0,False,11
+10,00000001:0A:00.0,/dev/alixpu_ppu10,241:11,2,0,False,11
+11,00000001:0B:00.0,/dev/alixpu_ppu11,241:12,2,0,False,11
+12,00000000:08:00.0,/dev/alixpu_ppu12,241:13,2,0,False,11
+13,00000000:09:00.0,/dev/alixpu_ppu13,241:14,2,0,False,11
+14,00000000:A3:00.0,/dev/alixpu_ppu14,241:15,2,0,False,11
+15,00000000:A2:00.0,/dev/alixpu_ppu15,241:16,2,0,False,11
+Docker ps (container ID, name):
+c8b66d0e187d dengyuzhi-novel-rewriter
+1dd7aabb34d6 hjd-dev-ppu1
+f5ac76e90da6 mwy-dev-ppu2
+d2933594f223 dengyuzhi-flexwave-asllm
+88266644acc6 dengyuzhi-flexwave-v3
+0c946c96116c dengyuzhi-f09-ppu
+5cea96374c4e lijing-dev-ppu
+39b3c45a4bfb xtx-dev-ppu
+397f8b91fbc5 gyx-dev
+a3a30aa1da12 mwy-dev-ppu
+b249cb0817f4 torchrec_dev
+Docker inspect and cgroup devices.list:
+/dengyuzhi-novel-rewriter runtime=runc privileged=True explicit=- effective=a *:* rwm
+/hjd-dev-ppu1 runtime=runc privileged=True explicit=- effective=a *:* rwm
+/mwy-dev-ppu2 runtime=runc privileged=True explicit=- effective=a *:* rwm
+/dengyuzhi-flexwave-asllm runtime=runc privileged=True explicit=- effective=a *:* rwm
+/dengyuzhi-flexwave-v3 runtime=runc privileged=True explicit=- effective=a *:* rwm
+/dengyuzhi-f09-ppu runtime=runc privileged=True explicit=- effective=a *:* rwm
+/lijing-dev-ppu runtime=runc privileged=True explicit=- effective=a *:* rwm
+/xtx-dev-ppu runtime=runc privileged=True explicit=- effective=a *:* rwm
+/gyx-dev runtime=runc privileged=True explicit=/dev/alixpu_ctl effective=a *:* rwm
+/mwy-dev-ppu runtime=runc privileged=True explicit=- effective=a *:* rwm
+/torchrec_dev runtime=runc privileged=True explicit=- effective=a *:* rwm
+
+Own containers remaining: 0
+overall: ERROR
