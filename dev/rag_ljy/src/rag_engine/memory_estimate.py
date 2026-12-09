@@ -85,6 +85,12 @@ class ModelShape:
                 raise ValueError('Invalid BGE-M3 encoder shape/dtype')
             hidden,intermediate,heads,layers,vocab = values
             return cls(hidden,intermediate,heads,heads,hidden//heads,layers,vocab,dtype_bytes,False,'xlm-roberta')
+        if config.get('model_type') == 'qwen3_vl':
+            # Online RAG requests currently carry text only. Visual weights are resident.
+            text = config['text_config']
+            if text.get('model_type') != 'qwen3_vl_text':
+                raise ValueError('Unsupported VL language backbone')
+            return replace(cls.from_config({**text, 'model_type': 'qwen3'}, dtype_bytes), model_type='qwen3_vl')
         if config.get('model_type') != 'qwen3':
             raise ValueError('Memory estimation supports Qwen3 and BGE-M3 encoder shapes only')
         keys = ('hidden_size', 'intermediate_size', 'num_attention_heads',
@@ -163,6 +169,9 @@ class RequestMemoryEstimator:
                     or not engine['pooler_config'].get('use_activation')):
                 raise ValueError('BGE-M3 requires verified encoder CLS pooling and normalization')
             engine['kv_cache'] = 'none_bidirectional_encoder'
+        elif family == 'qwen3-vl':
+            if configs[0].get('model_type') != 'qwen3_vl' or engine['pooler_config'].get('pooling_type') != 'LAST':
+                raise ValueError('Qwen3-VL requires a verified LAST pooling deployment')
         elif family != 'qwen3' or configs[0].get('model_type') != 'qwen3':
             raise ValueError('Embedding family/model shape mismatch')
         if configs[1].get('model_type') != 'qwen3':
@@ -260,8 +269,15 @@ class RequestMemoryEstimator:
         text = request.query
         # Dedicated tokenizers: never mutate the inference worker's tokenizer.
         with self.lock:
+            if self.embedding_family == 'qwen3-vl':
+                from .vllm_embedding import vl_text_prompt
+                prompt = vl_text_prompt(self.embedding_tokenizer, text, self.instruction)
+            elif self.embedding_family == 'bge-m3':
+                prompt = text
+            else:
+                prompt = f'Instruct: {self.instruction}\nQuery:{text}'
             embedding_tokens = len(self.embedding_tokenizer(
-                text if self.embedding_family == 'bge-m3' else f'Instruct: {self.instruction}\nQuery:{text}', truncation=True,
+                prompt, truncation=True,
                 max_length=self.max_length, padding=False)['input_ids'])
             query_tokens = len(self.reranker_tokenizer.encode(text, add_special_tokens=False))
             framing = len(self.reranker_tokenizer.encode(
