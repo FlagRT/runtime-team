@@ -61,6 +61,11 @@ def test_cpu_and_native_cuda_do_not_import_vendor_runtime(monkeypatch):
     assert memory_probe.DeviceMemoryProbe("cuda:0").sample()["status"] == "unavailable"
 
 
+async def wait_for_sample(monitor):
+    while monitor.snapshot()["status"] != "ok":
+        await asyncio.sleep(.005)
+
+
 def test_background_sampler_recovers_and_keeps_one_sampling_thread():
     calls = []
     def sample():
@@ -72,9 +77,7 @@ def test_background_sampler_recovers_and_keeps_one_sampling_thread():
         monitor = memory_probe.DeviceMemoryMonitor(interval_s=.01, probe=SimpleNamespace(sample=sample))
         monitor.start()
         try:
-            async with asyncio.timeout(2):
-                while monitor.snapshot()["status"] != "ok":
-                    await asyncio.sleep(.005)
+            await asyncio.wait_for(wait_for_sample(monitor), 2)
             assert monitor.snapshot()["age_seconds"] >= 0
             assert not monitor.snapshot()["stale"]
             assert monitor.snapshot()["sample_started_monotonic"] <= monitor._sample_time
@@ -102,9 +105,7 @@ def test_sampler_recovers_from_malformed_probe_result():
         monitor = memory_probe.DeviceMemoryMonitor(interval_s=.01, probe=SimpleNamespace(sample=sample))
         monitor.start()
         try:
-            async with asyncio.timeout(2):
-                while monitor.snapshot()["status"] != "ok":
-                    await asyncio.sleep(.005)
+            await asyncio.wait_for(wait_for_sample(monitor), 2)
             assert len(calls) >= 2
         finally:
             await monitor.close()
@@ -120,8 +121,7 @@ def test_read_duration_is_part_of_sample_age():
         monitor=memory_probe.DeviceMemoryMonitor(interval_s=1,probe=SimpleNamespace(sample=sample))
         monitor.start()
         try:
-            async with asyncio.timeout(2):
-                while monitor.snapshot()['status']!='ok':await asyncio.sleep(.005)
+            await asyncio.wait_for(wait_for_sample(monitor), 2)
             assert monitor.snapshot()['age_seconds']>=.04
         finally: await monitor.close()
     asyncio.run(scenario())

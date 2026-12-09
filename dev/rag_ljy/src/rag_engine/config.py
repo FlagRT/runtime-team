@@ -77,6 +77,8 @@ class Settings:
                 "ELASTIC_PASSWORD (or ELASTICSEARCH_PASSWORD) is not set"
             )
 
+        vl = os.getenv("RAG_EMBEDDING_FAMILY", "").strip().lower() == "qwen3-vl"
+        embedding_repo = "Qwen/Qwen3-VL-Embedding-8B" if vl else DEFAULT_EMBEDDING_REPO
         return cls(
             retrieval_backend=retrieval_backend,
             retrieval_backends=retrieval_backends,
@@ -89,7 +91,7 @@ class Settings:
             elasticsearch_password=password,
             elasticsearch_index_name=os.getenv(
                 "ELASTICSEARCH_INDEX",
-                os.getenv("RAG_INDEX_NAME", "rag-chunks-v1"),
+                os.getenv("RAG_INDEX_NAME", "rag-qwen3-vl-8b-v1" if vl else "rag-chunks-v1"),
             ),
             milvus_uri=os.getenv(
                 "MILVUS_URI", f"http://127.0.0.1:{milvus_port}"
@@ -97,13 +99,13 @@ class Settings:
             milvus_token=os.getenv("MILVUS_TOKEN", ""),
             milvus_database=os.getenv("MILVUS_DATABASE", "default"),
             milvus_collection_name=os.getenv(
-                "MILVUS_COLLECTION", "rag_chunks_v1"
+                "MILVUS_COLLECTION", "rag_qwen3_vl_8b_v1" if vl else "rag_chunks_v1"
             ),
             model_dir=model_dir,
             embedding_model_path=Path(
                 os.getenv(
                     "EMBEDDING_MODEL_PATH",
-                    str(model_dir / DEFAULT_EMBEDDING_REPO),
+                    str(model_dir / embedding_repo),
                 )
             ),
             reranker_model_path=Path(

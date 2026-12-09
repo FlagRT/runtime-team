@@ -24,6 +24,8 @@ def pooler_config(model_path, family):
         if config.get('model_type') != 'xlm-roberta' or config.get('hidden_size') != 1024:
             raise ValueError('BGE-M3 requires its XLM-RoBERTa checkpoint')
         return {'pooling_type':'CLS','use_activation':True}
+    if family == 'qwen3-vl' and config.get('model_type') == 'qwen3_vl' and config.get('text_config', {}).get('hidden_size') == 4096:
+        return {'pooling_type': 'LAST', 'use_activation': True}
     if family != 'qwen3' or config.get('model_type') != 'qwen3':
         raise ValueError('Embedding family and checkpoint do not match')
     return {'pooling_type':'LAST','use_activation':True}
@@ -34,7 +36,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--model', type=Path, default=Path(os.getenv('EMBEDDING_MODEL_PATH', '/mnt/raid/jliu171/models/Qwen/Qwen3-Embedding-0.6B')))
     parser.add_argument('--port', type=int, default=8089)
-    parser.add_argument('--family', choices=('qwen3','bge-m3'), default=os.getenv('RAG_EMBEDDING_FAMILY','qwen3'))
+    parser.add_argument('--family', choices=('qwen3','bge-m3','qwen3-vl'), default=os.getenv('RAG_EMBEDDING_FAMILY','qwen3'))
     parser.add_argument('--memory-fraction', type=float, default=0.15)
     parser.add_argument('--device-index', type=int, default=0)
     parser.add_argument('--synchronous', action='store_true',
@@ -61,12 +63,14 @@ def main():
     if cann_python.is_dir():
         os.environ['PYTHONPATH'] = str(cann_python) + os.pathsep + os.environ.get('PYTHONPATH', '')
     cmd = [sys.executable, '-m', 'vllm.entrypoints.openai.api_server',
-           '--model', str(args.model), '--served-model-name', 'rag-embedding',
+           '--model', str(args.model), '--served-model-name', os.getenv('RAG_VLLM_EMBEDDING_MODEL', 'qwen3-vl-embedding-8b' if args.family == 'qwen3-vl' else 'rag-embedding'),
            '--runner', 'pooling', '--dtype', 'bfloat16', '--enforce-eager',
            '--no-enable-prefix-caching', '--no-enable-chunked-prefill', '--block-size', '128',
            '--pooler-config', json.dumps(pooler_config(args.model,args.family)),
            '--gpu-memory-utilization', str(args.memory_fraction), '--max-model-len', '8192',
            '--max-num-seqs', '8', '--host', '127.0.0.1', '--port', str(args.port)]
+    if args.family == 'qwen3-vl':
+        cmd.extend(['--convert', 'embed'])
     os.execv(sys.executable, cmd)
 
 

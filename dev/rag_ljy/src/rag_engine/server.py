@@ -142,6 +142,7 @@ def create_app(
                 if remote_generation:
                     generation_executor = ThreadPoolExecutor(max_workers=generation_workers,
                         thread_name_prefix='rag-generation-http')
+                if remote_generation and not getattr(generator, 'shared_device', False):
                     app.state.generation_memory_admission = MemoryAdmissionController(memory_admission)
                     probe = (generation_memory_probe_factory(generator.physical_die)
                              if generation_memory_probe_factory else
@@ -251,6 +252,10 @@ def create_app(
         if getattr(embedder,'family',None):
             extra['embedding'] = {'family':embedder.family,'model_path':str(embedder.model_path),
                                   'backend':embedder.backend,'dimensions':embedder.output_dims}
+        if getattr(generation, 'shared_device', False):
+            extra.update(memory_topology='shared_device', physical_card=generation.physical_die,
+                         device_memory_by_stage={'embedding_rerank': memory, 'generation': memory},
+                         memory_admission_by_stage={'embedding_rerank': admission_state, 'generation': admission_state})
         if app.state.generation_memory_monitor is not None:
             generation_memory = app.state.generation_memory_monitor.snapshot()
             generation_state = app.state.generation_memory_admission.snapshot(generation_memory)

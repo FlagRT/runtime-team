@@ -1,10 +1,61 @@
 # RAG 当前状态
 
-更新日期：2026-11-27（北京时间）。默认配置：Milvus/Elasticsearch请求级选择＋双die OneRec vLLM完整RAG链路，默认Elasticsearch。
+更新日期：2026-12-07（北京时间）。默认配置：Milvus/Elasticsearch请求级选择＋双die OneRec vLLM完整RAG链路，默认Elasticsearch。
 容器`rag-ljy-vllm-910c`已应用统一启动入口，8088/8089/8090均已接入；主容器当前保持停止。
 BGE-M3作为可选向量化组件，已通过独立容器和独立索引验证，不替换默认Qwen配置。
 
 本文件只记录当前能力、运行规则、有效验证结果与待完成事项，固定保留在`dev/rag_ljy/status.md`。
+
+## Ascend 910C 可选向量模型 Qwen3-VL-Embedding-8B
+
+模型位于 `/home/jliu171/jliu171_data/models/Qwen/Qwen3-VL-Embedding-8B`，固定版本为 `2c4565515e0f265c6511776e7193b22c0968ddc7`。使用 `RAG_EMBEDDING_FAMILY=qwen3-vl` 选择该模型。vLLM 在物理卡 0 的 die 1 上运行 BF16 推理。适配器将 4096 维输出截取到 1024 维并归一化；切换模型时需要用同一模型重新编码文档并使用独立索引。
+
+- 以 3 条文本建立独立测试索引。法国首都文本查询和红色方块 PNG 查询在 Milvus、Elasticsearch 中均命中预期首条文档。[向量和检索验证](experiment_outputs/checks/qwen3-vl-ascend-UiIek48D/adapter.log)
+- 经 RAG 文本接口分别向两库各发送 1 条查询，开启显存准入，使用 Qwen3-Reranker-0.6B 精排。两次均返回 HTTP 200，Paris 文档均排第一。本次范围为向量化、检索与精排，OneRec 生成和 NFCorpus 50 条负载未纳入。[实际请求结果](experiment_outputs/checks/qwen3-vl-ascend-UiIek48D/api-results.json)
+
+## 昆仑芯 P800 完整链路与 Ascend 对照（2026-12-07）
+
+在 P800 宿主机的仓库 `dev/rag_ljy/` 下运行：
+
+```bash
+bash scripts/runtime/p800/start_workflow.sh --card 0
+docker exec -e RAG_WORKFLOW_P800_CARD=0 rag-ljy-p800-card0 /root/miniconda/envs/python310_torch29_cuda/bin/python scripts/checks/check_generation_50.py --backend elasticsearch --priority-cycle --require-vllm-generation --parallel 4 --output-root /results --run
+docker exec -e RAG_WORKFLOW_P800_CARD=0 rag-ljy-p800-card0 /root/miniconda/envs/python310_torch29_cuda/bin/python scripts/checks/check_generation_50.py --backend milvus --priority-cycle --require-vllm-generation --parallel 4 --output-root /results --run
+```
+
+入口按 PCI 地址映射物理卡，依次启动并检查 OneRec、embedding 和 RAG API，复用在线服务。已有两库须在同一 Docker 网络可达，且已建立 NFCorpus 索引。新建容器默认使用 `/data1/$USER` 下的模型、数据、`deploy/db.env` 和离线客户端依赖 `deploy/wheels/`；可用 `P800_DATA_ROOT`、`P800_DB_ENV`、`P800_WHEELS`、`P800_NETWORK` 和 `P800_API_PORT` 指定对应位置。复用已有容器时沿用其挂载和端口。启动脚本及 tele4 pooling 兼容处理均位于仓库的 [scripts/runtime/p800](scripts/runtime/p800/)。
+
+新入口已在 .189 物理卡 0 验证在线复用和已有容器停止后的启动。冷启动后两库各 1 条完整请求均返回 HTTP 200、5 条精排结果和 32 个生成 token。原始响应位于 .189 的 `/data1/jliu171/experiments/rag/p800-repo-launch-CLMHSATA/`。本次未从空白镜像新建容器。
+
+在 .189 物理卡 0 重置成功后，原 4096 元素 int64 设备端清零用例通过。使用 tele4、Qwen3-Embedding-0.6B、Qwen3-Reranker-0.6B 和 OneRec-8B，按 4 并发、最多 256 个输出 token 重放同一组 NFCorpus 查询。P800 精排进程启用 `XPU_ENABLE_PROFILER_TRACING=1`，显存采样循环修正了 Python 3.10 的超时异常处理，采样相关回归 21 项通过。
+
+| 与 11 月 18 日 Ascend 同库基线逐条对照 | 完整生成成功 | 精排首条相同 | 前五条及顺序相同 | 回答全文相同 |
+| --- | ---: | ---: | ---: | ---: |
+| Elasticsearch | 50/50 | 49/50 | 29/50 | 0/50 |
+| Milvus | 50/50 | 46/50 | 26/50 | 0/50 |
+
+P800 两库共 100 条回答均达到输出上限，Ascend 分别为 14 条和 19 条。两端生成差异的原因尚未定位。可读回答和逐请求日志在 .189 的 `/data1/jliu171/experiments/rag/189-card0/rag-20261207T080202Z/priority_generation_50/`，有效轮次为 Elasticsearch `20261207T080914.650026Z`、Milvus `20261207T081307.689324Z`。
+
+## 昆仑芯 P800 移植验证（2026-11-30）
+
+P800 仓库位于 `/data1/jliu171/runtime-team`，测试分支 `jliu171/rag-p800`，基线 `dev-1.0@b4de449`。用 `xpu-smi` 的 PCI 地址匹配宿主设备节点。本机物理卡 7（`0000:bb:00.0`）对应 `/dev/xpu6`，物理卡 5（`0000:9c:00.0`）对应 `/dev/xpu7`。单卡容器内均使用逻辑设备 `cuda:0`。
+
+- 模型已落盘至 `/data1/jliu171/models`。此前 Qwen3 向量化和精排 Transformers 测试使用 `/dev/xpu7`（物理卡 5）。该次测试的 `physical_xpu=7` 记录的是设备节点后缀。
+- P800 使用独立的 Milvus 3.0.0、Elasticsearch 9.5.2 容器。3,633 篇 NFCorpus 文档已入库，两库各核实 6,543 个分块，均通过 BM25 和向量检索检查。见 `/data1/jliu171/experiments/rag/deploy/ingest.log`。
+- 昆仑 tele4 容器补装了两库客户端；vLLM 插件 pooling worker 按镜像内 vLLM 接口处理异步结果后，实际返回了 1,024 维向量。OneRec 的独立 vLLM 请求生成了 8 个 token。这两项验证在物理卡 5 完成。相关准入、优先级、生成回归 94 项通过。
+- 物理卡 7 的 PCI 地址与进程归属已经核实。两引擎初始化停滞，独立设备探测也超时。物理卡 4（PCI 0000:84:00.0，/dev/xpu4）空闲时复测：tele4 能读到显存，四元素 BF16 运算在 synchronize 处等待，55 秒超时退出；日志为 card4-run.log。完整 RAG 单条、两库各 50 条、真实 85%／75% 压力验收仍待验证。设备及部署证据在 `/data1/jliu171/experiments/rag/deploy/`。
+
+在第二台 P800 服务器（43.138.5.189），两库均已恢复 6,543 个分块并通过检索检查，证据见 `/data1/jliu171/experiments/rag/189-card5/restore.log`。物理卡 3（`0000:2e:00.0`，`/dev/xpu1`）已通过 BF16 矩阵乘、同步和结果回读，见 `~/rag-card-check-20261130/sweep-20261130T090154Z-bqiq/card-3.log`。卡 3 的双库各 50 条完整 RAG 请求待验证。
+
+同机物理卡 0（`0000:03:00.0`，`/dev/xpu0`）在 tele4 镜像上做了 1024×1024 BF16 矩阵乘对照。未设置 `XMLIR_MATMUL_FAST_MODE` 时，预热 2 次后 10 次同步计时中位数为 0.046 ms，抽样结果通过 FP32 参考校验；设置为 `1` 的独立进程在乘法后的同步处超时。部署保持未设置，默认容器复测中位数为 0.064 ms，回读通过。OneRec 生成服务未就绪，两库各 50 条均未执行。同步诊断与独立复现均定位到设备端 int64 清零：4096 元素的 `zeros_like` 超时，卡 0 驱动记录 `constant<long>`、cluster 10/11 超时及 `KL_XID_KERNEL_EXCEPTION`。独立 FP32 标量、CPU 零缓冲复制到设备均通过；临时改用复制后，模型在另一处 positions 清零时再次触发相同错误。已恢复原始缓冲区实现。每批 token 上限从 4096 调到 512 做对照后，另一个 BF16 输入缓冲区的清零内核仍触发同类驱动异常。最小复现与驱动证据见远端 `/data1/jliu171/experiments/rag/189-card0/default-retry/`。远端证据目录为 `/data1/jliu171/experiments/rag/189-card0-fast/`。
+
+同机卡 1–7 均在空闲时用 tele4 复测，7 张卡全部在设备端清零 4096 个 int64 元素时超时；各自的 PCI 地址均对应同一个 `constant<long>` 内核异常。加上卡 0，本机 8 张卡均复现该问题。卡 1–7 均未进入后续 BF16 清零或 OneRec 生成测试。各卡日志、映射及驱动证据位于远端 `/data1/jliu171/experiments/rag/189-card-screen-r0iYwmoN/`。
+
+卡 0 同卡镜像对照：除 tele4 外，仓库算子镜像 v2（`cac5ddae5f62`）及 SDK 19.1.7 候选镜像（`03cf2d849ddf`）运行同一 `repro_int64.py device-fill` 均在 30 秒后超时退出（124）。远端日志目录为 `/data1/jliu171/experiments/rag/189-image-ab-KyH8nU09/`。
+
+跨主机对照：43.179.154.78 物理卡 0 使用与 .189 相同的 tele4 镜像 ID 和复现脚本，设备端清零 4096 个 int64 元素在 30 秒后超时（124），驱动记录 `constant<long>` 及 `KL_XID_KERNEL_EXCEPTION`；CPU 清零后复制到设备并回读校验通过。此次未启动 OneRec。证据位于 .78 的 `/data1/jliu171/experiments/rag/78-tele4-ab-Ps5g6SMP/`。
+
+主机 .189 卡 0 的 tele4 单算子对照：设置 `GEMS_VENDOR=kunlunxin`，分别用 `flag_gems.use_gems(include=[...])` 注册 `zeros_like`（4096 个 int64，CPU 源张量）和 `zeros`（512×4096 BF16）。两项 60 秒内均未完成回读。后者日志确认进入昆仑 FlagGems 实现；前者仅确认注册。远端复测脚本与日志位于 `/data1/jliu171/experiments/rag/189-flaggems-klNC9ehf/`。
 
 ## 当前运行规则与配置（2026-11-25核对代码及在线 `/health`）
 
