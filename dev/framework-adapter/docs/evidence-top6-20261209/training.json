@@ -1,0 +1,655 @@
+{
+  "date": "2026-12-09",
+  "scope": "Six training models, three platforms; best verified configuration per cell. OneRec functional counts use a real checkpoint and fixed random tokens, not a RecIF training split. The real-data controls count explicit disable and missing approval; routes and numerical equivalence are checked at the stated scope.",
+  "counts": {
+    "native_functional": {
+      "ascend": 6,
+      "kunlun": 6,
+      "ppu": 6,
+      "total": 18
+    },
+    "real_training_and_two_native_guards": {
+      "ascend": 5,
+      "kunlun": 5,
+      "ppu": 5,
+      "total": 15
+    },
+    "formal_model_substitution": {
+      "ascend": 4,
+      "kunlun": 3,
+      "ppu": 2,
+      "total": 9
+    }
+  },
+  "model_platform_matrix": {
+    "ESMM": {
+      "ascend": {
+        "native_functional": true,
+        "real_training_and_two_native_guards": true,
+        "formal_model_substitution": true
+      },
+      "kunlun": {
+        "native_functional": true,
+        "real_training_and_two_native_guards": true,
+        "formal_model_substitution": true
+      },
+      "ppu": {
+        "native_functional": true,
+        "real_training_and_two_native_guards": true,
+        "formal_model_substitution": true
+      }
+    },
+    "PLE": {
+      "ascend": {
+        "native_functional": true,
+        "real_training_and_two_native_guards": true,
+        "formal_model_substitution": true
+      },
+      "kunlun": {
+        "native_functional": true,
+        "real_training_and_two_native_guards": true,
+        "formal_model_substitution": true
+      },
+      "ppu": {
+        "native_functional": true,
+        "real_training_and_two_native_guards": true,
+        "formal_model_substitution": false
+      }
+    },
+    "DLRM": {
+      "ascend": {
+        "native_functional": true,
+        "real_training_and_two_native_guards": true,
+        "formal_model_substitution": true
+      },
+      "kunlun": {
+        "native_functional": true,
+        "real_training_and_two_native_guards": true,
+        "formal_model_substitution": true
+      },
+      "ppu": {
+        "native_functional": true,
+        "real_training_and_two_native_guards": true,
+        "formal_model_substitution": true
+      }
+    },
+    "Qwen3-Embedding-0.6B": {
+      "ascend": {
+        "native_functional": true,
+        "real_training_and_two_native_guards": true,
+        "formal_model_substitution": false
+      },
+      "kunlun": {
+        "native_functional": true,
+        "real_training_and_two_native_guards": true,
+        "formal_model_substitution": false
+      },
+      "ppu": {
+        "native_functional": true,
+        "real_training_and_two_native_guards": true,
+        "formal_model_substitution": false
+      }
+    },
+    "Qwen3-VL-Embedding-8B": {
+      "ascend": {
+        "native_functional": true,
+        "real_training_and_two_native_guards": true,
+        "formal_model_substitution": true
+      },
+      "kunlun": {
+        "native_functional": true,
+        "real_training_and_two_native_guards": true,
+        "formal_model_substitution": false
+      },
+      "ppu": {
+        "native_functional": true,
+        "real_training_and_two_native_guards": true,
+        "formal_model_substitution": false
+      }
+    },
+    "OneRec-8B": {
+      "ascend": {
+        "native_functional": true,
+        "real_training_and_two_native_guards": false,
+        "formal_model_substitution": false
+      },
+      "kunlun": {
+        "native_functional": true,
+        "real_training_and_two_native_guards": false,
+        "formal_model_substitution": false
+      },
+      "ppu": {
+        "native_functional": true,
+        "real_training_and_two_native_guards": false,
+        "formal_model_substitution": false
+      }
+    }
+  },
+  "model_substitution_hits": [
+    {
+      "model": "ESMM",
+      "platform": "ascend",
+      "operator": "sigmoid",
+      "forward": 6,
+      "backward": 6,
+      "receipt_sha256": "5ef29e89cc726c5ccfa9bd692c8f5934525bc25854498eb6af078db94864da99",
+      "receipt_type": "formal on receipt"
+    },
+    {
+      "model": "ESMM",
+      "platform": "kunlun",
+      "operator": "sigmoid",
+      "forward": 6,
+      "backward": 6,
+      "receipt_sha256": "adfc09d9211bac1a53850db24616c006475eba95ecb5a5064655e87567660d71",
+      "receipt_type": "formal on receipt"
+    },
+    {
+      "model": "ESMM",
+      "platform": "ppu",
+      "operator": "sigmoid",
+      "forward": 6,
+      "backward": 6,
+      "receipt_sha256": "014e5da63305c9feab4b97946f6955e2a54d5e505c7d3f012a043a84aa10dbf5",
+      "receipt_type": "formal on receipt"
+    },
+    {
+      "model": "PLE",
+      "platform": "ascend",
+      "operator": "sigmoid",
+      "forward": 6,
+      "backward": 6,
+      "receipt_sha256": "7fd8eb1b25c2de511068bcad2c10c5c45ee326ba03d96d54e530e0b1995db7d2",
+      "receipt_type": "model stage receipt"
+    },
+    {
+      "model": "PLE",
+      "platform": "kunlun",
+      "operator": "sigmoid",
+      "forward": 6,
+      "backward": 6,
+      "receipt_sha256": "d0a76123c188cafed7d269fc159f0e7b4bc41e98428a1e9dbb2dfd3262671bb2",
+      "receipt_type": "profile evidence"
+    },
+    {
+      "model": "DLRM",
+      "platform": "ascend",
+      "operator": "relu",
+      "forward": 9,
+      "backward": 9,
+      "receipt_sha256": "a0f8d95df4ec0fa4f55f5b616bbdab06932b075ced320bc719207cc4b5a6f293",
+      "receipt_type": "model stage receipt"
+    },
+    {
+      "model": "DLRM",
+      "platform": "kunlun",
+      "operator": "relu",
+      "forward": 9,
+      "backward": 9,
+      "receipt_sha256": "5befcb2d62dfc66b7d749909e0b405e4acd407fb7847d4763a934e8adfe9097e",
+      "receipt_type": "profile evidence"
+    },
+    {
+      "model": "DLRM",
+      "platform": "ppu",
+      "operator": "relu",
+      "forward": 9,
+      "backward": 9,
+      "receipt_sha256": "731194fa69009139e0ad21e0ae88b9687f8352785d396926e5c3367002522581",
+      "receipt_type": "profile evidence"
+    },
+    {
+      "model": "Qwen3-VL-Embedding-8B",
+      "platform": "ascend",
+      "operator": "silu",
+      "forward": 5,
+      "backward": 5,
+      "receipt_sha256": "1306296e0004e9186cbf36c8c568d464c641df974696f83bedc94e17fb9b92db",
+      "receipt_type": "model stage receipt"
+    }
+  ],
+  "dlrm_single_shape_controls": {
+    "kunlun": {
+      "routes": [
+        {
+          "operator": "relu",
+          "backend": "flaggems",
+          "stage": "backward",
+          "reason": "completed",
+          "count": 6
+        },
+        {
+          "operator": "relu",
+          "backend": "flaggems",
+          "stage": "forward",
+          "reason": "completed",
+          "count": 6
+        },
+        {
+          "operator": "relu",
+          "backend": "native",
+          "stage": "forward",
+          "reason": "shape",
+          "count": 3
+        },
+        {
+          "operator": "sigmoid",
+          "backend": "native",
+          "stage": "forward",
+          "reason": "operator_disabled",
+          "count": 3
+        }
+      ],
+      "receipt_sha256": "fd187429dec5b80779b9aa13be08be7a432d65ef431399f6b5bcb577f0dffed1"
+    },
+    "ppu": {
+      "routes": [
+        {
+          "operator": "relu",
+          "backend": "flaggems",
+          "stage": "backward",
+          "reason": "completed",
+          "count": 6
+        },
+        {
+          "operator": "relu",
+          "backend": "flaggems",
+          "stage": "forward",
+          "reason": "completed",
+          "count": 6
+        },
+        {
+          "operator": "relu",
+          "backend": "native",
+          "stage": "forward",
+          "reason": "shape",
+          "count": 3
+        },
+        {
+          "operator": "sigmoid",
+          "backend": "native",
+          "stage": "forward",
+          "reason": "operator_disabled",
+          "count": 3
+        }
+      ],
+      "receipt_sha256": "1410a476b4d3b8cfc5a73f946d17ed27abac821824571db36843e92fd000e510"
+    }
+  },
+  "three_step_real_sample_controls": {
+    "scope": "At each cell, native, explicit-off and unreviewed routes performed three updates on real data. Explicit-off and missing-review executed no target operator. Counts below refer to the specified observed operator in this control recipe, not all operators in a model or all other recipes.",
+    "rows": {
+      "ESMM": {
+        "ascend": {
+          "observed_operator": "sigmoid",
+          "explicit_off_native_forward": 6,
+          "missing_review_native_forward": 6,
+          "native_off_missing_receipts": [
+            "189f14cf5f60dfcf8fba9aae6994d3793ad0eda6a6fa630b63a8abc4fa13f05a",
+            "6dda6b1eba24bcb1ff1873aa2875e994ca771288906015c9e9209cb99660cded",
+            "64ef41a476232f67a9fe7ce3aa78d8545519d2cceedcbd77902340def71a5e23"
+          ]
+        },
+        "kunlun": {
+          "observed_operator": "sigmoid",
+          "explicit_off_native_forward": 6,
+          "missing_review_native_forward": 6,
+          "native_off_missing_receipts": [
+            "ebd274a082f5e3d13d6f6b7875442496e28a7649a703be0acf7ca89f5ecad5f1",
+            "5fd9af58554e8be4feca2573ae57c5f849da356cd7e26d70bf3bf4261fb58863",
+            "16f9a2555cacbdc4e9b5c47b30a7662fe9762d2ebd70fe3afab3a5d01066543b"
+          ]
+        },
+        "ppu": {
+          "observed_operator": "sigmoid",
+          "explicit_off_native_forward": 6,
+          "missing_review_native_forward": 6,
+          "native_off_missing_receipts": [
+            "ce32f23631cb9d1a991232dcb306b5002db662b84fa5ae94892bf07fc93b7255",
+            "998bc03b2c1ed9a4f153a7c6583f18297d593b85ddf1f4eb4837d2935f7f4870",
+            "adf2c1b27fe29f8f009a8fb4bd21eba687b426d8e0f86efd61dab107e0ed2572"
+          ]
+        }
+      },
+      "DLRM": {
+        "ascend": {
+          "observed_operator": "sigmoid",
+          "explicit_off_native_forward": 3,
+          "missing_review_native_forward": 3,
+          "native_off_missing_receipts": [
+            "93c26d53ebdc4479911f4b0e408c34f5ad5af9712fc65bff75af0a5b00c4ff8f",
+            "0ab6e343f91321576a5f7bfb119cb28ee42af59adb1abdbbe16ecedc1e56bded",
+            "deb870d8e5d81e1eedd1c8603d35cdd1950982d8fec7e3dcbc565b519da8caee"
+          ]
+        },
+        "kunlun": {
+          "observed_operator": "sigmoid",
+          "explicit_off_native_forward": 3,
+          "missing_review_native_forward": 3,
+          "native_off_missing_receipts": [
+            "52cc37cfa2ca2785c695fbce461bf917be9f97b8470fc706ae12b89ae71c84fe",
+            "e7eb5e297c63fb6a114d0a2ae09ecf4f28cf02e86e905e883ef489eee6fa7457",
+            "0886a9038e118e30ef3f1443329d35f17624728580bfffd1707e3b147bca1747"
+          ]
+        },
+        "ppu": {
+          "observed_operator": "sigmoid",
+          "explicit_off_native_forward": 3,
+          "missing_review_native_forward": 3,
+          "native_off_missing_receipts": [
+            "3f4305a4ba666ca370ce3bfc045fc3fbebf7fe9612881cf197e11893f1359403",
+            "6bed7d7445adc4bfa2c72a8f5efa92bfa37353ea4d993d21a7df461b05b73277",
+            "23e1162e9780b7fce9cef435b9e8df2e6942f3fd49386e5589f4909ff79794f4"
+          ]
+        }
+      },
+      "PLE": {
+        "ascend": {
+          "observed_operator": "sigmoid",
+          "explicit_off_native_forward": 6,
+          "missing_review_native_forward": 6,
+          "native_off_missing_receipts": [
+            "7f38041a0ff3d22b936f5119a817109cbd23f488ade0a243a22650a2437ae053",
+            "be94b5add26ca40df3376aaeb0608b89854ae2ad1f35b06230299845976af7ba",
+            "1e07f7bf764390efe60f9ab489358d6cefae0c3e990c5bdd0727722ddf82d11a"
+          ]
+        },
+        "kunlun": {
+          "observed_operator": "sigmoid",
+          "explicit_off_native_forward": 6,
+          "missing_review_native_forward": 6,
+          "native_off_missing_receipts": [
+            "5f1c590e22f6d8d67479f793bebe2026b16644fe88756af88bec6064b2974ae7",
+            "53c47de48d4d9f949f91b89d8923601f6b8d13c074255dae046502e41de3a64d",
+            "eec4e2261b8a3f4a14de894605510176f755be55e48e562f583a2869ca202f4b"
+          ]
+        },
+        "ppu": {
+          "observed_operator": "sigmoid",
+          "explicit_off_native_forward": 6,
+          "missing_review_native_forward": 6,
+          "native_off_missing_receipts": [
+            "75c6322bcc988de8e63c82516d0ec6b856a952a96d6a4cc21e5b0c777a07d7e5",
+            "ca36db4e9929f24087a9b7dcf27d7235e2717bb9e9305fcf48f9315a62a5b5c8",
+            "d4af9dfd29f999172cec264a9c0e2a2e28ac2b8eb7873a2bbb5c891e21b1c58b"
+          ]
+        }
+      },
+      "Qwen3-Embedding-0.6B": {
+        "ascend": {
+          "observed_operator": "silu",
+          "explicit_off_native_forward": 420,
+          "missing_review_native_forward": 420,
+          "native_off_missing_receipts": [
+            "6d650c17f9c1f974578f98717d7b1bae1fb1333e58c261e7bef17c311316d0fe",
+            "6e2a9a31a3154d406167d2fb75fc7bb2c8070e48a5f128a5917a81af8a84a443",
+            "0d60adfd3d4d1772d1427901df5aff66a3cb5c3b9bf76aa37eb61143dd734c39"
+          ]
+        },
+        "kunlun": {
+          "observed_operator": "silu",
+          "explicit_off_native_forward": 420,
+          "missing_review_native_forward": 420,
+          "native_off_missing_receipts": [
+            "d5cac0ae2307ac274ef8cbf5da3de192cde3b7da1635025d7609b0db62f7329c",
+            "1f23114abe11fa45c15005fed39214d8210e0cf5d793fd6c26ca7fdf534e5036",
+            "3bfac1406515c73552125a15c31206f5ec7a932cccf37fba88d632fe3add4ffe"
+          ]
+        },
+        "ppu": {
+          "observed_operator": "silu",
+          "explicit_off_native_forward": 420,
+          "missing_review_native_forward": 420,
+          "native_off_missing_receipts": [
+            "2f69d94ecc493f99d7dce234cc0c439f45a87254a85be4eae0061e2dad6ab4b3",
+            "6e36d04a579437606ab16aecd001ce66007fad17e1089434680acfbc88433a7f",
+            "159f1eb32a458216f1ff9015f3f0f7adb65d55e023e61ede56d09c045a93dec6"
+          ]
+        }
+      },
+      "Qwen3-VL-Embedding-8B": {
+        "ascend": {
+          "observed_operator": "silu",
+          "explicit_off_native_forward": 216,
+          "missing_review_native_forward": 216,
+          "native_off_missing_receipts": [
+            "4deaba855d7a0d826473336d0408b89d45daea0d1ce22f2d4e4cc8ee4b77d32c",
+            "ad4e19f833691a7777c8b0e5e51af2c5fe0901bfd2f6636c755557c98d8edd3c",
+            "3240735f2550e1488142c04e30b47c0cc8881d8621d28aa3373ba0112104e675"
+          ]
+        },
+        "kunlun": {
+          "observed_operator": "silu",
+          "explicit_off_native_forward": 216,
+          "missing_review_native_forward": 216,
+          "native_off_missing_receipts": [
+            "5c26d4f98ea80cbe3db4b454cae22092d1f10ec12bbb037ea7d9f367417bfe22",
+            "f1e3bf9aeb768fa6881627248e48800667a78132ed12a2073db48cbd72c2d4ca",
+            "747fc08c878b563a502fa03587b2ca5997095393cbc54bcac15bcbb575c0e39e"
+          ]
+        },
+        "ppu": {
+          "observed_operator": "silu",
+          "explicit_off_native_forward": 216,
+          "missing_review_native_forward": 216,
+          "manifest_sha256": "b1de90c9e366e8e0b31e8e59c0c18233ee1f7d75342e88f8d34f6b29234fac51"
+        }
+      }
+    }
+  },
+  "training_stacks": {
+    "ascend": {
+      "chip": "Ascend910_9382",
+      "torch": "2.10.0+cpu",
+      "backend_version": "2.10.0",
+      "triton": "3.5.1",
+      "compiler_build": "flagtree==0.6.0+ascend.git15ec1a6c;cann-shmem==1.6.0@sha256:308a1c5a3dfe039d77d1159e27f3b1c16f38f4990a19c1fc68c7c052dee2b3f5",
+      "image_id": "sha256:e13a15d0d02b86e9cd7b1656df3c6b52838c258f270b6b894a91c2b074da5f15",
+      "host_driver_identity": "sha256:89fba342fc5cf70d03ad3d1dfd05e9a0e837c03a002ebdc1b222e560a68e7dfc",
+      "gems_revision": "package-sha256:3f88a35b57357813b06e355b7fa7f72bff741aa2858a003b87000dbf7091b52e"
+    },
+    "kunlun": {
+      "chip": "P800",
+      "torch": "2.9.0+cu129",
+      "backend_version": "driver=5.0.21.47;xpu-rt=5.0.21",
+      "triton": "3.6.0",
+      "compiler_build": "0.6.1+xpu3.6",
+      "image_id": "sha256:cac5ddae5f62b356622858dd4f0ea0f82d489cf0cb71e7230f0f97797c25605a",
+      "host_driver_identity": "driver=5.0.21.47;xpu-rt=5.0.21",
+      "gems_revision": "package-sha256:664fd150be9120ebd042ae7fc62b3cb6fab0b37e9e1da3bc1e733c07894bbde3"
+    },
+    "ppu": {
+      "chip": "PPU-ZW810E",
+      "torch": "2.10.0",
+      "backend_version": "1.5.1-1d747a",
+      "triton": "3.6.0",
+      "compiler_build": "0.7.0+ppu.gite223f42c",
+      "image_id": "sha256:1ba7ead15378160ba9aa1dafcfb77686de6b16732590ffab062bab19c60c32b8",
+      "host_driver_identity": "1.5.1-1d747a",
+      "gems_revision": "package-sha256:664fd150be9120ebd042ae7fc62b3cb6fab0b37e9e1da3bc1e733c07894bbde3"
+    }
+  },
+  "shared_recipe": {
+    "revision": "225f5dbc3156315bb94896bd0b3d521b7805775f",
+    "runner_revision": "555a7d6a10dcef514e02fdfbeff60df89783f6af",
+    "qwen_text_t2ranking_loss": {
+      "microbatches": 40,
+      "batch_order_sha256": "138cbfe85b79932ccccb9e31f6e8f5580898dda69b527105015b6cecc7061e22",
+      "ascend": [
+        0.8383060097694397,
+        0.6711922287940979,
+        0.8184921741485596,
+        0.7614374160766602,
+        1.2270455360412598
+      ],
+      "kunlun": [
+        0.832510232925415,
+        0.6730458736419678,
+        0.8202724456787109,
+        0.7541649341583252,
+        1.2207183837890625
+      ],
+      "ppu": [
+        0.8362579941749573,
+        0.6738417744636536,
+        0.8180077075958252,
+        0.7578119039535522,
+        1.2269196510314941
+      ]
+    },
+    "qwen_vl_coco_loss": {
+      "microbatches": 20,
+      "batch_order_sha256": "9d7fa56985263963220d5438f8b51c7b73f82349071b65e9c5bb07fb262263b3",
+      "ascend": [
+        0.003499753773212433,
+        0.03972523473203182,
+        0.004223868250846863,
+        0.014910276979207993,
+        0.008957289159297943
+      ],
+      "kunlun": [
+        0.003635220229625702,
+        0.03931509703397751,
+        0.004256997257471085,
+        0.013666650280356407,
+        0.008750483393669128
+      ],
+      "ppu": [
+        0.003565274178981781,
+        0.039939995855093,
+        0.004239607602357864,
+        0.013984395191073418,
+        0.00916782021522522
+      ]
+    }
+  },
+  "ppu_qwen_vl": {
+    "projection_smoke": {
+      "real_coco_train_pairs": 6,
+      "trainable": "projection.weight only",
+      "steps_per_route": 3,
+      "receipt_manifest_sha256": "b1de90c9e366e8e0b31e8e59c0c18233ee1f7d75342e88f8d34f6b29234fac51",
+      "explicit_off": {
+        "passed": true,
+        "native_calls": 216,
+        "target_calls": 0
+      },
+      "missing_review": {
+        "passed": true,
+        "native_calls": 216,
+        "target_calls": 0
+      }
+    },
+    "public_config_five_steps": {
+      "same_card_pair_A": {
+        "explicit_off": {
+          "actual_updates": 5,
+          "native_silu_forward": 1440,
+          "provider_calls": 0,
+          "all_observations_equal": true,
+          "receipt_manifest_sha256": "e2f55c1e9b46f21b568b67c8f1b1e5470fa3c48699118eea4b70db749d94911c"
+        },
+        "missing_review": {
+          "actual_updates": 5,
+          "native_silu_forward": 1440,
+          "provider_calls": 0,
+          "all_observations_equal": false,
+          "first_step_difference": 4,
+          "first_microbatch_loss_difference": 13,
+          "receipt_manifest_sha256": "f411fc8a6e03fdad9c90cf90e80fcb51acbb6ec16637de6b75414faa5e0ce556"
+        }
+      },
+      "same_card_pair_B": {
+        "explicit_off": {
+          "steps": 5,
+          "actual_native_silu_forward": 1440,
+          "actual_target": 0,
+          "numerical_regression_passed": false,
+          "observations_first_differ_step": 2
+        },
+        "receipt_manifest_sha256": "1bf6327a79ae2067d58337fe14d9a533c80bad04416a44244e1fc34fe4968749"
+      }
+    },
+    "positive_operator": false
+  },
+  "onerec_communication_recipe": {
+    "world_size": 2,
+    "trainable_parameters": 8391013376,
+    "input": "fixed pseudorandom token IDs, not RecIF",
+    "ascend": {
+      "steps_per_rank": 3,
+      "extended_steps_per_rank": 50,
+      "matching_final_tensors": 399
+    },
+    "kunlun": {
+      "steps_per_rank": [
+        3,
+        3
+      ],
+      "matching_final_tensors": 399
+    },
+    "ppu": {
+      "steps_per_rank": [
+        3,
+        3
+      ],
+      "matching_final_tensors": 399,
+      "receipt_sha256": "e37b79e12561e01f148ab80556c852a18b4bdf4e102fa9208c9fa74c362c104a",
+      "off_and_missing_review": [
+        {
+          "mode": "off",
+          "matched_final_tensors_each_rank": [
+            399,
+            399
+          ],
+          "target_calls_each_rank": [
+            0,
+            0
+          ],
+          "receipt_sha256": "54f4b4ede34816679978d3edf640310b924104f7cba6ac85cc07bf7fe1112e0d"
+        },
+        {
+          "mode": "unknown",
+          "matched_final_tensors_each_rank": [
+            399,
+            399
+          ],
+          "target_calls_each_rank": [
+            0,
+            0
+          ],
+          "receipt_sha256": "395be0c990bcd85320e76b7581d25c3c72a84a6e5105259333bc2254ce4f2693"
+        }
+      ],
+      "silu_candidate": {
+        "pass": false,
+        "provider_forward_per_rank": 108,
+        "provider_backward_per_rank": 108,
+        "final_tensor_hash_mismatches_vs_native_per_rank": [
+          376,
+          376
+        ],
+        "receipt": "2361d0dc45a4485fe163a56250c35f9a71d5ada9939255877f4ea87520b91c84"
+      },
+      "isolated_bf16": {
+        "layer_index": 20,
+        "input": 5.9375,
+        "native_silu": 5.90625,
+        "direct_flaggems_silu": 5.9375,
+        "adapter_silu": 5.9375,
+        "values_sha256": "d7ded5cbf82eb787ba9c87758d79399be26be53426c6b65b61e271bccc1d7e77"
+      }
+    },
+    "real_task_data_available": false
+  },
+  "underlying_audit_snapshot_sha256": {
+    "20261202-results.json": "c7d15bb3bd993ec3195dbaeeba142a37c835e01f62dbaf9dc3449f35e41b7924",
+    "20261203-ascend-targets.json": "745ba8b840e4b9707241e7211e201211609c40ce20feae32379b81dfa15ace2d",
+    "20261203-ascend-unified.json": "2f36745865717bb75447ecb2ad7073b5bd562470faf5e05054fb7821ea8ce21d",
+    "20261208-onerec-comm.json": "8925eac8b45ad2030427d6cad0218e5844c1680b8f6c8f014407d245fa939277",
+    "20261208-onerec-kunlun.json": "32c889473b6e3c0a58d8c01c4a836bb6d50e38c3f075a55950fb289a690f9543",
+    "20261208-platforms.json": "05748eea873e6a57889216bd82e5aaba147f0929c65d04f805cf94e1148b081b",
+    "20261209-onerec-ppu.json": "7e84c793eb331566d36e6f81e919275d7fc0e8a93f4f8819de6908252dfeb25d",
+    "20261209-qwenvl-ppu.json": "3b2227ec45dba2f24377d1c67cce8b669948cf8857fcd7dea839a38190380dd4"
+  }
+}
