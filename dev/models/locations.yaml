@@ -1,0 +1,149 @@
+# Copyright 2026 Suscom Lab, The Hong Kong University of Science and Technology (Guangzhou)
+schema_version: 3
+datasets:
+  amazon_electronics_x1:
+    name: AmazonElectronics_x1
+    url: https://huggingface.co/datasets/reczoo/AmazonElectronics_x1
+    profiles:
+    - file: configs/din.yaml
+      configuration: amazon-electronics
+  criteo_x1:
+    name: Criteo_x1
+    url: https://github.com/reczoo/Datasets/tree/main/Criteo/Criteo_x1
+    profiles:
+    - file: configs/deepfm.yaml
+      configuration: criteo-kaggle
+    - file: configs/dcn-mix.yaml
+      configuration: criteo-kaggle
+    download_url: https://huggingface.co/datasets/reczoo/Criteo_x1
+  movielens_1m:
+    name: MovieLens-1M
+    url: https://files.grouplens.org/datasets/movielens/ml-1m.zip
+    profiles:
+    - file: configs/sasrec.yaml
+      configuration: movielens-1m
+    - file: configs/dssm.yaml
+      configuration: movielens-1m
+    - file: configs/dcn-mix.yaml
+      configuration: movielens-1m
+    raw_download_url: https://files.grouplens.org/datasets/movielens/ml-1m.zip
+    note: 三个模型均使用 GroupLens 原始评分按各自预处理脚本处理，参数见 DATASETS.md。
+    reference_url: https://github.com/kang205/SASRec/tree/master/data
+  movielens_20m:
+    name: MovieLens-20M
+    url: https://grouplens.org/datasets/movielens/20m/
+    profiles:
+    - file: configs/dssm.yaml
+      configuration: movielens-20m
+  amazon_beauty:
+    name: Amazon Beauty
+    url: https://github.com/kang205/SASRec/tree/master/data
+    profiles:
+    - file: configs/sasrec.yaml
+      configuration: amazon-beauty
+    file: Beauty.txt
+  amazon_games:
+    name: Amazon Games
+    url: https://github.com/kang205/SASRec/tree/master/data
+    profiles:
+    - file: configs/sasrec.yaml
+      configuration: amazon-games
+    file: Video.txt
+  steam:
+    name: Steam
+    url: https://github.com/kang205/SASRec/tree/master/data
+    profiles:
+    - file: configs/sasrec.yaml
+      configuration: steam
+    file: Steam.txt
+  amazon_book:
+    name: Amazon Book
+    url: https://github.com/kuandeng/LightGCN/tree/master/Data/amazon-book
+    profiles:
+    - file: configs/lightgcn.yaml
+      configuration: amazon-book
+  gowalla:
+    name: Gowalla
+    url: https://github.com/kuandeng/LightGCN/tree/master/Data/gowalla
+    profiles:
+    - file: configs/lightgcn.yaml
+      configuration: gowalla
+  yelp2018:
+    name: Yelp2018
+    url: https://github.com/kuandeng/LightGCN/tree/master/Data/yelp2018
+    profiles:
+    - file: configs/lightgcn.yaml
+      configuration: yelp2018
+  t2ranking:
+    name: t2ranking
+    provider: modelscope
+    repo_id: sentence-transformers/t2ranking
+    repo_type: dataset
+    url: https://modelscope.cn/datasets/sentence-transformers/t2ranking
+    profiles:
+    - file: configs/bge-m3.yaml
+      configuration: t2ranking
+    - file: configs/qwen3-embedding-0.6b.yaml
+      configuration: t2ranking
+    - file: configs/qwen3-reranker-8b.yaml
+      configuration: t2ranking-batch16
+    - file: configs/qwen3-reranker-8b.yaml
+      configuration: t2ranking-batch32
+  coco_captions2017:
+    name: wds_mscoco_captions2017
+    provider: modelscope
+    repo_id: clip-benchmark/wds_mscoco_captions2017
+    repo_type: dataset
+    url: https://modelscope.cn/datasets/clip-benchmark/wds_mscoco_captions2017
+    profiles:
+    - file: configs/clip-vit-large-patch14.yaml
+      configuration: coco
+    - file: configs/qwen3-vl-embedding-8b.yaml
+      configuration: coco
+weights:
+  bge_m3:
+    provider: modelscope
+    repo_id: BAAI/bge-m3
+    repo_type: model
+    url: https://modelscope.cn/models/BAAI/bge-m3
+    profiles:
+    - file: configs/bge-m3.yaml
+      configuration: t2ranking
+  clip_vit_large:
+    provider: huggingface
+    repo_id: openai/clip-vit-large-patch14
+    repo_type: model
+    url: https://huggingface.co/openai/clip-vit-large-patch14
+    profiles:
+    - file: configs/clip-vit-large-patch14.yaml
+      configuration: coco
+    download_alternatives:
+    - provider: modelscope
+      repo_id: AI-ModelScope/clip-vit-large-patch14
+      url: https://modelscope.cn/models/AI-ModelScope/clip-vit-large-patch14
+  qwen3_embedding:
+    provider: modelscope
+    repo_id: Qwen/Qwen3-Embedding-0.6B
+    repo_type: model
+    url: https://modelscope.cn/models/Qwen/Qwen3-Embedding-0.6B
+    profiles:
+    - file: configs/qwen3-embedding-0.6b.yaml
+      configuration: t2ranking
+  qwen3_reranker:
+    provider: modelscope
+    repo_id: Qwen/Qwen3-Reranker-8B
+    repo_type: model
+    url: https://modelscope.cn/models/Qwen/Qwen3-Reranker-8B
+    profiles:
+    - file: configs/qwen3-reranker-8b.yaml
+      configuration: t2ranking-batch16
+    - file: configs/qwen3-reranker-8b.yaml
+      configuration: t2ranking-batch32
+  qwen3_vl_embedding:
+    provider: modelscope
+    repo_id: Qwen/Qwen3-VL-Embedding-8B
+    repo_type: model
+    url: https://modelscope.cn/models/Qwen/Qwen3-VL-Embedding-8B
+    profiles:
+    - file: configs/qwen3-vl-embedding-8b.yaml
+      configuration: coco

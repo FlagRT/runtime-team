@@ -14,6 +14,8 @@
 
 # --- 大文件 / 运行时产物 ---
 models/
+# Aligned model configuration package, not a downloaded weights directory.
+!/dev/models/
 fl-logs/
 *logs/
 *.log
