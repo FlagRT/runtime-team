@@ -16,6 +16,23 @@
 #   让 /workspace/FlagMemory 可见，容器内 PYTHONPATH 前置该路径（RUNBOOK §2）。
 #   本样例不改 FlagMemory、不改 vllm / vllm-ascend / 环境目录的任何文件。
 #
+# 【下发的 kv-transfer-config ≠ RUNBOOK §3 逐字原文】原文没有 kv_role，vLLM 起服务时在参数校验
+#   就拒绝（2026-12-10 910c-11 真机实测：`Please specify kv_role when kv_connector is set`），服务
+#   起不来。本脚本下发「原文 + "kv_role":"kv_both"」（PTG_1 PASS 的 PPU 同款配置也是 kv_both）；
+#   原文仍逐字核对，两串都记进 evidence。详见 KV_TRANSFER_CONFIG 处注释。
+#
+# 【connector 日志取证钩子】connector 自己的 logger.info（含 RUNBOOK §4 检查点 1/2 的两行）在真实
+#   vllm serve 下默认发不出来：它用 vllm.logger.init_logger(__name__)，logger 名在 flagmemory.* 下，而
+#   vLLM 只给 vllm.* 日志树配 handler（根 logger 无 handler、级别 WARNING）。2026-12-10 在 910c-11 真机
+#   实测，并在同一镜像的无卡容器里复核。scripts/pyhook/sitecustomize.py 只给 flagmemory 这棵树挂一个
+#   stderr handler 并把级别设为 INFO，launch_in_container.sh 经 PYTHONPATH 带进服务进程（APIServer 与
+#   spawn 出来的 EngineCore 两个解释器启动时都会 import 它）→ stderr → vllm_serve.log。镜像的服务解释器
+#   （python3.11）路径上没有别的 sitecustomize.py，不会顶替谁。它只影响日志可见性，不改 connector 执行
+#   路径，不改 FlagMemory / vLLM 文件；是样例的取证手段而不是被测对象：summary.json 的
+#   connector_log_sink 记本次是否启用。E2E_CONNECTOR_LOG_HOOK=0 即真实默认行为——
+#   此时检查点 1/2 的行不会出现，cp1/cp2 判 false（worker 侧是否注册完成仍可从 w2_marker_register.txt
+#   的 `register COMPLETED` 看出，那是 connector 自己写的旁证，不计入判定）。
+#
 # 【流程】幂等，可重复执行。
 #   0) 前置核对（不占卡即可判定；任一不满足 ⇒ overall: ERROR，不会与他人共卡）
 #      a. 一机只一个带卡容器（env/v1 compose 头注【设备纪律】）：有在跑的容器映射了 /dev/davinci*
@@ -24,8 +41,9 @@
 #         不指定 ⇒ 取编号最小的空闲 die；一张都没有 ⇒ ERROR。E2E_WAIT_IDLE_SECS>0 时每 60s 重查。
 #      c. 镜像自证：docker image inspect 的 id 与 env/v1 基线 image.id 逐字一致；服务端口 PORT 没人监听
 #         （容器与宿主共用 network 命名空间，端口被占时请求会打到别人的服务上）。
-#      d. 基线外依赖：FlagMemory 仓与 RUNBOOK 在位；RUNBOOK §3 原文仍逐字含本脚本的
-#         kv-transfer-config（文档改了而脚本没跟上时拒绝跑旧参数）；模型目录有 config.json。
+#      d. 基线外依赖：FlagMemory 仓与 RUNBOOK 在位；RUNBOOK §3 仍逐字含 RUNBOOK_KV_TRANSFER_CONFIG
+#         （原文），或已含本脚本下发的 KV_TRANSFER_CONFIG（原文 + kv_role）——两者都不含即文档改了
+#         而脚本没跟上 ⇒ ERROR；模型目录有 config.json。
 #   1) up.sh <env/v1> --strict
 #   2) 容器内探针（正式起服务前先做，失败即定位到具体一步）
 #      a. aclInit 最小探针（RUNBOOK §0 坑②：同机已有带卡容器时可能撞 507899，先验证可初始化）
@@ -85,8 +103,18 @@ FM_ROOT="$WORKSPACE_ROOT/FlagMemory"
 FM_MODULE="flagmemory.tiering.offload.npu"      # Python import 路径（kv_connector_module_path 用这个）
 FM_MODULE_DIR="$FM_ROOT/${FM_MODULE//.//}"      # 对应的目录：FlagMemory/flagmemory/tiering/offload/npu
 RUNBOOK="$FM_MODULE_DIR/RUNBOOK.md"
-# RUNBOOK §3 的 kv-transfer-config：字段与取值照抄（启动前 0d 会核对 RUNBOOK 原文仍含这一串）。
-KV_TRANSFER_CONFIG='{"kv_connector":"NpuSimpleCPUOffloadConnector","kv_connector_module_path":"flagmemory.tiering.offload.npu","kv_connector_extra_config":{"cpu_bytes_to_use":8589934592}}'
+# RUNBOOK §3 的 kv-transfer-config 原文：字段与取值照抄。0d 会核对 RUNBOOK 仍逐字含这一串。
+RUNBOOK_KV_TRANSFER_CONFIG='{"kv_connector":"NpuSimpleCPUOffloadConnector","kv_connector_module_path":"flagmemory.tiering.offload.npu","kv_connector_extra_config":{"cpu_bytes_to_use":8589934592}}'
+# 实际下发的 = 原文 + "kv_role":"kv_both"（两串的关系在 0d 用 json 解析后逐字段核对，不只是 eyeball）。
+# 为什么不能照抄原文：vLLM 的 KVTransferConfig 校验器在 kv_connector 已设而 kv_role 为空时报错——
+#   `vllm serve: error: argument --kv-transfer-config: 1 validation error for KVTransferConfig
+#    Value error, Please specify kv_role when kv_connector is set, supported roles are
+#    ('kv_producer', 'kv_both', 'kv_consumer')`
+# 2026-12-10 在 910c-11 真机上撞到（vllm 0.20.2+empty，镜像 quay.io/ascend/vllm-ascend:v0.20.2rc1-a3），
+# 同一镜像的无卡容器里复核：原文被拒、补 kv_both 后接受。SimpleCPUOffload 系 connector 既存也取
+# ⇒ kv_both；PTG_1 PASS 的 PPU 样例（e2e-vllm-kv-offload-ppu-ptg1）下发的也是 kv_both。
+# FlagMemory 仓的 RUNBOOK §3 不在本样例里改（留给其属主修正）；0d 对「原文」「已修正的原文」都认。
+KV_TRANSFER_CONFIG='{"kv_connector":"NpuSimpleCPUOffloadConnector","kv_connector_module_path":"flagmemory.tiering.offload.npu","kv_role":"kv_both","kv_connector_extra_config":{"cpu_bytes_to_use":8589934592}}'
 MODEL_NAME="${MODEL_NAME:-Qwen2.5-1.5B}"
 SERVED_NAME="qwen2.5-1.5b"      # 须与 scripts/requests/*.json 的 model 字段一致
 MODELS_DIR="${FLAGRT_MODELS_DIR:-$HOME/models}"
@@ -179,7 +207,7 @@ collect_logs() {
   rm -rf "$LOG_DIR/container"
   docker cp "$CONTAINER:$IN_CTN_DIR" "$LOG_DIR/container" 2>/dev/null || echo "[WARN] 容器内日志目录拷出失败"
   local m
-  for m in w2_marker_register.txt w2_marker_swap.txt w2_marker_diag.txt; do
+  for m in w2_marker_register.txt w2_marker_swap.txt w2_marker_diag.txt w2_marker_transfers.txt; do
     rm -f "$LOG_DIR/$m"
     docker cp "$CONTAINER:/tmp/$m" "$LOG_DIR/$m" 2>/dev/null || true
   done
@@ -323,16 +351,44 @@ if [ ! -f "$RUNBOOK" ]; then
   echo "[ERROR] FlagMemory 仓不在 $FM_ROOT（本仓不版本管理它；从别的 worktree 运行时用 E2E_WORKSPACE_ROOT 指向含 FlagMemory/ 的仓根）"
   fact result ERROR; fact error_stage flagmemory_checkout; exit 2
 fi
-if ! grep -qF -- "$KV_TRANSFER_CONFIG" "$RUNBOOK"; then
-  echo "[ERROR] RUNBOOK §3 原文已不含本脚本内置的 kv-transfer-config（文档改了？先核对 run.sh 的 KV_TRANSFER_CONFIG 再跑）"
-  echo "        脚本内置: $KV_TRANSFER_CONFIG"
+# 两串的关系先用 json 解析后逐字段核对：下发串必须恰为「原文 + kv_role=kv_both」，否则是本脚本自己写错了。
+if ! python3 - "$RUNBOOK_KV_TRANSFER_CONFIG" "$KV_TRANSFER_CONFIG" <<'PY'
+import json
+import sys
+
+runbook, effective = (json.loads(a) for a in sys.argv[1:3])
+want = dict(runbook)
+want["kv_role"] = "kv_both"
+if effective != want:
+    sys.exit(f"run.sh 的 KV_TRANSFER_CONFIG 不是 RUNBOOK 原文 + kv_role=kv_both：{effective!r}")
+PY
+then
+  echo "[ERROR] run.sh 内置的两个 kv-transfer-config 不一致（见上一行），先修脚本再跑"
+  fact result ERROR; fact error_stage kv_transfer_config_mismatch; exit 2
+fi
+RUNBOOK_KV_FORM=""
+if grep -qF -- "$KV_TRANSFER_CONFIG" "$RUNBOOK"; then
+  RUNBOOK_KV_FORM=with_kv_role      # RUNBOOK §3 已修正：逐字含本脚本下发的串
+elif grep -qF -- "$RUNBOOK_KV_TRANSFER_CONFIG" "$RUNBOOK"; then
+  RUNBOOK_KV_FORM=verbatim          # RUNBOOK §3 仍是原文（无 kv_role）：本脚本补 kv_role=kv_both 后下发
+else
+  echo "[ERROR] RUNBOOK §3 既不含原文、也不含本脚本下发的 kv-transfer-config（文档改了？先核对 run.sh 的两个常量再跑）"
+  echo "        原文  : $RUNBOOK_KV_TRANSFER_CONFIG"
+  echo "        下发串: $KV_TRANSFER_CONFIG"
   fact result ERROR; fact error_stage runbook_drift; exit 2
 fi
+fact runbook_kv_transfer_config_form "$RUNBOOK_KV_FORM"
+fact kv_transfer_config_runbook "$RUNBOOK_KV_TRANSFER_CONFIG"
 FM_HEAD="$(git -C "$FM_ROOT" rev-parse HEAD 2>/dev/null || echo unknown)"
 FM_DIRTY="$(git -C "$FM_ROOT" status --porcelain --untracked-files=no 2>/dev/null | wc -l)"
 fact flagmemory_commit "$FM_HEAD"; fact flagmemory_dirty_tracked_files "$FM_DIRTY"
 fact kv_transfer_config "$KV_TRANSFER_CONFIG"
-echo "[INFO] FlagMemory @ $FM_HEAD（已跟踪文件未提交改动 $FM_DIRTY 个）；RUNBOOK §3 kv-transfer-config 原文核对一致"
+if [ "$RUNBOOK_KV_FORM" = verbatim ]; then
+  echo "[INFO] FlagMemory @ $FM_HEAD（已跟踪文件未提交改动 $FM_DIRTY 个）；RUNBOOK §3 原文核对一致"
+  echo "[INFO] RUNBOOK §3 原文没有 kv_role（vLLM 会拒绝）⇒ 本脚本下发「原文 + \"kv_role\":\"kv_both\"」，见 run.sh 头注"
+else
+  echo "[INFO] FlagMemory @ $FM_HEAD（已跟踪文件未提交改动 $FM_DIRTY 个）；RUNBOOK §3 已含带 kv_role 的下发串，逐字一致"
+fi
 if [ ! -f "$SERVE_SH" ]; then
   echo "[ERROR] 找不到 serve_standard.sh：$SERVE_SH"
   fact result ERROR; fact error_stage serve_standard_sh; exit 2
@@ -375,6 +431,21 @@ docker cp "$SERVE_SH" "$CONTAINER:$IN_CTN_DIR/serve_standard.sh"
 docker cp "$HERE/scripts/launch_in_container.sh" "$CONTAINER:$IN_CTN_DIR/launch_in_container.sh"
 docker cp "$HERE/scripts/e2e_requests.sh" "$CONTAINER:$IN_CTN_DIR/e2e_requests.sh"
 docker cp "$HERE/scripts/requests" "$CONTAINER:$IN_CTN_DIR/requests"
+# 只拷 sitecustomize.py 本体：目录里可能有宿主上跑离线自测留下的 __pycache__（被 git 忽略的构建产物），不带进容器
+docker exec "$CONTAINER" mkdir -p "$IN_CTN_DIR/pyhook"
+docker cp "$HERE/scripts/pyhook/sitecustomize.py" "$CONTAINER:$IN_CTN_DIR/pyhook/sitecustomize.py"
+# 取证钩子开关：宿主侧记 fact，并经 `docker exec -e` 原样传给容器内的 launch_in_container.sh
+# （docker exec 不继承宿主环境变量；不显式传的话，宿主上设 0 时容器内仍是默认 on，summary.json 会记错）。
+# 只影响日志可见性。
+LOG_HOOK="${E2E_CONNECTOR_LOG_HOOK:-1}"
+if [ "$LOG_HOOK" = 1 ]; then
+  fact connector_log_hook true
+  docker exec "$CONTAINER" test -f "$IN_CTN_DIR/pyhook/sitecustomize.py" \
+    || { echo "[ERROR] 取证钩子没有落到容器里：$IN_CTN_DIR/pyhook/sitecustomize.py 不存在";
+         fact result ERROR; fact error_stage connector_log_hook; exit 2; }
+else
+  fact connector_log_hook false
+fi
 
 # ───────────────────────── 2) 容器内探针 ─────────────────────────
 echo "== [2a] aclInit 最小探针 $(now)"
@@ -446,7 +517,7 @@ fact serve_env "DC_BACKEND=ascend MODEL=/workspace/models/$MODEL_NAME SERVED_NAM
 fact service_launch true
 # 各项按位置参数传给容器内的 launch_in_container.sh，由它 export 后 exec serve_standard.sh：
 # kv-transfer-config 的 JSON 里带 = { } " ，全程不经第二层 shell 解析。
-docker exec "$CONTAINER" bash "$IN_CTN_DIR/launch_in_container.sh" \
+docker exec -e E2E_CONNECTOR_LOG_HOOK="$LOG_HOOK" "$CONTAINER" bash "$IN_CTN_DIR/launch_in_container.sh" \
   "$IN_CTN_DIR/serve_standard.sh" "$MODEL_NAME" "$SERVED_NAME" "$PORT" "$READY_BUDGET" \
   "$KV_TRANSFER_CONFIG" "$IN_CTN_DIR"
 
@@ -488,5 +559,11 @@ grep -h -E 'NpuSimpleCPUOffloadWorker: [0-9]+ unique GPU KV tensors|NpuSimpleCPU
 for m in w2_marker_swap.txt w2_marker_register.txt; do
   if [ -f "$LOG_DIR/$m" ]; then echo "  --- $m"; head -12 "$LOG_DIR/$m" | sed 's/^/  /'; fi
 done
+if [ -f "$LOG_DIR/w2_marker_transfers.txt" ]; then
+  echo "  --- w2_marker_transfers.txt（NpuDmaCopyBackend 每个真正提交的 D2H/H2D DMA 批次一行；前 40 行）"
+  head -40 "$LOG_DIR/w2_marker_transfers.txt" | sed 's/^/  /'
+else
+  echo "  --- w2_marker_transfers.txt 不存在：服务运行期间没有提交过任何 DMA 批次（既无 D2H store 也无 H2D load）"
+fi
 echo "== 主体流程结束 $(now)，进入收尾"
 exit 0

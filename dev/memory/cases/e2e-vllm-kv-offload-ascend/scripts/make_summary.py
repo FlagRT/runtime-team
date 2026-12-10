@@ -33,6 +33,26 @@ FACTORY_LINE = "Creating v1 connector with name: NpuSimpleCPUOffloadConnector"
 PREFIX_DISABLED = "prefix caching disabled, disabling CPU offload"
 
 
+def server_kv_args(line):
+    """vLLM 启动日志 non-default args 行里 `KVTransferConfig(...)` 的三个字段（与字段书写顺序无关）。
+
+    返回 None 表示这一行不是 server_args 行。kv_role 取 `'kv_both'` 或 `<KVRole.X: 'kv_both'>` 两种写法里的引号内容。
+    """
+    i = line.find("KVTransferConfig(")
+    if i < 0:
+        return None
+    seg = line[i:]
+    m = re.search(r"\bkv_role=(?:'([^']*)'|<[^>]*'([^']*)'>)", seg)
+    role = (m.group(1) or m.group(2)) if m else None
+    conn = re.search(r"\bkv_connector='([^']*)'", seg)
+    path = re.search(r"\bkv_connector_module_path='([^']*)'", seg)
+    return {
+        "kv_connector": conn.group(1) if conn else None,
+        "kv_role": role,
+        "kv_connector_module_path": path.group(1) if path else None,
+    }
+
+
 def read_facts(path):
     facts = {}
     if os.path.exists(path):
@@ -101,19 +121,40 @@ def sha256_of(path):
 
 
 def marker_stats(log_dir):
-    """connector 自写的 /tmp/w2_marker_*.txt（FlagMemory 既有代码，非本样例添加）的旁证摘要。"""
+    """connector 自写的 /tmp/w2_marker_*.txt（FlagMemory 既有代码，非本样例添加）的旁证摘要。
+
+    w2_marker_transfers.txt 由 NpuDmaCopyBackend.launch_copy 写，每个真正提交的 DMA 批次一行
+    （`<时间> store|load n_blocks=N event=I`）——「D2H store 真的发生过」以此为准；diag 里的
+    `meta store_ev=… n_store=…` 每 200 条才采 1 条，只作辅助。
+    """
     reg = read_lines(os.path.join(log_dir, "w2_marker_register.txt"))
     swap = read_lines(os.path.join(log_dir, "w2_marker_swap.txt"))
     diag = read_lines(os.path.join(log_dir, "w2_marker_diag.txt"))
-    if not (reg or swap or diag):
+    transfers = read_lines(os.path.join(log_dir, "w2_marker_transfers.txt"))
+    if not (reg or swap or diag or transfers):
         return None
 
     def text(lines, pred):
         hit = first(lines, pred)
         return hit[1] if hit else None
 
+    def dma(kind):
+        rows = [ln for ln in transfers if len(ln.split()) > 1 and ln.split()[1] == kind]
+        blocks = [int(m) for ln in rows for m in re.findall(r"n_blocks=(\d+)", ln)]
+        return {
+            "batches": len(rows),
+            "blocks_total": sum(blocks),
+            "blocks_per_batch_max": max(blocks) if blocks else None,
+            "first_line": rows[0] if rows else None,
+        }
+
     store_hwm = [int(m) for ln in diag for m in re.findall(r"store_hwm=(-?\d+)", ln)]
     load_hwm = [int(m) for ln in diag for m in re.findall(r"load_hwm=(-?\d+)", ln)]
+    gpu_hits = [int(m) for ln in diag for m in re.findall(r"gpu_hit=(\d+)", ln)]
+    # worker_meta received completed_store={0: 1}：累计已完成的 store 块数（各 value 求和）
+    completed_store_blocks = sum(
+        int(v) for ln in diag if ln.startswith("worker_meta received completed_store=")
+        for v in re.findall(r"\d+:\s*(\d+)", ln))
     return {
         "swap_marker": text(swap, lambda ln: ln.startswith("swap done")),
         "register_entered": text(reg, lambda ln: ln.startswith("register entered")),
@@ -123,11 +164,16 @@ def marker_stats(log_dir):
         "register_raised": first(reg, lambda ln: ln.startswith("register RAISED")) is not None,
         "diag_lines": len(diag),
         "diag_cpu_lookup_lines": sum(ln.startswith("cpu_lookup") for ln in diag),
+        "diag_cpu_lookup_gpu_hit_max": max(gpu_hits) if gpu_hits else None,
         "diag_store_meta_lines": sum("meta store_ev=" in ln for ln in diag),
         "diag_load_meta_lines": sum("meta load_ev=" in ln for ln in diag),
         "diag_worker_meta_lines": sum(ln.startswith("worker_meta received") for ln in diag),
+        "worker_meta_completed_store_blocks_total": completed_store_blocks,
         "store_hwm_max": max(store_hwm) if store_hwm else None,
         "load_hwm_max": max(load_hwm) if load_hwm else None,
+        # 观察项，不计入判定（PTG_1 的 PPU 样例把同类的 D2H store 计数记为 dma_store_log）
+        "dma_store": dma("store"),
+        "dma_load": dma("load"),
     }
 
 
@@ -185,6 +231,8 @@ def main():
     role_msgs = [m.group(0) for m in (ROLE_RE.search(ln) for ln in serve_log) if m]
     trace = first(serve_log, lambda ln: ln.startswith("Traceback"))
     args_window = next((w for w in (window(ln, "kv_transfer_config") for ln in serve_log) if w), None)
+    # 服务实际生效的 kv-transfer-config：首个带 KVTransferConfig( 的行（vLLM 的 non-default args 行）
+    server_kv = next((k for k in (server_kv_args(ln) for ln in serve_log) if k), None)
     checkpoints = {
         "cp1_line": cp1[0][1] if cp1 else None,
         "cp1_source": f"container/vllm_serve.log:{cp1[0][0]}" if cp1 else None,
@@ -206,11 +254,16 @@ def main():
         "prefix_caching_disabled_warning": first(
             serve_log, lambda ln: PREFIX_DISABLED in ln) is not None,
         "server_args_kv_transfer_window": args_window,
+        "server_args_kv_transfer": server_kv,
         "traceback_count_in_serve_log": sum(ln.startswith("Traceback") for ln in serve_log),
         "serve_standard_ready_line": (first(std_log, lambda ln: "服务就绪" in ln) or (None, None))[1],
     }
     for req in requests:
-        req["response_file"] = f"container/responses/{req['endpoint'].rsplit('/', 1)[1]}-{req['name']}.response.json"
+        # 响应落盘名 = 请求体文件名 + .response.json（e2e_requests.sh 自 2026-12-10 起记 request_file；
+        # 旧记录没有该字段时退回按 endpoint 末段拼）
+        req["response_file"] = (
+            f"container/responses/{req['request_file']}.response.json" if req.get("request_file")
+            else f"container/responses/{req['endpoint'].rsplit('/', 1)[1]}-{req['name']}.response.json")
 
     summary = {
         "schema": "flagrt.case-summary/v1",
@@ -249,6 +302,13 @@ def main():
             "connector_module": "flagmemory.tiering.offload.npu",
         },
         "kv_transfer_config": facts.get("kv_transfer_config"),
+        # 下发串与 RUNBOOK §3 原文的关系（run.sh 0d 记）：原文无 kv_role 时 form=verbatim，由 run.sh 补 kv_both
+        "kv_transfer_config_runbook": facts.get("kv_transfer_config_runbook"),
+        "runbook_kv_transfer_config_form": facts.get("runbook_kv_transfer_config_form"),
+        # connector 自身 logger 的 INFO 在 vllm serve 下默认不可见；取证钩子 on 时检查点 1/2 的行才进服务日志
+        "connector_log_sink": (
+            "harness-sitecustomize-hook" if facts.get("connector_log_hook") == "true"
+            else ("native(…日志行默认不可见)" if facts.get("connector_log_hook") == "false" else None)),
         "serve_standard_env": facts.get("serve_env"),
         "serve_standard_sha256": facts.get("serve_standard_sha256"),
         "runtime_team": {
@@ -285,10 +345,25 @@ def main():
         ex.append(f"中止于阶段: {facts['error_stage']}")
     for key, val in criteria.items():
         ex.append(f"- {key}: {'未执行' if val is None else ('true' if val else 'false')}")
+    if facts.get("connector_log_hook") is not None:
+        ex.append(f"- connector_log_sink: {summary['connector_log_sink']}"
+                  "（connector 自身 logger 的 INFO 在 vllm serve 下默认不可见；钩子 on 时检查点 1/2 的行才进服务日志）")
 
     def section(title, source, lines):
         if lines:
             ex.extend(["", f"## {title}", f"来源：{source}", "```"] + lines + ["```"])
+
+    if facts.get("kv_transfer_config"):
+        form = facts.get("runbook_kv_transfer_config_form")
+        form_note = {
+            "verbatim": "（RUNBOOK §3 原文无 kv_role：run.sh 补 \"kv_role\":\"kv_both\" 后下发）",
+            "with_kv_role": "（RUNBOOK §3 已含带 kv_role 的下发串，逐字一致）",
+        }.get(form, "")
+        section("下发的 kv-transfer-config 与 RUNBOOK §3 原文",
+                "run.log 第 0 步 0d（facts：kv_transfer_config_runbook / runbook_kv_transfer_config_form / kv_transfer_config）",
+                [f"RUNBOOK §3 原文: {facts.get('kv_transfer_config_runbook')}",
+                 f"RUNBOOK 形态    : {form}{form_note}",
+                 f"实际下发        : {facts.get('kv_transfer_config')}"])
 
     if attempted and ready:
         section("检查点 1 原文（RUNBOOK §4）",
@@ -304,6 +379,9 @@ def main():
         section("池数字（检查点 3 只记录、不下判定）", "container/vllm_serve.log", checkpoints["cp3_pool_lines"])
         section("服务实际生效的 kv_transfer_config（server_args 行，窗口）", "container/vllm_serve.log",
                 [args_window] if args_window else [])
+        section("服务日志 KVTransferConfig(...) 解析出的三个字段（服务实际生效的 connector / role / 模块路径）",
+                "container/vllm_serve.log（首个含 KVTransferConfig( 的行）",
+                [json.dumps(server_kv, ensure_ascii=False)] if server_kv else [])
         if checkpoints["prefix_caching_disabled_warning"]:
             section("⚠ prefix caching 被判定为关闭（connector 会整体停用）", "container/vllm_serve.log",
                     [hit[1] for hit in find(serve_log, lambda ln: PREFIX_DISABLED in ln)])
@@ -330,11 +408,30 @@ def main():
                 f"store_hwm_max={markers['store_hwm_max']} load_hwm_max={markers['load_hwm_max']}")
             section("connector 自写 marker 摘录（FlagMemory 既有代码写的 /tmp/w2_marker_*.txt，旁证，不计入判定）",
                     "w2_marker_swap.txt / w2_marker_register.txt / w2_marker_diag.txt", lines)
+            # D2H / H2D 实际提交的 DMA 批次（PTG_1 的 PPU 样例把同类的 store 计数记为 dma_store_log）
+            lines = [f"D2H store: 批次={markers['dma_store']['batches']} 块数合计={markers['dma_store']['blocks_total']} "
+                     f"单批最大={markers['dma_store']['blocks_per_batch_max']}",
+                     f"H2D load : 批次={markers['dma_load']['batches']} 块数合计={markers['dma_load']['blocks_total']} "
+                     f"单批最大={markers['dma_load']['blocks_per_batch_max']}",
+                     f"worker_meta 累计已完成 store 块数={markers['worker_meta_completed_store_blocks_total']}；"
+                     f"cpu_lookup gpu_hit 最大={markers['diag_cpu_lookup_gpu_hit_max']}"]
+            lines += read_lines(os.path.join(log_dir, "w2_marker_transfers.txt"))[:40]
+            section("D2H / H2D DMA 批次（w2_marker_transfers.txt：每个真正提交的批次一行；观察项，不计入判定）",
+                    "w2_marker_transfers.txt（最多列前 40 行）+ w2_marker_diag.txt", lines)
             reg_lines = read_lines(os.path.join(log_dir, "w2_marker_register.txt"))
             raised = first(reg_lines, lambda ln: ln.startswith("register RAISED"))
             if raised:
                 section("⚠ register_kv_caches 抛异常",
                         f"w2_marker_register.txt:{raised[0]}", reg_lines[raised[0] - 1: raised[0] + 40])
+        if not cp1 and markers and markers["register_completed"]:
+            ex.extend([
+                "", "## ⚠ 检查点 1/2 的日志行缺失，但 connector marker 显示 worker 侧注册已完成",
+                "RUNBOOK §4 承诺的两行是 connector 用 `vllm.logger.init_logger(__name__)` 打的，logger 名在 `flagmemory.*` 下；",
+                "vLLM 只给 `vllm.*` 日志树配 handler（根 logger 无 handler、级别 WARNING），所以这两行在真实 vllm serve 下",
+                "默认发不出来。marker 里的 `dedup done n_unique=… cpu_blocks=…` / `backend init done pin_modes=[…]` 是同一段代码",
+                "相邻两行写的同一组事实。取证钩子（scripts/pyhook，E2E_CONNECTOR_LOG_HOOK，默认 on）打开时这两行才会进服务日志；",
+                f"本次 connector_log_sink={summary['connector_log_sink']}。",
+            ])
     elif attempted:
         section("serve_standard.log 末 40 行（服务未就绪）", "container/serve_standard.log", std_log[-40:])
         section("服务日志里的首处 Traceback（后 60 行）",

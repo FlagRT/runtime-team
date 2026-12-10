@@ -4,8 +4,10 @@
 # 用法（由 run.sh 在容器内调用；任何有 python3 的地方也能跑，便于不起服务做离线自测）：
 #   e2e_requests.sh <工作目录> <host:port> [单请求超时秒]
 # 请求体 = <工作目录>/requests/<endpoint>-<名字>.json（endpoint ∈ completions | chat），原样 POST 到
-#   /v1/<endpoint>。内容期望 = requests/expectations.json（名字 → 输出应包含的子串，不区分大小写；
-#   未列出的只要求输出非空）。每份原始响应整份落盘到 <工作目录>/responses/，
+#   /v1/completions 或 /v1/chat/completions（路径见 PATH_OF；2026-12-10 真机首跑时 chat 被拼成
+#   /v1/chat 而 404，离线 mock 又对任意路径都应答，没拦住——现在 mock 对未登记路径回 404）。
+#   内容期望 = requests/expectations.json（名字 → 输出应包含的子串，不区分大小写；
+#   未列出的只要求输出非空）。每份原始响应整份落盘到 <工作目录>/responses/<请求体文件名>.response.json，
 #   末行输出 REQUESTS_JSON::<汇总> 供 scripts/make_summary.py 读取。
 # 退出码：全部 HTTP 200 且输出非空 ⇒ 0；否则 1。内容期望不达标只记 content_ok=false，
 #   是否判 FAIL 由 make_summary.py 决定。
@@ -36,6 +38,9 @@ if os.path.exists(exp_path):
 
 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
+# 请求体文件名的 endpoint 段 → 服务路径（/v1 之后）。未登记的 endpoint 直接判为脚本用法错误。
+PATH_OF = {"completions": "completions", "chat": "chat/completions"}
+
 
 def prompt_of(endpoint, body):
     if endpoint == "chat":
@@ -52,18 +57,21 @@ def text_of(endpoint, resp):
 
 results, all_ok = [], True
 for path in sorted(glob.glob(os.path.join(req_dir, "*.json"))):
-    name = os.path.basename(path)[: -len(".json")]
-    if name == "expectations":
+    req_file = os.path.basename(path)   # 请求体文件名，如 chat-chat1.json
+    if req_file == "expectations.json":
         continue
+    name = req_file[:-len(".json")]
     endpoint, sep, tag = name.partition("-")
     assert sep, f"请求体文件名须为 <endpoint>-<名字>.json：{name}"
+    assert endpoint in PATH_OF, f"未知 endpoint {endpoint!r}（须为 {sorted(PATH_OF)}）：{name}"
     with open(path, "rb") as f:
         payload = f.read()
     body = json.loads(payload)
     prompt = prompt_of(endpoint, body) or ""
-    url = f"http://{base}/v1/{endpoint}"
+    api_path = f"/v1/{PATH_OF[endpoint]}"
+    url = f"http://{base}{api_path}"
     rec = {
-        "name": tag, "endpoint": f"/v1/{endpoint}", "expect_contains": expects.get(tag),
+        "name": tag, "endpoint": api_path, "request_file": req_file, "expect_contains": expects.get(tag),
         "prompt": prompt if len(prompt) <= 240 else prompt[:240] + "…", "prompt_chars": len(prompt),
         "http_code": None, "elapsed_s": None, "text": None, "prompt_tokens": 0,
         "completion_tokens": 0, "finish_reason": None, "error": None,
@@ -84,7 +92,7 @@ for path in sorted(glob.glob(os.path.join(req_dir, "*.json"))):
     except Exception as e:  # 超时 / 连接失败等
         rec["error"] = f"{type(e).__name__}: {e}"
     rec["elapsed_s"] = round(time.time() - t0, 2)
-    with open(os.path.join(resp_dir, f"{name}.response.json"), "wb") as f:
+    with open(os.path.join(resp_dir, f"{req_file}.response.json"), "wb") as f:
         f.write(raw)
     try:
         data = json.loads(raw) if raw else {}

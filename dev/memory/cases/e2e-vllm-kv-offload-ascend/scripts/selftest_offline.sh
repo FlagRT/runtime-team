@@ -3,9 +3,11 @@
 #
 # 覆盖的是「不需要 die 也能验」的部分。第 1–6 步里真正要卡的环节（up.sh、aclInit、vLLM 启动、
 # connector 在 worker 侧注册、收尾释放）不在这里，只能真跑 run.sh——本自测通过不等于样例通过。
-#   A 门禁：PATH 垫片顶替 npu-smi / docker，以 E2E_GATE_ONLY=1 跑 run.sh 第 0 步的 7 个场景
+#   A 门禁：PATH 垫片顶替 npu-smi / docker，以 E2E_GATE_ONLY=1 跑 run.sh 第 0 步的 10 个场景
+#     （含 RUNBOOK §3 的三种形态：原文无 kv_role / 已含 kv_role / 两者都不含）
 #   B 起服务参数链：PATH 垫片顶替 vllm / pkill / curl / npu-smi，跑 launch_in_container.sh → 真实
-#     serve_standard.sh，截获它交给 `vllm serve` 的 argv，核对 RUNBOOK §3 的 kv-transfer-config 原样到达
+#     serve_standard.sh，截获它交给 `vllm serve` 的 argv，核对下发的 kv-transfer-config（RUNBOOK §3 原文
+#     + kv_role）原样到达，并核对 run.sh 内置的「原文」「下发串」两串的关系
 #   C 请求腿 + 汇总：本机 mock 一个 OpenAI 接口跑 e2e_requests.sh，再用合成的日志目录跑
 #     make_summary.py 的 PASS 路径与截选生成
 # 用法（仓根执行；从别的 worktree 运行时把含 FlagMemory/ 的仓根作为第一个参数）：
@@ -79,18 +81,23 @@ esac
 EOF
 chmod +x "$T/binA/"*
 PORT_A="$(free_port)"
-gate() {  # $1=标签  其余=传给 run.sh 的 KEY=VAL；打印判定行并核对退出码
+gate() {  # $1=标签  其余=传给 run.sh 的 KEY=VAL；打印判定行并核对退出码。GATE_WS 可换掉含 FlagMemory/ 的仓根
   local label="$1" want_rc="$2"; shift 2
-  PATH="$T/binA:$ORIG_PATH" env E2E_GATE_ONLY=1 E2E_WORKSPACE_ROOT="$FM_WS" PORT="$PORT_A" \
+  PATH="$T/binA:$ORIG_PATH" env E2E_GATE_ONLY=1 E2E_WORKSPACE_ROOT="${GATE_WS:-$FM_WS}" PORT="$PORT_A" \
     E2E_CASE_LOG_DIR="$T/logA-$label" "$@" bash "$CASE/run.sh" > "$T/outA.txt" 2>&1
   local rc=$?
   grep -E '^\[ERROR\]|选用 die|^gate:' "$T/outA.txt" | sed 's/^/         /'
   check "$want_rc" "$rc" "A/$label"
 }
+fact_of() { awk -F'\t' -v k="$2" '$1 == k { print $2 }' "$T/logA-$1/facts.tsv"; }
 
 echo "  -- A1 自动挑空闲 die（期望 PASS、选 die 0）"
 gate a1 0
 grep -q "选用 die=0" "$T/outA.txt" && ok "A/a1 选了 die 0" || bad "A/a1 没选 die 0"
+case "$(fact_of a1 runbook_kv_transfer_config_form)" in
+  verbatim|with_kv_role) ok "A/a1 记录了 RUNBOOK §3 形态（$(fact_of a1 runbook_kv_transfer_config_form)）" ;;
+  *) bad "A/a1 没有记录 RUNBOOK §3 形态：$(tail -3 "$T/logA-a1/run.log")" ;;
+esac
 echo "  -- A2 指定的 die 有进程（期望 FAIL）"
 gate a2 2 INFER_DIE=2
 grep -q "INFER_DIE=2 不是空闲 die" "$T/outA.txt" && ok "A/a2 报出 die 2 被占" || bad "A/a2 没报 die 2 被占"
@@ -125,6 +132,26 @@ PATH="$T/binA:$ORIG_PATH" env E2E_GATE_ONLY=1 E2E_WORKSPACE_ROOT="$FM_WS" PORT="
 check 2 "$?" "A/a8"
 grep -q "已有服务在监听" "$T/outA.txt" && ok "A/a8 报出端口被占" || bad "A/a8 没报端口被占"
 kill "$LISTENER_PID" 2>/dev/null; wait "$LISTENER_PID" 2>/dev/null
+# run.sh 内置的两串：原文（RUNBOOK §3 照抄，无 kv_role）与下发串（原文 + kv_role=kv_both）
+RUNBOOK_KV="$(sed -n "s/^RUNBOOK_KV_TRANSFER_CONFIG='\(.*\)'$/\1/p" "$CASE/run.sh")"
+EFFECTIVE_KV="$(sed -n "s/^KV_TRANSFER_CONFIG='\(.*\)'$/\1/p" "$CASE/run.sh")"
+echo "  -- A9 RUNBOOK §3 既不含原文、也不含下发串（期望 ERROR runbook_drift）"
+mkdir -p "$T/fm9/FlagMemory/flagmemory/tiering/offload/npu"
+cat > "$T/fm9/FlagMemory/flagmemory/tiering/offload/npu/RUNBOOK.md" <<EOF
+vllm serve /model \\
+  --kv-transfer-config '{"kv_connector":"SomethingElse"}'
+EOF
+GATE_WS="$T/fm9" gate a9 2
+check runbook_drift "$(fact_of a9 error_stage)" "A/a9 中止阶段"
+grep -q "RUNBOOK §3 既不含原文" "$T/outA.txt" && ok "A/a9 报出 RUNBOOK 漂移" || bad "A/a9 没报 RUNBOOK 漂移"
+echo "  -- A10 RUNBOOK §3 已含带 kv_role 的下发串（期望 PASS，形态 with_kv_role）"
+mkdir -p "$T/fm10/FlagMemory/flagmemory/tiering/offload/npu"
+cat > "$T/fm10/FlagMemory/flagmemory/tiering/offload/npu/RUNBOOK.md" <<EOF
+vllm serve /model \\
+  --kv-transfer-config '$EFFECTIVE_KV'
+EOF
+GATE_WS="$T/fm10" gate a10 0
+check with_kv_role "$(fact_of a10 runbook_kv_transfer_config_form)" "A/a10 记录的 RUNBOOK 形态"
 [ "$EVIDENCE_BEFORE" = "$(ls -la --time-style=+%s "$CASE/evidence" 2>&1)" ] \
   && ok "A 预检模式没有改动 evidence/" || bad "A 预检模式改动了 evidence/"
 
@@ -138,7 +165,17 @@ printf '#!/usr/bin/env bash\nexit 0\n' > "$T/binB/pkill"      # serve_standard.s
 printf '#!/usr/bin/env bash\nprintf 000\n' > "$T/binB/curl"    # 就绪探测永远不 200，垫片 vllm 退出后脚本即结束
 printf '#!/usr/bin/env bash\nexit 0\n' > "$T/binB/npu-smi"
 chmod +x "$T/binB/"*
-KV='{"kv_connector":"NpuSimpleCPUOffloadConnector","kv_connector_module_path":"flagmemory.tiering.offload.npu","kv_connector_extra_config":{"cpu_bytes_to_use":8589934592}}'
+KV="$EFFECTIVE_KV"
+python3 - "$RUNBOOK_KV" "$EFFECTIVE_KV" <<'PY' && ok "B/run.sh 内置的「原文」「下发串」关系正确（下发串 = 原文 + kv_role=kv_both，原文无 kv_role）" \
+  || bad "B/run.sh 内置的 RUNBOOK_KV_TRANSFER_CONFIG / KV_TRANSFER_CONFIG 关系不对（或 sed 没取到）"
+import json
+import sys
+
+runbook, effective = (json.loads(a) for a in sys.argv[1:3])
+want = dict(runbook)
+want["kv_role"] = "kv_both"
+assert "kv_role" not in runbook and effective == want, (runbook, effective)
+PY
 PATH="$T/binB:$ORIG_PATH" E2E_MODELS_CONTAINER_ROOT="$FM_WS/models" E2E_FM_CONTAINER_ROOT="$FM_WS/FlagMemory" \
   bash "$SCRIPTS/launch_in_container.sh" "$ROOT/dev/device-context/prototype/scripts/serve_standard.sh" \
   Qwen2.5-1.5B qwen2.5-1.5b 18123 5 "$KV" "$T/outB" > "$T/outB.txt" 2>&1
@@ -157,9 +194,34 @@ assert argv[i - 1] == "--enable-prefix-caching", argv
 assert "--enforce-eager" in argv and "--tensor-parallel-size" in argv, argv
 assert argv[1].endswith("/Qwen2.5-1.5B") and argv[argv.index("--served-model-name") + 1] == "qwen2.5-1.5b", argv
 PY
-[ "$(cat "$T/b.rc")" = "rc=0" ] && ok "B/vllm serve 收到的 --kv-transfer-config 与 RUNBOOK §3 的 JSON 逐字相等（单个 argv 元素）" \
+[ "$(cat "$T/b.rc")" = "rc=0" ] && ok "B/vllm serve 收到的 --kv-transfer-config 与 run.sh 下发串（RUNBOOK §3 原文 + kv_role）的 JSON 逐字相等（单个 argv 元素）" \
   || { bad "B/argv 不符：$(cat "$T/argv.json" 2>/dev/null)"; cat "$T/outB.txt"; }
 grep -q "PYTHONPATH 首项=$FM_WS/FlagMemory" "$T/outB.txt" && ok "B/PYTHONPATH 首项是 FlagMemory 仓根" || bad "B/PYTHONPATH 首项不对"
+grep -q "\[launch\] 取证钩子=on" "$T/outB.txt" && ok "B/取证钩子默认 on" || bad "B/取证钩子默认没有打开"
+PATH="$T/binB:$ORIG_PATH" E2E_CONNECTOR_LOG_HOOK=0 E2E_MODELS_CONTAINER_ROOT="$FM_WS/models" E2E_FM_CONTAINER_ROOT="$FM_WS/FlagMemory" \
+  bash "$SCRIPTS/launch_in_container.sh" "$ROOT/dev/device-context/prototype/scripts/serve_standard.sh" \
+  Qwen2.5-1.5B qwen2.5-1.5b 18124 5 "$KV" "$T/outB-off" > "$T/outB-off.txt" 2>&1
+check 0 "$?" "B/取证钩子 off 时 launch 退出码"
+grep -q "\[launch\] 取证钩子=off" "$T/outB-off.txt" && ok "B/E2E_CONNECTOR_LOG_HOOK=0 时取证钩子 off" || bad "B/关不掉取证钩子"
+# 宿主侧的开关必须显式传进容器（docker exec 不继承宿主环境变量），否则宿主设 0 时容器内仍是 on、
+# summary.json 却记 connector_log_hook=false。第 1 步之后要占卡，离线自测到不了，这里做静态核对。
+grep -q 'docker exec -e E2E_CONNECTOR_LOG_HOOK="\$LOG_HOOK" ' "$CASE/run.sh" \
+  && ok "B/run.sh 把 E2E_CONNECTOR_LOG_HOOK 显式传给容器内的 launch" \
+  || bad "B/run.sh 没有把 E2E_CONNECTOR_LOG_HOOK 传进容器"
+python3 - "$SCRIPTS/pyhook" <<'PY' && ok "B/sitecustomize 只给 flagmemory logger 挂 handler（vllm.*、根 logger、其他第三方 logger 都不动）" \
+  || bad "B/sitecustomize 副作用超出 flagmemory 这棵树"
+import logging
+import sys
+
+sys.path.insert(0, sys.argv[1])
+root, vllm, other = logging.getLogger(), logging.getLogger("vllm"), logging.getLogger("transformers")
+before = (list(root.handlers), root.level, list(vllm.handlers), vllm.level, vllm.propagate, list(other.handlers))
+import sitecustomize
+
+fm = logging.getLogger("flagmemory.tiering.offload.npu.npu_worker")
+assert len(logging.getLogger("flagmemory").handlers) == 1 and logging.getLogger("flagmemory").level == logging.INFO
+assert (list(root.handlers), root.level, list(vllm.handlers), vllm.level, vllm.propagate, list(other.handlers)) == before
+PY
 PATH="$T/binB:$ORIG_PATH" bash "$SCRIPTS/launch_in_container.sh" x m s 1 1 '{"kv_connector": "X"}' "$T/outB" > /dev/null 2>&1
 check 2 "$?" "B/JSON 含空白时拒绝启动"
 PATH="$T/binB:$ORIG_PATH" bash "$SCRIPTS/launch_in_container.sh" x > /dev/null 2>&1
@@ -168,8 +230,10 @@ check 2 "$?" "B/参数个数不对时拒绝启动"
 echo "== C 请求腿 + 汇总（mock OpenAI 接口；响应是假的）"
 W="$T/work"; L="$T/logdir"; mkdir -p "$W" "$L/container"
 cp -r "$SCRIPTS/requests" "$W/requests"
-rm -f "$T/portC.txt"
-python3 - "$T/portC.txt" > "$T/mock.log" 2>&1 <<'PY' &
+rm -f "$T/portC.txt" "$T/mock-paths.txt"
+# mock 只认 /v1/completions 与 /v1/chat/completions，其余路径照真实 vLLM 回 404（2026-12-10 真机首跑时
+# chat 被拼成 /v1/chat 而 404，旧 mock 对任意路径都应答，没拦住）；命中的路径逐条记进 mock-paths.txt
+python3 - "$T/portC.txt" "$T/mock-paths.txt" > "$T/mock.log" 2>&1 <<'PY' &
 import json, socket, sys, threading, time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -178,21 +242,28 @@ open(sys.argv[1], "w").write(str(port))
 
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
+    def _reply(self, code, out):
+        self.send_response(code); self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out)
     def do_POST(self):
-        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        if self.path.endswith("/completions"):
+        with open(sys.argv[2], "a") as f:
+            f.write(self.path + "\n")
+        n = int(self.headers["Content-Length"])
+        body = json.loads(self.rfile.read(n)) if n else {}
+        if self.path == "/v1/completions":
             text = " Paris, the capital of France." if "France" in body["prompt"] else "The passage is about the history of telescopes."
             choice = {"text": text, "finish_reason": "stop", "index": 0}
             n_in = max(1, len(body["prompt"]) // 4)
-        else:
+        elif self.path == "/v1/chat/completions":
             q = body["messages"][-1]["content"]
             choice = {"message": {"role": "assistant", "content": "Tokyo" if "Japan" in q else "5"},
                       "finish_reason": "stop", "index": 0}
             n_in = 20
+        else:
+            self._reply(404, b'{"detail":"Not Found"}'); return
         out = json.dumps({"id": "mock", "object": "chat.completion", "model": body["model"], "choices": [choice],
                           "usage": {"prompt_tokens": n_in, "completion_tokens": 7, "total_tokens": n_in + 7}}).encode()
-        self.send_response(200); self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out)
+        self._reply(200, out)
 
 srv = HTTPServer(("127.0.0.1", port), H)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -203,10 +274,14 @@ for _ in $(seq 1 50); do [ -s "$T/portC.txt" ] && break; sleep 0.2; done
 bash "$SCRIPTS/e2e_requests.sh" "$W" "127.0.0.1:$(cat "$T/portC.txt")" 30 > "$L/requests.log" 2>&1
 check 0 "$?" "C/e2e_requests.sh 对 mock 全部 200"
 [ "$(ls "$W/responses" | wc -l)" = 7 ] && ok "C/7 份原始响应落盘" || bad "C/响应文件数不是 7"
+check "$(printf '/v1/chat/completions\n/v1/chat/completions\n/v1/completions\n/v1/completions\n/v1/completions\n/v1/completions\n/v1/completions')" \
+  "$(sort "$T/mock-paths.txt")" "C/mock 实际被调用的路径（chat 必须是 /v1/chat/completions，不能是 /v1/chat）"
+check "$(cd "$W/requests" && ls *.json | grep -v '^expectations.json$' | sed 's/$/.response.json/' | sort)" \
+  "$(ls "$W/responses" | sort)" "C/响应文件名 = 请求体文件名.response.json"
 kill "$MOCK_PID" 2>/dev/null; wait "$MOCK_PID" 2>/dev/null
 mv "$W/responses" "$L/container/responses"
 cat > "$L/container/vllm_serve.log" <<'EOF'
-INFO 12-08 09:00:01 [llm_engine.py:000] non-default args: {'kv_transfer_config': KVTransferConfig(kv_connector='NpuSimpleCPUOffloadConnector', kv_connector_module_path='flagmemory.tiering.offload.npu', kv_connector_extra_config={'cpu_bytes_to_use': 8589934592}), 'enable_prefix_caching': True}
+INFO 12-08 09:00:01 [llm_engine.py:000] non-default args: {'kv_transfer_config': KVTransferConfig(kv_connector='NpuSimpleCPUOffloadConnector', kv_role='kv_both', kv_connector_module_path='flagmemory.tiering.offload.npu', kv_connector_extra_config={'cpu_bytes_to_use': 8589934592}), 'enable_prefix_caching': True}
 INFO 12-08 09:00:02 [factory.py:64] Creating v1 connector with name: NpuSimpleCPUOffloadConnector and engine_id: abc-0
 INFO 12-08 09:00:02 [simple_cpu_offload_connector.py:89] SimpleCPUOffloadConnector: role=SCHEDULER, per_rank=8.00 GB, world_size=1, mode=eager
 INFO 12-08 09:00:10 [gpu_model_runner.py:000] Available KV cache memory: 52.10 GiB
@@ -217,7 +292,8 @@ EOF
 printf '=========== 统一推理服务启动 开始 X ===========\n  ✅ 服务就绪 t=30s\n' > "$L/container/serve_standard.log"
 printf 'swap done pid=123 handler=NpuSimpleCPUOffloadWorker\n' > "$L/w2_marker_swap.txt"
 printf 'register entered pid=124 n_entries=28\ndedup done n_unique=56 total_bpb=458752 cpu_blocks=18724\nbackend init done pin_modes=[pinned]\nregister COMPLETED\n' > "$L/w2_marker_register.txt"
-printf 'cpu_lookup req=a gpu_hit=0 req_hashes=40 -> ext=0 async=False\nmeta store_ev=0 n_store=3 (sampled)\nworker_meta received completed_store={0: 1}\n' > "$L/w2_marker_diag.txt"
+printf 'cpu_lookup req=a gpu_hit=0 req_hashes=40 -> ext=0 async=False\nmeta store_ev=0 n_store=3 (sampled)\nworker_meta received completed_store={0: 1}\ncpu_lookup req=b gpu_hit=512 req_hashes=4 -> ext=0 async=False\n' > "$L/w2_marker_diag.txt"
+printf '1700000000.000 store n_blocks=4 event=0\n1700000001.500 store n_blocks=1 event=1\n1700000002.500 load n_blocks=2 event=2\n' > "$L/w2_marker_transfers.txt"
 printf 'someone\tUp 15 hours\timg\n' > "$L/docker-ps-after.txt"
 printf '8\t0\t2500\t0\t\n' > "$L/die-table-after.txt"
 cp "$T/outA.txt" "$L/run.log"
@@ -225,28 +301,45 @@ printf '%s\t%s\n' case x started_at "2026-12-08T09:00:00+08:00" host fake log_di
   runtime_team_head 0000000000000000000000000000000000000000 runtime_team_branch x/y case_dir_uncommitted_files 1 \
   container flagrt-infer-v1-env-v1-910c die 8 image_ref quay.io/ascend/vllm-ascend:v0.20.2rc1-a3 image_id sha256:0000 \
   flagmemory_commit 1111111111111111111111111111111111111111 flagmemory_dirty_tracked_files 0 \
-  kv_transfer_config "$KV" serve_standard_sha256 deadbeef model_name Qwen2.5-1.5B model_num_hidden_layers 28 \
+  runbook_kv_transfer_config_form verbatim kv_transfer_config_runbook "$RUNBOOK_KV" kv_transfer_config "$KV" \
+  connector_log_hook true \
+  serve_standard_sha256 deadbeef model_name Qwen2.5-1.5B model_num_hidden_layers 28 \
   env_up_strict true acl_init_probe true connector_import_probe true service_launch true service_ready true \
   container_removed true leftover_pids 0 die_procs_after 0 ended_at "2026-12-08T09:05:00+08:00" > "$L/facts.tsv"
 python3 "$SCRIPTS/make_summary.py" "$L" "$T/summary.json" "$T/excerpt.txt" > "$T/ms.out" 2>&1
 check 0 "$?" "C/make_summary.py 退出码"
 grep -qx $'RESULT\tPASS' "$T/ms.out" && ok "C/合成的全通过日志目录 ⇒ RESULT PASS" || { bad "C/RESULT 不是 PASS"; cat "$T/ms.out"; }
-python3 - "$T/summary.json" <<'PY'
-import json, sys
+python3 - "$T/summary.json" "$L" <<'PY'
+import json, os, sys
 d = json.load(open(sys.argv[1]))
 c = d["criteria"]
 assert all(v is True for v in c.values()), c
 cp = d["checkpoints"]
 assert cp["cp1_unique_gpu_kv_tensors"] == 56 and cp["cp1_cpu_blocks"] == 18724 and cp["cp2_host_memory_mode"] == "pinned", cp
 assert cp["factory_create_line_count"] == 2 and len(d["requests"]) == 7, (cp, len(d["requests"]))
+assert d["runbook_kv_transfer_config_form"] == "verbatim" and json.loads(d["kv_transfer_config"])["kv_role"] == "kv_both"
+assert cp["server_args_kv_transfer"] == {"kv_connector": "NpuSimpleCPUOffloadConnector", "kv_role": "kv_both",
+                                         "kv_connector_module_path": "flagmemory.tiering.offload.npu"}, cp["server_args_kv_transfer"]
 assert all(r["ok"] and r["content_ok"] is not False for r in d["requests"])
 assert isinstance(d["observational_connector_markers"]["swap_marker"], str)
+m = d["observational_connector_markers"]
+assert m["dma_store"] == {"batches": 2, "blocks_total": 5, "blocks_per_batch_max": 4,
+                          "first_line": "1700000000.000 store n_blocks=4 event=0"}, m["dma_store"]
+assert m["dma_load"]["batches"] == 1 and m["dma_load"]["blocks_total"] == 2, m["dma_load"]
+assert m["worker_meta_completed_store_blocks_total"] == 1 and m["diag_cpu_lookup_gpu_hit_max"] == 512, m
+assert d["connector_log_sink"] == "harness-sitecustomize-hook", d["connector_log_sink"]
+assert sorted(r["endpoint"] for r in d["requests"]) == ["/v1/chat/completions"] * 2 + ["/v1/completions"] * 5
+assert all(r["response_file"] == f"container/responses/{r['request_file']}.response.json" for r in d["requests"])
+assert all(os.path.isfile(os.path.join(sys.argv[2], r["response_file"])) for r in d["requests"])
 print("C-SUMMARY-OK")
 PY
 [ "$?" = 0 ] && ok "C/summary.json 判据全 true，检查点 1/2 的 N、M、mode 解析正确" || bad "C/summary.json 内容不符：$(cat "$T/ms.out")"
 grep -q "NpuSimpleCPUOffloadWorker: 56 unique GPU KV tensors" "$T/excerpt.txt" && grep -q "## 收尾后机器状态" "$T/excerpt.txt" \
-  && ok "C/checkpoint-excerpt.txt 含检查点 1 原文与收尾状态" || bad "C/excerpt 内容不符"
+  && grep -q "## 下发的 kv-transfer-config 与 RUNBOOK §3 原文" "$T/excerpt.txt" \
+  && ok "C/checkpoint-excerpt.txt 含检查点 1 原文、下发串与原文对照、收尾状态" || bad "C/excerpt 内容不符"
 # 反向：缺检查点 1 的日志 ⇒ FAIL，而不是 PASS
 sed -i "/unique GPU KV tensors/d" "$L/container/vllm_serve.log"
 python3 "$SCRIPTS/make_summary.py" "$L" "$T/summary2.json" "$T/excerpt2.txt" > "$T/ms2.out" 2>&1
 grep -qx $'RESULT\tFAIL' "$T/ms2.out" && ok "C/日志里没有检查点 1 那一行 ⇒ RESULT FAIL" || { bad "C/缺检查点 1 时没有判 FAIL"; cat "$T/ms2.out"; }
+grep -q "⚠ 检查点 1/2 的日志行缺失，但 connector marker 显示 worker 侧注册已完成" "$T/excerpt2.txt" \
+  && ok "C/缺日志行而 marker 显示注册完成时，截选里给出原因说明" || bad "C/excerpt2 缺少日志行缺失的说明"
