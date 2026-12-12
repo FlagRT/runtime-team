@@ -116,7 +116,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("archive", type=Path)
     p.add_argument("out", type=Path)
-    p.add_argument("--device", choices=["ppu", "cpu"], default="ppu")
+    p.add_argument("--device", choices=["ppu", "ascend", "cpu"], default="ppu")
     a = p.parse_args()
     rank = int(os.environ["LOCAL_RANK"])
     if int(os.environ["WORLD_SIZE"]) != 2 or int(os.environ["RANK"]) != rank:
@@ -129,16 +129,26 @@ def main():
         chip = torch.cuda.get_device_name(rank)
         if torch.cuda.device_count() != 2 or "PPU" not in chip.upper():
             raise ValueError("expected two PPU devices")
+    elif a.device == "ascend":
+        import torch_npu  # noqa: F401 -- register NPU devices and HCCL
+
+        if torch.npu.device_count() != 2:
+            raise ValueError("expected two assigned Ascend devices")
+        torch.npu.set_device(rank)
+        dev = torch.device("npu", rank)
+        chip = torch.npu.get_device_name(rank)
+        if "910" not in chip:
+            raise ValueError("expected an Ascend 910-series pair")
     else:
         dev = torch.device("cpu")
         chip = "CPU control"
     (x, y), (xe, ye) = dataset(a.archive)
     held = torch.randperm(len(ye), generator=torch.Generator().manual_seed(42))
     val, test = held.chunk(2)
-    dist.init_process_group("nccl" if a.device == "ppu" else "gloo")
+    dist.init_process_group({"ppu": "nccl", "ascend": "hccl", "cpu": "gloo"}[a.device])
     try:
         model = nn.parallel.DistributedDataParallel(
-            Model(x.shape[1]).to(dev), device_ids=[rank] if a.device == "ppu" else None
+            Model(x.shape[1]).to(dev), device_ids=[rank] if a.device != "cpu" else None
         )
         initial = sha(model.module)
         opt = torch.optim.Adam(model.parameters(), lr=0.001, foreach=False)
