@@ -9,7 +9,8 @@
 #     serve_standard.sh，截获它交给 `vllm serve` 的 argv，核对下发的 kv-transfer-config（RUNBOOK §3 原文
 #     + kv_role）原样到达，并核对 run.sh 内置的「原文」「下发串」两串的关系
 #   C 请求腿 + 汇总：本机 mock 一个 OpenAI 接口跑 e2e_requests.sh，再用合成的日志目录跑
-#     make_summary.py 的 PASS 路径与截选生成
+#     make_summary.py 的 PASS 路径与截选生成；检查点 4 逐条口径的正反向用例（content_ok=false 只记录、
+#     不判 FAIL；finish_reason 不合法 / HTTP 非 200 才判 FAIL）；缺检查点 1 判 FAIL
 # 用法（仓根执行；从别的 worktree 运行时把含 FlagMemory/ 的仓根作为第一个参数）：
 #   bash dev/memory/cases/e2e-vllm-kv-offload-ascend/scripts/selftest_offline.sh [仓根]
 # 退出码 0 = 全部符合预期。所有产物只落 mktemp 目录、测完即删；这里的响应全是假的，不写 evidence/。
@@ -337,6 +338,67 @@ PY
 grep -q "NpuSimpleCPUOffloadWorker: 56 unique GPU KV tensors" "$T/excerpt.txt" && grep -q "## 收尾后机器状态" "$T/excerpt.txt" \
   && grep -q "## 下发的 kv-transfer-config 与 RUNBOOK §3 原文" "$T/excerpt.txt" \
   && ok "C/checkpoint-excerpt.txt 含检查点 1 原文、下发串与原文对照、收尾状态" || bad "C/excerpt 内容不符"
+# 检查点 4 的逐条口径（make_summary.py 的 request_sane）：content_ok=false（回答没命中 expect_contains）只记录、
+# 不判 FAIL；finish_reason 不合法 / HTTP 非 200 / completion_tokens=0 才判 FAIL。每个用例从原始 requests.log
+# 出发改写末条 REQUESTS_JSON，再跑 make_summary.py，核对 result、两条请求判据与逐条 content_ok 的记录值。
+cp "$L/requests.log" "$T/requests.log.orig"
+read -r REQ_N FALSES < <(python3 - "$T/requests.log.orig" <<'PY'   # 末条 REQUESTS_JSON 里的请求条数；全部 content_ok=false 时的记录值
+import json, sys
+
+lines = open(sys.argv[1], encoding="utf-8").read().splitlines()
+i = max(i for i, ln in enumerate(lines) if ln.startswith("REQUESTS_JSON::"))
+n = len(json.loads(lines[i][len("REQUESTS_JSON::"):]))
+print(n, json.dumps([False] * n))
+PY
+)
+req_case() {  # $1=标签  $2=说明  $3=期望（JSON：result / criteria 里要核对的项 / content_ok 逐条记录值）  其余=改写步骤
+  local label="$1" desc="$2" want="$3" mut_rc rc; shift 3
+  python3 - "$T/requests.log.orig" "$L/requests.log" "$@" <<'PY'
+import json, sys
+
+src, dst, steps = sys.argv[1], sys.argv[2], sys.argv[3:]
+lines = open(src, encoding="utf-8").read().splitlines()
+i = max(i for i, ln in enumerate(lines) if ln.startswith("REQUESTS_JSON::"))
+reqs = json.loads(lines[i][len("REQUESTS_JSON::"):])
+for step in steps:   # <all|条数N>:<字段>=<JSON 值>：按顺序套到全部（或前 N 条）请求上
+    head, _, assign = step.partition(":")
+    key, _, value = assign.partition("=")
+    for r in (reqs if head == "all" else reqs[:int(head)]):
+        r[key] = json.loads(value)
+lines[i] = "REQUESTS_JSON::" + json.dumps(reqs, ensure_ascii=False)
+open(dst, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+PY
+  mut_rc=$?
+  python3 "$SCRIPTS/make_summary.py" "$L" "$T/sumC-$label.json" "$T/exC-$label.txt" > "$T/msC-$label.out" 2>&1
+  python3 - "$T/sumC-$label.json" "$want" <<'PY'
+import json, sys
+
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+want = json.loads(sys.argv[2])
+assert d["result"] == want["result"], (d["result"], d["criteria"])
+for key, val in want["criteria"].items():
+    assert d["criteria"][key] is val, (key, d["criteria"][key], val)
+got = [r["content_ok"] for r in d["requests"]]
+assert got == want["content_ok"], got
+PY
+  rc=$?
+  [ "$mut_rc:$rc" = 0:0 ] && ok "C/$label：$desc" || { bad "C/$label 不符（改写 rc=$mut_rc，核对 rc=$rc）：$desc"; cat "$T/msC-$label.out"; }
+}
+req_case content-miss "$REQ_N 条 content_ok 全为 false ⇒ RESULT 仍 PASS，两条请求判据都 true，content_ok 照实记 false" \
+  "{\"result\": \"PASS\", \"criteria\": {\"request_completed\": true, \"request_content_sane\": true}, \"content_ok\": $FALSES}" \
+  'all:content_ok=false'
+[ "$(grep -c 'content_ok=False' "$T/exC-content-miss.txt")" = "$REQ_N" ] \
+  && ok "C/content-miss 的截选在请求摘要里逐条照实写 content_ok=False（$REQ_N 条）" || bad "C/content-miss 的截选没有照实写 content_ok=False"
+req_case finish-abort "1 条 finish_reason=abort ⇒ request_content_sane=false、RESULT FAIL（request_completed 仍 true）" \
+  "{\"result\": \"FAIL\", \"criteria\": {\"request_completed\": true, \"request_content_sane\": false}, \"content_ok\": $FALSES}" \
+  'all:content_ok=false' '1:finish_reason="abort"'
+req_case http-500 "1 条 HTTP 500（ok=false、error 非空）⇒ 两条请求判据都 false、RESULT FAIL" \
+  "{\"result\": \"FAIL\", \"criteria\": {\"request_completed\": false, \"request_content_sane\": false}, \"content_ok\": $FALSES}" \
+  'all:content_ok=false' '1:http_code=500' '1:ok=false' '1:error="HTTPError 500"'
+req_case tokens-zero "1 条 completion_tokens=0（ok=false）⇒ 两条请求判据都 false、RESULT FAIL" \
+  "{\"result\": \"FAIL\", \"criteria\": {\"request_completed\": false, \"request_content_sane\": false}, \"content_ok\": $FALSES}" \
+  'all:content_ok=false' '1:completion_tokens=0' '1:ok=false'
+cp "$T/requests.log.orig" "$L/requests.log"   # 还原，后面的用例从原始请求记录出发
 # 反向：缺检查点 1 的日志 ⇒ FAIL，而不是 PASS
 sed -i "/unique GPU KV tensors/d" "$L/container/vllm_serve.log"
 python3 "$SCRIPTS/make_summary.py" "$L" "$T/summary2.json" "$T/excerpt2.txt" > "$T/ms2.out" 2>&1

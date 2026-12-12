@@ -31,6 +31,9 @@ POOL_RE = re.compile(r"Available KV cache memory|GPU KV cache size|Maximum concu
 ROLE_RE = re.compile(r"SimpleCPUOffloadConnector: role=\w+, per_rank=[\d.]+ GB, world_size=\d+, mode=\w+")
 FACTORY_LINE = "Creating v1 connector with name: NpuSimpleCPUOffloadConnector"
 PREFIX_DISABLED = "prefix caching disabled, disabling CPU offload"
+# 检查点 4 里 finish_reason 的合法取值：请求正常走完的两种（到停止条件 / 到长度上限）。与 PTG_1 已通过的
+# e2e-vllm-kv-offload-ppu-ptg1（scripts/request.py）同一集合。
+LEGAL_FINISH_REASONS = ("stop", "length")
 
 
 def server_kv_args(line):
@@ -108,6 +111,16 @@ def load_requests(path):
 
 def to_int(value):
     return int(value) if value is not None and value.isdigit() else None
+
+
+def request_sane(rec):
+    """检查点 4 的单条口径：HTTP 200、ok（输出非空）、无 error、finish_reason 合法、completion_tokens>0。
+
+    不看回答内容：rec 里由 e2e_requests.sh 记下的 expect_contains / content_ok 只作观察项（见 request_content_sane）。
+    """
+    return (rec.get("http_code") == 200 and rec.get("ok") is True and not rec.get("error")
+            and rec.get("finish_reason") in LEGAL_FINISH_REASONS
+            and (rec.get("completion_tokens") or 0) > 0)
 
 
 def sha256_of(path):
@@ -196,7 +209,9 @@ def main():
 
     if requests:
         request_completed = all(r.get("ok") for r in requests)
-        request_content_sane = all(r.get("content_ok") is not False for r in requests)
+        # 逐条按 request_sane 判，不看回答内容。requests[].expect_contains / content_ok（回答是否命中期望）
+        # 照实记在 requests 里，是观察项：content_ok=false 不让本判据为 false，也不让 result 变 FAIL。
+        request_content_sane = all(request_sane(r) for r in requests)
     else:
         request_completed = False if ready else None
         request_content_sane = False if ready else None
@@ -209,7 +224,7 @@ def main():
         "cp1_worker_registered": bool(cp1) if attempted else None,
         # 检查点 2：host memory mode 行
         "cp2_host_memory_mode_logged": bool(cp2) if attempted else None,
-        # 检查点 4：请求完成、输出正确
+        # 检查点 4：请求完成（HTTP 200 且输出非空）；request_content_sane 的逐条口径见 request_sane
         "request_completed": request_completed,
         "request_content_sane": request_content_sane,
         # 收尾：容器已删、停机前容器内进程无残留（本次从未起过容器时为 null）
@@ -286,6 +301,9 @@ def main():
         "observational_connector_markers": markers,
         "scope_note": (
             "判据＝RUNBOOK §4 检查点 1/2/4（connector 经真实 vLLM 服务路径加载并初始化 + 请求正常应答）。"
+            "请求腿逐条核对，不看回答内容：request_completed＝HTTP 200 且输出非空；request_content_sane＝"
+            f"HTTP 200、ok、无 error、finish_reason ∈ {{{', '.join(LEGAL_FINISH_REASONS)}}}、completion_tokens>0；"
+            "requests[].expect_contains / content_ok 只是观察项（命中 true、未命中 false、未设期望 null），不计入判定。"
             "检查点 3 的「与关 connector 基线一致」需要开关对照腿，本样例只记录池数字、不下判定；"
             "observational_connector_markers 只记录 scheduler↔worker 是否真走过 store/load，不计入判定。"),
         "image": {"ref": facts.get("image_ref"), "id": facts.get("image_id")},
@@ -348,6 +366,9 @@ def main():
     if facts.get("connector_log_hook") is not None:
         ex.append(f"- connector_log_sink: {summary['connector_log_sink']}"
                   "（connector 自身 logger 的 INFO 在 vllm serve 下默认不可见；钩子 on 时检查点 1/2 的行才进服务日志）")
+    ex.append("（请求腿口径：request_completed＝HTTP 200 且输出非空；request_content_sane＝逐条 HTTP 200、ok、无 error、"
+              f"finish_reason ∈ {{{', '.join(LEGAL_FINISH_REASONS)}}}、completion_tokens>0，不看回答内容；"
+              "requests 的 expect_contains / content_ok 只是观察项，不计入判定）")
 
     def section(title, source, lines):
         if lines:

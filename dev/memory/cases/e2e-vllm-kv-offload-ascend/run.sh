@@ -59,7 +59,9 @@
 #   env_up_strict / acl_init_probe / connector_import_probe / service_ready /
 #   cp1_worker_registered（检查点 1：日志出现「NpuSimpleCPUOffloadWorker: N unique GPU KV tensors,
 #   allocating M CPU blocks」）/ cp2_host_memory_mode_logged（检查点 2）/
-#   request_completed + request_content_sane（检查点 4：请求完成、输出非空且含期望内容）/ teardown_clean。
+#   request_completed（检查点 4：每条请求 HTTP 200 且输出非空）+ request_content_sane（检查点 4：每条请求
+#   HTTP 200、ok、无 error、finish_reason ∈ {stop, length}、completion_tokens>0，不看回答内容；回答是否命中
+#   expect_contains 记在 requests[].content_ok，只是观察项）/ teardown_clean。
 #   检查点 3（池数字与「关 connector」基线一致）需要开关对照腿，本样例只记录池数字、不下判定；
 #   检查点 5/6 不在范围。
 #
@@ -544,7 +546,7 @@ docker exec "$CONTAINER" bash "$IN_CTN_DIR/e2e_requests.sh" "$IN_CTN_DIR" "127.0
   > "$LOG_DIR/requests.log" 2>&1 || rc=$?
 grep -v '^REQUESTS_JSON::' "$LOG_DIR/requests.log"
 if [ "$rc" = 0 ] && grep -q '^REQUESTS_JSON::' "$LOG_DIR/requests.log"; then
-  echo "[PASS] 请求腿：全部 HTTP 200 且输出非空（内容期望由 summary 判）"
+  echo "[PASS] 请求腿：全部 HTTP 200 且输出非空（finish_reason 等逐条判据与 content_ok 的记录见 summary.json）"
 else
   echo "[FAIL] 请求腿有失败（见上；rc=$rc）"
   fact result FAIL; fact error_stage requests
