@@ -26,11 +26,21 @@ def call_json(url, body=None, timeout=300):
         raise GenerationServiceError('OneRec vLLM request failed') from error
 
 
-def verify_engine(model_path, url, physical_die, *, proc_root=Path('/proc')):
+def verify_engine(model_path, url, physical_die, *, proc_root=Path('/proc'), backend='ascend'):
     """Only attach to the verified local service whose device we monitor."""
     parsed = urlparse(url)
     if parsed.hostname not in ('localhost', '127.0.0.1') or parsed.scheme != 'http':
         raise ValueError('Generation requires a local HTTP vLLM service')
+    kunlun = backend == "kunlun"
+    if kunlun:
+        import runtime
+        nodes = [node for node in Path("/dev").glob("xpu[0-9]*")
+                 if node.name[3:].isdigit() and node.is_char_device()]
+        expected_pci = os.environ.get('RAG_P800_PCI_ADDRESS')
+        if (len(nodes) != 1 or not expected_pci or
+                (Path('/sys/class/kunlun') / nodes[0].name / 'device').resolve().name != expected_pci or
+                runtime.current_name() != "kunlun" or runtime.device_count() != 1):
+            raise ValueError("OneRec requires exactly the configured P800 card in the RAG container")
     matches = []
     for path in proc_root.glob('[0-9]*/cmdline'):
         try:
@@ -42,10 +52,15 @@ def verify_engine(model_path, url, physical_die, *, proc_root=Path('/proc')):
             if flag('--port') != str(parsed.port or 80):
                 continue
             env = dict(v.split('=', 1) for v in (path.parent/'environ').read_bytes().decode().rstrip('\0').split('\0'))
+            if kunlun:
+                device_matches = (env.get("DC_BACKEND") == "kunlun" and
+                                  (path.parent/"ns/mnt").samefile(proc_root/"self/ns/mnt"))
+            else:
+                device_matches = (env.get("ASCEND_RT_VISIBLE_DEVICES") == str(physical_die) and
+                                  env.get("RAG_ASCEND_PINNED_DIE") == str(physical_die))
             if (Path(flag('--model')).resolve() != Path(model_path).resolve()
                     or flag('--dtype') != 'bfloat16' or flag('--served-model-name') != 'onerec-8b'
-                    or env.get('ASCEND_RT_VISIBLE_DEVICES') != str(physical_die)
-                    or env.get('RAG_ASCEND_PINNED_DIE') != str(physical_die)):
+                    or not device_matches):
                 raise ValueError('OneRec service model/dtype/device differs from monitored configuration')
             matches.append({'pid': int(path.parent.name), 'max_model_len': int(flag('--max-model-len')),
                             'max_num_seqs': int(flag('--max-num-seqs')), 'physical_die': physical_die,
@@ -64,15 +79,16 @@ class VLLMOneRecGenerator:
     def __init__(self, model_path, *, url='http://127.0.0.1:8090', physical_die=6, limits=None):
         if physical_die not in range(16):
             raise ValueError('Physical die must be in 0..15')
-        if str(physical_die) == os.getenv('RAG_ASCEND_PINNED_DIE'):
+        if os.getenv('DC_BACKEND') != 'kunlun' and str(physical_die) == os.getenv('RAG_ASCEND_PINNED_DIE'):
             raise ValueError('Remote generation must use its dedicated die, separate from reranking')
         self.model_path = Path(model_path)
         self.url, self.physical_die = url.rstrip('/'), physical_die
         self.device = 'remote-vllm'
         self.limits = limits or GenerationLimits()
-        engine = verify_engine(self.model_path, self.url, physical_die)
+        engine = verify_engine(self.model_path, self.url, physical_die, backend=os.getenv('DC_BACKEND', 'ascend'))
         if engine['max_model_len'] < self.limits.max_input_tokens + self.limits.max_new_tokens:
             raise ValueError('Generation token limits exceed vLLM context length')
+        self.shared_device = os.getenv("DC_BACKEND") == "kunlun"
         self.sleep_enabled = engine['sleep_mode']
         self._power_lock = threading.Lock()
         self._active_generations = 0

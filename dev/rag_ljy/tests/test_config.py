@@ -19,14 +19,21 @@ def clear_database_environment(monkeypatch) -> None:
         monkeypatch.delenv(key, raising=False)
 
 
-def test_milvus_backend_does_not_require_elasticsearch_password(monkeypatch) -> None:
+@pytest.mark.parametrize(("family", "collection"), [
+    (None, "rag_chunks_v1"), ("qwen3-vl", "rag_qwen3_vl_8b_v1"),
+])
+def test_milvus_backend_does_not_require_elasticsearch_password(monkeypatch, family, collection) -> None:
     clear_database_environment(monkeypatch)
+    if family is None:
+        monkeypatch.delenv("RAG_EMBEDDING_FAMILY", raising=False)
+    else:
+        monkeypatch.setenv("RAG_EMBEDDING_FAMILY", family)
     monkeypatch.setenv("RETRIEVAL_BACKEND", "milvus")
 
     settings = Settings.from_env()
 
     assert settings.retrieval_backend == "milvus"
-    assert settings.resource_name == "rag_chunks_v1"
+    assert settings.resource_name == collection
     assert settings.elasticsearch_password == ""
 
 
