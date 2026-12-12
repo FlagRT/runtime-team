@@ -1,0 +1,32 @@
+P800-D xpu-smi index 6, PCI 0000:b6:00.0, /dev/xpu5 and /dev/xpuctrl
+Each probe ran in its own fresh unprivileged single-device container with a 60 s limit.
+int64: torch.zeros_like on a device tensor; bf16: torch.zeros on the device.
+Both run torch.cuda.synchronize, copy to CPU and count nonzero values.
+Image: sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1
+Raw device logs: /tmp/p800d-zero-retest-20261212.GdmKelft
+
+[int64] 2026-12-12T21:31:54+08:00
+{"stage": "import_torch", "elapsed_s": 1e-06}
+XCCL /opt/kunlun/lib/libbkcl.so loaded
+SYMBOL_REWRITE torch success
+{"stage": "device_count", "elapsed_s": 1.59486, "torch_version": "2.9.0+cu129", "device_count": 1, "shape": [4096], "dtype": "torch.int64"}
+{"stage": "zero_start", "elapsed_s": 1.615884}
+{"stage": "sync_start", "elapsed_s": 1.639005}
+{"stage": "sync_returned", "elapsed_s": 1.639175, "sync_s": 0.000119}
+{"stage": "readback_start", "elapsed_s": 1.639188}
+{"stage": "readback_verified", "elapsed_s": 1.639591, "elements": 4096, "nonzero": 0, "result": "PASS"}
+int64 exit=0 wall_ms=2370
+
+[bf16] 2026-12-12T21:31:56+08:00
+{"stage": "import_torch", "elapsed_s": 1e-06}
+XCCL /opt/kunlun/lib/libbkcl.so loaded
+SYMBOL_REWRITE torch success
+{"stage": "device_count", "elapsed_s": 1.625557, "torch_version": "2.9.0+cu129", "device_count": 1, "shape": [512, 4096], "dtype": "torch.bfloat16"}
+{"stage": "zero_start", "elapsed_s": 1.625645}
+{"stage": "sync_start", "elapsed_s": 1.667191}
+{"stage": "sync_returned", "elapsed_s": 1.667397, "sync_s": 0.000128}
+{"stage": "readback_start", "elapsed_s": 1.667411}
+{"stage": "readback_verified", "elapsed_s": 1.684086, "elements": 2097152, "nonzero": 0, "result": "PASS"}
+bf16 exit=0 wall_ms=2372
+
+peer_instance_unchanged=true own_containers_remaining=0

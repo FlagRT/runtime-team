@@ -1,22 +1,18 @@
-来源 /tmp/e2e-vllm-kv-offload-kunlunxin-ikdxyxpw/xpu-smi-before.txt、docker-ps-before.txt、device-mappings-before.json
+来源 /tmp/e2e-vllm-kv-offload-kunlunxin-d1iczhsa/xpu-smi-before.txt、docker-ps-before.txt、device-mappings-before.json
 截取范围：所有卡的显存、利用率、进程数与有效容器映射，以及 docker ps 容器名列。
 xpu-smi 索引	PCI 地址	设备节点	显存 MiB	利用率 %	XPU 进程数	映射容器
-0	0000:03:00.0	/dev/xpu0	53978	0	6	rag-ljy-p800-card0, unified-ir-xpu-c-20261130, unified-ir-xpu-b-20261130, unified-ir-xpu-a-20261130
-1	0000:16:00.0	/dev/xpu2	0	0	0	unified-ir-xpu-card1-health-20261201
-2	0000:1c:00.0	/dev/xpu3	0	0	0	unified-ir-xpu-card2-health-20261201
-3	0000:2e:00.0	/dev/xpu1	0	0	0	unified-ir-xpu-card3-health-20261201
-4	0000:84:00.0	/dev/xpu4	0	0	0	unified-ir-xpu-card4-health-20261201
-5	0000:9c:00.0	/dev/xpu7	0	0	0	unified-ir-xpu-card5-health-20261201
-6	0000:b6:00.0	/dev/xpu5	0	0	0	无
-7	0000:bb:00.0	/dev/xpu6	0	0	0	unified-ir-xpu-card7-health-20261201
+0	0000:03:00.0	/dev/xpu0	52848	0	6	x-model-kunlunxin-v1.0-1202, rag-ljy-p800-card0, unified-ir-xpu-c-20261130, unified-ir-xpu-b-20261130, unified-ir-xpu-a-20261130
+1	0000:16:00.0	/dev/xpu2	0	0	0	x-model-kunlunxin-v1.0-1202
+2	0000:1c:00.0	/dev/xpu3	0	0	0	x-model-kunlunxin-v1.0-1202
+3	0000:2e:00.0	/dev/xpu1	0	0	0	x-model-kunlunxin-v1.0-1202
+4	0000:84:00.0	/dev/xpu4	0	0	0	x-model-kunlunxin-v1.0-1202
+5	0000:9c:00.0	/dev/xpu7	0	0	0	unified-ir-modern-onnx-smi5-20261211, x-model-kunlunxin-v1.0-1202
+6	0000:b6:00.0	/dev/xpu5	0	0	0	x-model-kunlunxin-v1.0-1202
+7	0000:bb:00.0	/dev/xpu6	0	0	0	x-model-kunlunxin-v1.0-1202
 
 docker ps 容器名
-unified-ir-xpu-card5-health-20261201
-unified-ir-xpu-card4-health-20261201
-unified-ir-xpu-card3-health-20261201
-unified-ir-xpu-card7-health-20261201
-unified-ir-xpu-card1-health-20261201
-unified-ir-xpu-card2-health-20261201
+unified-ir-modern-onnx-smi5-20261211
+x-model-kunlunxin-v1.0-1202
 rag-ljy-p800-card0
 rag-ljy-milvus-p800
 rag-ljy-es-p800

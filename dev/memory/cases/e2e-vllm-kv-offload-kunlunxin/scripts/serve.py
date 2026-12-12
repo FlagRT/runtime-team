@@ -29,6 +29,19 @@ def http(path, filename, payload=None, timeout=3):
         return response.status, json.loads(content)
 
 
+def generation_ok(status, data):
+    if status != 200 or data.get("error") or data.get("model") != MODEL_NAME or not data.get("id"):
+        return False
+    choices = data.get("choices") or []
+    tokens = (data.get("usage") or {}).get("completion_tokens")
+    if not choices or type(tokens) is not int or tokens <= 0:
+        return False
+    choice = choices[0]
+    text = choice.get("text")
+    return (isinstance(text, str) and bool(text.strip())
+            and choice.get("finish_reason") in ("stop", "length"))
+
+
 def wait_for_model(server):
     deadline = time.monotonic() + 240
     while time.monotonic() < deadline:
@@ -67,7 +80,11 @@ def collect_checkpoints(request_id):
     checks = {
         "xpu_worker_swapped": "handler=XpuSimpleCPUOffloadWorker" in snippets["swap"],
         "cache_registered": "register COMPLETED" in snippets["register"],
-        "copy_backend_started": any("XpuCopyBackend: started" in line for line in startup),
+        "copy_backend_started": (
+            any(line.startswith("backend init done pin_modes=")
+                for line in snippets["register"].splitlines())
+            or any("XpuCopyBackend: started" in line for line in startup)
+        ),
         "request_reached_connector": bool(requests),
         "completed_d2h_store": bool(set(submitted) & finished),
     }
@@ -122,13 +139,12 @@ def main():
         (OUT / "request.json").write_text(json.dumps(payload) + "\n")
         status, data = http("/v1/completions", "response.json", payload=payload, timeout=120)
         result["completion_http_status"] = status
+        if not generation_ok(status, data):
+            raise RuntimeError("response failed the HTTP, generation, or finish reason checks")
         request_id = data["id"]
-        usage = data["usage"]
-        if (status != 200 or data["model"] != MODEL_NAME or not request_id
-                or usage["completion_tokens"] <= 0 or not data["choices"][0]["text"].strip()):
-            raise RuntimeError("HTTP request did not return a nonempty generation")
         result["request_id"] = request_id
-        result["usage"] = usage
+        result["usage"] = data["usage"]
+        result["finish_reason"] = data["choices"][0]["finish_reason"]
         steps[stage] = "PASS"
 
         stage = "connector_offload"

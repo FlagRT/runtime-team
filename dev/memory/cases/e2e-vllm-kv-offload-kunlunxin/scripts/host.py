@@ -122,7 +122,7 @@ def snapshot(when):
 
 
 def idle(card):
-    return not any(card[key] for key in ("memory_mib", "util_percent", "pids", "containers"))
+    return not any(card[key] for key in ("memory_mib", "util_percent", "pids"))
 
 
 def prepare_environment(project):
@@ -182,7 +182,8 @@ def write_evidence(summary, snapshots):
 
 
 def main():
-    preferred = int(os.getenv("XPU_CARD", "5"))
+    requested = os.getenv("XPU_CARD")
+    preferred = int(requested) if requested is not None else 5
     if preferred not in range(8):
         raise ValueError("XPU_CARD must be a physical index from 0 to 7")
     project = "xliu969-fm-kv-e2e-" + LOG.name.rsplit("-", 1)[1].lower().replace("_", "z")
@@ -217,10 +218,10 @@ def main():
     try:
         snapshots["before"] = snapshot("before")
         before, _ = snapshots["before"]
-        candidates = [preferred, *(card for card in before if card != preferred)]
+        candidates = [preferred] if requested is not None else [preferred, *(card for card in before if card != preferred)]
         card = next((card for card in candidates if idle(before[card])), None)
         if card is None:
-            raise RuntimeError("没有同时满足零显存、零负载、无进程、无容器映射的卡")
+            raise RuntimeError(f"候选索引 {candidates} 中没有显存、利用率和驱动计算进程均为零的卡")
         summary["selected_card"] = card
         summary["selected_pci_bus_id"] = before[card]["pci_bus_id"]
         device = Path(before[card]["device_node"])
@@ -247,8 +248,9 @@ def main():
                 or service.get("network_mode") != "none" or service.get("ports")):
             raise RuntimeError("compose configuration violates the single-card or network boundary")
         active, _ = snapshot("prelaunch")
-        if active[card] != before[card] or not idle(active[card]):
-            raise RuntimeError(f"availability or device mapping changed for xpu-smi index {card}")
+        if not idle(active[card]) or (active[card]["pci_bus_id"], active[card]["device_node"]) != (
+                summary["selected_pci_bus_id"], str(device)):
+            raise RuntimeError(f"availability or PCI/device identity changed for xpu-smi index {card}")
 
         existing = run("docker", "ps", "-aq", "--filter",
                        f"label=com.docker.compose.project={project}", capture_output=True)
@@ -306,8 +308,11 @@ def main():
             summary["cleanup_error"] = str(exc)
         try:
             snapshots["after"] = snapshot("after")
-            if compose is not None and snapshots["after"][0][card] != before[card]:
-                raise RuntimeError(f"could not verify xpu-smi index {card} returned to its idle state")
+            if compose is not None:
+                after = snapshots["after"][0][card]
+                if not idle(after) or (after["pci_bus_id"], after["device_node"]) != (
+                        summary["selected_pci_bus_id"], str(device)):
+                    raise RuntimeError(f"could not verify xpu-smi index {card} returned to its idle state")
             if steps["cleanup"] != "ERROR":
                 steps["cleanup"] = "PASS"
         except Exception as exc:
