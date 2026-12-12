@@ -1,0 +1,111 @@
+# Copyright 2026 Suscom Lab, The Hong Kong University of Science and Technology (Guangzhou)
+model: LightGCN
+# Excel Our 区第 25–27 行列出验证集 patience=20，第 33 行注释说明无法启用早停。
+# 当前三组按该注释关闭早停。eval_every=20 表示评估间隔，单位为 epoch。
+# 图构造与第 0–3 层平均由固定版本数据加载器和模型实现，见 PARAMETERS.md。
+configurations:
+  amazon-book:
+    profile:
+      model: LightGCN
+      dataset: Amazon book
+      module: rec
+    train:
+      name: lightgcn_amazon_book
+      task: graph
+      seed: 2020
+      batch_size: 2048
+      epochs: 1000
+      eval_every: 20
+      # 按 Excel 第 33 行注释关闭早停。
+      early_stop_patience: 0
+      select_metric: recall@20
+      topk:
+      - 20
+      model:
+        model_type: lightgcn
+        torch_dtype: fp32
+        embedding_dim: 64
+        num_layers: 3
+        propagation: index_add
+        init: normal
+      data:
+        path: ${oc.env:MODEL_DATA_DIR}
+        self_loops: false
+      optimizer:
+        lr: 0.001
+        weight_decay: 0.0
+        bpr_weight_decay: 0.0001
+        name: adam
+        betas:
+        - 0.9
+        - 0.999
+  gowalla:
+    profile:
+      model: LightGCN
+      dataset: Gowalla
+      module: rec
+    train:
+      name: lightgcn_paper
+      task: graph
+      seed: 2020
+      batch_size: 1024
+      epochs: 1000
+      eval_every: 20
+      # 按 Excel 第 33 行注释关闭早停。
+      early_stop_patience: 0
+      select_metric: recall@20
+      topk:
+      - 20
+      model:
+        model_type: lightgcn
+        torch_dtype: fp32
+        embedding_dim: 64
+        num_layers: 3
+        propagation: index_add
+        init: xavier
+      data:
+        path: ${oc.env:MODEL_DATA_DIR}
+        self_loops: false
+      optimizer:
+        lr: 0.001
+        weight_decay: 0.0
+        bpr_weight_decay: 0.0001
+        name: adam
+        betas:
+        - 0.9
+        - 0.999
+  yelp2018:
+    profile:
+      model: LightGCN
+      dataset: Yelp2018
+      module: rec
+    train:
+      name: lightgcn_yelp2018_paper
+      task: graph
+      seed: 2020
+      batch_size: 1024
+      epochs: 1000
+      eval_every: 20
+      # 按 Excel 第 33 行注释关闭早停。
+      early_stop_patience: 0
+      select_metric: recall@20
+      topk:
+      - 20
+      model:
+        model_type: lightgcn
+        torch_dtype: fp32
+        embedding_dim: 64
+        num_layers: 3
+        propagation: index_add
+        init: xavier
+      data:
+        path: ${oc.env:MODEL_DATA_DIR}
+        self_loops: false
+      optimizer:
+        lr: 0.001
+        weight_decay: 0.0
+        bpr_weight_decay: 0.0001
+        name: adam
+        betas:
+        - 0.9
+        - 0.999

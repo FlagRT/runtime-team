@@ -1,0 +1,147 @@
+# Copyright 2026 Suscom Lab, The Hong Kong University of Science and Technology (Guangzhou)
+model: SASRec
+configurations:
+  amazon-beauty:
+    profile:
+      model: SASRec
+      dataset: Amazon beauty
+      module: rec
+      sequence_length: 50
+    train:
+      name: sasrec_beauty_paper
+      task: sequential
+      seed: 42
+      batch_size: 128
+      eval_batch_size: 1024
+      epochs: 1000
+      eval_every: 1
+      early_stop_patience: 20
+      early_stop_min_delta: 0.0
+      select_metric: ndcg@10
+      model:
+        model_type: sasrec
+        torch_dtype: fp32
+        hidden_size: 50
+        num_blocks: 2
+        num_heads: 1
+        dropout: 0.5
+      data:
+        path: ${oc.env:MODEL_DATA_DIR}
+        num_workers: 2
+        max_samples: null
+        eval_max_samples: null
+      optimizer:
+        lr: 0.001
+        betas:
+        - 0.9
+        - 0.98
+        weight_decay: 0.0
+        name: adam
+  amazon-games:
+    profile:
+      model: SASRec
+      dataset: Amazon Games
+      module: rec
+      sequence_length: 200
+    train:
+      name: sasrec_games_paper
+      task: sequential
+      seed: 42
+      batch_size: 128
+      eval_batch_size: 1024
+      epochs: 1000
+      eval_every: 1
+      early_stop_patience: 20
+      early_stop_min_delta: 0.0
+      select_metric: ndcg@10
+      model:
+        model_type: sasrec
+        torch_dtype: fp32
+        hidden_size: 50
+        num_blocks: 2
+        num_heads: 1
+        dropout: 0.5
+      data:
+        path: ${oc.env:MODEL_DATA_DIR}
+        num_workers: 2
+        max_samples: null
+        eval_max_samples: null
+      optimizer:
+        lr: 0.001
+        betas:
+        - 0.9
+        - 0.98
+        weight_decay: 0.0
+        name: adam
+  movielens-1m:
+    profile:
+      model: SASRec
+      dataset: MovieLens-1M
+      module: rec
+      sequence_length: 50
+    train:
+      name: sasrec_paper
+      task: sequential
+      seed: 42
+      batch_size: 128
+      eval_batch_size: 1024
+      epochs: 1000
+      eval_every: 1
+      early_stop_patience: 20
+      early_stop_min_delta: 0.0
+      select_metric: ndcg@10
+      model:
+        model_type: sasrec
+        torch_dtype: fp32
+        hidden_size: 50
+        num_blocks: 2
+        num_heads: 1
+        dropout: 0.2
+      data:
+        path: ${oc.env:MODEL_DATA_DIR}
+        num_workers: 2
+        max_samples: null
+        eval_max_samples: null
+      optimizer:
+        lr: 0.001
+        betas:
+        - 0.9
+        - 0.98
+        weight_decay: 0.0
+        name: adam
+  steam:
+    profile:
+      model: SASRec
+      dataset: Steam
+      module: rec
+      sequence_length: 50
+    train:
+      name: sasrec_steam_paper
+      task: sequential
+      seed: 42
+      batch_size: 128
+      eval_batch_size: 1024
+      epochs: 1000
+      eval_every: 1
+      early_stop_patience: 20
+      early_stop_min_delta: 0.0
+      select_metric: ndcg@10
+      model:
+        model_type: sasrec
+        torch_dtype: fp32
+        hidden_size: 50
+        num_blocks: 2
+        num_heads: 1
+        dropout: 0.5
+      data:
+        path: ${oc.env:MODEL_DATA_DIR}
+        num_workers: 2
+        max_samples: null
+        eval_max_samples: null
+      optimizer:
+        lr: 0.001
+        betas:
+        - 0.9
+        - 0.98
+        weight_decay: 0.0
+        name: adam

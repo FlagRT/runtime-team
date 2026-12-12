@@ -110,3 +110,96 @@ def test_verify_local_vllm_rejects_wrong_physical_die(tmp_path):
     assert verify_engine('/model','http://127.0.0.1:8090',6,proc_root=tmp_path)['physical_die']==6
     with pytest.raises(ValueError,match='device'):
         verify_engine('/model','http://127.0.0.1:8090',7,proc_root=tmp_path)
+
+
+def sleeping_generator():
+    g = VLLMOneRecGenerator.__new__(VLLMOneRecGenerator)
+    g.url = 'http://127.0.0.1:8090'
+    g.sleep_enabled = True
+    g._power_lock = threading.Lock()
+    g._active_generations = 0
+    g._sleeping = False
+    g.lifecycle_error = None
+    return g
+
+
+def test_sleep_does_not_interrupt_generation_and_wakes_before_next_call(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    g = sleeping_generator()
+    entered, release = threading.Event(), threading.Event()
+    calls = []
+    def remote(url, body=None, timeout=300):
+        calls.append(url.rsplit('/', 1)[-1])
+        if url.endswith('/v1/completions'):
+            entered.set()
+            assert release.wait(5)
+        return {}
+    monkeypatch.setattr('rag_engine.vllm_generation.call_json', remote)
+    with ThreadPoolExecutor(1) as pool:
+        active = pool.submit(g._complete, {})
+        assert entered.wait(5)
+        try:
+            assert g.reclaim_unused_memory() is False
+            assert g._active_generations == 1
+        finally:
+            release.set()
+        active.result(5)
+    assert g.reclaim_unused_memory() is True
+    assert g.reclaim_unused_memory() is False
+    g._complete({})
+    assert calls == ['completions', 'sleep?level=1&mode=wait', 'wake_up', 'completions']
+    assert g._active_generations == 0
+
+
+def test_failed_wake_keeps_sleep_state_and_does_not_submit(monkeypatch):
+    g = sleeping_generator()
+    g._sleeping = True
+    calls = []
+    def remote(url, body=None, timeout=300):
+        calls.append(url)
+        raise GenerationServiceError('wake failed')
+    monkeypatch.setattr('rag_engine.vllm_generation.call_json', remote)
+    with pytest.raises(GenerationServiceError):
+        g._complete({})
+    assert calls == [g.url+'/wake_up']
+    assert g._sleeping and g._active_generations == 0
+
+
+def test_failed_release_blocks_further_generation(monkeypatch):
+    g = sleeping_generator()
+    calls = []
+    def remote(url, body=None, timeout=300):
+        calls.append(url)
+        raise GenerationServiceError('release failed')
+    monkeypatch.setattr('rag_engine.vllm_generation.call_json', remote)
+    with pytest.raises(GenerationServiceError):
+        g.reclaim_unused_memory()
+    with pytest.raises(GenerationServiceError):
+        g._complete({})
+    assert calls == [g.url+'/sleep?level=1&mode=wait']
+    assert g.memory_lifecycle['error'] and not g._sleeping
+
+
+def test_runtime_release_waits_until_accepted_rag_drains(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    import asyncio
+    app, pipeline, primary, remote = dual_app(monkeypatch)
+    pipeline.finish_generation.clear()
+    pipeline.generator.sleep_enabled = True
+    released = threading.Event()
+    pipeline.generator.reclaim_unused_memory = lambda: released.set()
+    async def observe():
+        remote.on_sample(remote.snapshot())
+        await asyncio.sleep(.02)
+    with TestClient(app) as client, ThreadPoolExecutor(1) as callers:
+        pending = callers.submit(client.post, '/query', json={'query':'accepted','generate':True,'max_new_tokens':16})
+        try:
+            assert pipeline.generating.wait(5)
+            remote.refresh(900)
+            client.portal.call(observe)
+            assert not released.is_set()
+        finally:
+            pipeline.finish_generation.set()
+        assert pending.result(5).status_code == 200
+        client.portal.call(observe)
+        assert released.wait(5)

@@ -28,9 +28,14 @@ def get(port, path='/health'):
         return None
 
 
-def commands():
+def commands(generation_die=6):
+    generation = [PYTHON, '-u', 'scripts/runtime/serve_generation_vllm.py',
+                  '--physical-die', str(generation_die), '--memory-fraction',
+                  os.getenv('RAG_GENERATION_MEMORY_FRACTION', '.55'), '--run']
+    if os.getenv('RAG_GENERATION_SLEEP_MODE', '0') == '1':
+        generation.append('--sleep-mode')
     return {
-        'generation': [PYTHON, '-u', 'scripts/runtime/serve_generation_vllm.py', '--physical-die', '6', '--run'],
+        'generation': generation,
         'embedding': [PYTHON, '-u', 'scripts/runtime/serve_embeddings.py'],
         'api': [PYTHON, '-u', 'scripts/runtime/serve_queries.py', '--device', 'npu:0', '--port', '8088',
             '--generation', '--generation-model', '/mnt/onerec/OneRec-8B',
@@ -63,6 +68,10 @@ def verify_service_die(port, die):
 
 def main():
     os.chdir(ROOT)
+    embedding_die=int(os.getenv('RAG_WORKFLOW_EMBEDDING_DIE','7'))
+    generation_die=int(os.getenv('RAG_WORKFLOW_GENERATION_DIE','6'))
+    if embedding_die == generation_die or min(embedding_die,generation_die)<0:
+        raise ValueError('Two distinct nonnegative physical dies are required')
     backend=os.getenv('RAG_WORKFLOW_BACKEND','elasticsearch')
     if backend not in ('elasticsearch','milvus'):
         raise ValueError('RAG_WORKFLOW_BACKEND must be elasticsearch or milvus')
@@ -73,13 +82,13 @@ def main():
     Path('/tmp/rag-vllm-workflow-output').write_text(str(out))
     print('OUTPUT='+str(out),flush=True)
     env=dict(os.environ)
-    env.update(ASCEND_RT_VISIBLE_DEVICES='7', RAG_ASCEND_PINNED_DIE='7', DC_BACKEND='ascend',
+    env.update(ASCEND_RT_VISIBLE_DEVICES=str(embedding_die), RAG_ASCEND_PINNED_DIE=str(embedding_die), DC_BACKEND='ascend',
         RETRIEVAL_BACKEND=backend, RAG_RETRIEVAL_BACKENDS='elasticsearch,milvus', RAG_GENERATION_BACKEND='vllm',
-        RAG_GENERATION_URL='http://127.0.0.1:8090', RAG_GENERATION_DIE='6',
+        RAG_GENERATION_URL='http://127.0.0.1:8090', RAG_GENERATION_DIE=str(generation_die),
         RAG_EMBEDDING_BACKEND='vllm', RAG_MEMORY_PROBE_PROCESS='1',
         RAG_RERANK_DOCUMENT_TOKENS='640', PYTORCH_NPU_ALLOC_CONF='garbage_collection_threshold:0.70',
         RAG_NPU_CACHE_BRIDGE=str(ROOT/'experiment_outputs/runtime_extensions/82f0cce02d30e7b44704/libnpu_cache_bridge.so'))
-    configs=commands()
+    configs=commands(generation_die)
     (out/'commands.json').write_text(json.dumps(configs,indent=2))
     children={}
     stopping=False
@@ -118,9 +127,9 @@ def main():
         raise RuntimeError(f'{name} readiness timeout; see {out}/{name}.log')
     try:
         ensure('generation',8090,lambda _: 'onerec-8b' in {m['id'] for m in (get(8090,'/v1/models') or {}).get('data',[])})
-        verify_service_die(8090,6)
+        verify_service_die(8090,generation_die)
         ensure('embedding',8089,lambda _: 'rag-embedding' in {m['id'] for m in (get(8089,'/v1/models') or {}).get('data',[])})
-        verify_service_die(8089,7)
+        verify_service_die(8089,embedding_die)
         ensure('api',8088,lambda h: h.get('status')=='ready' and h.get('retrieval_backend')==backend
             and set(h.get('retrieval_backends',[]))=={'milvus','elasticsearch'}
             and h.get('generation',{}).get('execution_profile',{}).get('backend')=='vllm'

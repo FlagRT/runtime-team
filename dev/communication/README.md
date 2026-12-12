@@ -1,5 +1,7 @@
 # communication — 多卡通信项目
 
+12 月六模型双卡训练：[昇腾 910C 实测、任务指标与项目验收进度](docs/SIX_MODEL_TRAINING_GATE.md)。
+
 本周交付：[TP/PP最小执行原型](docs/PARALLEL_MINIMAL_20261111.md)在910C/HCCL **12/12**通过，DeepFM三路径 **9/9**严格通过。追加[P800执行状态定位与恢复](docs/P800_EXECUTION_STATE_ROOTCAUSE_20261111.md)：经授权仅复位物理卡7后，原样跨镜像计算恢复；修正旧分桶日志不代表实际回调的验收工具缺陷，P800双卡三路径 **9/9**严格通过。主机回归 **115/115**。
 
 ## 📋 当前范围

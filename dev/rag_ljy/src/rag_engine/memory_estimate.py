@@ -54,6 +54,7 @@ def embedding_execution_profile(model_path, url, proc_root=Path('/proc')):
         matches.append({'runner': 'pooling', 'kv_cache': 'preallocated_in_device_usage', 'dtype': dtype, 'dtype_bytes': 4 if dtype in ('float', 'float32') else 2,
                         'max_model_len': 8192, 'enforce_eager': True,
                         'max_num_seqs': argument('--max-num-seqs'),
+                        'pooler_config': json.loads(argument('--pooler-config', '{}')),
                         'memory_fraction': argument('--gpu-memory-utilization')})
     if len(matches) != 1:
         raise ValueError('Cannot uniquely verify local embedding engine configuration')
@@ -71,11 +72,27 @@ class ModelShape:
     vocab: int
     dtype_bytes: int
     use_cache: bool
+    model_type: str = 'qwen3'
 
     @classmethod
     def from_config(cls, config, dtype_bytes=2):
+        if config.get('model_type') == 'xlm-roberta':
+            keys = ('hidden_size','intermediate_size','num_attention_heads','num_hidden_layers','vocab_size')
+            values = [config[k] for k in keys]
+            if (any(isinstance(v,bool) or not isinstance(v,int) or v<=0 for v in values)
+                    or values[0] % values[2] or dtype_bytes not in (2,4)
+                    or config.get('is_decoder',False) or config.get('add_cross_attention',False)):
+                raise ValueError('Invalid BGE-M3 encoder shape/dtype')
+            hidden,intermediate,heads,layers,vocab = values
+            return cls(hidden,intermediate,heads,heads,hidden//heads,layers,vocab,dtype_bytes,False,'xlm-roberta')
+        if config.get('model_type') == 'qwen3_vl':
+            # Online RAG requests currently carry text only. Visual weights are resident.
+            text = config['text_config']
+            if text.get('model_type') != 'qwen3_vl_text':
+                raise ValueError('Unsupported VL language backbone')
+            return replace(cls.from_config({**text, 'model_type': 'qwen3'}, dtype_bytes), model_type='qwen3_vl')
         if config.get('model_type') != 'qwen3':
-            raise ValueError('Memory estimation currently supports verified Qwen3 model shapes only')
+            raise ValueError('Memory estimation supports Qwen3 and BGE-M3 encoder shapes only')
         keys = ('hidden_size', 'intermediate_size', 'num_attention_heads',
                 'num_key_value_heads', 'head_dim', 'num_hidden_layers', 'vocab_size')
         values = [config[k] for k in keys]
@@ -124,6 +141,7 @@ class RequestMemoryEstimator:
         self.flash_candidate = False
         self.cache_snapshot = {"reclaimable_mib":0, "sampled_monotonic":float("inf")}
         self.generation_estimator = None
+        self.embedding_family = 'qwen3'
 
     @classmethod
     def from_pipeline(cls, pipeline):
@@ -144,10 +162,25 @@ class RequestMemoryEstimator:
         if dtype not in ('torch.bfloat16', 'torch.float16', 'torch.float32'):
             raise ValueError('Unsupported reranker dtype')
         engine = embedding_execution_profile(embedder.model_path, embedder.url)
+        family = getattr(embedder,'family','qwen3')
+        if family == 'bge-m3':
+            if (configs[0].get('model_type') != 'xlm-roberta'
+                    or engine['pooler_config'].get('pooling_type') != 'CLS'
+                    or not engine['pooler_config'].get('use_activation')):
+                raise ValueError('BGE-M3 requires verified encoder CLS pooling and normalization')
+            engine['kv_cache'] = 'none_bidirectional_encoder'
+        elif family == 'qwen3-vl':
+            if configs[0].get('model_type') != 'qwen3_vl' or engine['pooler_config'].get('pooling_type') != 'LAST':
+                raise ValueError('Qwen3-VL requires a verified LAST pooling deployment')
+        elif family != 'qwen3' or configs[0].get('model_type') != 'qwen3':
+            raise ValueError('Embedding family/model shape mismatch')
+        if configs[1].get('model_type') != 'qwen3':
+            raise ValueError('Reranker estimator requires Qwen3')
         estimator = cls(ModelShape.from_config(configs[0], engine['dtype_bytes']),
                         ModelShape.from_config(configs[1], 4 if dtype == 'torch.float32' else 2),
                         *tokenizers, embedder.instruction,
                         document_token_limit=int(__import__("os").getenv("RAG_RERANK_DOCUMENT_TOKENS", "1024")))
+        estimator.embedding_family = family
         packages = {}
         for package in ('torch', 'torch-npu', 'transformers', 'vllm', 'vllm-ascend'):
             try:
@@ -172,6 +205,8 @@ class RequestMemoryEstimator:
             hashes['generation'] = generator.memory_estimator.fingerprint
         hashes['execution'] = hashlib.sha256(json.dumps(estimator.execution_profile, sort_keys=True).encode()).hexdigest()
         estimator.fingerprint = hashes
+        if family == 'bge-m3':
+            estimator.version = 'bge-m3-qwen3-v1-no-generation-reservation'
         estimator.flash_candidate = (str(reranker.device).startswith('npu') and dtype in ('torch.bfloat16', 'torch.float16')
             and estimator.execution_profile['reranker_attention'] == 'sdpa' and not reranker.model.training)
         return estimator
@@ -189,12 +224,14 @@ class RequestMemoryEstimator:
 
     def forward_estimate(self, tokens, batch, *, embedding=False):
         shape = self.embedding_shape if embedding else self.reranker_shape
-        if self.flash_verified and embedding:
+        # Reranker operator evidence does not validate BGE's bidirectional attention.
+        fused = self.flash_verified and (not embedding or shape.model_type == 'qwen3')
+        if fused and embedding:
             # vLLM allocated its KV arena at startup; runtime.device usage already includes it.
             shape = replace(shape, use_cache=False)
         components = forward_components(shape, tokens, batch, causal_logits=not embedding)
         factor = self.factor
-        if self.flash_verified:
+        if fused:
             components['attention_mib'] = batch * tokens * shape.heads * shape.head_dim * 4 * shape.dtype_bytes / MIB
             components['mask_mib'] = batch * tokens * tokens * (shape.dtype_bytes + 1) / MIB if not embedding else 0
             # Layer temporaries and the final full-vocabulary projection do not coexist.
@@ -207,7 +244,7 @@ class RequestMemoryEstimator:
         estimate = math.ceil(peak * factor + self.workspace_mib)
         return {'estimated_mib': estimate, 'tokens': tokens, 'batch': batch,
                 'components': components, 'peak_live_mib': peak, 'factor': factor, 'workspace_mib': self.workspace_mib,
-                'attention_accounting': 'verified_fused' if self.flash_verified else 'dense_fallback'}
+                'attention_accounting': 'verified_fused' if fused else 'dense_fallback'}
 
     def plan(self, request, available_mib, cache_credit_mib=0):
         """Batch is an execution upper limit; all candidates still get scored.
@@ -232,8 +269,15 @@ class RequestMemoryEstimator:
         text = request.query
         # Dedicated tokenizers: never mutate the inference worker's tokenizer.
         with self.lock:
+            if self.embedding_family == 'qwen3-vl':
+                from .vllm_embedding import vl_text_prompt
+                prompt = vl_text_prompt(self.embedding_tokenizer, text, self.instruction)
+            elif self.embedding_family == 'bge-m3':
+                prompt = text
+            else:
+                prompt = f'Instruct: {self.instruction}\nQuery:{text}'
             embedding_tokens = len(self.embedding_tokenizer(
-                f'Instruct: {self.instruction}\nQuery:{text}', truncation=True,
+                prompt, truncation=True,
                 max_length=self.max_length, padding=False)['input_ids'])
             query_tokens = len(self.reranker_tokenizer.encode(text, add_special_tokens=False))
             framing = len(self.reranker_tokenizer.encode(
