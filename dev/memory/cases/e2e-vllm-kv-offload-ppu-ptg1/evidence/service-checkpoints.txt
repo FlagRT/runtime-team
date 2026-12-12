@@ -1,0 +1,60 @@
+PTG_1 /tmp/xliu969-ppu-ptg1-e2e-20261208/run-20261208-173056-sD2wBi
+result PASS
+
+probe-image.txt
+flagrt/thead-ppu-runtime:1.0.0-ppu3.6-py312-torch2.10.0-flagtree0.7.0-triton3.6.0-x86_64 sha256:1ba7ead15378160ba9aa1dafcfb77686de6b16732590ffab062bab19c60c32b8
+
+device-probe.log
+Setup environment for CUDA
+PPU nodes: [/dev/alixpu_ppu3] torch: 2.10.0
+PYTORCH_PPU_PROBE_PASS
+
+image.txt
+local image override sha256:6cd05dcdcf306fa292b1a9f766e92cdb6654a50a330323d4d672af8ce8108527
+
+service-inspect.txt
+id=b1ca0f4b79bee2cc364587fc9765e4334512bbc3862e5eec26daf0f5067d973f network=none privileged=false image=sha256:6cd05dcdcf306fa292b1a9f766e92cdb6654a50a330323d4d672af8ce8108527
+
+service-versions.txt
+vllm 0.24.0+empty
+vllm-plugin-FL 0.3.0rc2.post3
+torch 2.11.0+v0.1.0.ppu2.1.0.oe
+triton 3.5.0+gitcc5446cf
+flag_gems 5.4.0+g0d95c2092
+
+ready.log
+HTTP 200 /v1/models ptg1-kv-offload
+
+service-device-map.txt
+/xliu969-ptg1-kv-run-20261208-173056-sD2wBi-serve sha256:6cd05dcdcf306fa292b1a9f766e92cdb6654a50a330323d4d672af8ce8108527 privileged=false
+/dev/alixpu → /dev/alixpu
+/dev/alixpu_ctl → /dev/alixpu_ctl
+/dev/alixpu_ppu3 → /dev/alixpu_ppu3
+
+真实请求与响应
+POST /v1/completions · model=ptg1-kv-offload · response_id=cmpl-ptg1-kv-offload
+请求末尾 Question: What color is the notebook?
+HTTP 200 · finish_reason=length · prompt_tokens=240 · completion_tokens=24
+生成文本 The notebook is blue.
+The blue notebook is on the desk by the window. The blue notebook is on the desk by
+
+服务日志检查点计数
+connector 工厂创建 2
+调度 entry 1
+调度 hit_len 1
+D2H store（正块数） 3
+H2D load（正块数） 0
+
+serve-container.log 摘录
+Loading safetensors checkpoint shards: 100% Completed | 17/17 [00:10<00:00,  1.69it/s]
+Loading safetensors checkpoint shards: 100% Completed | 17/17 [00:10<00:00,  1.61it/s]
+(EngineCore pid=582) INFO 12-08 17:32:37 [kv_cache_utils.py:2146] GPU KV cache size: 78,016 tokens
+(EngineCore pid=582) INFO 12-08 17:32:37 [factory.py:62] Creating v1 connector with name: PpuSimpleCPUOffloadConnector and engine_id: 4896de3d-18f9-42c1-a15c-c95c040eb2e8
+(EngineCore pid=582) INFO 12-08 17:32:42 [factory.py:62] Creating v1 connector with name: PpuSimpleCPUOffloadConnector and engine_id: 4896de3d-18f9-42c1-a15c-c95c040eb2e8
+(APIServer pid=1) INFO:     Application startup complete.
+(EngineCore pid=582) [PpuOffload-SCHED] entry req=cmpl-ptg1-kv-offload-0-921bb03c computed=0 n_hashes=15 remaining=15
+(EngineCore pid=582) [PpuOffload-SCHED] hit_len=0
+(EngineCore pid=582) [PpuOffload-DMA] store blocks=14 layers=64 total_store_calls=1 total_store_blocks=14 t=17:32:52
+(EngineCore pid=582) [PpuOffload-DMA] store blocks=1 layers=64 total_store_calls=2 total_store_blocks=15 t=17:32:52
+(EngineCore pid=582) [PpuOffload-DMA] store blocks=1 layers=64 total_store_calls=3 total_store_blocks=16 t=17:32:54
+(APIServer pid=1) INFO:     127.0.0.1:43244 - POST /v1/completions HTTP/1.1 200 OK

@@ -1,0 +1,63 @@
+PTG_1
+现场前后快照 /tmp/xliu969-ppu-ptg1-e2e-20261208/run-20261208-173056-sD2wBi
+数据来自宿主 ppu-smi 与 Docker HostConfig.Devices。显存单位 MiB，利用率单位 %。
+空闲基线 2 MiB 见 dev/stack.lock.thead-ppu.v1.yaml。
+
+卡号,PCI Bus-Id,宿主设备,字符设备号,显存前后,利用率前后,计算进程前后,显式映射数前后
+0,00000001:C9:00.0,/dev/alixpu_ppu0,241:1,290→290,0→0,True→True,0→0
+1,00000001:C8:00.0,/dev/alixpu_ppu1,241:2,290→290,0→0,True→True,0→0
+2,00000001:80:00.0,/dev/alixpu_ppu2,241:3,290→290,0→0,True→True,0→0
+3,00000001:81:00.0,/dev/alixpu_ppu3,241:4,2→2,0→0,False→False,0→0
+4,00000000:7E:00.0,/dev/alixpu_ppu4,241:5,2→2,0→0,False→False,0→0
+5,00000000:7F:00.0,/dev/alixpu_ppu5,241:6,2→2,0→0,False→False,0→0
+6,00000000:C7:00.0,/dev/alixpu_ppu6,241:7,2→2,0→0,False→False,0→0
+7,00000000:C6:00.0,/dev/alixpu_ppu7,241:8,2→2,0→0,False→False,0→0
+8,00000001:A5:00.0,/dev/alixpu_ppu8,241:9,2→2,0→0,False→False,0→0
+9,00000001:A4:00.0,/dev/alixpu_ppu9,241:10,2→2,0→0,False→False,0→0
+10,00000001:0A:00.0,/dev/alixpu_ppu10,241:11,2→2,0→0,False→False,0→0
+11,00000001:0B:00.0,/dev/alixpu_ppu11,241:12,2→2,0→0,False→False,0→0
+12,00000000:08:00.0,/dev/alixpu_ppu12,241:13,2→2,0→0,False→False,0→0
+13,00000000:09:00.0,/dev/alixpu_ppu13,241:14,2→2,0→0,False→False,0→0
+14,00000000:A3:00.0,/dev/alixpu_ppu14,241:15,2→2,0→0,False→False,0→0
+15,00000000:A2:00.0,/dev/alixpu_ppu15,241:16,2→2,0→0,False→False,0→0
+
+before 运行容器数 11，其中 privileged=true 11。
+非空 HostConfig.Devices
+/gyx-dev /dev/alixpu_ctl → /dev/alixpu_ctl
+before ppu-smi 计算进程（PCI Bus-Id, PID）
+00000001:C9:00.0, 430312
+00000001:C8:00.0, 430312
+00000001:80:00.0, 430312
+
+after 运行容器数 11，其中 privileged=true 11。
+非空 HostConfig.Devices
+/gyx-dev /dev/alixpu_ctl → /dev/alixpu_ctl
+after ppu-smi 计算进程（PCI Bus-Id, PID）
+00000001:C9:00.0, 430312
+00000001:C8:00.0, 430312
+00000001:80:00.0, 430312
+
+前后运行容器 ID 集合一致 True
+本批次容器残留 0
+
+运行中最大显存抽样（卡号、显存、利用率；计算进程；本轮容器进程）
+2026-12-08T17:32:40+08:00
+3, 82876, 0
+00000001:81:00.0, 760556, 82848
+PID                 COMMAND
+759390              vllm
+759451              python3
+760555              python3.12
+760556              VLLM::EngineCor
+767447              sh
+767448              ppu-llc
+
+运行中最高利用率抽样
+2026-12-08T17:32:10+08:00
+3, 62887, 100
+00000001:81:00.0, 760556, 62876
+PID                 COMMAND
+759390              vllm
+759451              python3
+760555              python3.12
+760556              VLLM::EngineCor

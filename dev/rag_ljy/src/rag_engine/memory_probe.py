@@ -120,7 +120,7 @@ class DeviceMemoryMonitor:
                 self.on_sample(self.snapshot())
             try:
                 await asyncio.wait_for(self._stop.wait(), timeout=self.interval_s)
-            except TimeoutError:
+            except asyncio.TimeoutError:
                 pass
 
     async def close(self):

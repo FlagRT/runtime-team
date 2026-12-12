@@ -79,14 +79,17 @@ def run(a):
         raise ValueError("requires a single local pair")
     torch.set_num_threads(2)
     torch.manual_seed(1203)
-    if a.platform == "ascend":
+    if a.platform in ("ascend", "ppu"):
         sys.path.insert(0, str(a.runtime_root.resolve()))
         import runtime
 
-        dev = bind_runtime_device(runtime, "ascend", rank)
-        vendor = torch.npu
-        if runtime.device_count() != 2 or a.collective not in ("hccl", "flagcx"):
-            raise ValueError("mask an Ascend pair and select its supported backend")
+        dev = bind_runtime_device(runtime, a.platform, rank)
+        vendor = getattr(torch, dev.type)
+        allowed = ("hccl", "flagcx") if a.platform == "ascend" else ("nccl",)
+        if runtime.device_count() != 2 or a.collective not in allowed:
+            raise ValueError("mask one pair and use the selected vendor's collective backend")
+        if a.platform == "ppu" and "PPU" not in vendor.get_device_name(rank).upper():
+            raise ValueError("PPU identity required; a generic CUDA device is not accepted")
     else:
         vendor = torch.cuda
         if (
@@ -539,7 +542,7 @@ if __name__ == "__main__":
     t.add_argument(
         "--runtime-root", type=Path, default=Path("dev/device-context/prototype")
     )
-    t.add_argument("--platform", choices=["ascend", "a100"], default="ascend")
+    t.add_argument("--platform", choices=["ascend", "ppu", "a100"], default="ascend")
     t.add_argument("--collective", choices=["hccl", "flagcx", "nccl"], required=True)
     horizon = t.add_mutually_exclusive_group(required=True)
     for arg in ("steps", "epochs"):

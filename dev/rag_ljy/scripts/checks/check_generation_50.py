@@ -135,6 +135,14 @@ def validate_vllm_workflow(health):
     if health.get('generation', {}).get('execution_profile', {}).get('backend') != 'vllm':
         raise RuntimeError('This test requires the complete RAG-to-vLLM generation workflow')
     readings = health.get('device_memory_by_stage', {})
+    if health.get('memory_topology') == 'shared_device':
+        card = int(os.environ['RAG_WORKFLOW_P800_CARD'])
+        if set(readings) != {'embedding_rerank', 'generation'} or health.get('physical_card') != card or any(
+                reading.get('backend') != 'kunlun' or reading.get('device') != 'cuda:0' or
+                reading.get('source') != 'device-context.runtime.memory_stats'
+                for reading in readings.values()):
+            raise RuntimeError('Unexpected shared P800 assignment or telemetry')
+        return
     for stage, die in (('embedding_rerank', int(os.getenv('RAG_WORKFLOW_EMBEDDING_DIE', '7'))), ('generation', int(os.getenv('RAG_WORKFLOW_GENERATION_DIE', '6')))):
         reading = readings.get(stage, {})
         if reading.get('physical_die') != die or reading.get('source') != 'device-context.runtime.memory_stats':
@@ -143,8 +151,10 @@ def validate_vllm_workflow(health):
 
 def validate_priority_service(health):
     memory = health.get('device_memory', {})
-    if memory.get('backend') != 'ascend' or not str(memory.get('device', '')).startswith('npu:'):
-        raise RuntimeError('This priority experiment requires real Ascend NPU telemetry')
+    prefixes = {'ascend': 'npu:', 'kunlun': 'cuda:'}
+    prefix = prefixes.get(memory.get('backend'))
+    if prefix is None or not str(memory.get('device', '')).startswith(prefix):
+        raise RuntimeError('This priority experiment requires real accelerator telemetry')
     scheduling = health.get('scheduling', {})
     if scheduling.get('policy') != 'priority_with_aging' or scheduling.get('dispatch_evidence') is not True:
         raise RuntimeError('Restart the drained API with the new priority code before this test')
@@ -396,7 +406,7 @@ def main():
         (out/'manifest.json').write_text(json.dumps({'command':sys.argv,'options':vars(args),
             'query_sha256':QUERY_SHA256,'initial_health':before,'generation_model':model,
             'client_packages':packages,'python':sys.version,
-            'visible_device_nodes':[str(p) for p in Path('/dev').glob('davinci[0-9]*')],
+            'visible_device_nodes':[str(p) for pattern in ('davinci[0-9]*', 'xpu[0-9]*') for p in Path('/dev').glob(pattern)],
             'source_sha256':hashes,'compute_utilization':'not measured',
             'input_policy':'original query bytes; no query rewriting or automatic retry'},indent=2,default=str))
         summary=replay(args,queries,before,out)
