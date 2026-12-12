@@ -1,0 +1,30 @@
+[Docker image inspect]
+thead-base-vllm024-test:20261208 id=sha256:8f85a892256849a77c35233031b0c9f2aa453d7de05fbb754c479967c8f5e7ba parent=sha256:1ba7ead15378160ba9aa1dafcfb77686de6b16732590ffab062bab19c60c32b8
+
+[baseline-freeze.txt]
+transformers==4.57.0
+vllm @ file:///tmp/vllm-0.19.0%2Bcu130-cp312-cp312-linux_x86_64.whl#sha256=cd5faa64f4a0c96fb97ba02612383c23fa2c6d7fb6282f857c0f39da65a4bbfb
+
+[candidate-freeze.txt]
+flag_gems @ file:///tmp/fm-base-install/flag_gems-5.4.0%2Bg0d95c2092-py3-none-any.whl#sha256=8a5e032b80e30f5dc31ae7da31f9a42e113fd1c36937459da36ce84af8df2ae3
+transformers==5.27.0
+vllm==0.24.0+flagos
+-e git+https://github.com/flagos-ai/vllm-plugin-FL@f1052770d3ff2666d86f46d1779648dba62b2cbc#egg=vllm_plugin_fl
+
+[vllm-install.json]
+vllm==0.24.0+flagos file:///tmp/fm-base-install/vendor-wheel/vllm-0.24.0%2Bflagos-py3-none-any.whl sha256=2ec31bcbd66c158757dad7bb2cb102f4821531ad80243d1b4d87c676c847cd95
+vLLM Requires-Dist: transformers>=5.5.3
+transformers==5.27.0 file:///tmp/fm-base-install/pypi-wheel/transformers-5.27.0-py3-none-any.whl sha256=ce1887eb0c67d2d2a9fb7638c3f979a4b0619845ac9343a88a0c3bf7068d3b84
+
+[opt-vllm-plugin-FL.tar.gz]
+sha256=7ccbe3570ecc647fb96f2f5f4bb0ea837446c209e9c0f7dc3280ac1e70ab83fe
+7214569cc2ade1667cbd3054e50d8bc230430180 refs/tags/v0.3.0-rc2.post3
+^f1052770d3ff2666d86f46d1779648dba62b2cbc
+
+[candidate-pip-check.txt]
+datasets 2.12.0 has requirement huggingface-hub<1.0.0,>=0.11.0, but you have huggingface-hub 2.6.0.
+mbstrdecoder 1.1.4 has requirement chardet<6,>=3.0.4, but you have chardet 7.4.3.
+tensorboardx 2.6 has requirement protobuf<4,>=3.8.0, but you have protobuf 6.33.6.
+nvidia-dali-cuda130 1.53.0 has requirement packaging<=25.0, but you have packaging 26.2.
+google-api-core 1.34.1 has requirement protobuf!=3.20.0,!=3.20.1,!=4.21.0,!=4.21.1,!=4.21.2,!=4.21.3,!=4.21.4,!=4.21.5,<4.0.0dev,>=3.19.5, but you have protobuf 6.33.6.
+elastic-transport 8.4.0 has requirement urllib3<2,>=1.26.2, but you have urllib3 2.7.0.
