@@ -62,3 +62,7 @@ dev/model-defs/
 ## 5. 已入档模型
 
 见 [`model_list.md`](model_list.md)。
+
+## 真实数据训练配置
+
+广告推荐与检索的对齐参数、数据集与权重下载地址见 [dev/models](../models/README.md)，供各模块映射到自身配置。

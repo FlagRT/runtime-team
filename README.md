@@ -83,6 +83,10 @@ runtime-team/                  # 公共仓根 = 开发总目录（clone 到任�
 
 两层分工：`repos.yaml` + `clone_all.sh` 只管布局与协作线、不锁提交；某次验收/发布用的确切版本由运行环境目录 `env.baseline.yaml` 的 `mounted_repos`（remote/commit）记录（见 `dev/ENV-SPEC.md`）。
 
+## 对齐模型训练参数
+
+[dev/models](dev/models/README.md) 提供广告推荐与检索的 11 个模型文件、19 组对齐参数，以及数据集与权重下载地址，供各模块接入使用。模型架构定义继续见 [dev/model-defs](dev/model-defs/README.md)。
+
 ## 新成员起步
 
 **前置**：GitHub SSH key 已上传（Settings → SSH and GPG keys）、已是 FlagRT 组织成员（clone_all.sh 会自动预检认证，失败即退出）。

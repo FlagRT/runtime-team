@@ -9,6 +9,8 @@ import pytest
 
 @pytest.fixture
 def checker(monkeypatch):
+    monkeypatch.setenv("RAG_WORKFLOW_EMBEDDING_DIE", "7")
+    monkeypatch.setenv("RAG_WORKFLOW_GENERATION_DIE", "6")
     path = Path(__file__).resolve().parents[1] / 'scripts/checks/check_dual_memory_watermarks.py'
     monkeypatch.syspath_prepend(str(path.parent))
     spec = importlib.util.spec_from_file_location('dual_watermarks_checker', path)
@@ -124,3 +126,13 @@ def test_default_preflight_does_not_post(checker, monkeypatch):
     monkeypatch.setattr(sys, 'argv', ['check_dual_memory_watermarks.py'])
     assert checker.main() == 0
     assert calls == [('http://127.0.0.1:8088/health', ())]
+
+
+def test_recovery_uses_server_admission_sample_when_work_raises_usage_again(checker):
+    samples, rows = evidence(6)
+    rows[2]['headers'] = {'x-generation-admission-physical-die': '6',
+                          'x-generation-admission-used-percent': '30.0'}
+    rows[2]['after'] = health(generation=86000)
+    assert checker.assess_stage(samples, rows, 'generation')['checks']['low_recovery_http_200']
+    rows[2]['headers']['x-generation-admission-used-percent'] = '80.0'
+    assert not checker.assess_stage(samples, rows, 'generation')['checks']['low_recovery_http_200']

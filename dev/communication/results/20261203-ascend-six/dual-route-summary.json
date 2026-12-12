@@ -1,0 +1,440 @@
+{
+  "scope": "single-node two-device functional training; not convergence, TP/PP or performance",
+  "platform": "Ascend 910C",
+  "model_chip_cells": 6,
+  "route_cases": 12,
+  "models": [
+    {
+      "model": "esmm",
+      "identical_final_parameters_across_routes": false,
+      "runs": [
+        {
+          "model": "esmm",
+          "platform": "ascend",
+          "chip": "Ascend910_9382",
+          "backend": "hccl",
+          "steps": 50,
+          "batch": 32,
+          "samples": 1600,
+          "torch": "2.10.0+cpu",
+          "scope": "bounded communication qualification; not paper accuracy or convergence",
+          "recipe": {
+            "optimizer": "Adam",
+            "learning_rate": 0.001,
+            "warmup": 0,
+            "scheduler": "constant",
+            "early_stop": false,
+            "weight_decay": 0,
+            "grad_clip": null
+          },
+          "final_sha256": "a098fb5f517ef91d160041aa0024ec3b50960527982b3f40f48f1f40beed0e6b",
+          "max_gradient_error": 2.384185791015625e-7,
+          "max_parameter_error": 0.000005953013896942139,
+          "ranks": 2,
+          "closed": true,
+          "rank_metrics": [
+            {
+              "rank": 0,
+              "max_grad_norm": 6.226911544799805,
+              "first_local_loss": 0.9600600600242615,
+              "last_local_loss": 1.618592381477356
+            },
+            {
+              "rank": 1,
+              "max_grad_norm": 6.226911544799805,
+              "first_local_loss": 0.963776707649231,
+              "last_local_loss": 4.481778621673584
+            }
+          ]
+        },
+        {
+          "model": "esmm",
+          "platform": "ascend",
+          "chip": "Ascend910_9382",
+          "backend": "flagcx",
+          "steps": 50,
+          "batch": 32,
+          "samples": 1600,
+          "torch": "2.10.0+cpu",
+          "scope": "bounded communication qualification; not paper accuracy or convergence",
+          "recipe": {
+            "optimizer": "Adam",
+            "learning_rate": 0.001,
+            "warmup": 0,
+            "scheduler": "constant",
+            "early_stop": false,
+            "weight_decay": 0,
+            "grad_clip": null
+          },
+          "final_sha256": "32805f9ebb899e658b6938ca73760d59042c33f69ca4908d62f8fea70647b21a",
+          "max_gradient_error": 2.384185791015625e-7,
+          "max_parameter_error": 0.000005953013896942139,
+          "ranks": 2,
+          "closed": true,
+          "rank_metrics": [
+            {
+              "rank": 0,
+              "max_grad_norm": 6.226912498474121,
+              "first_local_loss": 0.9600600600242615,
+              "last_local_loss": 1.618592619895935
+            },
+            {
+              "rank": 1,
+              "max_grad_norm": 6.226912498474121,
+              "first_local_loss": 0.963776707649231,
+              "last_local_loss": 4.481778621673584
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "dlrm",
+      "identical_final_parameters_across_routes": false,
+      "runs": [
+        {
+          "model": "dlrm",
+          "platform": "ascend",
+          "chip": "Ascend910_9382",
+          "backend": "hccl",
+          "steps": 50,
+          "batch": 32,
+          "samples": 1600,
+          "torch": "2.10.0+cpu",
+          "scope": "bounded communication qualification; not paper accuracy or convergence",
+          "recipe": {
+            "optimizer": "SGD",
+            "learning_rate": 0.1,
+            "warmup": 0,
+            "scheduler": "constant",
+            "early_stop": false,
+            "weight_decay": 0,
+            "grad_clip": null
+          },
+          "final_sha256": "df8f475319aab9a0bfaada65f9639558e5711ee76c87620c1583cbd8b3af38c3",
+          "max_gradient_error": 2.384185791015625e-7,
+          "max_parameter_error": 1.1920928955078125e-7,
+          "ranks": 2,
+          "closed": true,
+          "rank_metrics": [
+            {
+              "rank": 0,
+              "max_grad_norm": 2.621676206588745,
+              "first_local_loss": 0.6680713295936584,
+              "last_local_loss": 0.35986557602882385
+            },
+            {
+              "rank": 1,
+              "max_grad_norm": 2.621676206588745,
+              "first_local_loss": 0.77046138048172,
+              "last_local_loss": 0.697567880153656
+            }
+          ]
+        },
+        {
+          "model": "dlrm",
+          "platform": "ascend",
+          "chip": "Ascend910_9382",
+          "backend": "flagcx",
+          "steps": 50,
+          "batch": 32,
+          "samples": 1600,
+          "torch": "2.10.0+cpu",
+          "scope": "bounded communication qualification; not paper accuracy or convergence",
+          "recipe": {
+            "optimizer": "SGD",
+            "learning_rate": 0.1,
+            "warmup": 0,
+            "scheduler": "constant",
+            "early_stop": false,
+            "weight_decay": 0,
+            "grad_clip": null
+          },
+          "final_sha256": "0eb1d38506324ed8d166f73844f6180ea1f098776febcd2ed48bc77dbf2d39db",
+          "max_gradient_error": 2.60770320892334e-7,
+          "max_parameter_error": 1.1920928955078125e-7,
+          "ranks": 2,
+          "closed": true,
+          "rank_metrics": [
+            {
+              "rank": 0,
+              "max_grad_norm": 2.621676206588745,
+              "first_local_loss": 0.6680713295936584,
+              "last_local_loss": 0.35986560583114624
+            },
+            {
+              "rank": 1,
+              "max_grad_norm": 2.621676206588745,
+              "first_local_loss": 0.77046138048172,
+              "last_local_loss": 0.6975679397583008
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "ple",
+      "identical_final_parameters_across_routes": true,
+      "runs": [
+        {
+          "model": "ple",
+          "platform": "ascend",
+          "chip": "Ascend910_9382",
+          "backend": "hccl",
+          "steps": 50,
+          "batch": 32,
+          "samples": 1600,
+          "torch": "2.10.0+cpu",
+          "scope": "bounded communication qualification; not paper accuracy or convergence",
+          "recipe": {
+            "optimizer": "SGD",
+            "learning_rate": 0.01,
+            "warmup": 0,
+            "scheduler": "constant",
+            "early_stop": false,
+            "weight_decay": 0,
+            "grad_clip": null
+          },
+          "final_sha256": "3bf97e2c8ee47c82dabd74d1040b8d8854fffa239393871c331373736bdd4dde",
+          "max_gradient_error": 2.9802322387695312e-8,
+          "max_parameter_error": 1.4901161193847656e-8,
+          "ranks": 2,
+          "closed": true,
+          "rank_metrics": [
+            {
+              "rank": 0,
+              "max_grad_norm": 0.4346044659614563,
+              "first_local_loss": 0.6957884430885315,
+              "last_local_loss": 0.636909008026123
+            },
+            {
+              "rank": 1,
+              "max_grad_norm": 0.4346044659614563,
+              "first_local_loss": 0.7035666704177856,
+              "last_local_loss": 0.6332069635391235
+            }
+          ]
+        },
+        {
+          "model": "ple",
+          "platform": "ascend",
+          "chip": "Ascend910_9382",
+          "backend": "flagcx",
+          "steps": 50,
+          "batch": 32,
+          "samples": 1600,
+          "torch": "2.10.0+cpu",
+          "scope": "bounded communication qualification; not paper accuracy or convergence",
+          "recipe": {
+            "optimizer": "SGD",
+            "learning_rate": 0.01,
+            "warmup": 0,
+            "scheduler": "constant",
+            "early_stop": false,
+            "weight_decay": 0,
+            "grad_clip": null
+          },
+          "final_sha256": "3bf97e2c8ee47c82dabd74d1040b8d8854fffa239393871c331373736bdd4dde",
+          "max_gradient_error": 2.9802322387695312e-8,
+          "max_parameter_error": 1.4901161193847656e-8,
+          "ranks": 2,
+          "closed": true,
+          "rank_metrics": [
+            {
+              "rank": 0,
+              "max_grad_norm": 0.4346044659614563,
+              "first_local_loss": 0.6957884430885315,
+              "last_local_loss": 0.636909008026123
+            },
+            {
+              "rank": 1,
+              "max_grad_norm": 0.4346044659614563,
+              "first_local_loss": 0.7035666704177856,
+              "last_local_loss": 0.6332069635391235
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "onerec",
+      "identical_final_parameters_across_routes": true,
+      "runs": [
+        {
+          "chip": "Ascend910_9382",
+          "platform": "ascend",
+          "backend": "hccl",
+          "model": "onerec",
+          "steps": 4,
+          "trainable": 4096,
+          "final": "a677f9a2e349fb8325c0a0f4fc56a5d11d39af5fc1e88e41e32754521de74356",
+          "max_gradient_mean_error": 0,
+          "ranks": 2,
+          "closed": true,
+          "scope": "final RMSNorm functional update; not full-model tuning",
+          "rank_metrics": [
+            {
+              "rank": 0,
+              "max_grad_norm": 0.10780774056911469,
+              "first_local_loss": 4.812166690826416,
+              "last_local_loss": 1.9069042205810547
+            },
+            {
+              "rank": 1,
+              "max_grad_norm": 0.10780774056911469,
+              "first_local_loss": 1.4391357898712158,
+              "last_local_loss": 2.676043748855591
+            }
+          ]
+        },
+        {
+          "chip": "Ascend910_9382",
+          "platform": "ascend",
+          "backend": "flagcx",
+          "model": "onerec",
+          "steps": 4,
+          "trainable": 4096,
+          "final": "a677f9a2e349fb8325c0a0f4fc56a5d11d39af5fc1e88e41e32754521de74356",
+          "max_gradient_mean_error": 0,
+          "ranks": 2,
+          "closed": true,
+          "scope": "final RMSNorm functional update; not full-model tuning",
+          "rank_metrics": [
+            {
+              "rank": 0,
+              "max_grad_norm": 0.10780774056911469,
+              "first_local_loss": 4.812166690826416,
+              "last_local_loss": 1.9069042205810547
+            },
+            {
+              "rank": 1,
+              "max_grad_norm": 0.10780774056911469,
+              "first_local_loss": 1.4391357898712158,
+              "last_local_loss": 2.676043748855591
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen-text",
+      "identical_final_parameters_across_routes": true,
+      "runs": [
+        {
+          "chip": "Ascend910_9382",
+          "platform": "ascend",
+          "backend": "hccl",
+          "model": "qwen-text",
+          "steps": 4,
+          "trainable": 1024,
+          "final": "938a0c7112592276519e0bae462553953f00027e075b28edb5990222553c3d0b",
+          "max_gradient_mean_error": 0,
+          "ranks": 2,
+          "closed": true,
+          "scope": "final RMSNorm functional update; not full-model tuning",
+          "rank_metrics": [
+            {
+              "rank": 0,
+              "max_grad_norm": 0.000006116129497968359,
+              "first_local_loss": 0.000030874729418428615,
+              "last_local_loss": 0.000003337854423079989
+            },
+            {
+              "rank": 1,
+              "max_grad_norm": 0.000006116129497968359,
+              "first_local_loss": 0.00001537788011773955,
+              "last_local_loss": 0.0000010728830375228426
+            }
+          ]
+        },
+        {
+          "chip": "Ascend910_9382",
+          "platform": "ascend",
+          "backend": "flagcx",
+          "model": "qwen-text",
+          "steps": 4,
+          "trainable": 1024,
+          "final": "938a0c7112592276519e0bae462553953f00027e075b28edb5990222553c3d0b",
+          "max_gradient_mean_error": 0,
+          "ranks": 2,
+          "closed": true,
+          "scope": "final RMSNorm functional update; not full-model tuning",
+          "rank_metrics": [
+            {
+              "rank": 0,
+              "max_grad_norm": 0.000006116129497968359,
+              "first_local_loss": 0.000030874729418428615,
+              "last_local_loss": 0.000003337854423079989
+            },
+            {
+              "rank": 1,
+              "max_grad_norm": 0.000006116129497968359,
+              "first_local_loss": 0.00001537788011773955,
+              "last_local_loss": 0.0000010728830375228426
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen-vl",
+      "identical_final_parameters_across_routes": true,
+      "runs": [
+        {
+          "chip": "Ascend910_9382",
+          "platform": "ascend",
+          "backend": "hccl",
+          "model": "qwen-vl",
+          "steps": 4,
+          "trainable": 4096,
+          "final": "c61d17413287a54fa12501b93182afb8892c9ce9c4bcebccfaebfe3367fa7d90",
+          "max_gradient_mean_error": 0,
+          "ranks": 2,
+          "closed": true,
+          "scope": "final RMSNorm functional update; not full-model tuning",
+          "rank_metrics": [
+            {
+              "rank": 0,
+              "max_grad_norm": 0.00013820070307701826,
+              "first_local_loss": 0.0002015625941567123,
+              "last_local_loss": 0.0002497122623026371
+            },
+            {
+              "rank": 1,
+              "max_grad_norm": 0.00013820070307701826,
+              "first_local_loss": 0.0007161913090385497,
+              "last_local_loss": 0.000009536697689327411
+            }
+          ]
+        },
+        {
+          "chip": "Ascend910_9382",
+          "platform": "ascend",
+          "backend": "flagcx",
+          "model": "qwen-vl",
+          "steps": 4,
+          "trainable": 4096,
+          "final": "c61d17413287a54fa12501b93182afb8892c9ce9c4bcebccfaebfe3367fa7d90",
+          "max_gradient_mean_error": 0,
+          "ranks": 2,
+          "closed": true,
+          "scope": "final RMSNorm functional update; not full-model tuning",
+          "rank_metrics": [
+            {
+              "rank": 0,
+              "max_grad_norm": 0.00013820070307701826,
+              "first_local_loss": 0.0002015625941567123,
+              "last_local_loss": 0.0002497122623026371
+            },
+            {
+              "rank": 1,
+              "max_grad_norm": 0.00013820070307701826,
+              "first_local_loss": 0.0007161913090385497,
+              "last_local_loss": 0.000009536697689327411
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -35,3 +35,7 @@ HF_ENDPOINT=https://hf-mirror.com hf download OpenOneRec/OneRec-8B
 
 - DeepFM：**已在 910C 单卡跑通** `build.py`（2026-09-21，见
   [验证记录](../memory/docs/goals/proto-910c-202609/note_DeepFM_v2候选镜像smoke验证_910c.md)）
+
+## 真实数据训练配置
+
+广告推荐与检索的对齐参数、数据集与权重下载地址见 [dev/models](../models/README.md)，供各模块映射到自身配置。

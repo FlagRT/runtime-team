@@ -1,6 +1,22 @@
 # 通信方向状态
 
-## 本周状态（1126）
+## 本周状态（1210）
+
+平头哥 ZW810E 六款搜广推模型双卡训练通信功能 6/6；和上周昇腾 910C 合计 12/18 个模型与芯片组合。逐款数据见[双卡验收报告](docs/PPU_SIX_AND_C14.md)。
+同一模型同一芯片的复跑不重复计数。昇腾 910C 已通过批次一致、缓冲安全及失败停止联调；
+昆仑芯四机须区分首次求和未完成和数值正确但退出非零。明细见[分平台回执](results/20261210-platforms/)。
+
+## 上周状态（1203）
+
+昇腾 910C：在首轮[通信冒烟](docs/SIX_MODEL_PLATFORM.md)后，重新验证 ESMM、
+DLRM、PLE、OneRec-8B 以及两款 Qwen Embedding。OneRec 与文本 Qwen 全参训练，
+图文 Qwen 使用覆盖 36 层的 LoRA，三款表格模型逐步对照独立 CPU 训练。
+按芯片与模型计双卡训练通信功能，不按后端重复计数。
+任务指标、样本规模和 A100 联合验收状态见[补测报告](docs/SIX_MODEL_TRAINING_GATE.md)。
+P800 空闲卡对首次 AllReduce 超时，[两端记录](https://github.com/FlagRT/FlagCX/pull/3)已归档。
+下一款按期推进平头哥 PPU，P800 并行排查。
+
+## 历史状态（1126）
 
 平头哥接入公共设备原型，单机双卡 AllReduce / AllGather 共 40/40 项逐端检查通过。DeepFM 两种显式梯度同步各 3 轮、每轮 50 步，6/6 正常结束；DCN-Mix 和 SASRec 各完成 50 步，逐步对照通过，两端最终参数一致。见[测试报告](docs/PPU_TRAINING_20261126.md)和[脱敏结果](results/20261126-ppu-training/summary.json)。
 

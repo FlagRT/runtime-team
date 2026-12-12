@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Real RAG 85/75 watermark trials on both databases and both physical dies.
 
-No allocator filler, engine reconfiguration, cache clearing, restart or retries.
+No allocator filler, engine reconfiguration, restart or retries during a trial.
+Configured runtime reclamation (including vLLM sleep/wake) remains enabled.
 Default: read-only preflight. --run executes a bounded, recorded load matrix.
 """
 from __future__ import annotations
@@ -13,6 +14,7 @@ import hashlib
 import importlib.metadata
 import json
 import math
+import os
 from pathlib import Path
 import shutil
 import signal
@@ -23,7 +25,10 @@ from collections import Counter
 
 from check_generation_50 import ROOT, http, validate_service, validate_vllm_workflow, telemetry_error
 
-STAGES = {'embedding_rerank': 7, 'generation': 6}
+STAGES = {
+    'embedding_rerank': int(os.getenv('RAG_WORKFLOW_EMBEDDING_DIE', '7')),
+    'generation': int(os.getenv('RAG_WORKFLOW_GENERATION_DIE', '6')),
+}
 
 
 def ratio(memory):
@@ -75,7 +80,11 @@ def assess_stage(samples, rows, stage):
     low_after_middle = False
     for r in rows:
         if r.get('status') == 200 and r.get('complete_generation') and middle and r['sent'] > min(d['time'] for d in middle):
-            low_after_middle |= (stage_phase(r['before'], stage) == 'low' and stage_phase(r['after'], stage) == 'low')
+            headers = r.get('headers', {})
+            if stage == 'generation' and headers.get('x-generation-admission-physical-die') == str(STAGES[stage]):
+                low_after_middle |= float(headers.get('x-generation-admission-used-percent', 'inf')) <= 75
+            else:
+                low_after_middle |= (stage_phase(r['before'], stage) == 'low' and stage_phase(r['after'], stage) == 'low')
     crossed = False
     for r in rows:
         if r.get('role') == 'load' and r.get('complete_generation') and first is not None:
@@ -182,9 +191,10 @@ class Trial:
                         last_progress=now
                     for stage in STAGES:
                         if ratio(h['device_memory_by_stage'][stage])>=.85:
-                            seen_high.add(stage); self.high.set()
+                            seen_high.add(stage)
+                            if stage in self.a.target_stages:self.high.set()
                     phases = tuple(stage_phase(h, stage) for stage in STAGES)
-                    if (seen_high and not self.stopped() and self.probe_count<self.a.max_probes
+                    if (seen_high.intersection(self.a.target_stages) and not self.stopped() and self.probe_count<self.a.max_probes
                             and (now-last_probe>=1 or phases != last_phases) and (probe is None or probe.done())):
                         # Probe is still a full RAG request. It does not allocate filler memory.
                         body=self.body(('original',1),0)
@@ -195,11 +205,12 @@ class Trial:
                     self.errors.append(repr(error)); self.unsafe.set(); self.emit('monitor_error',error=repr(error)); break
                 self.stop.wait(self.a.sample_interval)
 
-    def drain(self):
+    def drain(self, require_ready=False):
         end=time.monotonic()+self.a.drain_timeout
         while time.monotonic()<end:
             h=self.health()
-            if h['inflight']==0 and h['memory_admission_by_stage']['embedding_rerank']['reserved_mib']==0:return h
+            if (h['inflight']==0 and h['memory_admission_by_stage']['embedding_rerank']['reserved_mib']==0
+                    and (not require_ready or all(h['memory_admission_by_stage'][s]['status']=='ready' for s in STAGES))):return h
             time.sleep(.1)
         raise RuntimeError('Accepted requests/reservations did not drain; no services were killed')
 
@@ -212,7 +223,7 @@ class Trial:
                 for profile in profiles:
                     if self.stopped() or self.high.is_set() or time.monotonic()>=deadline: break
                     # A prior profile is fully drained before escalation.
-                    self.drain()
+                    self.drain(require_ready=True)
                     preview=http(self.a.url+'/memory/estimate',self.body(profile,0),timeout=15)
                     self.emit('profile',profile=profile,estimate_status=preview[0],estimate=preview[2])
                     if preview[0]!=200:raise RuntimeError('Profile estimate unavailable')
@@ -237,10 +248,8 @@ class Trial:
                 # Observe natural release and probe high/middle/low without restarting.
                 while self.high.is_set() and not self.stopped() and time.monotonic()<deadline:
                     h=self.health()
-                    if (all(stage_phase(h,s)=='low' for s in STAGES)
-                            and h['inflight']==0 and any(r.get('role')=='probe' and r.get('complete_generation')
-                                and all(stage_phase(r['before'],s)=='low' and stage_phase(r['after'],s)=='low' for s in STAGES)
-                                for r in list(self.rows))):break
+                    if (h['inflight']==0 and all(assess_stage(list(self.samples),list(self.rows),s)['status']=='passed'
+                                                for s in self.a.target_stages)):break
                     self.cancelled.wait(.1)
         except Exception as error:
             self.errors.append(repr(error)); self.unsafe.set()
@@ -250,12 +259,13 @@ class Trial:
             try:after=self.drain()
             except Exception as error:after=None; self.errors.append(repr(error))
             results={stage:assess_stage(self.samples,self.rows,stage) for stage in STAGES}
-            status=('failed' if self.errors else 'passed' if all(r['status']=='passed' for r in results.values()) else 'incomplete')
+            status=('failed' if self.errors else 'passed' if all(results[s]['status']=='passed' for s in self.a.target_stages) else 'incomplete')
             summary={'backend':self.backend,'mode':self.mode,'status':status,'devices':results,'errors':self.errors,
                 'requests':len(self.rows),'http_counts':dict(Counter(str(r.get('status')) for r in self.rows)),
                 'rejection_reasons':dict(Counter(r.get('reason') for r in self.rows if r.get('status')==503)),
                 'health_after':after, 'client_limit':self.a.client_limit, 'generation_reserved_mib':0,
-                'scope':'real full RAG; each die assessed independently; no engine/config/restart changes'}
+                'target_stages':self.a.target_stages,
+                'scope':'real full RAG; configured vLLM preallocation and sleep/wake; no engine/config/restart changes during trial'}
             (self.out/'summary.json').write_text(json.dumps(summary,indent=2))
             self.events.close()
         print(json.dumps({'backend':self.backend,'mode':self.mode,'result':status,
@@ -280,6 +290,8 @@ def prepare_inputs(path, profiles):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--run',action='store_true')
+    p.add_argument('--target-stages',nargs='+',choices=list(STAGES),default=list(STAGES),
+                   help='Acceptance scope; both dies are always monitored and reported')
     p.add_argument('--backends',nargs='+',choices=['milvus','elasticsearch'],default=['milvus','elasticsearch'])
     p.add_argument('--modes',nargs='+',choices=['burst','staggered','continuous'],default=['burst','staggered','continuous'])
     p.add_argument('--profiles',default='1024:8,1024:16,2048:16,2112:32,2304:32,3072:32')
@@ -333,7 +345,7 @@ def main():
         manifests['OneRec-8B']=checkpoint_manifest(before['generation']['execution_profile']['model_path'])
         (out/'manifest.json').write_text(json.dumps({'command':sys.argv,'options':vars(a),'health_before':before,
             'packages':packages,'models':manifests,'input_sha256':hashlib.sha256(a.inputs.read_bytes()).hexdigest(),
-            'pressure_source':'real full RAG requests only; constructed long queries explicitly labeled',
+            'pressure_source':'real full RAG requests plus configured vLLM startup preallocation; no filler allocations',
             'compute_utilization':'not measured','sampling':'device-context.runtime.memory_stats on each die',
             'cross_trial_state':'natural warm/cache state; no claim of independent cold starts'},indent=2,default=str))
         summaries=[]
@@ -343,11 +355,17 @@ def main():
                 if cancelled.is_set():
                     summaries.append({'backend':backend,'mode':mode,'status':'not_run','reason':'cancelled'});continue
                 try:
-                    code,_,h=http(a.url+'/health')
-                    if code!=200: raise RuntimeError('Health unavailable before trial')
-                    validate_health(h,before,[backend],a.max_new_tokens)
-                    if any(stage_phase(h,s)!='low' for s in STAGES) or h['inflight'] or h['memory_admission']['reserved_mib']:
-                        summaries.append({'backend':backend,'mode':mode,'status':'not_run','reason':'no idle low baseline'});continue
+                    baseline_deadline=time.monotonic()+a.drain_timeout
+                    while True:
+                        code,_,h=http(a.url+'/health')
+                        if code!=200: raise RuntimeError('Health unavailable before trial')
+                        validate_health(h,before,[backend],a.max_new_tokens)
+                        baseline_ready=(all(h['memory_admission_by_stage'][s]['status']=='ready' for s in STAGES)
+                                        and not h['inflight'] and not h['memory_admission']['reserved_mib'])
+                        if baseline_ready or cancelled.is_set() or time.monotonic()>=baseline_deadline:break
+                        cancelled.wait(.1)
+                    if not baseline_ready or cancelled.is_set():
+                        summaries.append({'backend':backend,'mode':mode,'status':'not_run','reason':'no idle admission-ready baseline'});continue
                 except Exception as error:
                     summaries.append({'backend':backend,'mode':mode,'status':'failed','reason':repr(error)})
                     cancelled.set();continue
@@ -356,7 +374,8 @@ def main():
                 if result['status']=='failed':cancelled.set()
         status='passed' if summaries and all(r['status']=='passed' for r in summaries) else 'failed' if any(r['status']=='failed' for r in summaries) else 'incomplete'
         summary={'status':status,'trials':summaries,'cancelled':cancelled.is_set(),
-                 'acceptance':'Both dies must independently pass for every requested database/arrival mode'}
+                 'acceptance':'Each target stage must independently pass for every requested database/arrival mode',
+                 'target_stages':a.target_stages}
         (out/'summary.json').write_text(json.dumps(summary,indent=2))
     print('RESULT='+status,flush=True)
     return {'passed':0,'incomplete':2,'failed':1}[status]
