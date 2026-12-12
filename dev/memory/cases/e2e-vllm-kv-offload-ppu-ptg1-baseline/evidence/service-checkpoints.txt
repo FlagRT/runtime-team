@@ -1,0 +1,35 @@
+[checks.txt]
+card_preflight PASS
+device_probe PASS
+image_check PASS
+environment PASS
+service_ready PASS
+inference PASS
+scheduler_log PASS
+dma_store_log PASS
+
+[device-probe.log]
+Setup environment for CUDA
+PPU nodes: ['/dev/alixpu_ppu3'] torch: 2.10.0
+PYTORCH_PPU_PROBE_PASS
+
+[ready.log]
+HTTP 200 /v1/models ptg1-kv-offload
+
+[inference.log]
+request {"model": "ptg1-kv-offload", "prompt": "Use this background to answer the final question. The blue notebook is on the desk by the window. The blue notebook is on the desk by the window. The blue notebook is on the desk by the window. The blue notebook is on the desk by the window. The blue notebook is on the desk by the window. The blue notebook is on the desk by the window. The blue notebook is on the desk by the window. The blue notebook is on the desk by the window. The blue notebook is on the desk by the window. The blue notebook is on the desk by the window. The blue notebook is on the desk by the window. The blue notebook is on the desk by the window. The blue notebook is on the desk by the window. The blue notebook is on the desk by the window. The blue notebook is on the desk by the window. The blue notebook is on the desk by the window. The blue notebook is on the desk by the window. The blue notebook is on the desk by the window. The blue notebook is on the desk by the window. The blue notebook is on the desk by the window. \nQuestion: What color is the notebook?\nAnswer:", "max_tokens": 24, "temperature": 0, "min_tokens": 8}
+HTTP 200 {"id": "cmpl-ptg1-kv-offload", "object": "text_completion", "created": 1796738920, "model": "ptg1-kv-offload", "choices": [{"index": 0, "text": " The notebook is blue.\nThe blue notebook is on the desk by the window. The blue notebook is on the desk by", "logprobs": null, "finish_reason": "length", "stop_reason": null, "token_ids": null, "prompt_logprobs": null, "prompt_token_ids": null, "routed_experts": null}], "service_tier": null, "system_fingerprint": "vllm-0.24.0-7b511b93", "usage": {"prompt_tokens": 240, "total_tokens": 264, "completion_tokens": 24, "prompt_tokens_details": null}, "kv_transfer_params": null}
+
+[connector-checkpoints.log]
+(APIServer pid=1) INFO 12-08 22:07:06 [api_utils.py:273] non-default args: {'model_tag': '/model', 'host': '127.0.0.1', 'port': 8100, 'model': '/model', 'max_model_len': 1024, 'enforce_eager': True, 'served_model_name': ['ptg1-kv-offload'], 'gpu_memory_utilization': 0.84, 'enable_prefix_caching': True, 'max_num_seqs': 1, 'kv_transfer_config': KVTransferConfig(kv_connector='PpuSimpleCPUOffloadConnector', engine_id='a313795a-9bd0-48a9-b1f9-06e21a006899', kv_buffer_device='cuda', kv_buffer_size=1000000000.0, kv_role='kv_both', kv_rank=None, kv_parallel_size=1, kv_ip='127.0.0.1', kv_port=14579, kv_connector_extra_config={'cpu_bytes_to_use': 8589934592}, kv_connector_module_path='flagmemory.tiering.offload.ppu', enable_permute_local_kv=False, kv_load_failure_policy='fail')}
+(EngineCore pid=584) INFO 12-08 22:08:32 [factory.py:62] Creating v1 connector with name: PpuSimpleCPUOffloadConnector and engine_id: a313795a-9bd0-48a9-b1f9-06e21a006899
+(EngineCore pid=584) INFO 12-08 22:08:37 [factory.py:62] Creating v1 connector with name: PpuSimpleCPUOffloadConnector and engine_id: a313795a-9bd0-48a9-b1f9-06e21a006899
+(EngineCore pid=584) [PpuOffload-SCHED] entry req=cmpl-ptg1-kv-offload-0-a124470e computed=0 n_hashes=15 remaining=15
+(EngineCore pid=584) [PpuOffload-SCHED] hit_len=0
+(EngineCore pid=584) [PpuOffload-DMA] store blocks=14 layers=64 total_store_calls=1 total_store_blocks=14 t=22:08:48
+(EngineCore pid=584) [PpuOffload-DMA] store blocks=1 layers=64 total_store_calls=2 total_store_blocks=15 t=22:08:48
+(EngineCore pid=584) [PpuOffload-DMA] store blocks=1 layers=64 total_store_calls=3 total_store_blocks=16 t=22:08:50
+
+[cleanup.log]
+xliu969-ptg1-kv-run-20261208-220649-TkyL3z-serve
+xliu969-ptg1-kv-run-20261208-220649-TkyL3z-serve
