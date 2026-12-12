@@ -1,0 +1,11 @@
+来源 /tmp/e2e-vllm-kv-offload-kunlunxin-0rrosqas/container-inspect.txt、docker-top-during.txt、xpu-smi-during.txt、xpu-pci-nodes.txt。截取本轮容器的设备映射、EngineCore PID 及索引 5 和 6 的显存。
+容器 xliu969-fm-kv-e2e-0rrosqas，设备 /dev/xpu5 与 /dev/xpuctrl，未启用 privileged，network=none。
+3423948             3422662             Rl                  00:03:33            03:13               VLLM::EngineCor
+|   5  P800 OAM           N/A   | 00000000:9C:00.0 N/A |                    0 |
+| N/A   38C  N/A     93W / 400W |      0MiB / 98304MiB |      0%      Default |
+--
+|   6  P800 OAM           N/A   | 00000000:B6:00.0 N/A |                    0 |
+| N/A   43C  N/A    101W / 400W |    836MiB / 98304MiB |    100%      Default |
+|    6   N/A  N/A   3423948      C   VLLM::EngineCore                  804MiB |
+/dev/xpu5 0000:b6:00.0
+/dev/xpu7 0000:9c:00.0
