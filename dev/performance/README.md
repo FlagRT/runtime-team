@@ -1,12 +1,16 @@
 # performance — 性能评测与诊断
 
-最近更新：2026-11-26。总组通过 [STATUS](STATUS.md) 查看验收进度和当前阻塞。本目录维护性能方向的使用入口、环境和实测记录，生产代码由独立仓库 [FlagRT/FlagPerf](https://github.com/FlagRT/FlagPerf) 维护。
+最近更新：2026-12-15。总组通过 [STATUS](STATUS.md) 查看验收进度和当前阻塞。本目录维护性能方向的使用入口、环境和实测记录，生产代码由独立仓库 [FlagRT/FlagPerf](https://github.com/FlagRT/FlagPerf) 维护。
 
 使用支持 `flagprof run` 的推理工作流，在一张昇腾芯片上验证正常请求、执行停滞、退出回执和诊断重放，可运行[单卡运行时诊断示例](docs/inference/runtime-diagnosis/README.md)。
 
 ## FlagPerf 生产进展
 
-**团队可用版本为 FlagPerf `dev-1.0@46450a2d`，推理包 `flagperf-inference` 版本为 0.2.0。** 对一个 Python 推理任务，`record` 在目标进程采集主机事件，厂商 profiler 记录设备活动。两侧数据封存导入 Store 后，可按请求、设备、模型层或通信调用查阅。精度比较复用固定输入和张量边界，结合算子重放检查差异从哪一层开始。[生产源码](https://github.com/FlagRT/FlagPerf/tree/46450a2dbe3618815faa0ff63460cee5104d6903/inference) · [使用指南](https://github.com/FlagRT/FlagPerf/blob/46450a2dbe3618815faa0ff63460cee5104d6903/inference/docs/usage.md)
+**12 月首批阶段交付**固定在 [dev-1.0@2a4d0197](delivery/ascend910c-profile-r1/README.md)，推理包 0.3.0。验收对象为昇腾 910C 单卡推理 Profiling。先看[交付矩阵](delivery/MATRIX.md)，再按[样例](cases/README.md)复验。[实测报告](cases/profile-ascend910c/REPORT.md)分别说明原生和组件路径。
+
+### 11 月公共版快照
+
+**11 月核验版本为 FlagPerf `dev-1.0@46450a2d`，推理包 `flagperf-inference` 版本为 0.2.0。** 对一个 Python 推理任务，`record` 在目标进程采集主机事件，厂商 profiler 记录设备活动。两侧数据封存导入 Store 后，可按请求、设备、模型层或通信调用查阅。精度比较复用固定输入和张量边界，结合算子重放检查差异从哪一层开始。[生产源码](https://github.com/FlagRT/FlagPerf/tree/46450a2dbe3618815faa0ff63460cee5104d6903/inference) · [使用指南](https://github.com/FlagRT/FlagPerf/blob/46450a2dbe3618815faa0ff63460cee5104d6903/inference/docs/usage.md)
 
 | 要解决的问题 | 公共分支已经交付 | 实测范围与入口 |
 | --- | --- | --- |
