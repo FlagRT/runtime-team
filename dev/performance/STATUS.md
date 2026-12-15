@@ -1,6 +1,6 @@
 # performance · STATUS
 
-2026-12-15 固定 FlagRT/FlagPerf dev-1.0@2a4d0197，推理包 0.3.0。910C 单卡推理 Profiling 首批达标，原生与组件补充验证共 19 项通过。Torch-FL 缺少官方 profiler，组件组采用 FlagTree 和 FlagGems。材料处于本地审阅阶段。[范围矩阵](delivery/MATRIX.md) · [验收报告](cases/profile-ascend910c/REPORT.md) · [限制与解除条件](delivery/ascend910c-profile-r1/LIMITATIONS.md)
+2026-12-15 固定 FlagRT/FlagPerf `dev-1.0@2a4d0197`，推理包 `0.3.0`，910C 阶段交付累计 3 格达标（47/47 项验收检查通过）：第一批 F01 单卡推理 Profiling（19/19 通过，原生与双组件补充验证）、第二批 F02 Oracle 逐层精度差分（19/19 通过，官方推理跨精度 FP32/BF16 与训练基座同精度组件对照）及 F03 运行时监控与停滞诊断（9/9 通过，容器内 DSMI 遥测、停滞检出解除、离线重放与监控闭包恢复）。材料处于本地审阅阶段。[范围矩阵](delivery/MATRIX.md) · [第一批（F01）](delivery/ascend910c-profile-r1/README.md) · [第二批（F02/F03）](delivery/ascend910c-oracle-diag-r2/README.md) · [第二批限制](delivery/ascend910c-oracle-diag-r2/LIMITATIONS.md)
 
 ## 2026-11-25 历史快照（46450a2d）
 

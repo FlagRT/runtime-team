@@ -1,0 +1,43 @@
+schema_version: 1
+mode: compare
+name: oracle-native-fp32-bf16
+target:
+  type: builtin
+  task: embedding
+  model: /workspace/models/Qwen3-Embedding-0.6B
+  texts: ["FlagPerf inference quickstart sample."]
+hardware:
+  vendor: ascend
+  device: "npu:0"
+  nproc: 1
+profile:
+  preset: accuracy
+runner:
+  batch_size: 1
+  warmup: 0
+  forwards: 1
+  repeats: 1
+  attention: eager
+components:
+  flagtree: inherit
+  flaggems:
+    enabled: false
+collection:
+  tensor_boundaries: layer
+  tensor_ops_in: "<root>.layers.0"
+  tensor_blob: all
+compare:
+  ref:
+    label: ascend-fp32
+    runner:
+      dtype: float32
+  cmp:
+    label: ascend-bf16
+    runner:
+      dtype: bfloat16
+  declare: [dtype]
+  note: "910C 官方推理基座同机跨精度逐层与第 0 层算子 Oracle 差分（FP32 参考 vs BF16 候选）。"
+output:
+  dir: /tmp/oracle/job
+  verify: true
+  report: true

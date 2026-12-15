@@ -1,0 +1,773 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "case": "oracle-ascend910c",
+  "mode": "native",
+  "executed_at": "2026-12-15T21:38:22+08:00",
+  "flagperf": "2a4d0197936f34aeccb453359d2bc33a678c6943",
+  "result": "PASS",
+  "tests": {
+    "T01": "pass",
+    "T02": "pass",
+    "T03": "pass",
+    "T04": "pass",
+    "T05": "pass",
+    "T06": "pass",
+    "T07": "pass",
+    "T08": "pass",
+    "T09": "pass"
+  },
+  "image": {
+    "ref": "quay.io/ascend/vllm-ascend:v0.20.2rc1-a3",
+    "id": "sha256:2e56022ae5b39930e6df12cbd69cece9156adf2a2a1136952f87c1ef0960315f",
+    "digest": "sha256:5cf8a2b6db8b06eb1bc7fc7d191d667aebf2b197351bdba13f776918c11ec7a7"
+  },
+  "env": {
+    "dir": "dev/images/ascend-infer-vllm/v1/env/v2",
+    "mounted_repos": {
+      "flagos-device-context": "984687f1b7e76593276552fc18b86dafb6494791",
+      "FlagMemory": "58e60a94929e8920166fe634b1709290fef1bf4f"
+    }
+  },
+  "log_directory": "oracle-ascend910c-20261215-213822-0g_n2h31",
+  "before": {
+    "0": {
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 3149,
+      "processes": 0
+    }
+  },
+  "strict": "pass",
+  "metrics": {
+    "mode": "native",
+    "device": {
+      "entity": "chip:0",
+      "phyid": 0,
+      "count": 1,
+      "backend": "npu",
+      "torch_fl_loaded": false,
+      "torch_npu": "2.10.0",
+      "torch": "2.10.0+cpu",
+      "transformers": "5.5.3",
+      "package": "0.3.0",
+      "python": "3.11.15"
+    },
+    "sides": {
+      "ref": {
+        "run_id": "20261215T133930Z-npu1-25-9e1e4818",
+        "dtype": "float32",
+        "output_finite": [
+          true
+        ],
+        "output_sha256": [
+          "3b464140269dc579813488204c5702396f9fd0cce671bd3e99059ed558eca3d0"
+        ],
+        "compiler": {
+          "provider": "vendor",
+          "source_sha256": "922567e327d7938de59eb8762d24f05e8f0983abd98798ae08b2adf1905d13b8",
+          "status": "available",
+          "version": "3.2.0"
+        },
+        "jit": {},
+        "flaggems": "off",
+        "include": null,
+        "gems_sha256": null
+      },
+      "cmp": {
+        "run_id": "20261215T133946Z-npu1-25-b595b3ab",
+        "dtype": "bfloat16",
+        "output_finite": [
+          true
+        ],
+        "output_sha256": [
+          "187d6cb9e9c710c558b7bbd1415994c2d350cf4a6df5fc652947001b9959bc02"
+        ],
+        "compiler": {
+          "provider": "vendor",
+          "source_sha256": "922567e327d7938de59eb8762d24f05e8f0983abd98798ae08b2adf1905d13b8",
+          "status": "available",
+          "version": "3.2.0"
+        },
+        "jit": {},
+        "flaggems": "off",
+        "include": null,
+        "gems_sha256": null
+      }
+    },
+    "verified_blobs": {
+      "ref": 129,
+      "cmp": 129
+    },
+    "config_sha256": "8888949e5f3d3046539f2112a7979a83c0e7e1f40b54db1595f43abe13a9e08c",
+    "declaration": {
+      "differences": [
+        "dtype"
+      ],
+      "note": "910C 官方推理基座同机跨精度逐层与第 0 层算子 Oracle 差分（FP32 参考 vs BF16 候选）。"
+    },
+    "comparison_status": "partial",
+    "paired_tensors": 129,
+    "paired_boundaries": 31,
+    "alignment": {
+      "call_config_mismatch": 5,
+      "call_config_unknown": 0,
+      "misaligned_producer": 2,
+      "misaligned_shape": 0,
+      "only_cmp": 0,
+      "only_ref": 0,
+      "source_unknown": 0,
+      "unscoped": 0
+    },
+    "final_output": {
+      "scope": "<root>",
+      "boundary": "output",
+      "digest_equal": false,
+      "levels": [
+        "full"
+      ],
+      "valid_elements": 1024,
+      "differing_elements": 1024,
+      "differing_fraction": 1.0,
+      "nonfinite_pair_mismatches": 0,
+      "sample_cosine_min": 0.9998742554191554,
+      "numeric_equal": false,
+      "max_abs": 0.0019657835364341736,
+      "mae": 0.00039104779293097636,
+      "mse": 2.4559487176814687e-07,
+      "relative_l2": 0.01585840992578453
+    },
+    "first_divergence": {
+      "call_key": "<root>.layers.0#0#out#0",
+      "scope": "<root>.layers.0",
+      "boundary": "out",
+      "max_abs": 0.019222259521484375,
+      "relative_l2": 0.0083367566386659,
+      "cosine_similarity": 0.9999652532305411,
+      "last_equal_boundary": "<root>.embed_tokens#0#out#0",
+      "wording": "首个数值不等边界"
+    },
+    "layers": {
+      "<root>.layers.0": {
+        "scope": "<root>.layers.0",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999652532305411,
+        "numeric_equal": false,
+        "max_abs": 0.019222259521484375,
+        "mae": 0.001759966348307292,
+        "mse": 5.598403315539726e-06,
+        "relative_l2": 0.0083367566386659
+      },
+      "<root>.layers.1": {
+        "scope": "<root>.layers.1",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999656746218096,
+        "numeric_equal": false,
+        "max_abs": 0.0465850830078125,
+        "mae": 0.002386645655481819,
+        "mse": 1.0238492482439347e-05,
+        "relative_l2": 0.00828792566279708
+      },
+      "<root>.layers.2": {
+        "scope": "<root>.layers.2",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999999142447109,
+        "numeric_equal": false,
+        "max_abs": 8.34814453125,
+        "mae": 0.005481727683192932,
+        "mse": 0.007848304568665115,
+        "relative_l2": 0.0013976951820657741
+      },
+      "<root>.layers.3": {
+        "scope": "<root>.layers.3",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999998953651668,
+        "numeric_equal": false,
+        "max_abs": 9.0224609375,
+        "mae": 0.006612527163168933,
+        "mse": 0.00919044348440063,
+        "relative_l2": 0.0015126400212832627
+      },
+      "<root>.layers.4": {
+        "scope": "<root>.layers.4",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999998775926354,
+        "numeric_equal": false,
+        "max_abs": 9.4150390625,
+        "mae": 0.0075096401352223235,
+        "mse": 0.010069431144020428,
+        "relative_l2": 0.0015834110609791088
+      },
+      "<root>.layers.5": {
+        "scope": "<root>.layers.5",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999998947427648,
+        "numeric_equal": false,
+        "max_abs": 9.43505859375,
+        "mae": 0.008642768085059692,
+        "mse": 0.01003673552824902,
+        "relative_l2": 0.0015808170523807078
+      },
+      "<root>.layers.6": {
+        "scope": "<root>.layers.6",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999998727639637,
+        "numeric_equal": false,
+        "max_abs": 11.20556640625,
+        "mae": 0.009467945001574662,
+        "mse": 0.014054615642598297,
+        "relative_l2": 0.0018711708690047507
+      },
+      "<root>.layers.7": {
+        "scope": "<root>.layers.7",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.999999858016877,
+        "numeric_equal": false,
+        "max_abs": 12.82568359375,
+        "mae": 0.010777654867448897,
+        "mse": 0.01829304551361435,
+        "relative_l2": 0.0021352740461345783
+      },
+      "<root>.layers.8": {
+        "scope": "<root>.layers.8",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999997813755955,
+        "numeric_equal": false,
+        "max_abs": 16.6337890625,
+        "mae": 0.012292788081089788,
+        "mse": 0.030618427681453602,
+        "relative_l2": 0.002764144533473753
+      },
+      "<root>.layers.9": {
+        "scope": "<root>.layers.9",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999996096516711,
+        "numeric_equal": false,
+        "max_abs": 22.2333984375,
+        "mae": 0.014832604521030943,
+        "mse": 0.05462976744928964,
+        "relative_l2": 0.0036953756561226908
+      },
+      "<root>.layers.10": {
+        "scope": "<root>.layers.10",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999996021334842,
+        "numeric_equal": false,
+        "max_abs": 23.21533203125,
+        "mae": 0.017204136646556536,
+        "mse": 0.05953379493849831,
+        "relative_l2": 0.0038580750130358227
+      },
+      "<root>.layers.11": {
+        "scope": "<root>.layers.11",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999994511499803,
+        "numeric_equal": false,
+        "max_abs": 26.6396484375,
+        "mae": 0.019601109284798843,
+        "mse": 0.07850338669081845,
+        "relative_l2": 0.004432344888509424
+      },
+      "<root>.layers.12": {
+        "scope": "<root>.layers.12",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999993198919751,
+        "numeric_equal": false,
+        "max_abs": 28.7939453125,
+        "mae": 0.020449182169260085,
+        "mse": 0.09178615358366227,
+        "relative_l2": 0.004794242008944934
+      },
+      "<root>.layers.13": {
+        "scope": "<root>.layers.13",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.999999199380105,
+        "numeric_equal": false,
+        "max_abs": 30.85498046875,
+        "mae": 0.022387606049960596,
+        "mse": 0.10553451024711234,
+        "relative_l2": 0.005142259433326141
+      },
+      "<root>.layers.14": {
+        "scope": "<root>.layers.14",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999990767753246,
+        "numeric_equal": false,
+        "max_abs": 34.875,
+        "mae": 0.023646533628935786,
+        "mse": 0.13424895725687197,
+        "relative_l2": 0.005803386963276056
+      },
+      "<root>.layers.15": {
+        "scope": "<root>.layers.15",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999989750760274,
+        "numeric_equal": false,
+        "max_abs": 35.90869140625,
+        "mae": 0.026445266710248286,
+        "mse": 0.14260147383914273,
+        "relative_l2": 0.005981595540010188
+      },
+      "<root>.layers.16": {
+        "scope": "<root>.layers.16",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999987116433509,
+        "numeric_equal": false,
+        "max_abs": 37.33642578125,
+        "mae": 0.030879917833772197,
+        "mse": 0.1550047138064318,
+        "relative_l2": 0.006235801481318278
+      },
+      "<root>.layers.17": {
+        "scope": "<root>.layers.17",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999987714027335,
+        "numeric_equal": false,
+        "max_abs": 35.9990234375,
+        "mae": 0.03552624704924609,
+        "mse": 0.14449867926955118,
+        "relative_l2": 0.006017443150714831
+      },
+      "<root>.layers.18": {
+        "scope": "<root>.layers.18",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.999998732679819,
+        "numeric_equal": false,
+        "max_abs": 30.97705078125,
+        "mae": 0.040240745607661665,
+        "mse": 0.10901788358677547,
+        "relative_l2": 0.00521954370915843
+      },
+      "<root>.layers.19": {
+        "scope": "<root>.layers.19",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999988432592797,
+        "numeric_equal": false,
+        "max_abs": 21.15283203125,
+        "mae": 0.049302498319270346,
+        "mse": 0.054774494568443854,
+        "relative_l2": 0.003690615522950014
+      },
+      "<root>.layers.20": {
+        "scope": "<root>.layers.20",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999984936052781,
+        "numeric_equal": false,
+        "max_abs": 15.62255859375,
+        "mae": 0.060950705804720604,
+        "mse": 0.036180542103372695,
+        "relative_l2": 0.002991096918231233
+      },
+      "<root>.layers.21": {
+        "scope": "<root>.layers.21",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999982801335441,
+        "numeric_equal": false,
+        "max_abs": 6.31396484375,
+        "mae": 0.07397253445358526,
+        "mse": 0.017537439128891146,
+        "relative_l2": 0.0020725790324326934
+      },
+      "<root>.layers.22": {
+        "scope": "<root>.layers.22",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999980954986705,
+        "numeric_equal": false,
+        "max_abs": 4.35125732421875,
+        "mae": 0.08296135541043743,
+        "mse": 0.015755048139494125,
+        "relative_l2": 0.001954849499548716
+      },
+      "<root>.layers.23": {
+        "scope": "<root>.layers.23",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999973895662522,
+        "numeric_equal": false,
+        "max_abs": 5.400390625,
+        "mae": 0.0983311610196122,
+        "mse": 0.025390098170153093,
+        "relative_l2": 0.0024665937997605104
+      },
+      "<root>.layers.24": {
+        "scope": "<root>.layers.24",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999968820640557,
+        "numeric_equal": false,
+        "max_abs": 9.8828125,
+        "mae": 0.10965376434907942,
+        "mse": 0.03770771947005219,
+        "relative_l2": 0.0029869134398331854
+      },
+      "<root>.layers.25": {
+        "scope": "<root>.layers.25",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999959212472764,
+        "numeric_equal": false,
+        "max_abs": 12.49072265625,
+        "mae": 0.12537967701145034,
+        "mse": 0.05287243791646115,
+        "relative_l2": 0.0035136836322311456
+      },
+      "<root>.layers.26": {
+        "scope": "<root>.layers.26",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9999940632887822,
+        "numeric_equal": false,
+        "max_abs": 15.32568359375,
+        "mae": 0.13700576737715486,
+        "mse": 0.06849961357129071,
+        "relative_l2": 0.004089474390577648
+      },
+      "<root>.layers.27": {
+        "scope": "<root>.layers.27",
+        "boundary": "out",
+        "digest_equal": null,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 9216,
+        "differing_fraction": 1.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 0.9981608787309904,
+        "numeric_equal": false,
+        "max_abs": 120.68896484375,
+        "mae": 0.2882736211015274,
+        "mse": 1.9038125116789741,
+        "relative_l2": 0.06674017819322774
+      }
+    },
+    "op_sensitivity": {
+      "status": "partial",
+      "total": 82,
+      "introduced": 0,
+      "input_status": {
+        "equal": 7,
+        "different": 73,
+        "misaligned_producer": 2
+      },
+      "replay_status": {
+        "replay_identity": 82
+      },
+      "top": [
+        {
+          "call_key": "<root>.layers.0#0#op:aten::mul.Tensor/1/0#0",
+          "boundary": "op:aten::mul.Tensor/1/0",
+          "input_status": "different",
+          "introduced": false,
+          "max_abs": 0.008506298065185547,
+          "relative_l2": 0.002464460622338825,
+          "nonfinite_pair_mismatches": 0,
+          "replay_status": "replay_identity",
+          "expected_route": {
+            "status": "not_registered"
+          }
+        },
+        {
+          "call_key": "<root>.layers.0.self_attn#0#op:aten::linear/0/0#0",
+          "boundary": "op:aten::linear/0/0",
+          "input_status": "different",
+          "introduced": false,
+          "max_abs": 0.01736927032470703,
+          "relative_l2": 0.002183225193650186,
+          "nonfinite_pair_mismatches": 0,
+          "replay_status": "replay_identity",
+          "expected_route": {
+            "status": "not_registered"
+          }
+        },
+        {
+          "call_key": "<root>.layers.0.self_attn#0#op:aten::view/0/0#0",
+          "boundary": "op:aten::view/0/0",
+          "input_status": "different",
+          "introduced": false,
+          "max_abs": 0.01736927032470703,
+          "relative_l2": 0.002183225193650186,
+          "nonfinite_pair_mismatches": 0,
+          "replay_status": "replay_identity",
+          "expected_route": {
+            "status": "not_registered"
+          }
+        },
+        {
+          "call_key": "<root>.layers.0.self_attn#0#op:aten::to.dtype/0/0#0",
+          "boundary": "op:aten::to.dtype/0/0",
+          "input_status": "different",
+          "introduced": false,
+          "max_abs": 0.01736927032470703,
+          "relative_l2": 0.002183225193650186,
+          "nonfinite_pair_mismatches": 0,
+          "replay_status": "replay_identity",
+          "expected_route": {
+            "status": "not_registered"
+          }
+        },
+        {
+          "call_key": "<root>.layers.0.self_attn#0#op:aten::pow.Tensor_Scalar/0/0#0",
+          "boundary": "op:aten::pow.Tensor_Scalar/0/0",
+          "input_status": "different",
+          "introduced": false,
+          "max_abs": 0.15276527404785156,
+          "relative_l2": 0.0036973538514140686,
+          "nonfinite_pair_mismatches": 0,
+          "replay_status": "replay_identity",
+          "expected_route": {
+            "status": "not_registered"
+          }
+        }
+      ]
+    },
+    "negative_guard": {
+      "comparison_status": "not_comparable",
+      "identity_status": "unavailable",
+      "notes": [
+        "identity_mismatch"
+      ],
+      "blocking_fields": [
+        "dtype",
+        "oracle_id"
+      ],
+      "paired_tensors": 0
+    },
+    "archive": {
+      "status": "verified",
+      "files": 30,
+      "bytes": 105036160
+    },
+    "restored": "verified+oracle-parity",
+    "offline": "original+redrawn"
+  },
+  "container_removed": true,
+  "after": {
+    "0": {
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 3150,
+      "processes": 0
+    }
+  },
+  "exit_code": 0,
+  "state": "completed",
+  "counts": {
+    "total": 9,
+    "passed": 9,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}
