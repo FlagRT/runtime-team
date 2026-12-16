@@ -1,0 +1,314 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "case": "profile-ascend910c",
+  "mode": "components",
+  "executed_at": "2026-12-15T16:37:52+08:00",
+  "flagperf": "2a4d0197936f34aeccb453359d2bc33a678c6943",
+  "result": "PASS",
+  "tests": {
+    "T01": "pass",
+    "T02": "pass",
+    "T03": "pass",
+    "T04": "pass",
+    "T05": "pass",
+    "T06": "pass",
+    "T07": "pass",
+    "T08": "pass",
+    "T09": "pass",
+    "T10": "pass"
+  },
+  "image": {
+    "ref": "flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64",
+    "id": "sha256:e13a15d0d02b86e9cd7b1656df3c6b52838c258f270b6b894a91c2b074da5f15",
+    "archive_sha256": "c1890db494de27de9671c06fe0129f012bbdcac43cfce4c53dd065f739703c22"
+  },
+  "env": {
+    "dir": "dev/images/ascend-train-comm/v3/env/v2",
+    "mounted_repos": {
+      "FlagCX": "62fe6153852658f17e729a06be4da1c766201ef7",
+      "flagos-device-context": "984687f1b7e76593276552fc18b86dafb6494791",
+      "FlagMemory": "58e60a94929e8920166fe634b1709290fef1bf4f"
+    }
+  },
+  "log_directory": "profile-ascend910c-20261215-163752-gczu4oof",
+  "before": {
+    "0": {
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 3149,
+      "processes": 0
+    },
+    "1": {
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 2891,
+      "processes": 0
+    }
+  },
+  "strict": "pass",
+  "metrics": {
+    "run_id": "20261215T084734Z-npu1-25-2411c3cc",
+    "device": {
+      "entity": "chip:0",
+      "phyid": 0,
+      "count": 1,
+      "backend": "npu",
+      "torch_fl_loaded": false,
+      "torch_npu": "2.10.0",
+      "torch": "2.10.0+cpu",
+      "transformers": "5.5.3",
+      "package": "0.3.0",
+      "python": "3.11.15"
+    },
+    "traces": [
+      "99442aebcaa8a1e9de2d2f01ba9fac529a94154688819357e5f05e5db7bd37d1"
+    ],
+    "archive": {
+      "status": "verified",
+      "files": 132,
+      "bytes": 113371932
+    },
+    "restored": "verified",
+    "offline": "original+redrawn",
+    "forwards": 3,
+    "inputs_sha256": "31dcd38100f43acb9da540f9ffb003f05723b29de68785cc04324b981cd1d083",
+    "model_files": {
+      "model.safetensors": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd"
+    },
+    "config_sha256": "05bb7c7540bf0d4ed6f6725bf8cf7aaff9c88358a11b47c56fa5feee9852efdf",
+    "output_sha256": [
+      "187d6cb9e9c710c558b7bbd1415994c2d350cf4a6df5fc652947001b9959bc02",
+      "187d6cb9e9c710c558b7bbd1415994c2d350cf4a6df5fc652947001b9959bc02",
+      "187d6cb9e9c710c558b7bbd1415994c2d350cf4a6df5fc652947001b9959bc02"
+    ],
+    "compiler": {
+      "provider": "flagtree",
+      "source_sha256": "11ee86f8a4dddd81fb935dd9dae7d11e864d76bf360767fbae8770d067d0915f",
+      "status": "available",
+      "version": "3.5.1"
+    },
+    "jit": {
+      "run_calls": 460,
+      "scope": "Python JIT entry",
+      "warmup_calls": 0
+    },
+    "flaggems": "on",
+    "include": [
+      "mul",
+      "rsqrt"
+    ],
+    "route": {
+      "calls": 7424,
+      "hit": 1527,
+      "fallback": 2070,
+      "error": 0,
+      "excluded": 3827,
+      "route_table_mismatch": 0
+    },
+    "capture_loss": {
+      "count": null,
+      "count_semantics": "unknown",
+      "reason": "collector_loss_not_certified"
+    },
+    "panel": "partial",
+    "totals": {
+      "count_denominator": "all_recorded_device_events",
+      "device_work_ns": 176286360,
+      "events": 6946,
+      "linked": 1940,
+      "linked_ns": 29965860,
+      "linked_ratio": 0.27929743737402823,
+      "linked_time_ratio": 0.16998399649297882,
+      "missing_durations": 0,
+      "native_owned": 6945,
+      "native_owned_ns": 176169580,
+      "native_owned_ratio": 0.9998560322487763,
+      "native_owned_time_ratio": 0.9993375551006896,
+      "project_resolved": 1940,
+      "project_resolved_ns": 29965860,
+      "project_resolved_ratio": 0.27929743737402823,
+      "project_resolved_time_ratio": 0.16998399649297882,
+      "time_denominator": "sum_of_valid_device_record_durations_including_overlap",
+      "valid_durations": 6946
+    },
+    "missing": {
+      "no_bridge": 5005,
+      "no_device_key": 1
+    },
+    "hotspots": [
+      {
+        "name": "mul_generic_nd_kernel",
+        "events": 1120,
+        "device_work_ns": 101226300,
+        "link_status": "unlinked"
+      },
+      {
+        "name": "aclnnInplaceZero_ZerosLikeAiCore_ZerosLike",
+        "events": 246,
+        "device_work_ns": 15257880,
+        "link_status": "unlinked"
+      },
+      {
+        "name": "aclnnIndex_IndexAiCpu_Index",
+        "events": 2,
+        "device_work_ns": 12442600,
+        "link_status": "unlinked"
+      }
+    ],
+    "layers": {
+      "<root>.layers.0": {
+        "device_events": 68,
+        "device_work_ns": 1058820
+      },
+      "<root>.layers.21": {
+        "device_events": 68,
+        "device_work_ns": 1048620
+      },
+      "<root>.layers.12": {
+        "device_events": 68,
+        "device_work_ns": 1062400
+      },
+      "<root>.layers.10": {
+        "device_events": 68,
+        "device_work_ns": 1044100
+      },
+      "<root>.layers.19": {
+        "device_events": 68,
+        "device_work_ns": 1079480
+      },
+      "<root>.layers.23": {
+        "device_events": 68,
+        "device_work_ns": 1044180
+      },
+      "<root>.layers.27": {
+        "device_events": 68,
+        "device_work_ns": 1050540
+      },
+      "<root>.layers.24": {
+        "device_events": 68,
+        "device_work_ns": 1061560
+      },
+      "<root>.layers.22": {
+        "device_events": 68,
+        "device_work_ns": 1041900
+      },
+      "<root>.layers.16": {
+        "device_events": 68,
+        "device_work_ns": 1051560
+      },
+      "<root>.layers.11": {
+        "device_events": 68,
+        "device_work_ns": 1050200
+      },
+      "<root>.layers.17": {
+        "device_events": 68,
+        "device_work_ns": 1043920
+      },
+      "<root>.layers.14": {
+        "device_events": 68,
+        "device_work_ns": 1042320
+      },
+      "<root>.layers.26": {
+        "device_events": 68,
+        "device_work_ns": 1031540
+      },
+      "<root>.layers.20": {
+        "device_events": 68,
+        "device_work_ns": 1046080
+      },
+      "<root>.layers.13": {
+        "device_events": 68,
+        "device_work_ns": 1059040
+      },
+      "<root>.layers.15": {
+        "device_events": 68,
+        "device_work_ns": 1048920
+      },
+      "<root>.layers.25": {
+        "device_events": 68,
+        "device_work_ns": 1043480
+      },
+      "<root>.layers.4": {
+        "device_events": 68,
+        "device_work_ns": 1059200
+      },
+      "<root>.layers.1": {
+        "device_events": 68,
+        "device_work_ns": 1049760
+      },
+      "<root>.layers.3": {
+        "device_events": 68,
+        "device_work_ns": 1051300
+      },
+      "<root>.layers.9": {
+        "device_events": 68,
+        "device_work_ns": 1042040
+      },
+      "<root>.layers.7": {
+        "device_events": 68,
+        "device_work_ns": 1044680
+      },
+      "<root>.layers.18": {
+        "device_events": 68,
+        "device_work_ns": 1055480
+      },
+      "<root>.layers.8": {
+        "device_events": 68,
+        "device_work_ns": 1043880
+      },
+      "<root>.layers.5": {
+        "device_events": 68,
+        "device_work_ns": 1051060
+      },
+      "<root>.layers.6": {
+        "device_events": 68,
+        "device_work_ns": 1039640
+      },
+      "<root>.layers.2": {
+        "device_events": 68,
+        "device_work_ns": 1046260
+      }
+    },
+    "torch_fl_probe": {
+      "backend": "flagos",
+      "origin": "torch_fl_shim",
+      "profiler": false,
+      "init": false,
+      "device": "flagos:0"
+    },
+    "hits": {
+      "mul": 1188,
+      "rsqrt": 339
+    },
+    "route_reasons": {
+      "policy_excluded": 3342,
+      "device_unsupported": 485,
+      "not_registered": 2070
+    },
+    "gems_sha256": "ed4bbedde650a62eb40aff6bbc3be85d7bb20d2ef165cf492ec8bd989eec25cc"
+  },
+  "container_removed": true,
+  "after": {
+    "0": {
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 3149,
+      "processes": 0
+    },
+    "1": {
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 2891,
+      "processes": 0
+    }
+  },
+  "exit_code": 0,
+  "state": "completed",
+  "counts": {
+    "total": 10,
+    "passed": 10,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

@@ -1,0 +1,785 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "case": "oracle-ascend910c",
+  "mode": "components",
+  "executed_at": "2026-12-15T21:42:39+08:00",
+  "flagperf": "2a4d0197936f34aeccb453359d2bc33a678c6943",
+  "result": "PASS",
+  "tests": {
+    "T01": "pass",
+    "T02": "pass",
+    "T03": "pass",
+    "T04": "pass",
+    "T05": "pass",
+    "T06": "pass",
+    "T07": "pass",
+    "T08": "pass",
+    "T09": "pass",
+    "T10": "pass"
+  },
+  "image": {
+    "ref": "flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64",
+    "id": "sha256:e13a15d0d02b86e9cd7b1656df3c6b52838c258f270b6b894a91c2b074da5f15",
+    "archive_sha256": "c1890db494de27de9671c06fe0129f012bbdcac43cfce4c53dd065f739703c22"
+  },
+  "env": {
+    "dir": "dev/images/ascend-train-comm/v3/env/v2",
+    "mounted_repos": {
+      "FlagCX": "62fe6153852658f17e729a06be4da1c766201ef7",
+      "flagos-device-context": "984687f1b7e76593276552fc18b86dafb6494791",
+      "FlagMemory": "58e60a94929e8920166fe634b1709290fef1bf4f"
+    }
+  },
+  "log_directory": "oracle-ascend910c-20261215-214239-pg8n47yf",
+  "before": {
+    "0": {
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 3150,
+      "processes": 0
+    },
+    "1": {
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 2891,
+      "processes": 0
+    }
+  },
+  "strict": "pass",
+  "metrics": {
+    "mode": "components",
+    "device": {
+      "entity": "chip:0",
+      "phyid": 0,
+      "count": 1,
+      "backend": "npu",
+      "torch_fl_loaded": false,
+      "torch_npu": "2.10.0",
+      "torch": "2.10.0+cpu",
+      "transformers": "5.5.3",
+      "package": "0.3.0",
+      "python": "3.11.15"
+    },
+    "sides": {
+      "ref": {
+        "run_id": "20261215T140130Z-npu1-25-9727e2dc",
+        "dtype": "bfloat16",
+        "output_finite": [
+          true
+        ],
+        "output_sha256": [
+          "187d6cb9e9c710c558b7bbd1415994c2d350cf4a6df5fc652947001b9959bc02"
+        ],
+        "compiler": {
+          "provider": "flagtree",
+          "source_sha256": "11ee86f8a4dddd81fb935dd9dae7d11e864d76bf360767fbae8770d067d0915f",
+          "status": "available",
+          "version": "3.5.1"
+        },
+        "jit": {
+          "run_calls": 0,
+          "scope": "Python JIT entry",
+          "warmup_calls": 0
+        },
+        "flaggems": "off",
+        "include": null,
+        "gems_sha256": null
+      },
+      "cmp": {
+        "run_id": "20261215T140148Z-npu1-25-bc494b40",
+        "dtype": "bfloat16",
+        "output_finite": [
+          true
+        ],
+        "output_sha256": [
+          "187d6cb9e9c710c558b7bbd1415994c2d350cf4a6df5fc652947001b9959bc02"
+        ],
+        "compiler": {
+          "provider": "flagtree",
+          "source_sha256": "11ee86f8a4dddd81fb935dd9dae7d11e864d76bf360767fbae8770d067d0915f",
+          "status": "available",
+          "version": "3.5.1"
+        },
+        "jit": {
+          "run_calls": 498,
+          "scope": "Python JIT entry",
+          "warmup_calls": 0
+        },
+        "flaggems": "on",
+        "include": [
+          "mul",
+          "rsqrt"
+        ],
+        "gems_sha256": "ed4bbedde650a62eb40aff6bbc3be85d7bb20d2ef165cf492ec8bd989eec25cc"
+      }
+    },
+    "verified_blobs": {
+      "ref": 129,
+      "cmp": 129
+    },
+    "config_sha256": "409181631b4a8974f53e95ba79295b25b68f430371ce186a4107dba215be1517",
+    "declaration": {
+      "differences": [
+        "flaggems",
+        "include"
+      ],
+      "note": "910C 团队训练基座同精度 BF16、同 FlagTree 编译器下 FlagGems(mul, rsqrt) 开关逐层与第 0 层算子 Oracle 差分。"
+    },
+    "comparison_status": "comparable",
+    "paired_tensors": 129,
+    "paired_boundaries": 31,
+    "alignment": {
+      "call_config_mismatch": 0,
+      "call_config_unknown": 0,
+      "misaligned_producer": 0,
+      "misaligned_shape": 0,
+      "only_cmp": 0,
+      "only_ref": 0,
+      "source_unknown": 0,
+      "unscoped": 0
+    },
+    "final_output": {
+      "scope": "<root>",
+      "boundary": "output",
+      "digest_equal": true,
+      "levels": [
+        "full"
+      ],
+      "valid_elements": 1024,
+      "differing_elements": 0,
+      "differing_fraction": 0.0,
+      "nonfinite_pair_mismatches": 0,
+      "sample_cosine_min": 1.0,
+      "max_abs": 0.0,
+      "mae": 0.0,
+      "mse": 0.0,
+      "relative_l2": 0.0
+    },
+    "first_divergence": null,
+    "layers": {
+      "<root>.layers.0": {
+        "scope": "<root>.layers.0",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.1": {
+        "scope": "<root>.layers.1",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.2": {
+        "scope": "<root>.layers.2",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.3": {
+        "scope": "<root>.layers.3",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.4": {
+        "scope": "<root>.layers.4",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.5": {
+        "scope": "<root>.layers.5",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.6": {
+        "scope": "<root>.layers.6",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.7": {
+        "scope": "<root>.layers.7",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.8": {
+        "scope": "<root>.layers.8",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.9": {
+        "scope": "<root>.layers.9",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.10": {
+        "scope": "<root>.layers.10",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.11": {
+        "scope": "<root>.layers.11",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.12": {
+        "scope": "<root>.layers.12",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.13": {
+        "scope": "<root>.layers.13",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.14": {
+        "scope": "<root>.layers.14",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.15": {
+        "scope": "<root>.layers.15",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.16": {
+        "scope": "<root>.layers.16",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.17": {
+        "scope": "<root>.layers.17",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.18": {
+        "scope": "<root>.layers.18",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.19": {
+        "scope": "<root>.layers.19",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.20": {
+        "scope": "<root>.layers.20",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.21": {
+        "scope": "<root>.layers.21",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.22": {
+        "scope": "<root>.layers.22",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.23": {
+        "scope": "<root>.layers.23",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.24": {
+        "scope": "<root>.layers.24",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.25": {
+        "scope": "<root>.layers.25",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.26": {
+        "scope": "<root>.layers.26",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      },
+      "<root>.layers.27": {
+        "scope": "<root>.layers.27",
+        "boundary": "out",
+        "digest_equal": true,
+        "levels": [
+          "full"
+        ],
+        "valid_elements": 9216,
+        "differing_elements": 0,
+        "differing_fraction": 0.0,
+        "nonfinite_pair_mismatches": 0,
+        "sample_cosine_min": 1.0,
+        "max_abs": 0.0,
+        "mae": 0.0,
+        "mse": 0.0,
+        "relative_l2": 0.0
+      }
+    },
+    "op_sensitivity": {
+      "status": "ok",
+      "total": 82,
+      "introduced": 0,
+      "input_status": {
+        "equal": 82
+      },
+      "replay_status": {
+        "replay_operator": 69,
+        "replay_same_input": 13
+      },
+      "top": [
+        {
+          "call_key": "<root>.layers.0#0#op:aten::to.dtype/0/0#0",
+          "boundary": "op:aten::to.dtype/0/0",
+          "input_status": "equal",
+          "introduced": false,
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "nonfinite_pair_mismatches": 0,
+          "replay_status": "replay_operator",
+          "expected_route": {
+            "status": "not_registered"
+          }
+        },
+        {
+          "call_key": "<root>.layers.0#0#op:aten::pow.Tensor_Scalar/0/0#0",
+          "boundary": "op:aten::pow.Tensor_Scalar/0/0",
+          "input_status": "equal",
+          "introduced": false,
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "nonfinite_pair_mismatches": 0,
+          "replay_status": "replay_same_input",
+          "expected_route": {
+            "device_unsupported": false,
+            "impl": null,
+            "name": "aten::pow",
+            "overload": "Tensor_Scalar",
+            "policy_excluded": true,
+            "registered": false
+          }
+        },
+        {
+          "call_key": "<root>.layers.0#0#op:aten::mean.dim/0/0#0",
+          "boundary": "op:aten::mean.dim/0/0",
+          "input_status": "equal",
+          "introduced": false,
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "nonfinite_pair_mismatches": 0,
+          "replay_status": "replay_same_input",
+          "expected_route": {
+            "device_unsupported": false,
+            "impl": null,
+            "name": "aten::mean",
+            "overload": "dim",
+            "policy_excluded": true,
+            "registered": false
+          }
+        },
+        {
+          "call_key": "<root>.layers.0#0#op:aten::add.Tensor/0/0#0",
+          "boundary": "op:aten::add.Tensor/0/0",
+          "input_status": "equal",
+          "introduced": false,
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "nonfinite_pair_mismatches": 0,
+          "replay_status": "replay_operator",
+          "expected_route": {
+            "device_unsupported": false,
+            "impl": null,
+            "name": "aten::add",
+            "overload": "Tensor",
+            "policy_excluded": true,
+            "registered": false
+          }
+        },
+        {
+          "call_key": "<root>.layers.0#0#op:aten::rsqrt/0/0#0",
+          "boundary": "op:aten::rsqrt/0/0",
+          "input_status": "equal",
+          "introduced": false,
+          "max_abs": 0.0,
+          "relative_l2": 0.0,
+          "nonfinite_pair_mismatches": 0,
+          "replay_status": "replay_same_input",
+          "expected_route": {
+            "device_unsupported": false,
+            "impl": "rsqrt",
+            "name": "aten::rsqrt",
+            "overload": "",
+            "policy_excluded": false,
+            "registered": true
+          }
+        }
+      ]
+    },
+    "negative_guard": {
+      "comparison_status": "not_comparable",
+      "identity_status": "unavailable",
+      "notes": [
+        "undeclared_difference"
+      ],
+      "blocking_fields": [
+        "flaggems",
+        "include"
+      ],
+      "paired_tensors": 0
+    },
+    "archive": {
+      "status": "verified",
+      "files": 31,
+      "bytes": 71578761
+    },
+    "restored": "verified+oracle-parity",
+    "offline": "original+redrawn",
+    "routed_ops_in_layer0": {
+      "rsqrt": 4,
+      "mul": 14
+    },
+    "introduced_routes": []
+  },
+  "container_removed": true,
+  "after": {
+    "0": {
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 3149,
+      "processes": 0
+    },
+    "1": {
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 2891,
+      "processes": 0
+    }
+  },
+  "exit_code": 0,
+  "state": "completed",
+  "counts": {
+    "total": 10,
+    "passed": 10,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

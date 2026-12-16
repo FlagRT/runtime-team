@@ -34,7 +34,7 @@
 
 - **壁仞 BR_0 未入锁定声明**（接入中，镜像 `birensupa-smartinfer-vllm:26.07.09` 走厂商官方线定档；入锁待总组收拢）。
 - **方向交付仓不在任何基座镜像内**——经挂载或 pip 在验证时使用；`FlagPerf` 是唯一不出现在任何基座里的本组仓（benchmark 工具，独立使用）。
-- **自建仓发版约定（2026-11-14 总组）**：自建仓后续交付应发布版本号。现状锚：device-context **v0.4.0**（已 pip 化，[Release](https://github.com/FlagRT/flagos-device-context/releases/tag/runtime-v0.4.0)）、FlagMemory **v0.3.0**（[Release](https://github.com/FlagRT/FlagMemory/releases/tag/v0.3.0)）、FlagScheduler **v0.2.0**（private 仓）；未发版：FlagPerf（个人分支 `dev-zkm`）、framework-adapter（固定提交 `40864f9` = dev3）。
+- **自建仓发版约定（2026-11-14 总组）**：自建仓后续交付应发布版本号。现状锚：device-context **v0.4.0**（已 pip 化，[Release](https://github.com/FlagRT/flagos-device-context/releases/tag/runtime-v0.4.0)）、FlagMemory **v0.3.0**（[Release](https://github.com/FlagRT/FlagMemory/releases/tag/v0.3.0)）、FlagPerf **v0.3.0**（fork 仓 `dev-1.0@7ea7b031`，推理包 `0.3.0`，[Tag/Release](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.0)）、FlagScheduler **v0.2.0**（private 仓）；未发版：framework-adapter（固定提交 `40864f9` = dev3）。
 - **"固化 → 覆盖"仅两处**（①FlagCX `4e0e0cb`→`62fe615`、③FlagGems `73c5aff1`→`4a00b845`）——即镜像＋环境双版本方案（ADR-0008）的现行全部落点；其余环境生效版本=镜像字节。
 - **910C 训练腿的 FlagOS 系包 pip 无版本号**（源码路径安装：flagtree/FlagGems/Torch-FL/vllm-plugin-FL/FlagCX）——版本锚=commit＋branch 线；这是 pipfreeze 的如实事实，非登记缺口。
 - **无 commit 锚的格子**均为上游官方产物（镜像内无 .git，版本锚=Harbor digest）或索引/离线 wheel（锚=版本号＋sha256）——ENV-SPEC 登记式基线既定口径，不是缺口。
@@ -42,5 +42,6 @@
 
 <!--
 changelog:
+- 2026-12-16: 备注「发版约定」行同步 FlagPerf 发版锚点：**v0.3.0**（`dev-1.0@7ea7b031`，PR #20 合入并推送 Tag `v0.3.0`）。
 - 2026-11-17 v3: 「方式」行词汇归一为六值（基座自带／配方带入／env 覆盖／验证时挂载／宿主机侧／—），图例同步重写；版本/ID/备注除 4 处补写（Python③ conda env、FlagCX① 默认生效、FlagGems③ opt-in 生效、vllm-plugin-FL② 显式禁用入备注）外不变。
 -->

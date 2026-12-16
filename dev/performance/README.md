@@ -1,10 +1,16 @@
 # performance — 性能评测与诊断
 
-最近更新：2026-11-25。总组通过 [STATUS](STATUS.md) 查看验收进度和当前阻塞。本目录维护性能方向的使用入口、环境和实测记录，生产代码由独立仓库 [FlagRT/FlagPerf](https://github.com/FlagRT/FlagPerf) 维护。
+最近更新：2026-12-16。总组通过 [STATUS](STATUS.md) 查看验收进度和当前阻塞。本目录维护性能方向的使用入口、环境和实测记录，生产代码由独立仓库 [FlagRT/FlagPerf](https://github.com/FlagRT/FlagPerf) 维护。
+
+使用支持 `flagprof run` 的推理工作流，在一张昇腾芯片上验证正常请求、执行停滞、退出回执和诊断重放，可运行[单卡运行时诊断示例](docs/inference/runtime-diagnosis/README.md)。
 
 ## FlagPerf 生产进展
 
-**团队可用版本为 FlagPerf `dev-1.0@46450a2d`，推理包 `flagperf-inference` 版本为 0.2.0。** 对一个 Python 推理任务，`record` 在目标进程采集主机事件，厂商 profiler 记录设备活动。两侧数据封存导入 Store 后，可按请求、设备、模型层或通信调用查阅。精度比较复用固定输入和张量边界，结合算子重放检查差异从哪一层开始。[生产源码](https://github.com/FlagRT/FlagPerf/tree/46450a2dbe3618815faa0ff63460cee5104d6903/inference) · [使用指南](https://github.com/FlagRT/FlagPerf/blob/46450a2dbe3618815faa0ff63460cee5104d6903/inference/docs/usage.md)
+**12 月 910C 阶段交付（第一批 + 第二批）**现行发版为 `FlagPerf` Tag [`v0.3.0`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.0)（`dev-1.0@7ea7b031`，推理包 `0.3.0`），累计 3 格达标（47/47 项检查通过）：[第一批（F01 单卡推理 Profiling，固定 `2a4d0197`）](delivery/ascend910c-profile-r1/README.md)、[第二批（F02 Oracle 精度差分与 F03 运行时监控停滞诊断，锁定 `7ea7b031` / 沿用 `2a4d0197` 实测）](delivery/ascend910c-oracle-diag-r2/README.md)。先看[交付矩阵](delivery/MATRIX.md)，再按[样例索引](cases/README.md)一键复验；详细实测见 [F01 报告](cases/profile-ascend910c/REPORT.md)、[F02 报告](cases/oracle-ascend910c/REPORT.md) 与 [F03 报告](cases/runtime-diagnosis-ascend910c/REPORT.md)。
+
+### 11 月公共版快照
+
+**11 月核验版本为 FlagPerf `dev-1.0@46450a2d`，推理包 `flagperf-inference` 版本为 0.2.0。** 对一个 Python 推理任务，`record` 在目标进程采集主机事件，厂商 profiler 记录设备活动。两侧数据封存导入 Store 后，可按请求、设备、模型层或通信调用查阅。精度比较复用固定输入和张量边界，结合算子重放检查差异从哪一层开始。[生产源码](https://github.com/FlagRT/FlagPerf/tree/46450a2dbe3618815faa0ff63460cee5104d6903/inference) · [使用指南](https://github.com/FlagRT/FlagPerf/blob/46450a2dbe3618815faa0ff63460cee5104d6903/inference/docs/usage.md)
 
 | 要解决的问题 | 公共分支已经交付 | 实测范围与入口 |
 | --- | --- | --- |
@@ -24,14 +30,16 @@
 python3 -B -S inference/run.py record --help
 ```
 
-### 生产仓本地开发进展
+### 11 月演进快照（已并入 12 月公共分支 `dev-1.0`）
 
-| 代码状态（11-25） | 变化 | 已有验证 |
+> 下表保留 2026-11-25 研发演进记录。`0.3.0` 存储/报告优化、YAML 配置化工作流及多厂商遥测已随 PR #17–#19 合入 `FlagRT/FlagPerf dev-1.0`，并在上方 12 月阶段交付（F01–F03）中完成了 910C 锁定环境离线恢复与 28/28 Transformer 层设备归因复验。
+
+| 历史代码状态（11-25 快照） | 变化 | 当时验证 |
 | --- | --- | --- |
-| 本地 `dev-zkm@c6b2939b` 已提交，推理包 0.3.0；远端个人分支为 `40aac1e8` | 采集和导入用 `--store` 选盘，工具在所选盘管理检查点与索引。完整采集默认源数据上限调至 4 GiB。报告可从概览下钻到原始行，也可重绘历史数据 | 用 12 份既有结果重绘，入口 HTML 总量从 8,479,464 B 降至 5,420,206 B（−36.1%）。CPU 回归 370 项，369 通过、1 跳过。开发工作区验收记录位于 `FlagPerf/inference/results/PLAN/report_update_plan/acceptance/README.md`。 |
-| `c6b2939b` 上的未提交工作流 | `flagprof init` 生成配置，`flagprof run` 执行单任务、对照、图导出或批量运行，保存实际命令和报告 | 11-25 用 CPU DLRM 复跑和昇腾 Qwen3 单卡、TP2 做首用验证。单卡 BF16 两次相同输入的 31 个张量边界、239,616 个元素完全一致，换文本后 Oracle 标记不可比。实测使用宿主共享软件栈，记录位于 `FlagPerf/inference/results/blind-20261125-r1/report.md`。 |
+| 本地 `dev-zkm@c6b2939b`（已随 PR #17 并入 `dev-1.0`），推理包 0.3.0 | 采集和导入用 `--store` 选盘，工具在所选盘管理检查点与索引。完整采集默认源数据上限调至 4 GiB。报告可从概览下钻到原始行，也可重绘历史数据 | 用 12 份既有结果重绘，入口 HTML 总量从 8,479,464 B 降至 5,420,206 B（−36.1%）。CPU 回归 370 项，369 通过、1 跳过。开发工作区验收记录位于 `FlagPerf/inference/results/PLAN/report_update_plan/acceptance/README.md`。 |
+| `c6b2939b` 上的配置化工作流原型（已随 PR #17 并入 `dev-1.0`） | `flagprof init` 生成配置，`flagprof run` 执行单任务、对照、图导出或批量运行，保存实际命令和报告 | 11-25 用 CPU DLRM 复跑和昇腾 Qwen3 单卡、TP2 做首用验证。单卡 BF16 两次相同输入的 31 个张量边界、239,616 个元素完全一致，换文本后 Oracle 标记不可比。实测使用宿主共享软件栈，记录位于 `FlagPerf/inference/results/blind-20261125-r1/report.md`。 |
 
-该轮昇腾实测也记录了交付前要处理的两个问题。共享目录权限会阻断厂商离线分析，保留的 capture 已在私有目录恢复出报告。一次性能采集中，2,010 个设备事件有 2,006 个能追到原生框架调用，关联到项目调用的为 0，具体模型层的耗时归因仍缺证据。
+11-25 首用实测记录的两项待处理问题（共享目录离线分析权限与项目调用→模型层归因）已在 12 月 910C 锁定环境阶段交付（F01/F02/F03）中通过临时目录隔离、完整归档恢复与 28/28 层设备关联核验闭环。
 
 <a id="1-当前进展"></a>
 

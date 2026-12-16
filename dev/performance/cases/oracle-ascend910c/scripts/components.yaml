@@ -1,0 +1,45 @@
+schema_version: 1
+mode: compare
+name: oracle-components-bf16-flaggems
+target:
+  type: builtin
+  task: embedding
+  model: /workspace/models/Qwen3-Embedding-0.6B
+  texts: ["FlagPerf inference quickstart sample."]
+hardware:
+  vendor: ascend
+  device: "npu:0"
+  nproc: 1
+profile:
+  preset: accuracy
+runner:
+  dtype: bfloat16
+  batch_size: 1
+  warmup: 0
+  forwards: 1
+  repeats: 1
+  attention: eager
+components:
+  flagtree: "on"
+collection:
+  tensor_boundaries: layer
+  tensor_ops_in: "<root>.layers.0"
+  tensor_blob: all
+compare:
+  ref:
+    label: flaggems-off
+    components:
+      flaggems:
+        enabled: false
+  cmp:
+    label: flaggems-on-mul-rsqrt
+    components:
+      flaggems:
+        enabled: true
+        include: [mul, rsqrt]
+  declare: auto
+  note: "910C 团队训练基座同精度 BF16、同 FlagTree 编译器下 FlagGems(mul, rsqrt) 开关逐层与第 0 层算子 Oracle 差分。"
+output:
+  dir: /tmp/oracle/job
+  verify: true
+  report: true
