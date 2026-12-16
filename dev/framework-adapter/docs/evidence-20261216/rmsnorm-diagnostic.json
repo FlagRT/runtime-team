@@ -1,0 +1,99 @@
+{
+  "scope": "FA-028, 2026-12-15, 0.4.0a2, Ascend 910C. Matching fields excerpted from two diagnostic runs; not the original failed run, not performance measurements.",
+  "runs": [
+    {
+      "ASCEND_LAUNCH_BLOCKING": "1",
+      "TRITON_ENABLE_TASKQUEUE": "false"
+    },
+    {
+      "TASK_QUEUE_ENABLE": "0",
+      "TRITON_ENABLE_TASKQUEUE": "false",
+      "ASCEND_LAUNCH_BLOCKING": null
+    }
+  ],
+  "synchronize_after": [
+    "forward",
+    "backward",
+    "optimizer step"
+  ],
+  "per_run": {
+    "updated_parameters": 56,
+    "target": 1356,
+    "errors": 0,
+    "native": 0
+  },
+  "identical_printed_loss_grad_norm_and_counts": [
+    {
+      "step": 1,
+      "loss": 0.12735341489315033,
+      "grad_norm": 14.36044979095459,
+      "total_target": 113
+    },
+    {
+      "step": 2,
+      "loss": 0.0013183006085455418,
+      "grad_norm": 0.20158347487449646,
+      "total_target": 226
+    },
+    {
+      "step": 3,
+      "loss": 0.3641676902770996,
+      "grad_norm": 45.94934844970703,
+      "total_target": 339
+    },
+    {
+      "step": 4,
+      "loss": 0.00234055588953197,
+      "grad_norm": 0.32240480184555054,
+      "total_target": 452
+    },
+    {
+      "step": 5,
+      "loss": 0.0009837078396230936,
+      "grad_norm": 0.13122881948947906,
+      "total_target": 565
+    },
+    {
+      "step": 6,
+      "loss": 0.0017771418206393719,
+      "grad_norm": 0.33548086881637573,
+      "total_target": 678
+    },
+    {
+      "step": 7,
+      "loss": 0.00008391981828026474,
+      "grad_norm": 0.013327259570360184,
+      "total_target": 791
+    },
+    {
+      "step": 8,
+      "loss": 1.086225986480713,
+      "grad_norm": 132.3839569091797,
+      "total_target": 904
+    },
+    {
+      "step": 9,
+      "loss": 0.0031093843281269073,
+      "grad_norm": 0.4964196979999542,
+      "total_target": 1017
+    },
+    {
+      "step": 10,
+      "loss": 0.0029752058908343315,
+      "grad_norm": 0.5099136233329773,
+      "total_target": 1130
+    },
+    {
+      "step": 11,
+      "loss": 0.0036638532765209675,
+      "grad_norm": 0.6813920140266418,
+      "total_target": 1243
+    },
+    {
+      "step": 12,
+      "loss": 0.23018409311771393,
+      "grad_norm": 31.122432708740234,
+      "total_target": 1356
+    }
+  ]
+}

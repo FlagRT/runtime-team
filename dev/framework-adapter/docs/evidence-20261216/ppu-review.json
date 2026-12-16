@@ -1,0 +1,83 @@
+{
+  "scope": "Selected measurements; not a new training run or approval. Digests identify the two archived source summaries.",
+  "Qwen3-VL-Embedding-8B": {
+    "source_sha256": "729bef58038c5d968a1b3b518796b192d98a519086ef3e117952587e176d7cfa",
+    "scope": "112/6 Qwen3-VL-Embedding-8B; real COCO; two serial five-update field runs on 2026-12-12. Diagnostic, not new replacement approval.",
+    "inputs_matched": 20,
+    "updates_completed": {
+      "native": 5,
+      "missing_review": 5
+    },
+    "missing_review_dispatch": {
+      "native_silu": 1440,
+      "target_silu": 0
+    },
+    "pair": {
+      "same_input_microbatches": 20,
+      "first_micro_loss_difference": null,
+      "first_monitored_weight_difference": 5,
+      "first_monitored_grad_max_difference": 5,
+      "max_step_mean_loss_difference": 0,
+      "monitored_parameters": [
+        "backbone.language_model.layers.0.self_attn.q_proj.weight",
+        "projection.weight"
+      ]
+    },
+    "observed_update5": {
+      "step": 5,
+      "changed_weight_hash": [
+        "projection.weight"
+      ],
+      "changed_grad": [
+        "backbone.language_model.layers.0.self_attn.q_proj.weight",
+        "projection.weight"
+      ]
+    },
+    "failed_model_check": "original full projection weight hash and sampled gradient maxima at step 5"
+  },
+  "OneRec-8B": {
+    "source_sha256": "7e84c793eb331566d36e6f81e919275d7fc0e8a93f4f8819de6908252dfeb25d",
+    "date": "2026-12-09",
+    "revision": "29f95b3da63a4bbc00a1cd3aeee948efb2ff40ff",
+    "scope": "Real BF16 checkpoint, fixed random tokens, two PPU-ZW810E ranks using native torch nccl/PCCL. Not RecIF, real-data quality, or an operator replacement.",
+    "isolated_first_differing_value": {
+      "tag": "scalar01",
+      "physical": 7,
+      "first_minibatch_rank": 1,
+      "layer_index": 20,
+      "coordinate": [
+        0,
+        9,
+        3876
+      ],
+      "dtype": "torch.bfloat16",
+      "tested_shape": [
+        1,
+        16,
+        12288
+      ],
+      "input": 5.9375,
+      "native_silu": 5.90625,
+      "direct_flaggems_silu": 5.9375,
+      "adapter_silu": 5.9375,
+      "bf16_hex_input_native_direct_adapter": [
+        "40be",
+        "40bd",
+        "40be",
+        "40be"
+      ],
+      "decimal_reference": "5.921874435774122808689650560522930016866244218054433579126947019221306",
+      "reference_closer_to": "native",
+      "all_equal_input_probe_without_model": {
+        "values": 196608,
+        "native_unequal_to_direct": 196608,
+        "native_unequal_to_adapter": 196608,
+        "direct_unequal_to_adapter": 0
+      },
+      "interpretation": "Two adjacent BF16 values near the rounding midpoint. The isolated difference is reproducible directly without the adapter, model weights, RecIF, or communication; no claim about quality on other inputs.",
+      "released": true,
+      "values_sha256": "d7ded5cbf82eb787ba9c87758d79399be26be53426c6b65b61e271bccc1d7e77",
+      "launch_sha256": "91a2c4db9bf9667d9f684a3c4e7a8b550fabb42ce2fff0dcf5eff0625d57f04c"
+    }
+  }
+}

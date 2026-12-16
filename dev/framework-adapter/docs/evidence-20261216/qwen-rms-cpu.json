@@ -1,0 +1,777 @@
+{
+  "device": "cpu",
+  "torch": "2.12.0",
+  "transformers": "5.9.0",
+  "model": "Qwen3-Embedding-0.6B",
+  "shard": "train-00000-of-00011.parquet",
+  "layers": 28,
+  "settings": {
+    "infer_warmup": 1,
+    "steps": 8,
+    "warmup": 1,
+    "batch": 1,
+    "queries": 12,
+    "length": 48,
+    "rounds": 3,
+    "threads": 4
+  },
+  "trainable": 88080384,
+  "validation": "sampled 1+15",
+  "train": {
+    "median_ms": {
+      "bare": 615.2237142835345,
+      "fallback": 601.5953749551305,
+      "opt_in": 604.3925772953246
+    },
+    "overhead_pct": -2.215184332462705,
+    "opt_in_vs_native_pct": -1.7605200737139004
+  },
+  "inference": {
+    "median_ms": {
+      "bare": 598.595635422195,
+      "fallback": 634.2935000235835,
+      "opt_in": 602.487774255375
+    },
+    "overhead_pct": 5.963602553869363,
+    "opt_in_vs_native_pct": 0.6502116959865356
+  },
+  "runs": [
+    {
+      "route": "bare",
+      "loss": [
+        0.12735393643379211,
+        0.0013183006085455418,
+        0.3641655445098877,
+        0.0023406746331602335,
+        0.0009837078396230936,
+        0.00177714170422405,
+        8.40390202938579e-05,
+        1.0862534046173096
+      ],
+      "train_ms": 623.8382142702384,
+      "infer_ms": 604.8921180190518,
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        2,
+        4,
+        4,
+        1,
+        1,
+        2
+      ],
+      "mrr10": 0.736111111111111,
+      "hit1": 0.5833333333333334,
+      "train": null,
+      "inference": null,
+      "round": 1
+    },
+    {
+      "route": "fallback",
+      "loss": [
+        0.12735393643379211,
+        0.0013183006085455418,
+        0.3641655445098877,
+        0.0023406746331602335,
+        0.0009837078396230936,
+        0.00177714170422405,
+        8.40390202938579e-05,
+        1.0862534046173096
+      ],
+      "train_ms": 599.4099642682288,
+      "infer_ms": 631.6833541495726,
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        2,
+        4,
+        4,
+        1,
+        1,
+        2
+      ],
+      "mrr10": 0.736111111111111,
+      "hit1": 0.5833333333333334,
+      "train": {
+        "phase": "train",
+        "mode": "runtime",
+        "enabled": true,
+        "provider": "aten_control",
+        "backend": "cpu",
+        "device": "cpu",
+        "failed": false,
+        "modules": {
+          "rms_norm": 113
+        },
+        "policy": {
+          "rms_norm": "prefer_native"
+        },
+        "summary": {
+          "calls": 904,
+          "target": 0,
+          "native": 904,
+          "errors": 0,
+          "native_reasons": {
+            "prefer_native": 904
+          }
+        },
+        "ops": {
+          "rms_norm": {
+            "target": 0,
+            "errors": 0,
+            "native": {
+              "prefer_native": 904
+            }
+          }
+        }
+      },
+      "inference": {
+        "phase": "inference",
+        "mode": "runtime",
+        "enabled": true,
+        "provider": "aten_control",
+        "backend": "cpu",
+        "device": "cpu",
+        "failed": false,
+        "modules": {
+          "rms_norm": 113
+        },
+        "policy": {
+          "rms_norm": "prefer_native"
+        },
+        "summary": {
+          "calls": 1469,
+          "target": 0,
+          "native": 1469,
+          "errors": 0,
+          "native_reasons": {
+            "prefer_native": 1469
+          }
+        },
+        "ops": {
+          "rms_norm": {
+            "target": 0,
+            "errors": 0,
+            "native": {
+              "prefer_native": 1469
+            }
+          }
+        }
+      },
+      "round": 1
+    },
+    {
+      "route": "opt_in",
+      "loss": [
+        0.12735393643379211,
+        0.0013183006085455418,
+        0.3641655445098877,
+        0.0023406746331602335,
+        0.0009837078396230936,
+        0.00177714170422405,
+        8.40390202938579e-05,
+        1.0862534046173096
+      ],
+      "train_ms": 599.5718571357429,
+      "infer_ms": 595.0703195218617,
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        2,
+        4,
+        4,
+        1,
+        1,
+        2
+      ],
+      "mrr10": 0.736111111111111,
+      "hit1": 0.5833333333333334,
+      "train": {
+        "phase": "train",
+        "mode": "runtime",
+        "enabled": true,
+        "provider": "aten_control",
+        "backend": "cpu",
+        "device": "cpu",
+        "failed": false,
+        "modules": {
+          "rms_norm": 113
+        },
+        "policy": {
+          "rms_norm": "opt_in"
+        },
+        "summary": {
+          "calls": 904,
+          "target": 904,
+          "native": 0,
+          "errors": 0,
+          "native_reasons": {}
+        },
+        "ops": {
+          "rms_norm": {
+            "target": 904,
+            "errors": 0,
+            "native": {}
+          }
+        }
+      },
+      "inference": {
+        "phase": "inference",
+        "mode": "runtime",
+        "enabled": true,
+        "provider": "aten_control",
+        "backend": "cpu",
+        "device": "cpu",
+        "failed": false,
+        "modules": {
+          "rms_norm": 113
+        },
+        "policy": {
+          "rms_norm": "opt_in"
+        },
+        "summary": {
+          "calls": 1469,
+          "target": 1469,
+          "native": 0,
+          "errors": 0,
+          "native_reasons": {}
+        },
+        "ops": {
+          "rms_norm": {
+            "target": 1469,
+            "errors": 0,
+            "native": {}
+          }
+        }
+      },
+      "round": 1
+    },
+    {
+      "route": "fallback",
+      "loss": [
+        0.12735393643379211,
+        0.0013183006085455418,
+        0.3641655445098877,
+        0.0023406746331602335,
+        0.0009837078396230936,
+        0.00177714170422405,
+        8.40390202938579e-05,
+        1.0862534046173096
+      ],
+      "train_ms": 601.5953749551305,
+      "infer_ms": 634.2935000235835,
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        2,
+        4,
+        4,
+        1,
+        1,
+        2
+      ],
+      "mrr10": 0.736111111111111,
+      "hit1": 0.5833333333333334,
+      "train": {
+        "phase": "train",
+        "mode": "runtime",
+        "enabled": true,
+        "provider": "aten_control",
+        "backend": "cpu",
+        "device": "cpu",
+        "failed": false,
+        "modules": {
+          "rms_norm": 113
+        },
+        "policy": {
+          "rms_norm": "prefer_native"
+        },
+        "summary": {
+          "calls": 904,
+          "target": 0,
+          "native": 904,
+          "errors": 0,
+          "native_reasons": {
+            "prefer_native": 904
+          }
+        },
+        "ops": {
+          "rms_norm": {
+            "target": 0,
+            "errors": 0,
+            "native": {
+              "prefer_native": 904
+            }
+          }
+        }
+      },
+      "inference": {
+        "phase": "inference",
+        "mode": "runtime",
+        "enabled": true,
+        "provider": "aten_control",
+        "backend": "cpu",
+        "device": "cpu",
+        "failed": false,
+        "modules": {
+          "rms_norm": 113
+        },
+        "policy": {
+          "rms_norm": "prefer_native"
+        },
+        "summary": {
+          "calls": 1469,
+          "target": 0,
+          "native": 1469,
+          "errors": 0,
+          "native_reasons": {
+            "prefer_native": 1469
+          }
+        },
+        "ops": {
+          "rms_norm": {
+            "target": 0,
+            "errors": 0,
+            "native": {
+              "prefer_native": 1469
+            }
+          }
+        }
+      },
+      "round": 2
+    },
+    {
+      "route": "opt_in",
+      "loss": [
+        0.12735393643379211,
+        0.0013183006085455418,
+        0.3641655445098877,
+        0.0023406746331602335,
+        0.0009837078396230936,
+        0.00177714170422405,
+        8.40390202938579e-05,
+        1.0862534046173096
+      ],
+      "train_ms": 604.8059285884457,
+      "infer_ms": 606.3518159013862,
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        2,
+        4,
+        4,
+        1,
+        1,
+        2
+      ],
+      "mrr10": 0.736111111111111,
+      "hit1": 0.5833333333333334,
+      "train": {
+        "phase": "train",
+        "mode": "runtime",
+        "enabled": true,
+        "provider": "aten_control",
+        "backend": "cpu",
+        "device": "cpu",
+        "failed": false,
+        "modules": {
+          "rms_norm": 113
+        },
+        "policy": {
+          "rms_norm": "opt_in"
+        },
+        "summary": {
+          "calls": 904,
+          "target": 904,
+          "native": 0,
+          "errors": 0,
+          "native_reasons": {}
+        },
+        "ops": {
+          "rms_norm": {
+            "target": 904,
+            "errors": 0,
+            "native": {}
+          }
+        }
+      },
+      "inference": {
+        "phase": "inference",
+        "mode": "runtime",
+        "enabled": true,
+        "provider": "aten_control",
+        "backend": "cpu",
+        "device": "cpu",
+        "failed": false,
+        "modules": {
+          "rms_norm": 113
+        },
+        "policy": {
+          "rms_norm": "opt_in"
+        },
+        "summary": {
+          "calls": 1469,
+          "target": 1469,
+          "native": 0,
+          "errors": 0,
+          "native_reasons": {}
+        },
+        "ops": {
+          "rms_norm": {
+            "target": 1469,
+            "errors": 0,
+            "native": {}
+          }
+        }
+      },
+      "round": 2
+    },
+    {
+      "route": "bare",
+      "loss": [
+        0.12735393643379211,
+        0.0013183006085455418,
+        0.3641655445098877,
+        0.0023406746331602335,
+        0.0009837078396230936,
+        0.00177714170422405,
+        8.40390202938579e-05,
+        1.0862534046173096
+      ],
+      "train_ms": 602.3193154750126,
+      "infer_ms": 593.4601840951169,
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        2,
+        4,
+        4,
+        1,
+        1,
+        2
+      ],
+      "mrr10": 0.736111111111111,
+      "hit1": 0.5833333333333334,
+      "train": null,
+      "inference": null,
+      "round": 2
+    },
+    {
+      "route": "opt_in",
+      "loss": [
+        0.12735393643379211,
+        0.0013183006085455418,
+        0.3641655445098877,
+        0.0023406746331602335,
+        0.0009837078396230936,
+        0.00177714170422405,
+        8.40390202938579e-05,
+        1.0862534046173096
+      ],
+      "train_ms": 604.3925772953246,
+      "infer_ms": 602.487774255375,
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        2,
+        4,
+        4,
+        1,
+        1,
+        2
+      ],
+      "mrr10": 0.736111111111111,
+      "hit1": 0.5833333333333334,
+      "train": {
+        "phase": "train",
+        "mode": "runtime",
+        "enabled": true,
+        "provider": "aten_control",
+        "backend": "cpu",
+        "device": "cpu",
+        "failed": false,
+        "modules": {
+          "rms_norm": 113
+        },
+        "policy": {
+          "rms_norm": "opt_in"
+        },
+        "summary": {
+          "calls": 904,
+          "target": 904,
+          "native": 0,
+          "errors": 0,
+          "native_reasons": {}
+        },
+        "ops": {
+          "rms_norm": {
+            "target": 904,
+            "errors": 0,
+            "native": {}
+          }
+        }
+      },
+      "inference": {
+        "phase": "inference",
+        "mode": "runtime",
+        "enabled": true,
+        "provider": "aten_control",
+        "backend": "cpu",
+        "device": "cpu",
+        "failed": false,
+        "modules": {
+          "rms_norm": 113
+        },
+        "policy": {
+          "rms_norm": "opt_in"
+        },
+        "summary": {
+          "calls": 1469,
+          "target": 1469,
+          "native": 0,
+          "errors": 0,
+          "native_reasons": {}
+        },
+        "ops": {
+          "rms_norm": {
+            "target": 1469,
+            "errors": 0,
+            "native": {}
+          }
+        }
+      },
+      "round": 3
+    },
+    {
+      "route": "bare",
+      "loss": [
+        0.12735393643379211,
+        0.0013183006085455418,
+        0.3641655445098877,
+        0.0023406746331602335,
+        0.0009837078396230936,
+        0.00177714170422405,
+        8.40390202938579e-05,
+        1.0862534046173096
+      ],
+      "train_ms": 615.2237142835345,
+      "infer_ms": 598.595635422195,
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        2,
+        4,
+        4,
+        1,
+        1,
+        2
+      ],
+      "mrr10": 0.736111111111111,
+      "hit1": 0.5833333333333334,
+      "train": null,
+      "inference": null,
+      "round": 3
+    },
+    {
+      "route": "fallback",
+      "loss": [
+        0.12735393643379211,
+        0.0013183006085455418,
+        0.3641655445098877,
+        0.0023406746331602335,
+        0.0009837078396230936,
+        0.00177714170422405,
+        8.40390202938579e-05,
+        1.0862534046173096
+      ],
+      "train_ms": 609.5801786120448,
+      "infer_ms": 634.5964965876192,
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        2,
+        4,
+        4,
+        1,
+        1,
+        2
+      ],
+      "mrr10": 0.736111111111111,
+      "hit1": 0.5833333333333334,
+      "train": {
+        "phase": "train",
+        "mode": "runtime",
+        "enabled": true,
+        "provider": "aten_control",
+        "backend": "cpu",
+        "device": "cpu",
+        "failed": false,
+        "modules": {
+          "rms_norm": 113
+        },
+        "policy": {
+          "rms_norm": "prefer_native"
+        },
+        "summary": {
+          "calls": 904,
+          "target": 0,
+          "native": 904,
+          "errors": 0,
+          "native_reasons": {
+            "prefer_native": 904
+          }
+        },
+        "ops": {
+          "rms_norm": {
+            "target": 0,
+            "errors": 0,
+            "native": {
+              "prefer_native": 904
+            }
+          }
+        }
+      },
+      "inference": {
+        "phase": "inference",
+        "mode": "runtime",
+        "enabled": true,
+        "provider": "aten_control",
+        "backend": "cpu",
+        "device": "cpu",
+        "failed": false,
+        "modules": {
+          "rms_norm": 113
+        },
+        "policy": {
+          "rms_norm": "prefer_native"
+        },
+        "summary": {
+          "calls": 1469,
+          "target": 0,
+          "native": 1469,
+          "errors": 0,
+          "native_reasons": {
+            "prefer_native": 1469
+          }
+        },
+        "ops": {
+          "rms_norm": {
+            "target": 0,
+            "errors": 0,
+            "native": {
+              "prefer_native": 1469
+            }
+          }
+        }
+      },
+      "round": 3
+    }
+  ],
+  "comparison": "qwen3_rms_norm",
+  "module_inventory": {
+    "Embedding": 1,
+    "Linear": 196,
+    "Qwen3RMSNorm": 113,
+    "SiLUActivation": 28
+  },
+  "provider": "aten_control",
+  "image_id": null,
+  "paired": [
+    {
+      "round": 1,
+      "route": "fallback",
+      "same_ranks": true,
+      "max_loss_delta": 0.0,
+      "mrr10_delta": 0.0,
+      "hit1_delta": 0.0,
+      "train_pct": -3.915798911194557,
+      "inference_pct": 4.4290932767083735
+    },
+    {
+      "round": 1,
+      "route": "opt_in",
+      "same_ranks": true,
+      "max_loss_delta": 0.0,
+      "mrr10_delta": 0.0,
+      "hit1_delta": 0.0,
+      "train_pct": -3.88984781300743,
+      "inference_pct": -1.6237273068386626
+    },
+    {
+      "round": 2,
+      "route": "fallback",
+      "same_ranks": true,
+      "max_loss_delta": 0.0,
+      "mrr10_delta": 0.0,
+      "hit1_delta": 0.0,
+      "train_pct": -0.12019214746767926,
+      "inference_pct": 6.880548522514207
+    },
+    {
+      "round": 2,
+      "route": "opt_in",
+      "same_ranks": true,
+      "max_loss_delta": 0.0,
+      "mrr10_delta": 0.0,
+      "hit1_delta": 0.0,
+      "train_pct": 0.4128396764882192,
+      "inference_pct": 2.172282513935775
+    },
+    {
+      "round": 3,
+      "route": "fallback",
+      "same_ranks": true,
+      "max_loss_delta": 0.0,
+      "mrr10_delta": 0.0,
+      "hit1_delta": 0.0,
+      "train_pct": -0.917314391572488,
+      "inference_pct": 6.01422045786093
+    },
+    {
+      "round": 3,
+      "route": "opt_in",
+      "same_ranks": true,
+      "max_loss_delta": 0.0,
+      "mrr10_delta": 0.0,
+      "hit1_delta": 0.0,
+      "train_pct": -1.7605200737139004,
+      "inference_pct": 0.6502116959865356
+    }
+  ]
+}
