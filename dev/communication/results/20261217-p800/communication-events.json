@@ -1,0 +1,185 @@
+{
+  "scope": "C15 local pair validation, not monitoring service integration",
+  "bytes": "per-rank input, not link traffic",
+  "duration": "host API ns; rank 0 repeats 0-4 followed by rank 1 repeats 0-4, not device latency",
+  "group": "world",
+  "role": "control",
+  "ranks": 2,
+  "backend_mapping": "nccl dispatches to XCCL on the P800 vendor build",
+  "cases": [
+    {
+      "variant": "native",
+      "backend": "nccl",
+      "paired_operations": 20,
+      "checked_rank_events": 40,
+      "launcher_exit": 0,
+      "passed": true,
+      "host_duration_ns_by_input_size": {
+        "all_reduce_32B": [
+          330676787,
+          275845,
+          127647,
+          110568,
+          105028,
+          362254845,
+          8148470,
+          146007,
+          92218,
+          106038
+        ],
+        "all_gather_32B": [
+          606888,
+          150577,
+          148457,
+          143977,
+          152187,
+          615998,
+          288224,
+          143257,
+          145847,
+          149697
+        ],
+        "all_reduce_8192B": [
+          108538,
+          102048,
+          113468,
+          105348,
+          109508,
+          99918,
+          100038,
+          112648,
+          119737,
+          106228
+        ],
+        "all_gather_8192B": [
+          149117,
+          147817,
+          149317,
+          147297,
+          218856,
+          145497,
+          146157,
+          149057,
+          147937,
+          144167
+        ]
+      }
+    },
+    {
+      "variant": "image-3b43bdb",
+      "backend": "flagcx",
+      "paired_operations": 20,
+      "checked_rank_events": 40,
+      "launcher_exit": 1,
+      "passed": false,
+      "host_duration_ns_by_input_size": {
+        "all_reduce_32B": [
+          474234596,
+          170696,
+          124497,
+          83118,
+          89228,
+          507919331,
+          117547,
+          87668,
+          84828,
+          84258
+        ],
+        "all_gather_32B": [
+          630507,
+          242955,
+          134337,
+          197236,
+          232366,
+          581538,
+          135667,
+          134257,
+          141107,
+          132498
+        ],
+        "all_reduce_8192B": [
+          89458,
+          87879,
+          100168,
+          101488,
+          90498,
+          83879,
+          83679,
+          159167,
+          142588,
+          85149
+        ],
+        "all_gather_8192B": [
+          134747,
+          203806,
+          159317,
+          135047,
+          198856,
+          131427,
+          130927,
+          237866,
+          129307,
+          129697
+        ]
+      }
+    },
+    {
+      "variant": "95559df-default-backend-and-wait",
+      "backend": "flagcx",
+      "paired_operations": 20,
+      "checked_rank_events": 40,
+      "launcher_exit": 1,
+      "passed": false,
+      "host_duration_ns_by_input_size": {
+        "all_reduce_32B": [
+          454189135,
+          169786,
+          136688,
+          79058,
+          111308,
+          453077837,
+          122647,
+          76849,
+          77948,
+          78249
+        ],
+        "all_gather_32B": [
+          563949,
+          242575,
+          187376,
+          121648,
+          125248,
+          546609,
+          133847,
+          126517,
+          119678,
+          126098
+        ],
+        "all_reduce_8192B": [
+          82258,
+          77278,
+          126977,
+          79699,
+          78809,
+          80798,
+          76128,
+          99448,
+          78969,
+          78369
+        ],
+        "all_gather_8192B": [
+          191397,
+          131518,
+          122638,
+          123617,
+          190916,
+          123678,
+          131288,
+          120878,
+          125867,
+          127098
+        ]
+      }
+    }
+  ]
+}

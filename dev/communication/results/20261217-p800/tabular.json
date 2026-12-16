@@ -1,0 +1,111 @@
+{
+  "platform": "Kunlun P800",
+  "ranks": 2,
+  "backend": "nccl (vendor XCCL)",
+  "scope": "real-input communication checks; reference is the same global batch on CPU",
+  "datasets": {
+    "dlrm": "Criteo DAC",
+    "esmm": "Ali-CCP",
+    "ple": "Census Income (KDD)"
+  },
+  "launcher_exit": 0,
+  "models": {
+    "dlrm": {
+      "steps": 50,
+      "training_rows": 1600,
+      "global_batch": 32,
+      "held_rows": 8192,
+      "recipe": {
+        "optimizer": "SGD",
+        "learning_rate": 0.1,
+        "warmup": 0,
+        "scheduler": "constant",
+        "early_stop": false,
+        "weight_decay": 0,
+        "grad_clip": null
+      },
+      "final_sha256": "5354dc3e663b2820d9bf7fc480226f0fe50e8049d9a8611615ec84b977937bf3",
+      "equal_final_weights": true,
+      "max_gradient_error": 2.8312206268310547e-7,
+      "max_parameter_error": 2.384185791015625e-7,
+      "max_prediction_error": 3.2782554626464844e-7,
+      "training_positives": [
+        333
+      ],
+      "held": {
+        "click": {
+          "auc": 0.5873406444775764,
+          "positives": 1801
+        }
+      }
+    },
+    "esmm": {
+      "steps": 50,
+      "training_rows": 1600,
+      "global_batch": 32,
+      "held_rows": 8192,
+      "recipe": {
+        "optimizer": "Adam",
+        "learning_rate": 0.001,
+        "warmup": 0,
+        "scheduler": "constant",
+        "early_stop": false,
+        "weight_decay": 0,
+        "grad_clip": null
+      },
+      "final_sha256": "171f990b73244f11acf698385296c31cc8ee8445e6611e5cac78ff67bdf2b630",
+      "equal_final_weights": true,
+      "max_gradient_error": 4.172325134277344e-7,
+      "max_parameter_error": 0.000021092593669891357,
+      "max_prediction_error": 2.980232238769531e-7,
+      "training_positives": [
+        74,
+        0
+      ],
+      "held": {
+        "click": {
+          "auc": 0.5266491565542116,
+          "positives": 386
+        },
+        "joint_purchase": {
+          "auc": 0.6657303370786517,
+          "positives": 4
+        }
+      }
+    },
+    "ple": {
+      "steps": 50,
+      "training_rows": 1600,
+      "global_batch": 32,
+      "held_rows": 8192,
+      "recipe": {
+        "optimizer": "SGD",
+        "learning_rate": 0.01,
+        "warmup": 0,
+        "scheduler": "constant",
+        "early_stop": false,
+        "weight_decay": 0,
+        "grad_clip": null
+      },
+      "final_sha256": "eb6c8775038eff9f56d555e263fb3ba861b5cb1f8731e9fcd102b860258d304f",
+      "equal_final_weights": true,
+      "max_gradient_error": 3.725290298461914e-8,
+      "max_parameter_error": 1.6763806343078613e-8,
+      "max_prediction_error": 1.1920928955078125e-7,
+      "training_positives": [
+        84,
+        698
+      ],
+      "held": {
+        "income": {
+          "auc": 0.5316159225343612,
+          "positives": 612
+        },
+        "marital_status": {
+          "auc": 0.6431946501768228,
+          "positives": 2935
+        }
+      }
+    }
+  }
+}
