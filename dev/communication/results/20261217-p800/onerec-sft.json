@@ -1,0 +1,150 @@
+{
+  "scope": "OneRec-8B two-rank communication and optimizer updates on General-SFT. No RecIF ranking or full-run quality claim.",
+  "chip": "Kunlun P800",
+  "ranks": 2,
+  "source": "https://huggingface.co/datasets/OpenOneRec/OpenOneRec-General-SFT/tree/4b8e43913aeb8e6c66b9253df4ab64ecc77dfd6c",
+  "selection": "First shard, rows [0,8) train, [8,12) held out, last 256 tokens per conversation",
+  "checkpoint_shards": "onerec-broadcast.json",
+  "device_prototype": "a56758e9",
+  "image_id_prefix": "cac5ddae5f62",
+  "flagcx_revision": "e7be7b053e0865f5f61e331cb82f8659ffacaf7b",
+  "model": "onerec",
+  "mode": "full",
+  "base_parameters": 8391013376,
+  "trainable_parameters": 8391013376,
+  "trainable_tensors": 399,
+  "adapter_modules": 0,
+  "steps": 4,
+  "global_batch": 2,
+  "train_rows": 8,
+  "held_rows": 4,
+  "data_sha256": {
+    "train": "5149b40f5bf91c844c6e09b894e070bf542c6270af09448e21a400853bdae434",
+    "held": "a8b6e0a636970affee6f80b6d53a7719776e1f868fdc1ec277a19cbbe520ba1b"
+  },
+  "optimizer": "AdamW FP32 CPU masters",
+  "betas": [
+    0.9,
+    0.95
+  ],
+  "weight_decay": 0.1,
+  "base_lr": 0.0002,
+  "warmup": 500,
+  "grad_clip": 1,
+  "early_stop": false,
+  "initial_sha256": "c5c48b4ba3dbf24af21959af614c8664df4231c2c6790824ff6f3f5973bfefd4",
+  "distinct_train_indices": 8,
+  "working_dtype": "bfloat16",
+  "lr_schedule": "linear warmup, first 4 steps only",
+  "gradient_check": "Each step samples the midpoint of every trainable tensor against the independent mean of the two ranks.",
+  "matched_ascend_and_ppu_input_hashes_and_initial_parameters": true,
+  "runs": [
+    {
+      "backend": "nccl",
+      "device_library": "XCCL",
+      "launcher_exit": 0,
+      "both_ranks_verified": true,
+      "equal_final_weights": true,
+      "final_sha256": "9fd1252067882fdb445636012989b22d900909bf1ab84c244ea05a1c9da63a56",
+      "max_sampled_gradient_error": 0,
+      "before": {
+        "token_nll": 1.0982706546783447,
+        "tokens": 1020
+      },
+      "after": {
+        "token_nll": 1.0962257087230682,
+        "tokens": 1020
+      },
+      "heldout_nll_max_rank_delta": {
+        "before": 0,
+        "after": 0
+      },
+      "steps_observed": [
+        {
+          "step": 1,
+          "global_loss": 1.1257699728012085,
+          "gradient_l2_before_clip": 8.498261666657509,
+          "lr": 4.0000000000000003e-7
+        },
+        {
+          "step": 2,
+          "global_loss": 1.6781978607177734,
+          "gradient_l2_before_clip": 13.389810223534374,
+          "lr": 8.000000000000001e-7
+        },
+        {
+          "step": 3,
+          "global_loss": 0.8907263278961182,
+          "gradient_l2_before_clip": 13.101866471205424,
+          "lr": 0.0000012000000000000002
+        },
+        {
+          "step": 4,
+          "global_loss": 2.3360443115234375,
+          "gradient_l2_before_clip": 36.542697962986566,
+          "lr": 0.0000016000000000000001
+        }
+      ],
+      "train_step_seconds": [
+        63.106754302978516,
+        46.318973541259766,
+        47.17298889160156,
+        44.8718147277832
+      ]
+    },
+    {
+      "backend": "flagcx",
+      "device_library": "FlagCX",
+      "launcher_exit": 0,
+      "both_ranks_verified": true,
+      "equal_final_weights": true,
+      "final_sha256": "9fd1252067882fdb445636012989b22d900909bf1ab84c244ea05a1c9da63a56",
+      "max_sampled_gradient_error": 0,
+      "before": {
+        "token_nll": 1.0982706546783447,
+        "tokens": 1020
+      },
+      "after": {
+        "token_nll": 1.0962257087230682,
+        "tokens": 1020
+      },
+      "heldout_nll_max_rank_delta": {
+        "before": 0,
+        "after": 0
+      },
+      "steps_observed": [
+        {
+          "step": 1,
+          "global_loss": 1.1257699728012085,
+          "gradient_l2_before_clip": 8.498261666657509,
+          "lr": 4.0000000000000003e-7
+        },
+        {
+          "step": 2,
+          "global_loss": 1.6781978607177734,
+          "gradient_l2_before_clip": 13.389810223534374,
+          "lr": 8.000000000000001e-7
+        },
+        {
+          "step": 3,
+          "global_loss": 0.8907263278961182,
+          "gradient_l2_before_clip": 13.101866471205424,
+          "lr": 0.0000012000000000000002
+        },
+        {
+          "step": 4,
+          "global_loss": 2.3360443115234375,
+          "gradient_l2_before_clip": 36.542697962986566,
+          "lr": 0.0000016000000000000001
+        }
+      ],
+      "train_step_seconds": [
+        67.99343872070312,
+        48.73239517211914,
+        45.74806213378906,
+        45.39313888549805
+      ]
+    }
+  ],
+  "same_final_weights_across_backends": true
+}

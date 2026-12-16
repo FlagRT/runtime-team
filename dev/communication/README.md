@@ -1,6 +1,8 @@
 # communication — 多卡通信项目
 
-12 月六模型双卡训练：[昇腾 910C 实测、任务指标与项目验收进度](docs/SIX_MODEL_TRAINING_GATE.md)。
+12 月双卡训练功能覆盖 **18/18**：[昇腾 910C](docs/SIX_MODEL_TRAINING_GATE.md)、[平头哥 ZW810E](docs/PPU_SIX_AND_C14.md)、[昆仑芯 P800](results/20261217-p800/) 各 6 款，按芯片和模型去重。OneRec-8B 在三个平台均使用同一批 General-SFT 对话完成全参数短训，核对梯度和两卡权重；推荐任务需另用 RecIF 评估。见[输入要求和复测命令](docs/FORMAL_INPUT_GATES.md)。
+
+## 11 月原型验证
 
 本周交付：[TP/PP最小执行原型](docs/PARALLEL_MINIMAL_20261111.md)在910C/HCCL **12/12**通过，DeepFM三路径 **9/9**严格通过。追加[P800执行状态定位与恢复](docs/P800_EXECUTION_STATE_ROOTCAUSE_20261111.md)：经授权仅复位物理卡7后，原样跨镜像计算恢复；修正旧分桶日志不代表实际回调的验收工具缺陷，P800双卡三路径 **9/9**严格通过。主机回归 **115/115**。
 
