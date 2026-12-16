@@ -58,6 +58,11 @@
 1. **寒武纪 MLU590 内存句柄能力状态**：「确认不具备」还是「未验证」——两者对池是两种写法（前者 = 该家永久走张量级降级路径并写死；后者 = 等补探测）。明确前池按降级路径处理该家。
 2. **用途标签 + 所属流的落地形态**：加在句柄结构上、还是作为申请参数透传——实现细节归 device-context，本文件只锁语义。
 
+> **落定回执（2026-12-16 追加记录，不改冻结语义、不改本文件 v1 正文）**
+>
+> - **第 2 件：已落定**。选「作为**申请参数**透传」：`allocate(size_bytes, ordinal=0, *, usage_label=0, owning_stream=0)`；两键**不并入** `MEMORY_HANDLE_KEYS`，单列 `HANDLE_EXT_KEYS = ("usage_label", "owning_stream")`；统一层对这两键**纯透传、不解释、不校验语义**，只做类型 + 值域校验（`usage_label ∈ [0,127]`、`owning_stream ∈ {-1} ∪ [0,+∞)`，bool 与越界一次报 `ValueError`）；句柄携回这两键供调用方回读。用途标签枚举登记 v2 同批由 `Proposed` 转 **`Accepted`**（规范名 **`scratch`**，`workspace` / `SCRATCH` 为别名，id 0..5 不改）。判据：`prototype/probes/probe_handle_ext_keys.py`（离线假后端，不挂设备）→ **`HANDLE_EXT_PROBE_PASS 5/5`**（常量导出且与 `MEMORY_HANDLE_KEYS` 不相交 / 缺省 0 / 透传一致 / 9 例越界与 bool 全部 `ValueError` / 判据失败后句柄数不泄漏）；审计脚本 `prototype/scripts/duty_response_audit.py` 同批把 `HANDLE_EXT_KEYS` 纳入 `PROMISED_UNIFIED_CONSTS`。
+> - **第 1 件：仍开放**。MLU590 内存句柄能力（`memory_alloc` / `memory_alloc_stat` / `record_stream` / `context_query` 四项）须 MLU590 真机复测后方能写「确认不具备」；当前 `Mlu-1`（`10.1.1.21:22`）/ `Mlu-2`（`10.1.1.22:22`）SSH `Connection refused`（2026-12-16 实测）⇒ 池侧先按降级路径处理，口径维持「未验证」。
+
 ## 七、冻结判据回执
 
 出口原文（总组任务 T-054，登记处 = 指挥台仓 `flag_RT/tasks/BOARD.md` 及同号任务卡，含义 = 显存池管理器 18 条交付）：「与设备方向双方认可同一份文件（句柄定义 + 用途标签枚举 + 所有权/所属流/强持有生命周期/能力缺失返回语义）；归属目录两方自定；只冻接口、不合写实现。」

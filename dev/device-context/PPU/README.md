@@ -113,6 +113,7 @@
 | 定档容器基座 | **`flagtree-ppu-py312-torch2.10.0-sdk2.1.0-cu130-ubuntu24.04:202607-3.6-base`** |
 | 选定依据 | **对齐本机事实标准**：该镜像是同机**「工作负载」容器**在用的那条（4 个），且带官方入口脚本；不用编译器组的 `-3.6-dev`（含 triton，非我们需要） |
 | 容器内栈（⚠️ **2026-10-14 更正**） | py 3.12.3 · torch **2.10.0**（`torch.version.cuda==13.0`）· FlagGems 5.4.0rc2 · vLLM **0.19.0**。⚠️ **原记录「flagtree 0.6.1+ppu3.6 · triton 3.6.0」为误读** —— 实测 `import triton` **报 `ModuleNotFoundError`**、`site-packages` 下**无 `triton`/`flagtree`**（疑为从**镜像名** `…-3.6-base` 推断所致）|
+| ⚠️ 栈内 FlagGems（**2026-12-16 更正**） | v2 定档镜像内**无 `flag_gems`**：`find_spec("flag_gems")` → `None`、无 `/env`、`pip list` 仅 `deep_gemm`；`triton 3.6.0` + `flagtree 0.7.0+ppu.gite223f42c` 确在镜像内。⇒ 上一行的「FlagGems 5.4.0rc2」**在 v2 不可复现**，不再作为 v2 版本事实（证据 `PPU/probes/ppu_compat_20261216_out/`；矩阵该格 🟡→⚪ 缺件）|
 | **服务化前置（10-14 实测）** | 需**容器内补装** FlagTree 的 `triton`(3.6.0 · 带 `backends/ppu`) + `flagtree`：来源共享目录 **`/bmcp_lvm_fs/A/data/whl/`**（与同镜像的 `flagos-retrieval` 所装**逐字节相同**）；⚠️ 容器内 `pip` **不可用**（index 指向不可达内网）⇒ 只能 `docker cp` 复制 |
 | 容器启动 | `/bmcp_lvm_fs/hliu553/hliu553-dc-dev.run.sh`（ppu0+ppu1 · host 网络 · shm 32g · 非 privileged · `NCCL_SOCKET_IFNAME=bond0` · `--add-host=ai-server:127.0.0.1`） |
 

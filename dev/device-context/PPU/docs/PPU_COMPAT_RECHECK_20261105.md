@@ -122,3 +122,13 @@ VERSION="24.04.2 LTS (Noble Numbat)"
 3. 六格状态判定（✅17 / 🟡6 / ⚪1 中的 PPU 部分）**本轮不变**；表格只做表述与证据更正，
    最终按交付要求「合入公共开发分支」应在上机数据齐后一次性收口。
 4. 10-10 报告 L35 的 `flagtree 0.6.1+ppu3.6` 属**已作废的推断值**，不得再被引用为 v2 版本事实。
+
+## 5 2026-12-16 更正与结案（上机 L0+L1 只读实测；证据 `PPU/probes/ppu_compat_20261216_out/ppu-compat-20261216-os/`）
+
+| # | 11-05 这里的说法 | 12-16 实测 | 处置 |
+|---|---|---|---|
+| C-1 | §2「`FlagGems 5.4.0rc2` 与 v2 归档一致」 | v2 定档镜像内**无 flag_gems**：`importlib.util.find_spec("flag_gems")` → `None`；`/env` 不存在；`pip list \| grep -iE "flag\|gem"` → 仅 `deep_gemm 1.0.0+dev284.g5ebfaef89` + `flagtree 0.7.0+ppu.gite223f42c`；`find / -xdev -maxdepth 8 -name flag_gems -type d` → 空 | ⇒ 该句**只对 `triton 3.6.0` / `flagtree 0.7.0+ppu.gite223f42c` 成立**，对 FlagGems 不成立。矩阵 §2 该格 🟡→**⚪（缺件）**，并记入 `docs/CHIP_COMPAT_MATRIX_20261104.md` v0.12 |
+| C-2 | §3 上机清单 P0「宿主侧 `/etc/os-release` 原文」 | 宿主原文到手：`NAME="Alibaba Cloud Linux"` / `VERSION="3 (Soaring Falcon)"` / `ID="alinux"` / `VERSION_ID="3"` / `PRETTY_NAME="Alibaba Cloud Linux 3 (Soaring Falcon)"`；`uname -a` → `5.10.134-17.2.al8.x86_64 #1 SMP Fri Aug 9 15:49:42 CST 2024`；`ppu-smi` → `PPU-SMI 1.17 / Driver Version: 1.5.1-1d747a` | **P0 结案**；§2 操作系统格 🟡→**✅** |
+| C-3 | §4 边界 1「本轮零新真机读数」 | 12-16 新增 L0/L1 读数（宿主 + v2 容器），**但 L2 / 两腿 / 服务化 / 多流仍未重跑**（不挂设备） | 11-03 验收结论仍为唯一验收证据 |
+
+⚠️ 两条不写的推断：① 不挂 `--device` 起 v2 容器时入口脚本打印 `KMD version is too low, please upgrade to 1.5.1 or higher`、`Not found any PPU or MIG device in container` —— 属**无设备映射下的产物**，与宿主 `ppu-smi` 的 `1.5.1-1d747a` 冲突时以宿主为准；② 12-08 派生快照 `thead-base-vllm024-test:20261208`（memory 线基座加装）据报装了 FlagGems 5.4.0，该镜像在 `PTG_1`、当前不可达 ⇒ **本轮未核实**，不得写入 PPU 定档栈口径。

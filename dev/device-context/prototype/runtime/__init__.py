@@ -36,6 +36,7 @@ from .api.stream import Event, Stream
 from .backends.base import (
     CONTEXT_HANDLE_KEYS,
     DEVICE_STATE_TOKENS,
+    HANDLE_EXT_KEYS,
     MEMORY_HANDLE_KEYS,
     RuntimeBackend,
 )
@@ -68,6 +69,7 @@ __all__ = [
     "set_device_state", "handle_error",
     # 内存句柄与生命周期（工作包 B）
     "allocate", "free", "memory_handle_count", "MEMORY_HANDLE_KEYS",
+    "HANDLE_EXT_KEYS",
     # 设备上下文生命周期（工作包 C）
     "context_create", "context_set", "context_destroy", "context_count", "context_query",
     "CONTEXT_HANDLE_KEYS",
@@ -238,12 +240,22 @@ def handle_error(exc: BaseException, ordinal=None, location: str = "", mode: str
 
 # ─────────────── 内存句柄与生命周期（工作包 B）───────────────
 
-def allocate(size_bytes: int, ordinal: int = 0) -> dict:
-    """申请设备内存，返回**统一内存句柄**（公共字段见 `MEMORY_HANDLE_KEYS`）。
+def allocate(size_bytes: int, ordinal: int = 0, *,
+             usage_label: int = 0, owning_stream: int = 0) -> dict:
+    """申请设备内存，返回**统一内存句柄**（公共字段见 `MEMORY_HANDLE_KEYS`，
+    另携扩展键 `HANDLE_EXT_KEYS = ("usage_label", "owning_stream")`）。
 
     只提供句柄语义（申请/释放），**不含池化、碎片、峰值、扩容策略** —— 那些属显存方向。
+
+    `usage_label`（用途标签，枚举 id，缺省 0=未声明）与 `owning_stream`（所属流标识，
+    缺省 0=默认流、-1=显式未指定旧值）是联合冻结文件新增的两个申请参数
+    （枚举登记见 `docs/HANDLE_FIELDS_ENUM_REGISTRY_20261110.yaml`）：
+    **纯透传**（谁申请谁打标、池解释；本层不实现任何标签行为）。
+    本层只校验 int 类型与登记文件给出的值域（`usage_label ∈ [0,127]`、
+    `owning_stream ∈ {-1} ∪ [0,+∞)`）——**不校验枚举语义**（不认识的 id 由池报错）。
     """
-    return current().allocate(size_bytes, ordinal=ordinal)
+    return current().allocate(size_bytes, ordinal=ordinal,
+                             usage_label=usage_label, owning_stream=owning_stream)
 
 
 def free(handle) -> None:
