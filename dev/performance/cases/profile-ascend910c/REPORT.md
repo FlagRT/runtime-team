@@ -112,6 +112,6 @@ B 组基线核对曾提示浅克隆中没有可见的远端分支。已独立补
 
 ## 如何核验
 
-1. 打开本地交付包 reports/native 或 reports/components 下的 report.html，在设备热点中按名称找上表第一项，再看关联概览和逐层耗时。HTML 已做数据解码、离线依赖检查与重绘比对。
-2. 对照同目录 result.json 的 results → perf.device → coverage → totals。沿 data 中的 evidence 查 run_id、seq 和 trace_uid，再对照每组摘要中的 trace 摘要值。组件组另查 route.coverage。
-3. 交付包 artifacts 下同名目录保留 FlagPerf archive 及机器回执。按包内说明恢复并再次执行 inspect。节点临时日志目录在各组摘要 log_directory 字段，位于 /tmp，仓内仅存轻量证据。
+1. 获取并校验第一批离线交付包 `ascend910c-profile-r1.tar.gz`（22,733,410 B / 21.68 MiB，SHA-256 `8a061b546feb07f4ecb077d996e8e5def6aa4f75e8cb3c188eae0f98fa16202f`，获取方式见[离线归档清单](../../delivery/ARCHIVE.md)），解压后打开 `reports/native/report.html` 或 `reports/components/report.html`，在设备热点中按名称找上表第一项，再看关联概览和逐层耗时。HTML 已做数据解码、离线依赖检查与重绘比对。
+2. 对照同目录 `result.json` 的 `results → perf.device → coverage → totals`。沿 `data` 中的 `evidence` 查 `run_id`、`seq` 和 `trace_uid`，再对照每组摘要中的 trace 摘要值。组件组另查 `route.coverage`。
+3. 交付包 `artifacts/native/archive`（127 文件，106,921,366 B）与 `artifacts/components/archive`（132 文件，113,371,932 B）保留 FlagPerf 可搬运归档及机器回执，可离线恢复并再次执行 `inspect`。节点完整原始日志位于 `npu1-25:/tmp/profile-ascend910c-20261215-163450-91kh8e6q`（A 原生组）与 `npu1-25:/tmp/profile-ascend910c-20261215-163752-gczu4oof`（B 组件组），仓内仅存轻量摘要。

@@ -1,6 +1,6 @@
 # performance · STATUS
 
-2026-12-16 现状：FlagRT/FlagPerf 已发布 Tag [`v0.3.0`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.0)（`dev-1.0@7ea7b031`，合入 PR #20 修复 `compare --check` 顶层 `profile` 读取，离线 463 项单测通过，推理包 `0.3.0`）。910C 阶段交付累计 3 格达标（47/47 项验收检查通过）：第一批 F01 单卡推理 Profiling（19/19 通过，固定 `2a4d0197`，原生与双组件补充验证）、第二批 F02 Oracle 逐层精度差分（19/19 通过，锁定 `7ea7b031` / 沿用 `2a4d0197` 实测，华为昇腾官方推理跨精度 FP32/BF16 与训练基座同精度组件对照）及 F03 运行时监控与停滞诊断（9/9 通过，锁定 `7ea7b031` / 沿用 `2a4d0197` 实测，容器内 DSMI 遥测、停滞检出解除、离线重放与监控闭包恢复）。交付材料留在协调仓 `dev-zkm` 审阅中。[范围矩阵](delivery/MATRIX.md) · [第一批（F01）](delivery/ascend910c-profile-r1/README.md) · [第二批（F02/F03）](delivery/ascend910c-oracle-diag-r2/README.md) · [第二批限制](delivery/ascend910c-oracle-diag-r2/LIMITATIONS.md)
+2026-12-16 现状：FlagRT/FlagPerf 已发布 Tag [`v0.3.0`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.0)（`dev-1.0@7ea7b031`，合入 PR #20 修复 `compare --check` 顶层 `profile` 读取，离线 463 项单测通过，推理包 `0.3.0`）。910C 阶段交付累计 3 格达标（47/47 项验收检查通过）：第一批 F01 单卡推理 Profiling（19/19 通过，固定 `2a4d0197`，原生与双组件补充验证）、第二批 F02 Oracle 逐层精度差分（19/19 通过，锁定 `7ea7b031` / 沿用 `2a4d0197` 实测，华为昇腾官方推理跨精度 FP32/BF16 与训练基座同精度组件对照）及 F03 运行时监控与停滞诊断（9/9 通过，锁定 `7ea7b031` / 沿用 `2a4d0197` 实测，容器内 DSMI 遥测、停滞检出解除、离线重放与监控闭包恢复）。交付材料留在协调仓 `dev-zkm` 审阅中。[范围矩阵](delivery/MATRIX.md) · [第一批（F01）](delivery/ascend910c-profile-r1/README.md) · [第二批（F02/F03）](delivery/ascend910c-oracle-diag-r2/README.md) · [离线归档](delivery/ARCHIVE.md) · [第二批限制](delivery/ascend910c-oracle-diag-r2/LIMITATIONS.md)
 
 ## 2026-11-25 历史快照（46450a2d）
 

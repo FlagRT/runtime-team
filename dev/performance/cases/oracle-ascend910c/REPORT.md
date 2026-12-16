@@ -90,6 +90,6 @@ A 使用 `ascend-infer-vllm/v1/env/v2`（镜像 ID `2e56022ae5b3`），B 使用 
 
 ## 如何核验
 
-1. 打开本地交付包 `reports/oracle-native/report.html` 与 `reports/oracle-components/report.html`，依次检查「比较条件」「逐层数值差异与首差异」「算子敏感度」。HTML 已完成数据解码、零外链检查与 `report render` 重绘一致校验。
+1. 获取并校验第二批离线交付包 `ascend910c-oracle-diag-r2.tar.gz`（117,167,168 B / 111.74 MiB，SHA-256 `461a6853958558826fad287692f5b610980d9ec0ebdb2d73d0acdffefeeef4fe`，获取方式见[离线归档清单](../../delivery/ARCHIVE.md)），解压后打开 `reports/oracle-native/report.html` 与 `reports/oracle-components/report.html`，依次检查「比较条件」「逐层数值差异与首差异」「算子敏感度」。HTML 已完成数据解码、零外链检查与 `report render` 重绘一致校验。
 2. 对照同目录 `result.json` 的 `results -> oracle.identity_diff / oracle.layer / oracle.first_divergence / oracle.op_sensitivity`，以及 `negative-undeclared/result.json` 的阻断字段。
-3. 交付包 `artifacts/oracle-native/archive` 与 `artifacts/oracle-components/archive` 保留双侧 `flagprof delivery` 可搬运归档，可在无 NPU 机器上执行 `delivery verify`、`delivery restore` 与 `report oracle` 独立复算。节点完整日志位于 `npu1-25:/tmp/` 的 `log_directory` 字段所指目录，仓内仅存轻量摘要。
+3. 交付包 `artifacts/oracle-native/archive`（30 文件，105,036,160 B）与 `artifacts/oracle-components/archive`（31 文件，71,578,761 B）保留双侧 `flagprof delivery` 可搬运归档，可在无 NPU 机器上执行 `delivery verify`、`delivery restore` 与 `report oracle` 独立复算。节点完整原始日志位于 `npu1-25:/tmp/oracle-ascend910c-20261215-213822-0g_n2h31`（A 原生跨精度组）与 `npu1-25:/tmp/oracle-ascend910c-20261215-214239-pg8n47yf`（B 组件同精度组），仓内仅存轻量摘要。

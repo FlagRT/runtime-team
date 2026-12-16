@@ -72,6 +72,6 @@ DSMI 设备级接口不建立整卡功率域与跨进程显存枚举，因此 `c
 
 ## 如何核验
 
-1. 打开本地交付包 `reports/diag-node/index.html`、`reports/diag-normal/report.html`、`reports/diag-pause/report.html`，核对节点资源曲线、任务执行覆盖率、`hang.no_progress` 的打开/解除时间线与展开后的原始证据记录。
+1. 获取并校验第二批离线交付包 `ascend910c-oracle-diag-r2.tar.gz`（117,167,168 B / 111.74 MiB，SHA-256 `461a6853958558826fad287692f5b610980d9ec0ebdb2d73d0acdffefeeef4fe`，获取方式见[离线归档清单](../../delivery/ARCHIVE.md)），解压后打开 `reports/diag-node/index.html`、`reports/diag-normal/report.html`、`reports/diag-pause/report.html`，核对节点资源曲线、任务执行覆盖率、`hang.no_progress` 的打开/解除时间线与展开后的原始证据记录。
 2. 对照 `artifacts/diag/verified.json` 与 `artifacts/diag/replay/findings.jsonl`，核对线上与重放的 `(id, revision)` 及时间差指标。
-3. 使用 `artifacts/diag/archive-pause` 在无 NPU 机器执行 `flagprof delivery verify`、`delivery restore` 与 `flagprof report <restored_run>` 独立复现暂停组诊断报告。节点完整原始日志位于 `npu1-25:/tmp/runtime-diagnosis-ascend910c-20261215-220539-z1l_qqui`。
+3. 使用 `artifacts/diag/archive-pause`（33 文件，247,432 B）在无 NPU 机器执行 `flagprof delivery verify`、`delivery restore` 与 `flagprof report <restored_run>` 独立复现暂停组诊断报告。节点完整原始日志位于 `npu1-25:/tmp/runtime-diagnosis-ascend910c-20261215-220539-z1l_qqui`，仓内仅存轻量摘要。

@@ -9,7 +9,7 @@
 | 如何复现 F02 | [Oracle 环境准备](../../cases/oracle-ascend910c/env/README.md) · [单入口](../../cases/oracle-ascend910c/run.sh) · [机器判定](../../cases/oracle-ascend910c/scripts/verify.py) |
 | 如何复现 F03 | [监控诊断环境准备](../../cases/runtime-diagnosis-ascend910c/env/README.md) · [单入口](../../cases/runtime-diagnosis-ascend910c/run.sh) · [机器判定](../../cases/runtime-diagnosis-ascend910c/scripts/verify.py) |
 | 两组对照与边界怎么读 | [F02 双环境对照解读](COMPARISON.md) · [已知限制和解除条件](LIMITATIONS.md) |
-| 材料如何移交 | [流程与合入检查](../README.md) · [F02 摘要](../../cases/oracle-ascend910c/evidence/summary.json) · [F03 摘要](../../cases/runtime-diagnosis-ascend910c/evidence/summary.json) |
+| 材料如何移交 | [流程与合入检查](../README.md) · [离线归档清单](../ARCHIVE.md) · [F02 摘要](../../cases/oracle-ascend910c/evidence/summary.json) · [F03 摘要](../../cases/runtime-diagnosis-ascend910c/evidence/summary.json) |
 
 ## 取得与调用
 
@@ -25,7 +25,7 @@ bash dev/performance/cases/runtime-diagnosis-ascend910c/run.sh
 - **F02（Oracle 精度差分）**：19/19 项通过（A 原生跨精度 9/9 + B 组件同精度 10/10）。包含完整双侧 accuracy Store 采集、`inspect --verify`、四面板 Oracle 报告、未声明差异阻断负例、`delivery publish/verify/restore` 恢复复算与离线 HTML 重绘。
 - **F03（运行时监控与停滞诊断）**：9/9 项通过。在华为昇腾官方推理容器内通过 DSMI 驱动接口采集真实 910C 设备遥测，同会话完成正常组（零告警）与暂停组（`hang.no_progress` 打开→解除）验证、退出回执核验、`watch replay` 逐对象一致核对、含监控闭包的 `delivery` 归档恢复与三份离线 HTML 核验。
 
-完整日志和可搬运归档留在执行节点 `npu1-25` 的 `/tmp` 本次目录，审阅与移交副本另见本地离线交付包。
+完整日志留在执行节点 `npu1-25:/tmp/`（F02 原生组 `oracle-ascend910c-20261215-213822-0g_n2h31`、F02 组件组 `oracle-ascend910c-20261215-214239-pg8n47yf`、F03 监控停滞组 `runtime-diagnosis-ascend910c-20261215-220539-z1l_qqui`）。审阅与移交副本已打包为离线交付包 `ascend910c-oracle-diag-r2.tar.gz`（117,167,168 B / 111.74 MiB，SHA-256 `461a6853958558826fad287692f5b610980d9ec0ebdb2d73d0acdffefeeef4fe`，2026-12-16 刷新重打对齐 `v0.3.0` / `7ea7b031`），不入仓，详细包内清单与获取方式见[离线归档清单](../ARCHIVE.md)（本机绝对路径记于同目录不追踪的 `BACKUP.local`）。
 
 ## fork 增量
 

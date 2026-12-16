@@ -8,7 +8,7 @@
 | 拿哪版代码 | [版本锁](versions.json) · [生产源码](https://github.com/FlagRT/FlagPerf/tree/2a4d0197936f34aeccb453359d2bc33a678c6943/inference) · [接口和操作指南](https://github.com/FlagRT/FlagPerf/blob/2a4d0197936f34aeccb453359d2bc33a678c6943/inference/docs/usage.md) |
 | 如何复现 | [环境准备](../../cases/profile-ascend910c/env/README.md) · [单入口](../../cases/profile-ascend910c/run.sh) · [机器判定](../../cases/profile-ascend910c/scripts/verify.py) |
 | 两组结果能说明什么 | [组件观察](COMPARISON.md) · [已知限制和解除条件](LIMITATIONS.md) |
-| 材料如何移交 | [流程与合入检查](../README.md) · [机器摘要](../../cases/profile-ascend910c/evidence/summary.json) |
+| 材料如何移交 | [流程与合入检查](../README.md) · [离线归档清单](../ARCHIVE.md) · [机器摘要](../../cases/profile-ascend910c/evidence/summary.json) |
 
 ## 取得与调用
 
@@ -22,7 +22,7 @@ git -C FlagPerf cat-file -e 2a4d0197936f34aeccb453359d2bc33a678c6943^{commit}
 bash dev/performance/cases/profile-ascend910c/run.sh
 ```
 
-入口按提交导出 inference 和许可证，安装后执行 `python3 -m flagprof run <配置> --check`，再带 `--out` 生成新任务目录。输入为 YAML 与本地模型，输出由 summary.json 索引，含 Store、采集回执、校验报告、runner 输出和离线 HTML。可用 `flagprof inspect <Store> --verify --json` 复核。完整日志和可恢复归档在节点 /tmp 的本次目录，移交时单独保存。
+入口按提交导出 inference 和许可证，安装后执行 `python3 -m flagprof run <配置> --check`，再带 `--out` 生成新任务目录。输入为 YAML 与本地模型，输出由 summary.json 索引，含 Store、采集回执、校验报告、runner 输出和离线 HTML。可用 `flagprof inspect <Store> --verify --json` 复核。完整日志留在执行节点 `npu1-25:/tmp/`（原生组 `profile-ascend910c-20261215-163450-91kh8e6q`、组件组 `profile-ascend910c-20261215-163752-gczu4oof`）；离线交付包 `ascend910c-profile-r1.tar.gz`（22,733,410 B / 21.68 MiB，SHA-256 `8a061b546feb07f4ecb077d996e8e5def6aa4f75e8cb3c188eae0f98fa16202f`）不入仓，详细清单与获取方式见[离线归档清单](../ARCHIVE.md)（本机绝对路径记于同目录不追踪的 `BACKUP.local`）。
 
 ## fork 增量
 
