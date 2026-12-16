@@ -31,7 +31,7 @@ bash dev/performance/cases/oracle-ascend910c/run.sh
 | T09 | 本次容器移除，相关 die 无进程，计算空闲且 HBM 回落 | 通过 | 通过 |
 | T10 | 同精度组件激活：双侧 FlagTree 3.5.1、`cmp` 启用 FlagGems(`mul, rsqrt`) 且 JIT 调用 > 0、第 0 层算子路由准确归因 | 不适用 | 通过 |
 
-A 使用 `ascend-infer-vllm/v1/env/v2`（镜像 ID `2e56022ae5b3`），B 使用 `ascend-train-comm/v3/env/v2`（镜像 ID `e13a15d0d02b`）。两组 Python 3.11.15、torch 2.10.0+cpu、torch_npu 2.10.0、Transformers 5.5.3。`FlagPerf@2a4d0197` 的 `flagprof run <compare.yaml> --check` 在 `mode: compare` 下触发 `dependencies.py` 的 `KeyError: 'profile'`，因此按产品指南使用 `--dry-run --json` 预检，详情登记于[已知限制](../../delivery/ascend910c-oracle-diag-r2/LIMITATIONS.md)。
+A 使用 `ascend-infer-vllm/v1/env/v2`（镜像 ID `2e56022ae5b3`），B 使用 `ascend-train-comm/v3/env/v2`（镜像 ID `e13a15d0d02b`）。两组 Python 3.11.15、torch 2.10.0+cpu、torch_npu 2.10.0、Transformers 5.5.3，按产品指南使用 `--dry-run --json` 预检并执行完整 `compare` 工作流，已知边界见[已知限制](../../delivery/ascend910c-oracle-diag-r2/LIMITATIONS.md)。
 
 ## 双侧对照与归因汇总
 
