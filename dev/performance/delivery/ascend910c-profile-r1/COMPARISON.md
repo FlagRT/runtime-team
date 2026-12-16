@@ -4,7 +4,7 @@
 
 两组在 npu1-25 的 910C 物理 die 0 上串行执行。使用同一份 Qwen3-Embedding-0.6B，输入 `FlagPerf inference quickstart sample.`，batch 1、BF16、eager、预热 0、前向 3 次、重复 1 次。每次输出为有限的 1 × 1024 向量。输入与权重指纹一致。
 
-| 观察项 | A 官方推理基座 | B 训练基座内的推理 |
+| 观察项 | A 华为昇腾官方推理基座 | B 训练基座内的推理 |
 |---|---|---|
 | Torch 后端 | 原生 npu | 原生 npu，Torch-FL 仅在前置探针启用 |
 | 编译器身份 | vendor 3.2.0 | flagtree 3.5.1 |

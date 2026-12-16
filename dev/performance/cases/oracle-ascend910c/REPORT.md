@@ -1,6 +1,6 @@
 # 昇腾 910C 单卡推理 Oracle 精度差分验收记录
 
-**达标，19/19 项通过。** 在团队官方推理环境（A 组）完成 910C 同机跨精度（FP32 参考 vs BF16 候选）逐层与第 0 层算子 Oracle 差分，129/129 张量与 31/31 层边界完整配对，首个数值差异精确定位于 `<root>.layers.0#0#out#0`（前序 `<root>.embed_tokens` 数值一致），最终 1024 维归一化向量余弦相似度 `0.999874`、`max_abs = 0.001966`。在团队训练基座内的推理补充组（B 组）完成同精度 BF16、同 FlagTree 3.5.1 编译器下的 FlagGems(`mul, rsqrt`) 开关对照，129/129 张量、31/31 层边界与第 0 层 82/82 算子逐字节一致（`max_abs = 0.0`），FlagTree 记录 498 次 JIT 入口、第 0 层路由归因 `mul` 14 次与 `rsqrt` 4 次。两组均通过未声明差异阻断负例、双侧归档恢复等价复验、离线 HTML 重绘与设备回收校验。
+**达标，19/19 项通过。** 在华为昇腾官方推理环境（A 组）完成 910C 同机跨精度（FP32 参考 vs BF16 候选）逐层与第 0 层算子 Oracle 差分，129/129 张量与 31/31 层边界完整配对，首个数值差异精确定位于 `<root>.layers.0#0#out#0`（前序 `<root>.embed_tokens` 数值一致），最终 1024 维归一化向量余弦相似度 `0.999874`、`max_abs = 0.001966`。在团队训练基座内的推理补充组（B 组）完成同精度 BF16、同 FlagTree 3.5.1 编译器下的 FlagGems(`mul, rsqrt`) 开关对照，129/129 张量、31/31 层边界与第 0 层 82/82 算子逐字节一致（`max_abs = 0.0`），FlagTree 记录 498 次 JIT 入口、第 0 层路由归因 `mul` 14 次与 `rsqrt` 4 次。两组均通过未声明差异阻断负例、双侧归档恢复等价复验、离线 HTML 重绘与设备回收校验。
 
 两组在 npu1-25 的 910C 物理 die 0 上串行执行。使用同一份 Qwen3-Embedding-0.6B，输入 `FlagPerf inference quickstart sample.`，batch 1、eager、预热 0、前向 1 次、重复 1 次，采集全部层边界及 `<root>.layers.0` 内全部算子完整张量 blob。输入与权重指纹同第一批一致。
 
@@ -10,13 +10,13 @@
 
 ## 复验条件和判据
 
-外部依赖包括指定 910C 节点、Docker Compose v2、Git、tar、npu-smi、Python 3.9+ 与 PyYAML、团队锁定镜像、基线仓、FlagPerf 仓、本地模型和 B 组 cann-shmem 官方源、FlagCX 子模块网络。A 需一枚、B 需两枚空闲 die，两组各用一枚执行推理。按[环境说明](env/README.md)准备后执行。
+外部依赖包括指定 910C 节点、Docker Compose v2、Git、tar、npu-smi、Python 3.9+ 与 PyYAML、团队锁定镜像、基线仓、FlagPerf 仓、本地模型和 B 组华为昇腾官方 CANN PyPI 源（`cann-shmem`）、FlagCX 子模块网络。A 需一枚、B 需两枚空闲 die，两组各用一枚执行推理。按[环境说明](env/README.md)准备后执行。
 
 ```bash
 bash dev/performance/cases/oracle-ascend910c/run.sh
 ```
 
-脚本输出 `overall: PASS` 并返回 0 才通过。FAIL 时退出码 1 为用例失败，2 为环境或入口受阻。可传入 `native` 或 `components` 单独核验对应组。下表为本批归档结果。
+脚本输出 `overall: PASS` 并返回 0 才通过；用例失败输出 `overall: FAIL`（退出码 1），环境或入口受阻输出 `overall: ERROR`（退出码 2）。可传入 `native` 或 `components` 单独核验对应组；默认只将摘要写入节点 `/tmp`（加 `--update-evidence` 才回写仓内 `evidence/`）。下表为本批归档结果。
 
 | 项 | 判据 | A | B |
 |---|---|---|---|

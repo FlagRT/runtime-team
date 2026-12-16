@@ -103,9 +103,15 @@ def devices(path):
     return dies
 
 
+def idle_allowlist():
+    raw = os.environ.get('FLAGPERF_IDLE_CONTAINERS', '')
+    return {item.strip() for item in raw.split(',') if item.strip()}
+
+
 def occupied():
+    allow = idle_allowlist()
     for name in run('docker', 'ps', '--format', '{{.Names}}').splitlines():
-        if name in ('adrec3-acc', 'fs-acc'):
+        if name in allow:
             rows = run('docker', 'top', name, '-eo', 'pid,comm').splitlines()[1:]
             if rows and all(row.split()[1] == 'sleep' for row in rows):
                 continue
@@ -214,13 +220,12 @@ def count(result):
         result['result'] = 'PASS'
 
 
-def check(mode, budget):
+def check(mode, budget, update_evidence=False):
     spec = ENVS[mode]
     tests = {'T%02d' % i: 'skip' for i in range(1, 10 + int(mode == 'components'))}
     result = summary(mode, tests)
     result.update(image=spec['image'], env=dict(dir=spec['dir'], mounted_repos=spec['mounted_repos']))
     path = EVIDENCE / mode / 'summary.json'
-    save(path, result)
     rejected = set()
     while True:
         work = Path(tempfile.mkdtemp(prefix=time.strftime('oracle-ascend910c-%Y%m%d-%H%M%S-'), dir='/tmp'))
@@ -260,14 +265,18 @@ def check(mode, budget):
     result['exit_code'] = rc
     result['state'] = {0: 'completed', 1: 'failed', 2: 'blocked'}[rc]
     count(result)
-    save(path, result)
     save(work / 'summary.json', result)
-    return result
+    if update_evidence:
+        save(path, result)
+    return result, work / 'summary.json'
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('mode', nargs='?', default='both', choices=['both', *ENVS])
+    parser.add_argument('--update-evidence', action='store_true',
+                        default=os.environ.get('FLAGPERF_UPDATE_EVIDENCE') == '1',
+                        help='Write verification summaries back into tracked evidence/ directory')
     args = parser.parse_args()
     lock = open('/tmp/flagperf-910c-%d.lock' % os.getuid(), 'a')
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -277,13 +286,10 @@ def main():
     total['criteria'] = 'REPORT.md#criteria'
     total['environments'] = {m: ENVS[m] for m in modes}
     path = EVIDENCE / 'summary.json'
-    save(path, total)
-    for m in modes:
-        save(EVIDENCE / m / 'summary.json', summary(m, {}))
     budget = [None]
     rc = 0
     for mode in modes:
-        row = check(mode, budget)
+        row, _sub = check(mode, budget, update_evidence=args.update_evidence)
         total['tests'].update({mode + '.' + k: v for k, v in row['tests'].items()})
         rc = row['exit_code']
         if rc:
@@ -291,7 +297,11 @@ def main():
     count(total)
     total.update(exit_code=rc, summaries=[m + '/summary.json' for m in modes
                                         if total['tests'][m + '.T01'] != 'skip'])
-    save(path, total)
+    tmp_summary = Path('/tmp') / (time.strftime('oracle-ascend910c-summary-%Y%m%d-%H%M%S-') + str(os.getpid()) + '.json')
+    save(tmp_summary, total)
+    print('summary:', tmp_summary, flush=True)
+    if args.update_evidence:
+        save(path, total)
     return rc
 
 
@@ -307,5 +317,5 @@ if __name__ == '__main__':
     except (Exception, KeyboardInterrupt):
         traceback.print_exc()
         code = 2
-    print('overall:', 'FAIL' if code else 'PASS')
+    print('overall:', {0: 'PASS', 1: 'FAIL', 2: 'ERROR'}.get(code, 'ERROR'))
     sys.exit(code)

@@ -1,4 +1,5 @@
 """Stage a private copy of the locked team environment and run runtime diagnosis verification."""
+import argparse
 import datetime
 import fcntl
 import hashlib
@@ -97,9 +98,15 @@ def devices(path):
     return dies
 
 
+def idle_allowlist():
+    raw = os.environ.get('FLAGPERF_IDLE_CONTAINERS', '')
+    return {item.strip() for item in raw.split(',') if item.strip()}
+
+
 def occupied():
+    allow = idle_allowlist()
     for name in run('docker', 'ps', '--format', '{{.Names}}').splitlines():
-        if name in ('adrec3-acc', 'fs-acc'):
+        if name in allow:
             rows = run('docker', 'top', name, '-eo', 'pid,comm').splitlines()[1:]
             if rows and all(row.split()[1] == 'sleep' for row in rows):
                 continue
@@ -203,6 +210,11 @@ def count(result):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--update-evidence', action='store_true',
+                        default=os.environ.get('FLAGPERF_UPDATE_EVIDENCE') == '1',
+                        help='Write verification summary back into tracked evidence/ directory')
+    args = parser.parse_args()
     lock = open('/tmp/flagperf-910c-%d.lock' % os.getuid(), 'a')
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     tests = {'T%02d' % i: 'skip' for i in range(1, 10)}
@@ -219,7 +231,6 @@ def main():
         tests=tests,
     )
     path = EVIDENCE / 'summary.json'
-    save(path, result)
     budget = [None]
     rejected = set()
     while True:
@@ -260,8 +271,10 @@ def main():
     result['exit_code'] = rc
     result['state'] = {0: 'completed', 1: 'failed', 2: 'blocked'}[rc]
     count(result)
-    save(path, result)
     save(work / 'summary.json', result)
+    print('summary:', work / 'summary.json', flush=True)
+    if args.update_evidence:
+        save(path, result)
     return rc
 
 
@@ -277,5 +290,5 @@ if __name__ == '__main__':
     except (Exception, KeyboardInterrupt):
         traceback.print_exc()
         code = 2
-    print('overall:', 'FAIL' if code else 'PASS')
+    print('overall:', {0: 'PASS', 1: 'FAIL', 2: 'ERROR'}.get(code, 'ERROR'))
     sys.exit(code)

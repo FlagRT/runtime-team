@@ -12,7 +12,7 @@
 
 ## 取得与调用
 
-生产仓为 [FlagRT/FlagPerf](https://github.com/FlagRT/FlagPerf)，版本标记为 dev-1.0@2a4d0197，推理包 0.3.0。协调仓以 [91e74344](https://github.com/FlagRT/runtime-team/tree/91e74344dcab173dac06af1975c264a9c5ba7171) 为起点。审阅包以变更补丁提供本次材料，当前没有材料提交号。
+生产仓为 [FlagRT/FlagPerf](https://github.com/FlagRT/FlagPerf)，版本标记为 dev-1.0@2a4d0197，推理包 0.3.0。协调仓以 [91e74344](https://github.com/FlagRT/runtime-team/tree/91e74344dcab173dac06af1975c264a9c5ba7171) 为公共起点，首批材料在个人分支 `dev-zkm` 上落档提交 `e33f5536`（本地审阅中，尚未合入协调仓 `dev-1.0`）。
 
 在已取得样例的协调仓副本根目录操作。若已有包含固定对象的 FlagPerf 克隆，跳过克隆命令。按环境说明准备基线仓及本地模型。
 

@@ -2,7 +2,7 @@
 
 **两组分别验证了 Oracle 工具的两类核心判定路径：有差异定位（A 组）与同精度组件一致确认（B 组）。** 两组均在 `npu1-25` 物理 die 0 上使用同一份 `Qwen3-Embedding-0.6B` 模型和同一条输入（`FlagPerf inference quickstart sample.`，batch 1、eager、forwards 1），分别保存 129 个完整张量 blob 并覆盖全部 31 个层边界与 `<root>.layers.0` 内 82 个算子调用。
 
-| 观察项 | A 官方推理基座（跨精度对照） | B 训练基座内的推理（组件开关对照） |
+| 观察项 | A 华为昇腾官方推理基座（跨精度对照） | B 训练基座内的推理（组件开关对照） |
 |---|---|---|
 | 对照变量 | `ref: float32` vs `cmp: bfloat16` | `ref: flaggems=off` vs `cmp: flaggems=on [mul, rsqrt]` |
 | 固定控制项 | 同 910C die 0、同厂商 Triton 3.2.0、FlagGems 关闭 | 同 910C die 0、同 BF16、同 FlagTree 3.5.1 |

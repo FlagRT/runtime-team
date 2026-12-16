@@ -23,7 +23,7 @@ bash dev/performance/cases/runtime-diagnosis-ascend910c/run.sh
 ```
 
 - **F02（Oracle 精度差分）**：19/19 项通过（A 原生跨精度 9/9 + B 组件同精度 10/10）。包含完整双侧 accuracy Store 采集、`inspect --verify`、四面板 Oracle 报告、未声明差异阻断负例、`delivery publish/verify/restore` 恢复复算与离线 HTML 重绘。
-- **F03（运行时监控与停滞诊断）**：9/9 项通过。在团队官方推理容器内通过 DSMI 驱动接口采集真实 910C 设备遥测，同会话完成正常组（零告警）与暂停组（`hang.no_progress` 打开→解除）验证、退出回执核验、`watch replay` 逐对象一致核对、含监控闭包的 `delivery` 归档恢复与三份离线 HTML 核验。
+- **F03（运行时监控与停滞诊断）**：9/9 项通过。在华为昇腾官方推理容器内通过 DSMI 驱动接口采集真实 910C 设备遥测，同会话完成正常组（零告警）与暂停组（`hang.no_progress` 打开→解除）验证、退出回执核验、`watch replay` 逐对象一致核对、含监控闭包的 `delivery` 归档恢复与三份离线 HTML 核验。
 
 完整日志和可搬运归档留在执行节点 `npu1-25` 的 `/tmp` 本次目录，审阅与移交副本另见本地离线交付包。
 

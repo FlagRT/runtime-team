@@ -1,6 +1,6 @@
 # 昇腾 910C 单卡推理 Profiling 验收记录
 
-**达标，19/19 项通过。** 在团队官方推理环境中，已采集并核验 6,028 条设备事件。训练基座内的补充推理核验了 6,946 条。两组均可离线查看和恢复。FlagGems 命中 1,527/7,424 次（mul 1,188，rsqrt 339），FlagTree 记录 460 次 Python JIT 入口调用。Torch-FL 的兼容模块缺少官方采集接口，本次组件推理关闭 Torch-FL。
+**达标，19/19 项通过。** 在华为昇腾官方推理环境中，已采集并核验 6,028 条设备事件。训练基座内的补充推理核验了 6,946 条。两组均可离线查看和恢复。FlagGems 命中 1,527/7,424 次（mul 1,188，rsqrt 339），FlagTree 记录 460 次 Python JIT 入口调用。Torch-FL 的兼容模块缺少华为昇腾官方采集接口（`torch_npu.profiler`），本次组件推理关闭 Torch-FL。
 
 两组在 npu1-25 的 910C 物理 die 0 上串行执行。使用同一份 Qwen3-Embedding-0.6B，输入 `FlagPerf inference quickstart sample.`，batch 1、BF16、eager、预热 0、前向 3 次、重复 1 次。每次输出为有限的 1 × 1024 向量。输入与权重指纹一致。
 
@@ -10,13 +10,13 @@
 
 ## 复验条件和判据
 
-外部依赖包括指定 910C 节点、Docker Compose v2、Git、tar、npu-smi、Python 3.9+ 与 PyYAML、团队锁定镜像、基线仓、FlagPerf 仓、本地模型和 B 组 cann-shmem 官方源、FlagCX 子模块网络。A 需一枚、B 需两枚空闲 die，两组各用一枚。按[环境说明](env/README.md)准备后执行。
+外部依赖包括指定 910C 节点、Docker Compose v2、Git、tar、npu-smi、Python 3.9+ 与 PyYAML、团队锁定镜像、基线仓、FlagPerf 仓、本地模型和 B 组华为昇腾官方 CANN PyPI 源（`cann-shmem`）、FlagCX 子模块网络。A 需一枚、B 需两枚空闲 die，两组各用一枚。按[环境说明](env/README.md)准备后执行。
 
 ```bash
 bash dev/performance/cases/profile-ascend910c/run.sh
 ```
 
-脚本输出 `overall: PASS` 并返回 0 才通过。FAIL 时退出码 1 为用例失败，2 为环境或入口受阻。机器摘要记录当前选项。下表为本批归档结果。
+脚本输出 `overall: PASS` 并返回 0 才通过；用例失败输出 `overall: FAIL`（退出码 1），环境或入口受阻输出 `overall: ERROR`（退出码 2）。默认复验只将摘要写入节点 `/tmp`（加 `--update-evidence` 才回写仓内 `evidence/`）。下表为本批归档结果。
 
 | 项 | 判据 | A | B |
 |---|---|---|---|
