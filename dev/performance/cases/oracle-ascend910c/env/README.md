@@ -17,6 +17,6 @@
 bash dev/performance/cases/oracle-ascend910c/run.sh
 ```
 
-可传入 `native` 或 `components` 单独核验对应环境，默认 `both` 串行运行两组。入口从固定 Git 对象导出推理包，在节点临时目录复制核验过的基线和挂载仓，调用原版 `dev/lib/up.sh <环境> --strict`。等待 editable 安装完成后在容器内离线安装推理包，执行 `flagprof run --dry-run --json`、双侧 `accuracy` 采集与 Oracle 对照、负例未声明阻断检查、归档恢复和离线重绘核验。所有代码和挂载依赖均从临时副本运行。
+可传入 `native` 或 `components` 单独核验对应环境，默认 `both` 串行运行两组。入口从固定 Git 对象导出推理包，在节点临时目录复制核验过的基线和挂载仓，调用原版 `dev/lib/up.sh <环境> --strict`。等待 editable 安装完成后在容器内离线安装推理包，执行 `flagprof run --check`、`flagprof run --dry-run --json`、双侧 `accuracy` 采集与 Oracle 对照、负例未声明阻断检查、归档恢复和离线重绘核验。所有代码和挂载依赖均从临时副本运行。
 
 正常结束或执行出错都按本次唯一 Compose 项目 down，核查项目无残留、die 无进程、计算空闲、HBM 回到起点加 128 MiB 以内。终端会打印每组 /tmp 目录与本次汇总摘要路径。保留 up.log、run.log、down.log、前后设备表、oracle/job、oracle/archive 和恢复结果。默认不改写仓内已归档摘要，显式传入 `--update-evidence`（或 `FLAGPERF_UPDATE_EVIDENCE=1`）时才更新 `evidence/`。

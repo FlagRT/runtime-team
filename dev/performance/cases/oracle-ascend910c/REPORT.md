@@ -24,14 +24,14 @@ bash dev/performance/cases/oracle-ascend910c/run.sh
 | T02 | `up.sh --strict` 前后核对、挂载激活和容器镜像一致 | 通过 | 通过 |
 | T03 | 包 0.3.0、可见设备数 1、ACL 物理映射正确、未加载 Torch-FL | 通过 | 通过 |
 | T04 | 模型权重、输入指纹、批量、前向次数、输出形状及参考侧有限性 | 通过 | 通过 |
-| T05 | `flagprof run --dry-run` 与 `mode: compare` 五步工作流退出码为 0，双侧 accuracy Store 完整且 blob 逐个校验通过 | 通过 | 通过 |
+| T05 | `flagprof run --check`、`--dry-run` 与 `mode: compare` 五步工作流退出码为 0，双侧 accuracy Store 完整且 blob 逐个校验通过 | 通过 | 通过 |
 | T06 | 四面板核验：`identity_diff` 仅声明字段变化、`layer` 全 31 边界完整配对、`first_divergence` 与 `op_sensitivity` 证据完整 | 通过 | 通过 |
 | T07 | 离线负例：移除 `--declare` 后重跑 Oracle，正确阻断为 `not_comparable`、`paired_tensors = 0` 并指出阻断字段 | 通过 | 通过 |
 | T08 | 双侧 Store 归档打包、校验、恢复后重跑 Oracle 与原报告逐层一致；原始与 `report render` 重绘 HTML 均离线自洽 | 通过 | 通过 |
 | T09 | 本次容器移除，相关 die 无进程，计算空闲且 HBM 回落 | 通过 | 通过 |
 | T10 | 同精度组件激活：双侧 FlagTree 3.5.1、`cmp` 启用 FlagGems(`mul, rsqrt`) 且 JIT 调用 > 0、第 0 层算子路由准确归因 | 不适用 | 通过 |
 
-A 使用 `ascend-infer-vllm/v1/env/v2`（镜像 ID `2e56022ae5b3`），B 使用 `ascend-train-comm/v3/env/v2`（镜像 ID `e13a15d0d02b`）。两组 Python 3.11.15、torch 2.10.0+cpu、torch_npu 2.10.0、Transformers 5.5.3，按产品指南使用 `--dry-run --json` 预检并执行完整 `compare` 工作流，已知边界见[已知限制](../../delivery/ascend910c-oracle-diag-r2/LIMITATIONS.md)。
+A 使用 `ascend-infer-vllm/v1/env/v2`（镜像 ID `2e56022ae5b3`），B 使用 `ascend-train-comm/v3/env/v2`（镜像 ID `e13a15d0d02b`）。两组 Python 3.11.15、torch 2.10.0+cpu、torch_npu 2.10.0、Transformers 5.5.3。本批交付代码已更新锁定为 `FlagPerf dev-1.0@7ea7b031`（Tag `v0.3.0`，合入 PR #20 / `779d54ae` 修复 `compare --check` 顶层 `profile` 读取，离线 463 项单测通过），单入口已恢复执行 `--check` 与 `--dry-run --json`；下表 2026-12-15 910C 全量实测在父提交 `2a4d0197` 上采集，两提交间仅含 `dependencies.py` 单行预检修复，采集、Oracle 与报告路径零变更，按最小增量免全量重跑。已知边界见[已知限制](../../delivery/ascend910c-oracle-diag-r2/LIMITATIONS.md)。
 
 ## 双侧对照与归因汇总
 

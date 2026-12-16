@@ -1,9 +1,12 @@
 {
   "batch": "ascend910c-oracle-diag-r2",
   "platform": "910C",
-  "flagperf": "2a4d0197936f34aeccb453359d2bc33a678c6943",
+  "flagperf": "7ea7b03126e398c26c5f3a7f4f41f2e879ee0977",
+  "tag": "v0.3.0",
   "branch": "dev-1.0",
   "package": "flagperf-inference==0.3.0",
+  "evidence_flagperf": "2a4d0197936f34aeccb453359d2bc33a678c6943",
+  "delta_note": "7ea7b031 相对 2a4d0197 仅合入 PR #20（779d54ae：修复 compare --check 顶层 profile 读取及单元测试），采集、Oracle、监控与报告执行路径零变更；910C 全量硬件证据沿用 2026-12-15 在 2a4d0197 上的实测归档，7ea7b031 已通过 463 项推理离线单测（含 compare --check 回归）。",
   "upstream_sync": "66eb17e4f4f1282c03f2f2ec17f61dba41cb3cee",
   "runtime_team_base": "91e74344dcab173dac06af1975c264a9c5ba7171",
   "previous_batch_commit": "e33f5536e7f1ae5f914694d0bb86b9b08f801f29",

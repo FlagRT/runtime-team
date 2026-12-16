@@ -10,6 +10,7 @@ if [[ $1 == components ]]; then
 fi
 python3 check_env.py "$1" "$2"
 echo T04 >stage
+python3 -m flagprof run "$1.yaml" --check >check.log
 python3 -m flagprof run "$1.yaml" --dry-run --json >dry-run.json
 python3 -m flagprof run "$1.yaml" --out /tmp/oracle/job --json --progress plain >workflow.json
 python3 verify.py "$1"

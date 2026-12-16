@@ -6,7 +6,7 @@
 
 ## FlagPerf 生产进展
 
-**12 月 910C 阶段交付（第一批 + 第二批）**均固定在 `FlagPerf dev-1.0@2a4d0197`，推理包 `0.3.0`，累计 3 格达标（47/47 项检查通过）：[第一批（F01 单卡推理 Profiling）](delivery/ascend910c-profile-r1/README.md)、[第二批（F02 Oracle 精度差分与 F03 运行时监控停滞诊断）](delivery/ascend910c-oracle-diag-r2/README.md)。先看[交付矩阵](delivery/MATRIX.md)，再按[样例索引](cases/README.md)一键复验；详细实测见 [F01 报告](cases/profile-ascend910c/REPORT.md)、[F02 报告](cases/oracle-ascend910c/REPORT.md) 与 [F03 报告](cases/runtime-diagnosis-ascend910c/REPORT.md)。
+**12 月 910C 阶段交付（第一批 + 第二批）**现行发版为 `FlagPerf` Tag [`v0.3.0`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.0)（`dev-1.0@7ea7b031`，推理包 `0.3.0`），累计 3 格达标（47/47 项检查通过）：[第一批（F01 单卡推理 Profiling，固定 `2a4d0197`）](delivery/ascend910c-profile-r1/README.md)、[第二批（F02 Oracle 精度差分与 F03 运行时监控停滞诊断，锁定 `7ea7b031` / 沿用 `2a4d0197` 实测）](delivery/ascend910c-oracle-diag-r2/README.md)。先看[交付矩阵](delivery/MATRIX.md)，再按[样例索引](cases/README.md)一键复验；详细实测见 [F01 报告](cases/profile-ascend910c/REPORT.md)、[F02 报告](cases/oracle-ascend910c/REPORT.md) 与 [F03 报告](cases/runtime-diagnosis-ascend910c/REPORT.md)。
 
 ### 11 月公共版快照
 

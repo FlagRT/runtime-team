@@ -30,7 +30,7 @@ bash dev/performance/cases/runtime-diagnosis-ascend910c/run.sh
 | T08 | 暂停组 Store 含 `monitor-ref.json` 的完整监控闭包 `delivery publish/verify/restore` 恢复重跑报告一致；节点/双任务及重绘 HTML 离线自洽 | 通过 |
 | T09 | 容器移除，die 0 无残留进程，计算空闲且 HBM 回落 | 通过 |
 
-环境为 `ascend-infer-vllm/v1/env/v2`（镜像 ID `2e56022ae5b3`），Python 3.11.15、torch 2.10.0+cpu、torch_npu 2.10.0。
+环境为 `ascend-infer-vllm/v1/env/v2`（镜像 ID `2e56022ae5b3`），Python 3.11.15、torch 2.10.0+cpu、torch_npu 2.10.0。本批交付代码已更新锁定为 `FlagPerf dev-1.0@7ea7b031`（Tag `v0.3.0`，相对 `2a4d0197` 仅合入 PR #20 修复 `compare --check` 顶层 `profile` 读取，本样例监控与诊断路径零变更），下表沿用 2026-12-15 在父提交 `2a4d0197` 上的 910C 全量实测证据。
 
 ## 实测指标与诊断时间线
 

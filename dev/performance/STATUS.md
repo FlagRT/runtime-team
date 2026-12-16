@@ -1,6 +1,6 @@
 # performance · STATUS
 
-2026-12-16 现状：910C 阶段交付累计 3 格达标（47/47 项验收检查通过，原实测基于 FlagRT/FlagPerf `dev-1.0@2a4d0197`，推理包 `0.3.0`）：第一批 F01 单卡推理 Profiling（19/19 通过，原生与双组件补充验证）、第二批 F02 Oracle 逐层精度差分（19/19 通过，华为昇腾官方推理跨精度 FP32/BF16 与训练基座同精度组件对照）及 F03 运行时监控与停滞诊断（9/9 通过，容器内 DSMI 遥测、停滞检出解除、离线重放与监控闭包恢复）。`compare --check` 顶层 `profile` 读取修复 `779d54ae` 已推至 `FlagPerf` `dev-zkm`，待通过 GitHub PR 合入受保护分支 `dev-1.0` 后统一打标 `v0.3.0` 并刷新第二批提交锚点。材料留在协调仓 `dev-zkm` 审阅中。[范围矩阵](delivery/MATRIX.md) · [第一批（F01）](delivery/ascend910c-profile-r1/README.md) · [第二批（F02/F03）](delivery/ascend910c-oracle-diag-r2/README.md) · [第二批限制](delivery/ascend910c-oracle-diag-r2/LIMITATIONS.md)
+2026-12-16 现状：FlagRT/FlagPerf 已发布 Tag [`v0.3.0`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.0)（`dev-1.0@7ea7b031`，合入 PR #20 修复 `compare --check` 顶层 `profile` 读取，离线 463 项单测通过，推理包 `0.3.0`）。910C 阶段交付累计 3 格达标（47/47 项验收检查通过）：第一批 F01 单卡推理 Profiling（19/19 通过，固定 `2a4d0197`，原生与双组件补充验证）、第二批 F02 Oracle 逐层精度差分（19/19 通过，锁定 `7ea7b031` / 沿用 `2a4d0197` 实测，华为昇腾官方推理跨精度 FP32/BF16 与训练基座同精度组件对照）及 F03 运行时监控与停滞诊断（9/9 通过，锁定 `7ea7b031` / 沿用 `2a4d0197` 实测，容器内 DSMI 遥测、停滞检出解除、离线重放与监控闭包恢复）。交付材料留在协调仓 `dev-zkm` 审阅中。[范围矩阵](delivery/MATRIX.md) · [第一批（F01）](delivery/ascend910c-profile-r1/README.md) · [第二批（F02/F03）](delivery/ascend910c-oracle-diag-r2/README.md) · [第二批限制](delivery/ascend910c-oracle-diag-r2/LIMITATIONS.md)
 
 ## 2026-11-25 历史快照（46450a2d）
 
@@ -11,7 +11,7 @@
 
 ## 当前阻塞与待同步事项
 
-- **生产仓 PR 合入与发版打标**：`FlagRT/FlagPerf` `dev-1.0` 已启用 PR 保护，修复 `compare --check` 的提交 `779d54ae` 已推送至 `origin/dev-zkm`，待合并 PR 进 `dev-1.0` 后打标 `v0.3.0` 并同步更新第二批版本锁与 `USAGE_MATRIX.md`。
+- **生产仓 Release 页面发布**：`FlagRT/FlagPerf` 已合入 PR #20（`dev-1.0@7ea7b031`）并推送注释 Tag `v0.3.0`，待在 GitHub 网页基于该 Tag 点击发布 Release 页面对象。
 - **两段 Demo 联合验收**需要锁定镜像下的双卡训练吞吐、单卡 vLLM 服务的向量正确性及吞吐/时延，并对齐预热、并发和计时窗口。当前 F01–F03 证据为 PyTorch/Transformers 与确定性投影路径，属于组件级真机验证证据。
 - **跨厂商与其余功能格补齐**：当前阶段交付四件套覆盖 910C 的 F01/F02/F03（3 格）；P800、PPU、BR166、MLU590 及 F04（双卡通信）、F05（设备遥测）、F06（算子重放）、Training 观测留待后续批次补齐。其中 P800 OneRec 单卡与 TP2 第 14 个生成 token 分歧、PPU 缺 OneRec 设备端生成记录、训练多模态与流水并行待验。[P800 实测](evidence/P800-Inference-v2实测结果-20261105.md) · [PPU 实测](evidence/PPU-Inference-v2实测结果-20261104.md) · [训练完成报告](docs/training/FlagPerf训练适配完成报告.md)
-- **运维恢复能力边界**：F01–F03 已在锁定环境内补齐 28/28 Transformer 层设备归因、离线 HTML 与监控闭包归档恢复；当前在线能力到故障检测、解除与取证，自动任务重试、节点隔离和模型热加载留待后续阶段与调度/设备方向联调交付。[生产路线图](https://github.com/FlagRT/FlagPerf/blob/2a4d0197936f34aeccb453359d2bc33a678c6943/inference/docs/10-roadmap.md)
+- **运维恢复能力边界**：F01–F03 已在锁定环境内补齐 28/28 Transformer 层设备归因、离线 HTML 与监控闭包归档恢复；当前在线能力到故障检测、解除与取证，自动任务重试、节点隔离和模型热加载留待后续阶段与调度/设备方向联调交付。[生产路线图](https://github.com/FlagRT/FlagPerf/blob/7ea7b03126e398c26c5f3a7f4f41f2e879ee0977/inference/docs/10-roadmap.md)
