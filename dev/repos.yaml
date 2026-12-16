@@ -75,12 +75,12 @@ repos:
 
   - url: git@github.com:FlagRT/FlagPerf.git
     dir: FlagPerf
-    branch: main
+    branch: dev-1.0
     kind: sublib
     owner: 总组
     visibility: public
-    purge_primaries: []
-    note: 无 dev-1.0，main 即唯一工作线（例外保留本地 main）
+    purge_primaries: [main]
+    note: 协作分支 dev-1.0（main 只同步上游）；运行依赖按仓库自身文档管理，不固化进基座镜像
 
   - url: git@github.com:FlagRT/framework-adapter.git
     dir: framework-adapter
