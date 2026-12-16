@@ -1,0 +1,137 @@
+
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+[W1216 16:57:13.067255270 socket.cpp:764] [c10d] The IPv6 network addresses of (localhost.localdomain, 35143) cannot be retrieved (gai error: -2 - Name or service not known).
+[model] rank1 DC_MODEL=/workspace/models/Qwen3-Embedding-0.6B（来源=DC_MODEL）→ 解析 /workspace/models/Qwen3-Embedding-0.6B
+[model] rank0 DC_MODEL=/workspace/models/Qwen3-Embedding-0.6B（来源=DC_MODEL）→ 解析 /workspace/models/Qwen3-Embedding-0.6B
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<00:55,  5.58it/s]Loading weights:  90%|█████████ | 280/310 [00:00<00:00, 1232.36it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 1051.61it/s]
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<00:41,  7.47it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 1661.16it/s]
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 7 files:  29%|██▊       | 2/7 [00:00<00:02,  2.36it/s]Fetching 7 files:  29%|██▊       | 2/7 [00:00<00:02,  2.36it/s]Fetching 7 files:  43%|████▎     | 3/7 [00:01<00:01,  2.76it/s]Fetching 7 files:  43%|████▎     | 3/7 [00:01<00:01,  2.83it/s]Fetching 7 files:  57%|█████▋    | 4/7 [00:01<00:00,  3.73it/s]Fetching 7 files:  71%|███████▏  | 5/7 [00:01<00:00,  4.91it/s]Fetching 7 files:  86%|████████▌ | 6/7 [00:01<00:00,  6.42it/s]Fetching 7 files:  86%|████████▌ | 6/7 [00:03<00:00,  1.73it/s]
+[rank1]: Traceback (most recent call last):
+[rank1]:   File "/workspace/runtime-team/dev/device-context/prototype/runtime/proto/proto_train_leg.py", line 335, in <module>
+[rank1]:     main()
+[rank1]:   File "/workspace/runtime-team/dev/device-context/prototype/runtime/proto/proto_train_leg.py", line 234, in main
+[rank1]:     model.train()
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/transformers/modeling_utils.py", line 5100, in train
+[rank1]:     self.kernels_mode = Mode.INFERENCE if not mode else Mode.TRAINING
+[rank1]:     ^^^^^^^^^^^^^^^^^
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 2072, in __setattr__
+[rank1]:     super().__setattr__(name, value)
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/transformers/modeling_utils.py", line 4855, in kernels_mode
+[rank1]:     self.set_use_kernels(value is not None, mode=value)
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/transformers/modeling_utils.py", line 3922, in set_use_kernels
+[rank1]:     kernelize(self, device_map=device_map)
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/transformers/utils/generic.py", line 341, in wrapper
+[rank1]:     return fn(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/transformers/integrations/hub_kernels.py", line 546, in kernelize
+[rank1]:     _kernels_kernelize(model, device=used_device, mode=used_mode, use_fallback=KernelizeFallback.ALL)
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/kernels/_internals/layer/kernelize.py", line 273, in kernelize
+[rank1]:     kernelize_layer(
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/kernels/_internals/layer/layer.py", line 690, in kernelize_layer
+[rank1]:     layer = _get_layer_memoize(repo, module_class)
+[rank1]:             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/kernels/_internals/layer/layer.py", line 822, in _get_layer_memoize
+[rank1]:     layer = repo.load()
+[rank1]:             ^^^^^^^^^^^
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/kernels/_internals/layer/layer.py", line 148, in load
+[rank1]:     kernel = get_kernel(
+[rank1]:              ^^^^^^^^^^^
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/kernels/_internals/load.py", line 194, in get_kernel
+[rank1]:     return get_kernel_with_resolver(
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/kernels/_internals/load.py", line 121, in get_kernel_with_resolver
+[rank1]:     tree_only_local = tree.install(api=api)
+[rank1]:                       ^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/kernels/_internals/deps.py", line 50, in install
+[rank1]:     location=self.location.install(api=api),
+[rank1]:              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/kernels/_internals/resolver.py", line 86, in install
+[rank1]:     api.snapshot_download(
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py", line 89, in _inner_fn
+[rank1]:     return fn(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/huggingface_hub/hf_api.py", line 6922, in snapshot_download
+[rank1]:     return snapshot_download(
+[rank1]:            ^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py", line 89, in _inner_fn
+[rank1]:     return fn(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/huggingface_hub/utils/_http.py", line 277, in _inner
+[rank1]:     return fn(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/huggingface_hub/_snapshot_download.py", line 547, in snapshot_download
+[rank1]:     hf_thread_map(
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/huggingface_hub/utils/tqdm.py", line 441, in hf_thread_map
+[rank1]:     results[future_to_index[future]] = future.result()
+[rank1]:                                        ^^^^^^^^^^^^^^^
+[rank1]:   File "/usr/local/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+[rank1]:     return self.__get_result()
+[rank1]:            ^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/usr/local/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+[rank1]:     raise self._exception
+[rank1]:   File "/usr/local/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+[rank1]:     result = self.fn(*self.args, **self.kwargs)
+[rank1]:              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/huggingface_hub/_snapshot_download.py", line 527, in _inner_hf_hub_download
+[rank1]:     hf_hub_download(  # type: ignore
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py", line 89, in _inner_fn
+[rank1]:     return fn(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/huggingface_hub/utils/_http.py", line 277, in _inner
+[rank1]:     return fn(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/huggingface_hub/file_download.py", line 1060, in hf_hub_download
+[rank1]:     return _hf_hub_download_to_cache_dir(
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/huggingface_hub/file_download.py", line 1303, in _hf_hub_download_to_cache_dir
+[rank1]:     _download_to_tmp_and_move(
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/huggingface_hub/file_download.py", line 2056, in _download_to_tmp_and_move
+[rank1]:     xet_get(
+[rank1]:   File "/usr/local/lib/python3.12/site-packages/huggingface_hub/file_download.py", line 590, in xet_get
+[rank1]:     with session.new_file_download_group(
+[rank1]: RuntimeError: Task error: File reconstruction error: CAS Client Error: Request error: HTTP status client error (401 Unauthorized), domain: https://cas-server.xethub.hf.co/v2/reconstructions/a5a68a530b7ec449b4d7ed9448bc2e3e8df36c17f1ec5d8e1f098cfbde1d988b
+W1216 16:57:25.401000 582 site-packages/torch/distributed/elastic/multiprocessing/api.py:1010] Sending process 657 closing signal SIGTERM
+E1216 16:57:25.615000 582 site-packages/torch/distributed/elastic/multiprocessing/api.py:984] failed (exitcode: 1) local_rank: 1 (pid: 658) of binary: /usr/local/bin/python3
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/run.py", line 995, in <module>
+    main()
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 362, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/run.py", line 991, in main
+    run(args)
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/run.py", line 982, in run
+    elastic_launch(
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 170, in __call__
+    return launch_agent(self._config, self._entrypoint, list(args))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 317, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+runtime/proto/proto_train_leg.py FAILED
+------------------------------------------------------------
+Failures:
+[1]:
+  time      : 2026-12-16_16:57:25
+  host      : localhost
+  rank      : 0 (local_rank: 0)
+  exitcode  : -15 (pid: 657)
+  error_file: <N/A>
+  traceback : Signal 15 (SIGTERM) received by PID 657
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-12-16_16:57:25
+  host      : localhost
+  rank      : 1 (local_rank: 1)
+  exitcode  : 1 (pid: 658)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+============================================================

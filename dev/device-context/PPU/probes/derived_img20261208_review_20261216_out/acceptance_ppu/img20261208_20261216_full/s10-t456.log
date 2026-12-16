@@ -1,0 +1,37 @@
+证据目录（本轮，宿主观角）: /tmp/ppu-review/probes_ppu/dc_t456_20261014/img20261208_20261216_full-t456
+证据目录（本轮，容器视角）: /workspace/probes_ppu/dc_t456_20261014/img20261208_20261216_full-t456
+===== 前置：确认无服务残留并显示用卡 =====
+3
+dev free=96.0 GiB / total 96.0
+
+===== T4 错误闭环四类注入 =====
+[17:23:41] start
+rc=0
+[17:23:47] end
+
+===== T5 多流语义探针（8 项）=====
+[17:23:47] start
+rc=0
+[17:23:50] end
+STREAM_SEMANTICS_PASS: 8/8 子项通过
+
+===== T6 D2 流优先级「调度效果」（含正对照 + 分辨力判据）=====
+[17:23:50] start
+rc=0
+[17:24:03] end
+STREAM_PRIORITY_SCHED_EFFECT_PASS（applicable=True · instrument_valid=True · effect_observed=False）
+  [PASS] D1_measurement_resolution: 一趟扫描 1.15 µs = 工作量级（34.741 ms）的 0.003%（阈值 ≤ 5.0%）⇒ 分辨力足够
+  [PASS] G10_ungated_effect_summary: 未 gated 场景汇总：G4（取值 0 先提交）= -1.0215 ms / 0/8；G8（取值 -3 先提交）= 1.0348 ms / 8/8；同序同取值对照 G7 = -1.0189 ms ⇒ 未达到「两向一致 ∧ 幅度阈值 ∧ 与对照可区分」⇒ 如实标 False
+
+===== 产物清单 =====
+total 56
+drwxrwxr-x 2 xliu969 xliu969   180 Dec 16 17:24 .
+drwxrwxr-x 3 xliu969 xliu969    60 Dec 16 17:23 ..
+-rw-r--r-- 1 root    root     2237 Dec 16 17:23 stream_semantics_full_result_ppu.json
+-rw-r--r-- 1 root    root     3125 Dec 16 17:23 t4_errorloop_ppu.json
+-rw-rw-r-- 1 xliu969 xliu969   849 Dec 16 17:23 t4_errorloop_ppu.log
+-rw-r--r-- 1 xliu969 xliu969  2237 Dec 16 17:23 t5_stream_semantics_full_result.json
+-rw-rw-r-- 1 xliu969 xliu969  2204 Dec 16 17:23 t5_stream_semantics_ppu.log
+-rw-r--r-- 1 root    root    29471 Dec 16 17:24 t6_sched_effect_ppu.json
+-rw-rw-r-- 1 xliu969 xliu969  3917 Dec 16 17:24 t6_sched_effect_ppu.log
+T456_DONE

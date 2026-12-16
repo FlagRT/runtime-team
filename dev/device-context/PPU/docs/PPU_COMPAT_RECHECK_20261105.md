@@ -4,6 +4,7 @@
 > **可自查的归档证据**，并写清上机后要跑什么。
 > ⚠️ **本轮没有取得任何新的真机读数**：2026-11-05 15:44–15:46 CST 三个 SSH 入口全部不可达（§1）。
 > 因此下文所有「已验证」都指**历史归档实测**，不得读作「2026-11-05 上机复核」。
+> 🆕 **2026-12-16 补记**：`PTG_1`（`192.168.5.117`）已连通，本轮挂账的**派生快照** `thead-base-vllm024-test:20261208` 已原机复核（13 段：12 PASS / s09 FAIL），见 `PPU/docs/PPU_DERIVED_IMG_VLLM024_REVIEW_20261216.md`；本文其余「不可达」表述仍为 11-05 当轮事实，不改写。
 
 ## 0 结论先行
 
@@ -131,4 +132,4 @@ VERSION="24.04.2 LTS (Noble Numbat)"
 | C-2 | §3 上机清单 P0「宿主侧 `/etc/os-release` 原文」 | 宿主原文到手：`NAME="Alibaba Cloud Linux"` / `VERSION="3 (Soaring Falcon)"` / `ID="alinux"` / `VERSION_ID="3"` / `PRETTY_NAME="Alibaba Cloud Linux 3 (Soaring Falcon)"`；`uname -a` → `5.10.134-17.2.al8.x86_64 #1 SMP Fri Aug 9 15:49:42 CST 2024`；`ppu-smi` → `PPU-SMI 1.17 / Driver Version: 1.5.1-1d747a` | **P0 结案**；§2 操作系统格 🟡→**✅** |
 | C-3 | §4 边界 1「本轮零新真机读数」 | 12-16 新增 L0/L1 读数（宿主 + v2 容器），**但 L2 / 两腿 / 服务化 / 多流仍未重跑**（不挂设备） | 11-03 验收结论仍为唯一验收证据 |
 
-⚠️ 两条不写的推断：① 不挂 `--device` 起 v2 容器时入口脚本打印 `KMD version is too low, please upgrade to 1.5.1 or higher`、`Not found any PPU or MIG device in container` —— 属**无设备映射下的产物**，与宿主 `ppu-smi` 的 `1.5.1-1d747a` 冲突时以宿主为准；② 12-08 派生快照 `thead-base-vllm024-test:20261208`（memory 线基座加装）据报装了 FlagGems 5.4.0，该镜像在 `PTG_1`、当前不可达 ⇒ **本轮未核实**，不得写入 PPU 定档栈口径。
+⚠️ 两条不写的推断：① 不挂 `--device` 起 v2 容器时入口脚本打印 `KMD version is too low, please upgrade to 1.5.1 or higher`、`Not found any PPU or MIG device in container` —— 属**无设备映射下的产物**，与宿主 `ppu-smi` 的 `1.5.1-1d747a` 冲突时以宿主为准；② 12-08 派生快照 `thead-base-vllm024-test:20261208`（memory 线基座加装）据报装了 FlagGems 5.4.0 —— 11-05 当时该镜像在 `PTG_1`、不可达 ⇒ 当轮未核实，**2026-12-16 已复核**（PTG_1 连通后原机跑 13 段，`PPU/docs/PPU_DERIVED_IMG_VLLM024_REVIEW_20261216.md`）：容器内实测 **`flag_gems 5.4.0+g0d95c2092`**、`vllm 0.24.0+flagos`、`transformers 5.27.0`、`vllm-plugin-FL 0.3.0rc2.post3`；该快照仍未入 `dev/images/`、未改 lock ⇒ **PPU 定档栈口径不变**（v2 无 FlagGems）；该快照 s09 embedding 服务化 FAIL（plugin-FL `worker.py:1034`），其余 12 段 PASS 且与 v2 同口径。
