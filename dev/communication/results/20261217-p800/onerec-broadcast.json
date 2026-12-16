@@ -1,0 +1,52 @@
+{
+  "model": "OneRec-8B",
+  "scope": "author checkpoint broadcast only; NO training or recommendation evaluation",
+  "source": "https://modelscope.cn/models/OpenOneRec/OneRec-8B",
+  "ranks": 2,
+  "chunk_limit_bytes": 16777216,
+  "source_rank": "alternating per chunk, starting with rank 0 in each shard",
+  "payload_bytes": 16782026752,
+  "tensors": 399,
+  "broadcasts": 1183,
+  "mismatches": 0,
+  "launcher_exits": [
+    0,
+    0,
+    0
+  ],
+  "shards": [
+    {
+      "model": "OneRec-8B",
+      "scope": "checkpoint broadcast only",
+      "chip": "Kunlun P800",
+      "shard": 0,
+      "sha256": "54144c8a0fccb57ace38e288dd507401d6e6c89fabcc616748cb09db059964ca",
+      "bytes": 5387752448,
+      "tensors": 115,
+      "broadcasts": 373,
+      "mismatches": 0
+    },
+    {
+      "model": "OneRec-8B",
+      "scope": "checkpoint broadcast only",
+      "chip": "Kunlun P800",
+      "shard": 1,
+      "sha256": "9c6bcb75cc225008d937c3ce875f4b5c90db45b0cdf0db9b2ef2bf80a301ed6c",
+      "bytes": 5368945664,
+      "tensors": 153,
+      "broadcasts": 390,
+      "mismatches": 0
+    },
+    {
+      "model": "OneRec-8B",
+      "scope": "checkpoint broadcast only",
+      "chip": "Kunlun P800",
+      "shard": 2,
+      "sha256": "dec154ac50baceb71093e6cb1e60cfcb3218d91e4eafc5d7fe371fac4564af0b",
+      "bytes": 6025328640,
+      "tensors": 131,
+      "broadcasts": 420,
+      "mismatches": 0
+    }
+  ]
+}

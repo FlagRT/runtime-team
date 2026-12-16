@@ -1,0 +1,401 @@
+{
+  "scope": "C15 local pair validation, not monitoring service integration",
+  "bytes": "per-rank input, not link traffic",
+  "duration": "host API ns; rank 0 repeats 0-4 followed by rank 1 repeats 0-4, not device latency",
+  "group": "world",
+  "role": "control",
+  "ranks": 2,
+  "backend_mapping": "nccl dispatches to XCCL on the P800 vendor build",
+  "cases": [
+    {
+      "variant": "native",
+      "backend": "nccl",
+      "paired_operations": 20,
+      "checked_rank_events": 40,
+      "launcher_exit": 0,
+      "passed": true,
+      "host_duration_ns_by_input_size": {
+        "all_reduce_32B": [
+          330676787,
+          275845,
+          127647,
+          110568,
+          105028,
+          362254845,
+          8148470,
+          146007,
+          92218,
+          106038
+        ],
+        "all_gather_32B": [
+          606888,
+          150577,
+          148457,
+          143977,
+          152187,
+          615998,
+          288224,
+          143257,
+          145847,
+          149697
+        ],
+        "all_reduce_8192B": [
+          108538,
+          102048,
+          113468,
+          105348,
+          109508,
+          99918,
+          100038,
+          112648,
+          119737,
+          106228
+        ],
+        "all_gather_8192B": [
+          149117,
+          147817,
+          149317,
+          147297,
+          218856,
+          145497,
+          146157,
+          149057,
+          147937,
+          144167
+        ]
+      }
+    },
+    {
+      "variant": "image-3b43bdb",
+      "backend": "flagcx",
+      "paired_operations": 20,
+      "checked_rank_events": 40,
+      "launcher_exit": 1,
+      "passed": false,
+      "host_duration_ns_by_input_size": {
+        "all_reduce_32B": [
+          474234596,
+          170696,
+          124497,
+          83118,
+          89228,
+          507919331,
+          117547,
+          87668,
+          84828,
+          84258
+        ],
+        "all_gather_32B": [
+          630507,
+          242955,
+          134337,
+          197236,
+          232366,
+          581538,
+          135667,
+          134257,
+          141107,
+          132498
+        ],
+        "all_reduce_8192B": [
+          89458,
+          87879,
+          100168,
+          101488,
+          90498,
+          83879,
+          83679,
+          159167,
+          142588,
+          85149
+        ],
+        "all_gather_8192B": [
+          134747,
+          203806,
+          159317,
+          135047,
+          198856,
+          131427,
+          130927,
+          237866,
+          129307,
+          129697
+        ]
+      }
+    },
+    {
+      "variant": "95559df-default-backend-and-wait",
+      "backend": "flagcx",
+      "paired_operations": 20,
+      "checked_rank_events": 40,
+      "launcher_exit": 1,
+      "passed": false,
+      "host_duration_ns_by_input_size": {
+        "all_reduce_32B": [
+          454189135,
+          169786,
+          136688,
+          79058,
+          111308,
+          453077837,
+          122647,
+          76849,
+          77948,
+          78249
+        ],
+        "all_gather_32B": [
+          563949,
+          242575,
+          187376,
+          121648,
+          125248,
+          546609,
+          133847,
+          126517,
+          119678,
+          126098
+        ],
+        "all_reduce_8192B": [
+          82258,
+          77278,
+          126977,
+          79699,
+          78809,
+          80798,
+          76128,
+          99448,
+          78969,
+          78369
+        ],
+        "all_gather_8192B": [
+          191397,
+          131518,
+          122638,
+          123617,
+          190916,
+          123678,
+          131288,
+          120878,
+          125867,
+          127098
+        ]
+      }
+    },
+    {
+      "variant": "current-stream-1",
+      "backend": "flagcx",
+      "paired_operations": 20,
+      "checked_rank_events": 40,
+      "launcher_exit": 0,
+      "passed": true,
+      "host_duration_ns_by_input_size": {
+        "all_reduce_32B": [
+          444129859,
+          170046,
+          90308,
+          122118,
+          127397,
+          478309063,
+          175646,
+          121308,
+          84499,
+          101228
+        ],
+        "all_gather_32B": [
+          545299,
+          140707,
+          134387,
+          131698,
+          129688,
+          545789,
+          218766,
+          192826,
+          199616,
+          132668
+        ],
+        "all_reduce_8192B": [
+          124857,
+          86968,
+          93538,
+          86258,
+          84898,
+          86938,
+          85948,
+          86908,
+          84248,
+          83858
+        ],
+        "all_gather_8192B": [
+          152707,
+          134927,
+          134417,
+          126797,
+          131048,
+          136868,
+          134657,
+          133527,
+          128687,
+          132128
+        ]
+      }
+    },
+    {
+      "variant": "current-stream-2",
+      "backend": "flagcx",
+      "paired_operations": 20,
+      "checked_rank_events": 40,
+      "launcher_exit": 0,
+      "passed": true,
+      "host_duration_ns_by_input_size": {
+        "all_reduce_32B": [
+          272322422,
+          126028,
+          87648,
+          86359,
+          87618,
+          367386604,
+          107538,
+          85108,
+          76989,
+          80288
+        ],
+        "all_gather_32B": [
+          568739,
+          133157,
+          140328,
+          128898,
+          132357,
+          512520,
+          126788,
+          140068,
+          120288,
+          121727
+        ],
+        "all_reduce_8192B": [
+          88168,
+          91668,
+          89188,
+          85768,
+          100628,
+          114858,
+          122547,
+          88708,
+          129017,
+          136718
+        ],
+        "all_gather_8192B": [
+          133257,
+          133377,
+          144197,
+          128688,
+          198546,
+          267235,
+          196236,
+          145047,
+          129568,
+          134588
+        ]
+      }
+    },
+    {
+      "variant": "current-stream-3",
+      "backend": "flagcx",
+      "paired_operations": 20,
+      "checked_rank_events": 40,
+      "launcher_exit": 0,
+      "passed": true,
+      "host_duration_ns_by_input_size": {
+        "all_reduce_32B": [
+          425690492,
+          152167,
+          129827,
+          158817,
+          148387,
+          422959296,
+          103398,
+          72339,
+          71738,
+          70588
+        ],
+        "all_gather_32B": [
+          585258,
+          200466,
+          210966,
+          305364,
+          236655,
+          527259,
+          118268,
+          112998,
+          125237,
+          116248
+        ],
+        "all_reduce_8192B": [
+          172797,
+          121197,
+          121918,
+          80638,
+          80598,
+          76249,
+          70579,
+          80519,
+          78588,
+          75888
+        ],
+        "all_gather_8192B": [
+          245205,
+          130128,
+          129498,
+          125517,
+          190706,
+          126148,
+          121318,
+          126108,
+          124118,
+          114298
+        ]
+      }
+    }
+  ],
+  "current_stream": {
+    "commit": "https://github.com/FlagRT/FlagCX/commit/e7be7b053e0865f5f61e331cb82f8659ffacaf7b",
+    "result": "3/3 independent torchrun launches passed including worker teardown. Each: 20 paired operations, 40 rank events.",
+    "training_control": {
+      "native": "tabular.json",
+      "models": {
+        "dlrm": {
+          "backend": "flagcx",
+          "steps": 50,
+          "training_rows": 1600,
+          "held_rows": 8192,
+          "final_sha256": "5354dc3e663b2820d9bf7fc480226f0fe50e8049d9a8611615ec84b977937bf3",
+          "matched_native_parameters": true,
+          "matched_native_held_metrics": true,
+          "max_gradient_error": 2.8312206268310547e-7,
+          "launcher_exit": 0
+        },
+        "esmm": {
+          "backend": "flagcx",
+          "steps": 50,
+          "training_rows": 1600,
+          "held_rows": 8192,
+          "final_sha256": "171f990b73244f11acf698385296c31cc8ee8445e6611e5cac78ff67bdf2b630",
+          "matched_native_parameters": true,
+          "matched_native_held_metrics": true,
+          "max_gradient_error": 4.172325134277344e-7,
+          "launcher_exit": 0
+        },
+        "ple": {
+          "backend": "flagcx",
+          "steps": 50,
+          "training_rows": 1600,
+          "held_rows": 8192,
+          "final_sha256": "eb6c8775038eff9f56d555e263fb3ba861b5cb1f8731e9fcd102b860258d304f",
+          "matched_native_parameters": true,
+          "matched_native_held_metrics": true,
+          "max_gradient_error": 3.725290298461914e-8,
+          "launcher_exit": 0
+        }
+      }
+    }
+  }
+}
