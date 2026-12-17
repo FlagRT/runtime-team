@@ -14,6 +14,7 @@
 | 昆仑芯 P800 | [`platforms/kunlunxin-p800/`](platforms/kunlunxin-p800/) | P800-A（本机 10.20.20.4 / 公网 81.70.153.29:26008） |
 | 昇腾 910C | [`platforms/ascend-910c/`](platforms/ascend-910c/) | 910C 机（历史数据） |
 | NVIDIA A6000 | [`platforms/nvidia-a6000/`](platforms/nvidia-a6000/) | GPU 机（历史数据） |
+| 平头哥 PPU-ZW810E | [2026-12-17 功能测试报告](platforms/thead-ppu/progress.md) | ai-server · PPU1 |
 
 - [`SUMMARY.md`](SUMMARY.md)：跨平台调度/组批数据汇总（迁自 FlagScheduler reports/）
 - [`verify-records/`](verify-records/)：仓级验证记录（0.1.0：171 项测试、wheel 构建）

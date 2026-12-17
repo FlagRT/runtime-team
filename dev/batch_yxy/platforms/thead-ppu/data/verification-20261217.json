@@ -1,0 +1,267 @@
+{
+  "date": "2026-12-17",
+  "delivery_commit": "b3aa5b6b0d44538c1935451d4aec4a0f4d6a363f",
+  "image_id": "6cd05dcdcf306fa292b1a9f766e92cdb6654a50a330323d4d672af8ce8108527",
+  "pooling_worker": "read-only overlay",
+  "logs": "/home/xianyiyuan/fgw/FlagScheduler/.tmp/ppu024-E4rbqT",
+  "regression": "421 passed, 12 skipped, 10875 warnings in 29.90s",
+  "service_slice": {
+    "total": 435,
+    "passed": 424,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 11
+  },
+  "offline_scheduler_checks": [
+    "[sync/fcfs/chunked=False] 对照臂与未改动的原生类逐步一致（选中记录不改变决策）",
+    "[sync/fcfs/chunked=False] 自定义臂的选中结果与原生不同",
+    "[sync/fcfs/chunked=False] native 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[sync/fcfs/chunked=False] control 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[sync/fcfs/chunked=False] policy 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[sync/fcfs/chunked=False] 自定义臂在同优先级内按剩余 token 非降序",
+    "[sync/fcfs/chunked=False] 选中记录与 SchedulerOutput 的选中顺序一致",
+    "[sync/priority/chunked=False] 对照臂与未改动的原生类逐步一致（选中记录不改变决策）",
+    "[sync/priority/chunked=False] 自定义臂的选中结果与原生不同",
+    "[sync/priority/chunked=False] native 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[sync/priority/chunked=False] control 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[sync/priority/chunked=False] policy 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[sync/priority/chunked=False] 自定义臂在同优先级内按剩余 token 非降序",
+    "[sync/priority/chunked=False] priority 策略下不越级：每步内优先级非降序，且高优先级的 r0 首个被选",
+    "[sync/priority/chunked=False] 选中记录与 SchedulerOutput 的选中顺序一致",
+    "[async/fcfs/chunked=False] 对照臂与未改动的原生类逐步一致（选中记录不改变决策）",
+    "[async/fcfs/chunked=False] 自定义臂的选中结果与原生不同",
+    "[async/fcfs/chunked=False] native 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[async/fcfs/chunked=False] control 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[async/fcfs/chunked=False] policy 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[async/fcfs/chunked=False] 自定义臂在同优先级内按剩余 token 非降序",
+    "[async/fcfs/chunked=False] 选中记录与 SchedulerOutput 的选中顺序一致",
+    "[async/priority/chunked=False] 对照臂与未改动的原生类逐步一致（选中记录不改变决策）",
+    "[async/priority/chunked=False] 自定义臂的选中结果与原生不同",
+    "[async/priority/chunked=False] native 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[async/priority/chunked=False] control 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[async/priority/chunked=False] policy 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[async/priority/chunked=False] 自定义臂在同优先级内按剩余 token 非降序",
+    "[async/priority/chunked=False] priority 策略下不越级：每步内优先级非降序，且高优先级的 r0 首个被选",
+    "[async/priority/chunked=False] 选中记录与 SchedulerOutput 的选中顺序一致",
+    "[sync/fcfs/chunked=True] 对照臂与未改动的原生类逐步一致（选中记录不改变决策）",
+    "[sync/fcfs/chunked=True] 自定义臂的选中结果与原生不同",
+    "[sync/fcfs/chunked=True] native 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[sync/fcfs/chunked=True] control 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[sync/fcfs/chunked=True] policy 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[sync/fcfs/chunked=True] 自定义臂在同优先级内按剩余 token 非降序",
+    "[sync/fcfs/chunked=True] 选中记录与 SchedulerOutput 的选中顺序一致",
+    "[sync/priority/chunked=True] 对照臂与未改动的原生类逐步一致（选中记录不改变决策）",
+    "[sync/priority/chunked=True] 自定义臂的选中结果与原生不同",
+    "[sync/priority/chunked=True] native 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[sync/priority/chunked=True] control 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[sync/priority/chunked=True] policy 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[sync/priority/chunked=True] 自定义臂在同优先级内按剩余 token 非降序",
+    "[sync/priority/chunked=True] priority 策略下不越级：每步内优先级非降序，且高优先级的 r0 首个被选",
+    "[sync/priority/chunked=True] 选中记录与 SchedulerOutput 的选中顺序一致",
+    "[async/fcfs/chunked=True] 对照臂与未改动的原生类逐步一致（选中记录不改变决策）",
+    "[async/fcfs/chunked=True] 自定义臂的选中结果与原生不同",
+    "[async/fcfs/chunked=True] native 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[async/fcfs/chunked=True] control 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[async/fcfs/chunked=True] policy 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[async/fcfs/chunked=True] 自定义臂在同优先级内按剩余 token 非降序",
+    "[async/fcfs/chunked=True] 选中记录与 SchedulerOutput 的选中顺序一致",
+    "[async/priority/chunked=True] 对照臂与未改动的原生类逐步一致（选中记录不改变决策）",
+    "[async/priority/chunked=True] 自定义臂的选中结果与原生不同",
+    "[async/priority/chunked=True] native 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[async/priority/chunked=True] control 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[async/priority/chunked=True] policy 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[async/priority/chunked=True] 自定义臂在同优先级内按剩余 token 非降序",
+    "[async/priority/chunked=True] priority 策略下不越级：每步内优先级非降序，且高优先级的 r0 首个被选",
+    "[async/priority/chunked=True] 选中记录与 SchedulerOutput 的选中顺序一致",
+    "[sync/fcfs/kv=4blocks] 对照臂与未改动的原生类逐步一致（选中记录不改变决策）",
+    "[sync/fcfs/kv=4blocks] 自定义臂的选中结果与原生不同",
+    "[sync/fcfs/kv=4blocks] native 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[sync/fcfs/kv=4blocks] control 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[sync/fcfs/kv=4blocks] policy 臂每步不超过 token 预算、KV 容量与 max_num_seqs",
+    "[sync/fcfs/kv=4blocks] 自定义臂在同优先级内按剩余 token 非降序",
+    "[sync/fcfs/kv=4blocks] 选中记录与 SchedulerOutput 的选中顺序一致",
+    "[async/fcfs/chunked=False] 同步与异步模式的选中结果一致",
+    "[async/priority/chunked=False] 同步与异步模式的选中结果一致",
+    "[async/fcfs/chunked=True] 同步与异步模式的选中结果一致",
+    "[async/priority/chunked=True] 同步与异步模式的选中结果一致"
+  ],
+  "torch_checks": [
+    {
+      "check": "[deepfm] float32：PPU 与 CPU 最大绝对差 ≤ 0.0001",
+      "pass": true,
+      "detail": 6.556510925292969e-07
+    },
+    {
+      "check": "[deepfm] 同 seed 两次 PPU 执行最大差 ≤ 1e-06",
+      "pass": true,
+      "detail": 5.960464477539062e-07
+    },
+    {
+      "check": "[deepfm] float16 输出有限且落在 [0, 1]",
+      "pass": true,
+      "detail": {
+        "max_abs_diff_vs_cpu_float32": 0.005663301795721054
+      }
+    },
+    {
+      "check": "[din] float32：PPU 与 CPU 最大绝对差 ≤ 0.0001",
+      "pass": true,
+      "detail": 1.1920928955078125e-07
+    },
+    {
+      "check": "[din] 同 seed 两次 PPU 执行最大差 ≤ 1e-06",
+      "pass": true,
+      "detail": 0.0
+    },
+    {
+      "check": "[din] float16 输出有限且落在 [0, 1]",
+      "pass": true,
+      "detail": {
+        "max_abs_diff_vs_cpu_float32": 0.00023239850997924805
+      }
+    },
+    {
+      "check": "[mmoe] float32：PPU 与 CPU 最大绝对差 ≤ 0.0001",
+      "pass": true,
+      "detail": 5.960464477539063e-08
+    },
+    {
+      "check": "[mmoe] 同 seed 两次 PPU 执行最大差 ≤ 1e-06",
+      "pass": true,
+      "detail": 0.0
+    },
+    {
+      "check": "[mmoe] float16 输出有限且落在 [0, 1]",
+      "pass": true,
+      "detail": {
+        "max_abs_diff_vs_cpu_float32": 0.0002639293670654297
+      }
+    },
+    {
+      "check": "[runtime] 请求全部完成",
+      "pass": true,
+      "detail": {
+        "completed": 48,
+        "total": 48
+      }
+    },
+    {
+      "check": "[runtime] 输出与 CPU 的最大差 ≤ 0.0001",
+      "pass": true,
+      "detail": 4.470348358154297e-07
+    },
+    {
+      "check": "[runtime] 三个 binding 都在 cuda（ppu 适配）上",
+      "pass": true,
+      "detail": {
+        "deepfm": "cuda",
+        "din": "cuda",
+        "mmoe": "cuda"
+      }
+    }
+  ],
+  "runtime": {
+    "completed": 48,
+    "total": 48,
+    "max_abs_diff_vs_cpu": 4.470348358154297e-07,
+    "devices": {
+      "deepfm": "cuda",
+      "din": "cuda",
+      "mmoe": "cuda"
+    },
+    "batches": [
+      4,
+      8,
+      4,
+      4,
+      8,
+      4,
+      8,
+      3,
+      5
+    ],
+    "wall_ms": 24.9
+  },
+  "inference": {
+    "vllm-embed": [
+      {
+        "request_id": "r1",
+        "status": "completed",
+        "dimensions": 1024,
+        "finite": true
+      },
+      {
+        "request_id": "r0",
+        "status": "completed",
+        "dimensions": 1024,
+        "finite": true
+      },
+      {
+        "request_id": "r2",
+        "status": "completed",
+        "dimensions": 1024,
+        "finite": true
+      }
+    ],
+    "vllm-engine": [
+      {
+        "request_id": "r0",
+        "status": "completed",
+        "dimensions": 1024,
+        "finite": true
+      },
+      {
+        "request_id": "r2",
+        "status": "completed",
+        "dimensions": 1024,
+        "finite": true
+      },
+      {
+        "request_id": "r1",
+        "status": "completed",
+        "dimensions": 1024,
+        "finite": true
+      }
+    ]
+  },
+  "engine_trace": [
+    {
+      "ts": 1797489407.4283898,
+      "seq": 1,
+      "event": "engine_selected",
+      "scheduler": "FlagScheduler",
+      "decision": "shortest_remaining_first",
+      "admitted": [
+        {
+          "request_id": "r0-b158a5dc",
+          "new_tokens": 7
+        }
+      ],
+      "resumed": [],
+      "waiting_before": 1,
+      "running_after": 1,
+      "token_budget": 2048
+    },
+    {
+      "ts": 1797489410.6301184,
+      "seq": 2,
+      "event": "engine_selected",
+      "scheduler": "FlagScheduler",
+      "decision": "shortest_remaining_first",
+      "admitted": [
+        {
+          "request_id": "r2-9f036288",
+          "new_tokens": 3
+        },
+        {
+          "request_id": "r1-ad9e6301",
+          "new_tokens": 7
+        }
+      ],
+      "resumed": [],
+      "waiting_before": 2,
+      "running_after": 2,
+      "token_budget": 2048
+    }
+  ]
+}
