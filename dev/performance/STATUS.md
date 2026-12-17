@@ -1,5 +1,7 @@
 # performance · STATUS
 
+2026-12-17 跨厂商同步：壁仞 BR166 全模块适配已随 [PR #19](https://github.com/FlagRT/FlagPerf/pull/19) 合入 `dev-1.0`（合入提交 `2a4d01979`，分支 head `2d1a683d9`）；寒武纪 MLU590 全模块适配已提交 [PR #21](https://github.com/FlagRT/FlagPerf/pull/21)（head `56f8a6abf`，46 提交，CI 全绿、`mergeable=clean`），待评审合并。两家运行栈均为 candidate / `validated:false`，实测摘要见 [BR166 全模块实测结果](evidence/BR166-全模块实测结果-20261216.md) 与 [MLU590 全模块实测结果](evidence/MLU590-全模块实测结果-20261216.md)，使用入口见[适配说明](docs/BR166与MLU590全模块适配说明.md)。这与下文“跨厂商与其余功能格补齐”不冲突：模块适配已完成，F04/F05/F06 验收格与两段 Demo 联合验收仍待后续批次。下文 910C 阶段交付与 v0.3.0 状态保持 2026-12-16 记录不变。
+
 2026-12-16 现状：FlagRT/FlagPerf 已发布 Release [`v0.3.0`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.0)（`dev-1.0@7ea7b031`，合入 PR #20 修复 `compare --check` 顶层 `profile` 读取，离线 463 项单测通过，推理包 `0.3.0`）。910C 阶段交付累计 3 格达标（47/47 项验收检查通过）：第一批 F01 单卡推理 Profiling（19/19 通过，固定 `2a4d0197`，原生与双组件补充验证）、第二批 F02 Oracle 逐层精度差分（19/19 通过，锁定 `7ea7b031` / 沿用 `2a4d0197` 实测，华为昇腾官方推理跨精度 FP32/BF16 与训练基座同精度组件对照）及 F03 运行时监控与停滞诊断（9/9 通过，锁定 `7ea7b031` / 沿用 `2a4d0197` 实测，容器内 DSMI 遥测、停滞检出解除、离线重放与监控闭包恢复）。交付材料已随协调仓 `dev-1.0` 同步交付（离线大件见归档清单）。[范围矩阵](delivery/MATRIX.md) · [第一批（F01）](delivery/ascend910c-profile-r1/README.md) · [第二批（F02/F03）](delivery/ascend910c-oracle-diag-r2/README.md) · [离线归档](delivery/ARCHIVE.md) · [第二批限制](delivery/ascend910c-oracle-diag-r2/LIMITATIONS.md)
 
 ## 2026-11-25 历史快照（46450a2d）
