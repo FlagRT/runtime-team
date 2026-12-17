@@ -1,7 +1,7 @@
 # 接口冻结 v1 · 统一内存句柄与显存池界面
 
 > **这是什么**：招标功能拆分表「统一内存句柄与显存池界面」交付条目的**联合冻结文件**——句柄定义、用途标签枚举、所有权 / 所属流 / 强持有生命周期 / 能力缺失返回语义。依据 ADR-0013 §3.4（登记处 = 指挥台仓 `flag_RT/decisions/` 同号文件；一句话 = 该接口由显存方向与设备方向联合冻结同一份文件，只冻接口、不合写实现）。
-> **冻结状态**：v1 已冻结（2026-11-05）——池侧草案经用户与 device-context 负责人（刘鸿彬）同步，**双方无异议**。变更规则：只追加新版本（v2），既有语义不改写；用途标签枚举「可增不可改语义」。
+> **冻结状态**：v1 已冻结（2026-11-05）——池侧草案经用户与 device-context 负责人（刘鸿彬）同步，**双方无异议**。变更规则：只追加新版本（v2），既有语义不改写；用途标签枚举「可增不可改语义」。｜ **v1.1 追加（2026-12-17）：见 §八**（两开放项落定、枚举登记 v2 引用、MLU590 使用约束、§五 三查询口答复；v1 正文 §一–§七 **不改写**）。
 > **归属**：本文件落 device-context 目录（接口面在统一后端接口侧更自然，池侧建议、对方认可）；显存方向的设计文档（FlagMemory `docs/design/`）与接口文档已改指本文件为准。
 > **不是什么**：不是池的设计文档（在 FlagMemory `docs/design/`）；不要求 device-context 实现任何池行为——**标签只透传，语义由池解释**。
 
@@ -73,10 +73,47 @@
 
 达成情况（2026-11-05）：双方认可同一份文件 ✓（用户与刘鸿彬同步，无异议）；归属目录 ✓（本文件，device-context 侧）；只冻接口、不合写实现 ✓。原出口日 11-25，提前完成。
 
+## 八、v1.1 追加（2026-12-17）
+
+> 版本规则：v1 正文（§一–§七，2026-11-05 冻结）**一字不改**；本节为 v1.1 追加（只追加、不改写）。
+> 追加内容：两件开放项落定、枚举登记 v2 引用、寒武纪 MLU590 使用约束、§五 三个查询口的答复。
+
+### 8.1 两件开放项：均已落定
+
+| 件 | 结论 | 依据（判据与证据） |
+|---|---|---|
+| 第 2 件 · 用途标签 + 所属流的落地形态 | **走申请参数透传**：`allocate(size_bytes, ordinal=0, *, usage_label=0, owning_stream=0)`；两键**不并入** `MEMORY_HANDLE_KEYS`，单列 `HANDLE_EXT_KEYS = ("usage_label", "owning_stream")`（五公共字段不变）；本层**纯透传、不解释、不校验枚举语义**，只校验 int 与登记值域（`usage_label ∈ [0,127]`、`owning_stream ∈ {-1} ∪ [0,+∞)`），越界/bool 一律 `ValueError` | `prototype/probes/probe_handle_ext_keys.py` → `HANDLE_EXT_PROBE_PASS 5/5`（P1–P5）；离线自检 **5 后端全通过**（ascend 92/0/2 · kunlun 114/0/1 · ppu 118/0/1 · cambricon 113/0/0 · biren 83/0/1；对称性 7/0，2026-12-17 本地 `--all` 复核）；`duty_response_audit` 的 `PROMISED_UNIFIED_CONSTS` 同批纳入 `HANDLE_EXT_KEYS`。落定回执见 §六 |
+| 第 1 件 · 寒武纪 MLU590 内存句柄能力状态 | **已定性**：`memory_alloc` / `memory_alloc_stat` / `record_stream` **具备且已声明**；`context_lifecycle` / `context_query` **确认不具备**（不是「未验证」，永久写死）。⇒ 池侧：MLU590 内存句柄面**不再走「永久降级」**（可走统一内存句柄路径）；上下文面按「无上下文」写死 | 真机 `Mlu-1` 卡 6（2026-12-16，`MLU_VISIBLE_DEVICES=6`，容器 `dc-mlu590-hliu553`，torch 2.7.1+cpu / torch_mlu 1.29.2）：① `caching_allocator_alloc(size, device=ordinal)` + **`caching_allocator_delete`**（无 `caching_allocator_free`）；8 MiB：`memory_allocated` 512 → 8389120 → 512；② `memory_stats()["allocated_mb"]` = `memory_allocated(ordinal)`（分配 8 / 释放 0）；③ `Tensor.record_stream(torch.mlu.Stream())` 原生路径、`degradations` 0→0；④ 上下文三类扫描：`cnrt.h` 无 `cnrt*Context*` 函数（仅错误码 `cnrtErrorNoCnrtContext=632019`）、`nm -D libcnrt.so.7.4.0` 177 符号 `Ctx\|Context\|Primary` 零命中、`torch.mlu` 仅 `StreamContext`/`MemPoolContext` 两个 with 管理器。证据 `MLU590/probes/capability_recheck_20261216_out/`（`capability_matrix.json` + `c01_capability_matrix.log` 7/7 + 12 段 rc=0 `summary.tsv`）；报告 `MLU590/docs/MLU590_CAPABILITY_FIX_20261216.md`；后端 `prototype/runtime/backends/cambricon/backend.py`（`_capabilities` +3 键、`_alloc_raw`/`_free_raw`、`known_issues` 增 `MLU-NO-CONTEXT-API`） |
+
+### 8.2 引用：用途标签枚举登记 v2（Accepted）
+
+- 登记文件：`docs/HANDLE_FIELDS_ENUM_REGISTRY_20261110.yaml`，`status: Accepted`（2026-12-16 写入；memory 侧 2026-11-13 回复无异议）。
+- 规范名：`id=5` → key **`scratch`**；`workspace` / `SCRATCH` 转别名；id 0..5 集合不改。
+- 两字段落点与值域校验见 8.1 第 2 件；`owning_stream` 的标识分配主体 = **申请方（池）**，本层不建流 ID 登记表、不校验与任何真实流的对应关系。
+
+### 8.3 寒武纪 MLU590 使用约束（随改判转记；防按 CUDA 语义外推）
+
+> 来源 = memory 方向 2026-11-10 寒武纪真机取证（FlagMemory《分层存储概念与设计基础》§十补记二）——**外部依据**；本方向 2026-12-16 只复测能力键三件，**三条约束未复测**。同文转记于枚举登记 yaml 的 `mlu590_usage_constraints` 与 `cambricon/backend.py` 的 `known_issues` 条目 `MLU-IPC-FORK-MEMPOOL-LIMITS`（2026-12-17）。
+
+1. **IPC 只对裸驱动分配的内存有效**（`cnrtMalloc` 级）；本层内存句柄来自 `caching_allocator_alloc`，**不是**裸驱动分配 ⇒ 不得拿本层句柄跨进程共享。
+2. **跨进程不能用 fork，须 exec 新进程。**
+3. **自建 mempool 分配接口在现行驱动档位实测静默崩溃**；本层不提供、也不接该路径。
+
+### 8.4 §五「三个查询口」的答复（2026-12-17）
+
+| # | 查询口 | 本方向答复 |
+|---|---|---|
+| 1 | 在世句柄数 | **对外公开口已有**：`runtime.memory_handle_count()`（`prototype/runtime/__init__.py`）——返回当前在世统一内存句柄数（泄漏判据取数入口）；`allocate` 成功 +1、`free` 成功 −1；重复释放/非本层句柄 `ValueError` 不计入（见 12-16 探针 [C4]/[C5]） |
+| 2 | 按用途标签聚合的已分配量 | **本层不提供**：统一层对 `usage_label` 只透传 + 随句柄记账，**不解释语义**（「标签只透传，语义由池解释」）。⇒ 由池侧自统计并在 `query_budget` 标明来源；若将来要本层提供，属新增接口，须走变更条款（升 v2） |
+| 3 | 设备级三键查询的调用代价 | `runtime.memory_stats(ordinal)` **无缓存、每次实查**：各家后端直调厂商接口（`mem_get_info` + `memory_allocated`），一次调用 = 一次设备级查询 + 整数换算。⚠️ 本方向**未测单次时延量级**（未记录）；池若高频水位检查，建议池侧自加缓存，并注明「缓存读数、非实时」 |
+
 <!--
 changelog
 2026-11-05 v1 冻结。内容取自池侧草案（经用户与刘鸿彬同步、双方无异议；草案登记处 = 指挥台仓
             flag_RT/inbox/联合冻结稿草案-统一内存句柄与显存池界面-20261125.md），除冻结状态
             头部与判据回执外未改动实质内容。显存方向侧 FlagMemory 设计文档 §4.3 与接口文档
             已同步改指本文件。
+2026-12-16 追加 §六 落定回执（两件开放项落定）；v1 正文（§一–§七）未改写。
+2026-12-17 追加 §八 v1.1（两开放项落定表、枚举登记 v2 引用、MLU590 使用约束、§五 三查询口
+            答复）；文件头加 v1.1 指针。v1 正文仍未改写。
 -->

@@ -144,3 +144,20 @@ device_answers:              # 对应 v1 文件 open_for_device_review 四项
     answer: >-
       归属：随冻结文件同目录（本文件所在 dev/device-context/docs/），作为其机读配套；
       Accepted 后本文件与冻结文件同版本演进（冻结文件 v1.1 引用本登记）。
+
+# ---------------------------------------------------------------- 寒武纪 MLU590 使用约束（v1.1 追加，2026-12-17）
+# 来源 = memory 方向 2026-11-10 寒武纪真机取证（FlagMemory《分层存储概念与设计基础》第十节补记二，外部依据）。
+# 本方向 2026-12-16 真机复测的是能力键三件（memory_alloc / memory_alloc_stat / record_stream），
+# **未复测**下列三条；按冻结文件 v1.1 追加转记，防止池侧按 CUDA 语义外推。
+mlu590_usage_constraints:
+  source: "memory 方向 2026-11-10 寒武纪真机取证（外部依据；本方向未复测）"
+  constraints:
+    - id: ipc_only_raw_driver_alloc
+      statement: "IPC 只对裸驱动分配（cnrtMalloc 级）的内存有效；本层内存句柄来自 caching_allocator_alloc，不得拿本层句柄跨进程共享"
+    - id: no_fork_use_exec
+      statement: "跨进程不能用 fork，须 exec 新进程"
+    - id: mempool_silent_crash
+      statement: "自建 mempool 分配接口在现行驱动档位实测静默崩溃（本层不提供、也不接该路径）"
+  carrier:
+    - "冻结文件 v1.1 追加 §八（docs/HANDLE_AND_POOL_INTERFACE_FREEZE_20261105.md）"
+    - "runtime/backends/cambricon/backend.py known_issues 条目 MLU-IPC-FORK-MEMPOOL-LIMITS"

@@ -905,6 +905,28 @@ class CambriconBackend(RuntimeBackend):
                         "三类扫描原文见 `MLU590/probes/capability_recheck_20261216_out/capability_matrix.json` "
                         "的 `vendor_scan` 节（`cnrt_h_ctx_functions` 为空、`libcnrt_scan.ctx` 为空），"
                         "台账 `c01_capability_matrix.log`。[C7]",
+        }, {
+            "id": "MLU-IPC-FORK-MEMPOOL-LIMITS",
+            "severity": "info",
+            "scope": "内存句柄使用面：跨进程 IPC / fork / 自建 mempool 分配接口",
+            "condition": "把本层内存句柄用于跨进程共享；或在已用 MLU 上下文后 fork 子进程；或改用自建 mempool 分配接口",
+            "symptom": (
+                "① IPC 只对**裸驱动分配**的内存有效（`cnrtMalloc` 级）；本层句柄来自 "
+                "`caching_allocator_alloc`，**不是**裸驱动分配 ⇒ 不得拿本层句柄跨进程；"
+                "② 跨进程不能用 fork，须 exec 新进程；③ 自建 mempool 分配接口在现行驱动档位实测**静默崩溃**"
+            ),
+            "repro_rate": "确定性（来源=memory 方向 2026-11-10 寒武纪真机取证；本层 2026-12-16 复测范围仅三能力键，**未复测此三条**）",
+            "root_cause_layer": "厂商栈语义边界（neuware 4.4.3 驱动档位 + torch_mlu 缓存分配器）",
+            "workaround": (
+                "按三条约束使用（本层已写进冻结文件 v1.1 追加）：跨进程只用裸驱动分配取得的缓冲；"
+                "需跨进程一律 exec 而非 fork；不接自建 mempool 分配接口（本层不提供）"
+            ),
+            "workaround_risk": "无（照约束用即安全；按 CUDA 语义外推会踩）",
+            "report_to": "无（结构性边界，非缺陷）",
+            "evidence": "memory 方向 2026-11-10 寒武纪真机取证（FlagMemory《分层存储概念与设计基础》"
+                        "第十节补记二；转述见 dev/memory/STATUS.md 矩阵寒武纪列与该方向 STATUS 关键阻塞段）；"
+                        "本仓转记为冻结文件 v1.1 追加 §八 与 docs/HANDLE_FIELDS_ENUM_REGISTRY_20261110.yaml "
+                        "的 `mlu590_usage_constraints` 节（2026-12-17）",
         },
     ]
 
