@@ -1,6 +1,6 @@
 # 框架接入与算子调用适配（framework-adapter）
 
-负责人：顾宬 / cgu135。入口整理：2026-09-22。
+负责人：顾宬 / cgu135。入口整理：2026-12-17。
 
 复用框架入口和统一算子库，明确何时优先调用目标实现、何时保持原生，以及执行失败后的安全边界。本目录保存方向原型、部署配置与验证材料；正式算子内核和子库改动不搬入协调仓。
 
@@ -8,21 +8,22 @@
 
 | 你想知道什么 | 只需先看 |
 |---|---|
-| 现在做到了哪、下一步做什么 | [STATUS.md](STATUS.md)（唯一当前进度入口） |
+| 当前版本与验证范围 | [STATUS.md](STATUS.md)（唯一当前进度入口） |
+| 组件固化与安装 | [制品锁](package.lock.json) · [正式发布与安装](https://github.com/FlagRT/framework-adapter/releases/tag/framework-adapter-v0.4.0) |
 | 接着开发、恢复环境、运行测试 | [HANDOFF.md](HANDOFF.md) |
-| 最新模型结果及RMSNorm问题细节 | [09-22实验报告](docs/910C模型接入与安全回退-20260922.md)，RMSNorm定位见§8 |
+| 9 月模型原型与当时的 RMSNorm 问题 | [09-22实验报告](docs/910C模型接入与安全回退-20260922.md)，RMSNorm定位见§8 |
 | 找对应日志、失败结果、版本和源码哈希 | [09-22证据目录说明](docs/evidence-model-20260922/README.md) |
 
 日常不必逐个读日志。当前结论看STATUS，核对数字再进报告和对应证据。
 
-## 代码地图与运行入口
+## 历史原型的代码地图与运行入口（非 0.4.0 安装步骤）
 
 以下路径相对本目录。统一命令从runtime-team根执行：
 `bash dev/framework-adapter/probes/run_checks.sh <模式> [参数]`。不带参数只显示帮助，不会连接服务器或启动容器。
 
 | 用途 | 文件（probes/下） | 模式 |
 |---|---|---|
-| 当前模型接入逻辑 | [qwen_scoped_adapter.py](probes/qwen_scoped_adapter.py) | 被测试脚本调用；默认不准入任何算子 |
+| 原型模型接入逻辑 | [qwen_scoped_adapter.py](probes/qwen_scoped_adapter.py) | 被测试脚本调用；默认不准入任何算子 |
 | 原生模型与算子基线 | [qwen_embedding_baseline.py](probes/qwen_embedding_baseline.py) | `model-baseline` |
 | 接入、回退与模型对照 | [qwen_gems_validation.py](probes/qwen_gems_validation.py) | `qwen-gems`，保守示例显式准入SiLU |
 | RMSNorm同输入旁路诊断 | [qwen_rms_shadow.py](probes/qwen_rms_shadow.py) | `rms-shadow`，不替换模型输出 |
