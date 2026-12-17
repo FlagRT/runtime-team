@@ -38,6 +38,10 @@ set -u
 : "${DC_BACKEND:?后端名}"
 # ── 可选 ──────────────────────────────────────────────────────────────────────
 DEVS=${DEVS:-0,1}                 # 训练腿两卡（**容器内 0 基**）
+INFER_DEV=${DEVS%%,*}             # 推理腿单卡 = DEVS 的首项（默认 0,1 ⇒ 0 逐字不变）。
+                                  # ⚠️ 2026-12-17（MLU590 收口轮）：原两处推理腿写死 `$VIS_VAR=0` ⇒
+                                  #    选卡不是 0 起（如 DEVS=6,7）时推理腿会**静默落到卡 0**，
+                                  #    与训练腿不是同一批卡。改为跟随 DEVS 首项（默认值下等价）。
 DC_DIST_BT=${DC_DIST_BT:-}
 MAX_STEPS=${MAX_STEPS:-50}        # 与接入手册训练腿口径一致（别为了快改小）
 REAL_HASH=${REAL_HASH:-97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3}
@@ -59,7 +63,7 @@ chk() {  # chk <名称> <0=通过>
 
 echo "############################################################"
 echo "# DC_MODEL 两腿口径复验  $(date '+%F %T')"
-echo "# 容器=$C ｜ 解释器=$PY ｜ 后端=$DC_BACKEND ｜ 选卡变量 $VIS_VAR=$DEVS"
+echo "# 容器=$C ｜ 解释器=$PY ｜ 后端=$DC_BACKEND ｜ 选卡变量 $VIS_VAR=$DEVS（推理腿=$INFER_DEV）"
 echo "# 模型（本实例真实目录）=$MODEL"
 echo "# 宿主工作区=$HOST_WORK ｜ 容器工作区=$WORK"
 echo "############################################################"
@@ -126,7 +130,7 @@ chk "P3-0 合成缓存 + 普通目录软链就绪" $?
 
 echo ""
 echo "=== [2] 推理腿 × HF 缓存根（P2 上半）==="
-dex s2_infer_hub -e "$VIS_VAR=0" -e DC_BACKEND="$DC_BACKEND" -e DC_ROOT="$PROTO" -e DC_MODEL="$HUB" \
+dex s2_infer_hub -e "$VIS_VAR=$INFER_DEV" -e DC_BACKEND="$DC_BACKEND" -e DC_ROOT="$PROTO" -e DC_MODEL="$HUB" \
   -e DC_OUT_DIR="$OI" "$C" bash -lc \
   "cd $PROTO && PYTHONDONTWRITEBYTECODE=1 $PY -u runtime/proto/proto_infer_leg.py --backend $DC_BACKEND --out $OI/infer_hub.json"
 grep -aE "\[model\]|INFER_LEG|区分度" "$O/s2_infer_hub.log" | tail -3 | sed 's/^/    /'
@@ -144,7 +148,7 @@ grep -aq "TRAIN_LEG_PASS" "$O/s3_train_hub.log"; chk "P2-b 训练腿（缓存根
 
 echo ""
 echo "=== [4] 推理腿 × 普通模型目录（P4 回归）==="
-dex s4_infer_plain -e "$VIS_VAR=0" -e DC_BACKEND="$DC_BACKEND" -e DC_ROOT="$PROTO" -e DC_MODEL="$PLAIN" \
+dex s4_infer_plain -e "$VIS_VAR=$INFER_DEV" -e DC_BACKEND="$DC_BACKEND" -e DC_ROOT="$PROTO" -e DC_MODEL="$PLAIN" \
   -e DC_OUT_DIR="$OI" "$C" bash -lc \
   "cd $PROTO && PYTHONDONTWRITEBYTECODE=1 $PY -u runtime/proto/proto_infer_leg.py --backend $DC_BACKEND --out $OI/infer_plain.json"
 grep -aE "\[model\]|INFER_LEG|区分度" "$O/s4_infer_plain.log" | tail -3 | sed 's/^/    /'

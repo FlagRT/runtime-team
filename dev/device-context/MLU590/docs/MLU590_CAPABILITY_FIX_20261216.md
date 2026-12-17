@@ -9,6 +9,8 @@
 > 选卡：`MLU_VISIBLE_DEVICES=6`（17:45 实测卡 0–5 有他人作业、卡 6/7 空闲）
 > 入口：`../probes/run_mlu590_capability_fix_20261216.sh`（`RUNID=capfix3126b`，12 段）
 > 证据：`../probes/capability_recheck_20261216_out/`（`MANIFEST.md`）
+>
+> 🔁 **后续（2026-12-17 第三十七轮）**：本报告 **§6「本轮未做 / 边界」三项已由收口轮结案** —— 两腿 `VERDICT: LEGPARITY_PASS` 9/0（推理 13/13 ×2 · 训练 50 步 6/6 ×2 · loss `15.4498→11.1479` · 区分度 `0.6391`）· 双卡流语义 `S13=[2.0, 3.0]`（首次真跑）· 服务化 `SERVE_STANDARD_PASS (ready=1 smoke=1)` + 消费方腿 `SERVE_LEG_PASS 10/10`（区分度 `0.4091`），见 `MLU590_CLOSEOUT_20261217.md` §0–§6 · 证据 `../probes/closeout_20261217_out/MANIFEST.md`。本报告正文（含 §6 的 12-16 时点陈述）**不改写**。
 
 ## 0 结论（一行）
 
