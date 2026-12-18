@@ -1,0 +1,31 @@
+# ascend-infer-vllm v2 离线归档
+
+归档实体存于构建节点的大容量数据盘。每台机器上的绝对路径及最近校验时间写在同目录的 `BACKUP.local`，该文件由各机维护。
+
+## 归档方式
+
+昇腾构建机 910c-11 实测 `docker info` 输出 `Storage Driver: overlay2`。按[镜像 TODO 第 21 条的归档机制](../../TODO.md)，该后端使用 `docker save` / `docker load`，保留镜像层、配置与 ID；`overlayfs` 加 containerd snapshotter 的静默漏层场景才使用 `export/import` 兜底。分发前须校验压缩包并实际回读。
+
+| 文件 | 内容 | image ID | registry digest | 大小（字节） | SHA-256 |
+|---|---|---|---|---|---|
+| `ascend-infer-vllm-v2-arm64.tar.gz` | `flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64` | `sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581` | `待发布到镜像仓库后登记` | `待离线包生成并回读后登记` | `待离线包生成并回读后登记` |
+
+- 构建时间为 `2026-12-18T08:05:36.309970297Z`（UTC）。
+- 固化形态冒烟为 `PASS`，三个包均通过版本、导入、加载位置和安装记录核对，父镜像均查不到。见[固化形态冒烟结果](evidence/summary.json)。
+- 镜像推送到镜像仓库并核对清单后登记 registry digest。离线包生成、独立回读并核对镜像 ID 后登记字节数与 SHA-256。
+
+## 构建成功后的归档与回读
+
+```bash
+set -o pipefail
+image='flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64'
+archive='ascend-infer-vllm-v2-arm64.tar.gz'   # 在归档数据盘目录执行
+docker save "$image" | gzip -c > "$archive.partial" &&
+  gzip -t "$archive.partial" &&
+  tar -tzf "$archive.partial" >/dev/null &&
+  mv -- "$archive.partial" "$archive"
+```
+
+在独立的同平台 Docker 存储上执行 `docker load < "$archive"`，核对目标 tag 与构建机的完整 image ID，并验证三个包的实装版本。按[采集时点](REBUILD.md#产物登记时点)填写表格，校验通过后发布离线包。
+
+保留[锁定清单](assets/wheels.lock)中的三个原始 wheel，供离线重建与基线复核时恢复到 `assets/wheels/`。父镜像取得方式见[父镜像归档说明](../v1/ARCHIVE.md)。

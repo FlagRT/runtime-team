@@ -1,0 +1,23 @@
+# 固化设备执行上下文、显存池管理器与框架接入的发行 wheel。
+ARG PARENT_IMAGE=flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64
+FROM ${PARENT_IMAGE}
+
+ARG PARENT_IMAGE
+ARG PYTHON_BIN=/usr/local/python3.11.15/bin/python3
+
+LABEL org.opencontainers.image.title="FlagRT Ascend communication runtime with baked components" \
+      org.opencontainers.image.version="v4" \
+      org.opencontainers.image.base.name="${PARENT_IMAGE}" \
+      io.flagrt.release.stage="candidate" \
+      io.flagrt.lineage="flagtree-official-ascend3.5-routeA"
+
+COPY assets/wheels/flagos_device_context-0.4.0-py3-none-any.whl \
+     assets/wheels/flagmemory-0.3.0-py3-none-any.whl \
+     assets/wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl \
+     /opt/flagrt/runtime-wheels/
+
+# 使用父镜像的目标解释器。只从上下文装指定文件，跳过依赖解析，保留父镜像的 torch 等依赖。
+# 每条 pip install 只写一个 wheel 路径，便于基线工具从 COPY 追溯到原文件。
+RUN "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagos_device_context-0.4.0-py3-none-any.whl \
+    && "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagmemory-0.3.0-py3-none-any.whl \
+    && "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl
