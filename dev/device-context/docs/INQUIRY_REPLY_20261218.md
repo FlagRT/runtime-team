@@ -111,7 +111,7 @@ env VLLM_HOST_IP=127.0.0.1 RUNID=<runid> bash dev/device-context/PPU/probes/run_
 |---|---|
 | 合入前 | 个人分支 `kistich/device-context` 领先/落后 `dev-1.0` = 7 / 160（共同祖先 `4e9c124`）；`dev-1.0` 上 device-context 最后更新 11-19（`e8c3274`）；`origin/dev-1.0` tip `88b9b3b` |
 | 干跑 | `dev/device-context/scripts/dryrun_merge_dev1.0.sh`：**0 冲突**、merge rc=0；待合入 **134 文件 +10314/−48**（64 PPU · 54 MLU590 · 7 prototype · 4 docs · 2 summary · STATUS/README/BR_0）；干跑 D 14 项＝`dev-1.0` 自身删的 `dev/images/*/lock.yaml`，与本次合并无关 |
-| 执行 | **已按 `dev/sync_to_dev.sh` 流程合入并推送**：`dev-1.0` 合并提交 **`1a1f603`**（`Merge kistich/device-context into dev-1.0`，`--no-ff`，第一父 `88b9b3b`、第二父 `6328e92`；`6328e92` = 个人分支把 `dev-1.0` 并入的合并提交，其第一父为本轮内容提交 `8f38c24`）。`origin/dev-1.0` 已到 `1a1f603` |
+| 执行 | **已按 `dev/sync_to_dev.sh` 流程合入并推送**：`dev-1.0` 合并提交 **`1a1f603`**（`Merge kistich/device-context into dev-1.0`，`--no-ff`，第一父 `88b9b3b`、第二父 `6328e92`；`6328e92` = 个人分支把 `dev-1.0` 并入的合并提交，其第一父为本轮内容提交 `8f38c24`）。回填本合并提交号这一个小提交，经第二次合并 `7d3a404` 并入 `dev-1.0` |
 | 共享层改动提醒 | 本轮对共享层的改动只有 `prototype/scripts/replay_acceptance_history.py`（新增，只读脚本）与 `PPU/probes/run_acceptance_ppu.sh` 的 `sel_fail()`；`runtime/` 只有一处版本号字符串由 `0.4.0` → `0.5.0`（见 §3.1），**无接口/签名改动** ⇒ 五后端离线回归不受影响（12-17 实测 ascend 92/0/2 · kunlun 114/0/1 · ppu 118/0/1 · cambricon 113/0/0 · biren 83/0/1） |
 
 ### 2.4 历史验收结果回放（「之前有没有掩盖过真实失败」）
