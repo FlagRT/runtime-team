@@ -1,21 +1,25 @@
-# 昇腾 910C 训练镜像 v4 的验收配置草案（dev/ENV-SPEC.md §3.2）。
-# 本装配待真卡验收。demo 以真卡验收实际使用的配置为准，留存后冻结。docker-compose.yml 记录装配，env.baseline.yaml 由 baseline.py 生成。
+# 昇腾 910C 训练镜像 v4 的推荐运行环境（dev/ENV-SPEC.md §3.2）。
+# 本目录由 docker-compose.yml（启动与装配）和 baseline.py 生成的 env.baseline.yaml（版本事实）组成。
 # 【设备纪律】TRAIN_DIE_A 与 TRAIN_DIE_B 必填，无默认值。只映射这两张 die。
-# 用 npu-smi 确认 HBM 为驱动基线、零计算进程，优先选未被并存容器映射的 die。
-# 空壳容器可共存。并存带卡容器内有活跃 NPU 进程时停止样例。
+# 用 npu-smi 确认 HBM 为驱动基线和零计算进程，逐张从单 die 容器实测打开设备节点。
+# 共享所选 die 的并存容器内有活跃 NPU 进程时停止样例。
 # 样例使用容器内设备 0（TRAIN_DIE_A），容器使用显式设备映射。
+# 核对宿主 FlagCX 为基线登记的修复提交且工作区干净。仓根执行：
+#   TRAIN_DIE_A=<空闲 die> TRAIN_DIE_B=<另一张空闲 die> bash dev/lib/up.sh dev/images/ascend-train-comm/v4/env/v0 --strict
+# 启动后待容器 healthy 再运行样例。装配日志见 docker logs flagrt-train-v4-env-v0-910c。
+# 正式发版时冻结。发布后的修订由新增环境目录承载。
 
-name: flagrt-train-v4-demo
+name: flagrt-train-v4-env-v0
 
 x-flagrt:
-  image_baseline: ../image.baseline.yaml
+  image_baseline: ../../image.baseline.yaml
   mounted_repos:
     FlagCX: {activation: pip-editable}
   env_packages: []
 
 services:
   runtime-dev:
-    container_name: flagrt-train-v4-demo-910c
+    container_name: flagrt-train-v4-env-v0-910c
     image: flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64
     pull_policy: never
     runtime: runc

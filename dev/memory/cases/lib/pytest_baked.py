@@ -1,5 +1,7 @@
 """Run the component suite and record the installed packages used by pytest."""
 
+from base64 import urlsafe_b64encode
+import hashlib
 import importlib
 from importlib import metadata
 import json
@@ -13,6 +15,35 @@ PACKAGES = {
     "flagrt-framework-adapter": ("flagrt_adapter", None),
     "cann-shmem": (None, None),
 }
+
+
+def check_shmem_record(dist, location):
+    # Discover the package without initializing its device-dependent runtime.
+    spec = importlib.util.find_spec("shmem")
+    module = Path(spec.origin).resolve(strict=True) if spec and spec.origin else None
+    package_root = location / "shmem"
+    verified = 0
+    mismatches = []
+    owns_module = False
+    for entry in dist.files or ():
+        if entry.parts[0] != "shmem" or entry.hash is None:
+            continue
+        path = Path(dist.locate_file(entry)).resolve()
+        owns_module |= path == module
+        if package_root in path.parents and path.is_file():
+            with path.open("rb") as stream:
+                digest = hashlib.file_digest(stream, entry.hash.mode).digest()
+            actual = urlsafe_b64encode(digest).decode("ascii").rstrip("=")
+            if actual == entry.hash.value and path.stat().st_size == entry.size:
+                verified += 1
+                continue
+        mismatches.append(str(entry))
+    return {
+        "module_candidate": str(module) if module else None,
+        "record_files_verified": verified,
+        "record_mismatches": mismatches,
+        "record_match": owns_module and verified > 0 and not mismatches,
+    }
 
 
 def probe(expected):
@@ -38,6 +69,8 @@ def probe(expected):
                 check["owned_by_distribution"] = any(
                     entry.locate().resolve() == module_path for entry in dist.files or ()
                 )
+            if name == "cann-shmem":
+                check.update(check_shmem_record(dist, location))
             version_ok = dist.version == expected[name]
             if version_attr:
                 check["module_version"] = getattr(module, version_attr, None)
@@ -46,16 +79,20 @@ def probe(expected):
                     # 池冒烟的既有版本判据。
                     version_ok &= check["module_version"] == "0.3.0"
             check.update(in_site_packages=in_site_packages, version_match=version_ok)
-            check["pass"] = in_site_packages and version_ok and check.get("owned_by_distribution", True)
+            check["pass"] = (
+                in_site_packages and version_ok and check.get("owned_by_distribution", True)
+                and check.get("record_match", True)
+            )
         except Exception as exc:
             check.update({"pass": False, "error": f"{type(exc).__name__}: {exc}"})
     return {
         "cwd": str(Path.cwd()),
+        "safe_path": sys.flags.safe_path,
         "sys_path": list(sys.path),
         "resolved_sys_path": [str(path) for path in paths],
         "shadow_paths": shadow_paths,
         "packages": checks,
-        "pass": not shadow_paths and all(item["pass"] for item in checks.values()),
+        "pass": sys.flags.safe_path and not shadow_paths and all(item["pass"] for item in checks.values()),
     }
 
 
@@ -69,8 +106,9 @@ def main():
         out.write_text(json.dumps(stages, indent=2) + "\n", encoding="utf-8")
         for name, check in stages[stage]["packages"].items():
             state = "PASS" if check["pass"] else "FAIL"
-            print(f"[{state}] {stage} {name}: {check.get('__file__', check.get('distribution_location'))} "
-                  f"version={check.get('version')}", flush=True)
+            location = check.get("__file__") or check.get("module_candidate") or check.get("distribution_location")
+            detail = f" RECORD files verified={check['record_files_verified']}" if "record_files_verified" in check else ""
+            print(f"[{state}] {stage} {name}: {location} version={check.get('version')}{detail}", flush=True)
         return stages[stage]["pass"]
 
     # 保持套件的 torch.cuda 兼容入口。pytest 与加载断言使用同一解释器。
@@ -82,8 +120,7 @@ def main():
 
     class CheckCollectedPaths:
         def pytest_collection_finish(self, session):
-            # 上游 conftest 会加入测试树上一级，pytest 会加入测试模块目录。
-            # 用例执行前再次核对这些路径与实际缓存的模块。
+            # 收集后核对搜索路径与 pytest 进程缓存的模块。
             if not record("before_tests"):
                 pytest.exit("baked package provenance check failed", returncode=1)
 

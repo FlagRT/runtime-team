@@ -1,12 +1,13 @@
 schema: flagrt.baseline/v1
 kind: image
 generated_by: dev/lib/baseline.py export --image dev/images/ascend-train-comm/v4
-generated_at: 2026-12-18T19:02:48+08:00
+generated_at: 2026-12-18T21:06:25+08:00
 
 image:
   ref: flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64
   id: sha256:9d3b597d60b684714de00a848f65c880ab4ba823d7efa19ef5eead6bb83b12cc                 # check 项
   recipe: [dev/images/ascend-operator-runtime/v3/Dockerfile.repro, dev/images/ascend-train-comm/v3/Dockerfile.repro, dev/images/ascend-train-comm/v4/Dockerfile.repro]
+  env_current: dev/images/ascend-train-comm/v4/env/v0/          # 现行推荐运行环境（check 项）
 
 base_image:                                    # L1
   # 厂商基座：被动继承、按 digest 锁定、本组无法重建 —— 这是设计边界，不是缺陷（§3.1）。

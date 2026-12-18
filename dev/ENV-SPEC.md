@@ -24,10 +24,8 @@
 | 运行环境目录 | 一个目录 = 一套完备的运行环境，基于一个指定镜像创建一个运行实例 | 实例用的是哪个镜像，另外以可编辑方式挂载了哪些 repo，各自在哪个 commit |
 
 - 基线文件不参与 compose 的创建、启动与运行，是全组遵循的环境记录。
-- 镜像自带的运行环境目录分两个角色，变更性质相反，不并存于同一个目录：
-  - `demo/` = 该镜像版本**验收时所用配置的历史记录**，永久冻结、内容不再改动，**不是推荐用法**
-    （它是验收结论的对应物）；概念上是该镜像运行环境的第 0 版。
-  - `env/v<N>/` = **现行推荐运行环境**，带修订号、可迭代；路径与编号约定见 §3.2。
+- 镜像自带运行环境既承载验收记录，也提供现行推荐配置，目录形态按 §3.2 的切换规则确定。
+  验收时使用的配置在发版时冻结，后续推荐配置用新增的整数修订目录承载。
 - 镜像的使用方可在任意位置建立自己的运行环境目录（模板见 [`_template/`](_template/README.md)）。
 
 ## 2. 固化资产与挂载资产
@@ -102,7 +100,7 @@ checkout，挂载源码也不会改变已装好的 wheel，因此不适用「下
 | `schema` / `kind` | `flagrt.baseline/v1` / `image` |
 | `generated_by` / `generated_at` | 生成命令与时间 |
 | `image.ref` / `image.id` | 镜像 ref 与 image id（`id` 是 check 项） |
-| `image.recipe` / `image.demo` / `image.env_current` | 构建配方（含父层配方）；验收记录目录（`demo/`，冻结）；**现行推荐运行环境目录**（`env/v<N>/`，`check` 项，§3.2） |
+| `image.recipe` / `image.demo` / `image.env_current` | 构建配方（含父层配方）；旧目录形态的验收记录（`demo/`，冻结）；**现行推荐运行环境目录**（`env/v<N>/`，`check` 项，§3.2） |
 | `base_image` | 外部基座（L1）的 `ref`、`digest`、`provides`（无 commit 的版本事实：CANN / XTDK / XRE / XCCL / Python / torch 等）；能对应到 commit 的包只记在 `baked_repos`，不在此重复。取数来源是 `baseline.py` 的三张声明式探针表（`BASE_PROVIDES_ENV` 环境变量 / `BASE_PROVIDES_FILES` 镜像内文件 / `BASE_PROVIDES_PKGS` 包白名单），接新芯片只加数据 |
 | `baked_repos.<名称>` | 有仓库身份、以 commit 为版本锚的固化资产：`layer`、`from`（来源层与方式）、`commit`、`install`，可选 `commit_source`、`version`、`patches`（文件名 + sha256）、`source_path`、`supersedes`、`info`。键一律是 §3.2 的仓库名，不是 pip 发行名 |
 | `baked_packages[]` | 从包索引装入的预编译发行包（无仓库身份、无 commit，以 `version` 为版本锚）：`name`（pip 发行名）、`layer`、`version`、`index_url`、`install`、`pin`，可选 `wheel`（`filename`、`sha256`、`source`、`fetched_at`）。不可下放为挂载资产（§2.3） |
@@ -191,19 +189,23 @@ commit 可用 `commit_source: in-image-git` 的口径取自镜像内 `.git`（�
   .last-check.json        # 每次 check 的结果（不追踪）
 ```
 
-#### `dev/images/` 下的两类运行环境目录
+#### `dev/images/` 下的运行环境目录
 
 | 路径 | 角色 | 变更性质 |
 |---|---|---|
-| `dev/images/<血统>/v<N>/demo/` | 该镜像版本验收时所用配置的历史记录（第 0 版） | 永久冻结，内容不动 |
-| `dev/images/<血统>/v<N>/env/v<M>/` | 现行推荐运行环境 | 每版发布后不可修改，只能新增下一版 |
+| `dev/images/<血统>/v<N>/demo/` | 旧目录形态的验收记录（第 0 版） | 永久冻结，内容不动 |
+| `dev/images/<血统>/v<N>/env/v<M>/` | 运行环境修订目录 | 每版发布后冻结，后续新增下一版 |
+
+**运行环境目录切换规则**。镜像版本 v3 及更早保留各自的 `demo/` 作为冻结的验收记录，永久保留，不回改。
+从镜像版本 v4 起，新建的镜像版本目录只设 `env/v0/`，作为验收与首发推荐环境，正式发版时冻结。
+发版后的环境改动新建 `env/v1/`，后续按整数修订号递增。
 
 - 修订号 `v<M>` 是**单调递增整数，不用语义版本号**：运行环境叠加层兑现不了主/次/补丁的兼容性
   承诺。口径参照 Debian 的 upstream-revision（上游版本不动，修订号纯整数递增）。
   `export --image … --env-current` 只接受 `<image-dir>/env/v<整数>` 形态，其余写法报错。
 - **「现行是哪一版」不靠目录名表达**：写在镜像索引（[`images/README.md`](images/README.md)）与
   现行锁定声明里，镜像基线的 `image.env_current` 记录它（§3.1）。`baseline.py` 只认显式声明，
-  不按目录名推断最大修订号。`demo` 与 `env/v1` 的对应关系（第 0 版到第 1 版）记在镜像索引里。
+  不按目录名推断最大修订号。旧目录形态中，`demo/` 与环境修订的对应关系记在镜像索引里。
 - 已发布文档里指向 `demo/` 的命令与引用保持有效、不回改：冻结之后它们永久准确。
 - 以上命名约束只约束 `dev/images/` 下的发布物。**各方向自建的运行环境目录自由命名**，不受此约束
   （它们也不进 `image.env_current`——那个字段只指镜像自带的现行推荐运行环境）；实例：
@@ -448,7 +450,7 @@ dist 版本（经模式 3 的 `PYTHON_BIN` 读出）须同时相等，三方不�
 ```bash
 # 新镜像版本：构建后生成并核对镜像基线
 python3 dev/lib/baseline.py export --image dev/images/<name>/v<N> \
-    --demo dev/images/<name>/v<N>/demo/ --env-current dev/images/<name>/v<N>/env/v<M>/
+    --env-current dev/images/<name>/v<N>/env/v0/
 python3 dev/lib/baseline.py check --image dev/images/<name>/v<N>
 
 # 运行环境：声明 x-flagrt → 导出 → 启动

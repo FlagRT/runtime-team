@@ -20,7 +20,7 @@
   整理回收、全生命周期、粒度、屏障恢复、三类误用拦截）。`dev/memory/STATUS.md` 矩阵昇腾池格
   的「已验收」锚 = `ascend-pool-lifecycle-3de6d5a` 等证据（正式入口产物）；矩阵中链接
   `test_pool_realcard.py` 的是寒武纪 MLU 格。
-- **运行环境**：[昇腾 910C 训练固化镜像的运行环境](../../../images/ascend-train-comm/v4/env/v1/)。
+- **运行环境**：[昇腾 910C 训练固化镜像的运行环境](../../../images/ascend-train-comm/v4/env/v0/)。
   环境只挂载 FlagCX，显存池管理器、设备执行上下文、框架接入和 cann-shmem 由镜像提供。
 
 | 判定项 | 判据 | 结果 |
@@ -30,6 +30,7 @@
 | 池真卡套件 | `test_pool_realcard.py` 11/11 pass（0 fail / 0 error / 0 skip） | **11/11 pass**，0 fail、0 error、0 skip |
 | 机器可判 | 结果为 PASS，入口退出码为 0 | 结果为 PASS，入口退出码为 0，判定行 `overall: PASS` |
 
+判定表记录已归档的真卡执行及其装配配置，配置路径见机器可判结果。
 2026-12-18 在 910c-11 以 `TRAIN_DIE_A=2`、`TRAIN_DIE_B=7` 执行。
 die 2 与 die 7 分别通过单 die 容器开设备探针，`torch_npu.npu.device_count()` 均为 1。
 样例按现有配置使用容器内设备 0。
@@ -46,9 +47,17 @@ die 2 与 die 7 分别通过单 die 容器开设备探针，`torch_npu.npu.devic
 - 外部依赖（基线外）：pytest（容器内按需 pip 安装，默认 PyPI）；两张空闲 die；
   机器 910c-11。
 
+## 覆盖范围
+
+- 本证据包覆盖显存池管理器在昇腾 910C 单 die 上的池生命周期 11 条和池冒烟 3 条，
+  以及四个固化包的装配面（安装或加载位置及版本）。
+- 未覆盖设备执行上下文与框架接入的功能用例，两者只核对装配面。未覆盖 cann-shmem 的功能使用、
+  通信库的多卡与集合通信，以及跨卡功能用例。第二张 die 仅参与选卡探针，池用例在第一张 die 上运行。
+
 ## 证据指针
 
 - [机器可判结果](evidence/summary.json)记录用例计数、加载位置断言、镜像 ID 和版本锚。
+- 原始产物完整保留，包括 [JUnit](evidence/junit.xml)、[pytest 日志](evidence/pytest.log)及[加载位置证据](evidence/imports.json)。
 - 完整日志在 910c-11 的 `/tmp/pool-ascend910c-20261218-204932-aRdh17/`，
   含入口日志、pytest 日志、JUnit、两次加载位置断言和宿主设备前后读数。
 - 运行环境与镜像版本来源见[环境说明](env/README.md)。
