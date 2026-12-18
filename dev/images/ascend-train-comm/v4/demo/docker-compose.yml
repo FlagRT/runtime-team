@@ -1,0 +1,53 @@
+# 昇腾 910C 训练镜像 v4 的验收配置草案（dev/ENV-SPEC.md §3.2）。
+# 本装配待真卡验收。demo 以真卡验收实际使用的配置为准，留存后冻结。docker-compose.yml 记录装配，env.baseline.yaml 由 baseline.py 生成。
+# 【设备纪律】TRAIN_DIE_A 与 TRAIN_DIE_B 必填，无默认值。只映射这两张 die。
+# 用 npu-smi 确认 HBM 为驱动基线、零计算进程，优先选未被并存容器映射的 die。
+# 空壳容器可共存。并存带卡容器内有活跃 NPU 进程时停止样例。
+# 样例使用容器内设备 0（TRAIN_DIE_A），容器使用显式设备映射。
+
+name: flagrt-train-v4-demo
+
+x-flagrt:
+  image_baseline: ../image.baseline.yaml
+  mounted_repos:
+    FlagCX: {activation: pip-editable}
+  env_packages: []
+
+services:
+  runtime-dev:
+    container_name: flagrt-train-v4-demo-910c
+    image: flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64
+    pull_policy: never
+    runtime: runc
+    network_mode: host
+    ipc: host
+    shm_size: 512g
+    ulimits:
+      memlock: -1
+    cap_add:
+      - SYS_PTRACE
+    tty: true
+    stdin_open: true
+    devices:
+      - /dev/davinci${TRAIN_DIE_A:?set_unused_die}:/dev/davinci${TRAIN_DIE_A}
+      - /dev/davinci${TRAIN_DIE_B:?set_unused_die}:/dev/davinci${TRAIN_DIE_B}
+      - /dev/davinci_manager:/dev/davinci_manager
+      - /dev/devmm_svm:/dev/devmm_svm
+      - /dev/hisi_hdc:/dev/hisi_hdc
+    volumes:
+      - ${WORKSPACE_ROOT:?set_workspace_root}/FlagCX:/workspace/FlagCX
+      - /usr/local/Ascend/driver:/usr/local/Ascend/driver:ro
+    environment:
+      HCCL_WHITELIST_DISABLE: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      GIT_OPTIONAL_LOCKS: '0'
+      MAX_JOBS: '4'
+    working_dir: /workspace
+    command: [bash, -ec, 'USE_ASCEND=1 python3 -m pip install --no-deps --no-build-isolation -e /workspace/FlagCX && exec sleep infinity']
+    healthcheck:
+      test: [CMD, grep, -qx, sleep, /proc/1/comm]
+      interval: 2s
+      timeout: 2s
+      retries: 3
+      start_period: 5m
+    restart: 'no'
