@@ -1,0 +1,127 @@
+{
+  "root": ".",
+  "summaries": [
+    {
+      "summary": "MLU590/probes/acceptance_20261103_out/run/summary.tsv",
+      "rows": 9,
+      "old_rc_only_overall": true,
+      "strict_overall": true,
+      "flags": []
+    },
+    {
+      "summary": "MLU590/probes/capability_recheck_20261216_out/summary.tsv",
+      "rows": 12,
+      "old_rc_only_overall": true,
+      "strict_overall": true,
+      "flags": []
+    },
+    {
+      "summary": "MLU590/probes/closeout_20261217_out/summary.tsv",
+      "rows": 4,
+      "old_rc_only_overall": true,
+      "strict_overall": true,
+      "flags": []
+    },
+    {
+      "summary": "PPU/probes/derived_img20261208_review_20261216_out/acceptance_ppu/img20261208_20261216/summary.tsv",
+      "rows": 0,
+      "old_rc_only_overall": true,
+      "strict_overall": true,
+      "flags": []
+    },
+    {
+      "summary": "PPU/probes/derived_img20261208_review_20261216_out/acceptance_ppu/img20261208_20261216_full/summary.tsv",
+      "rows": 13,
+      "old_rc_only_overall": true,
+      "strict_overall": false,
+      "flags": [
+        {
+          "step": "s09",
+          "rc": "0",
+          "verdict": "(no-verdict)",
+          "issues": [
+            "verdict_bad",
+            "verdict_no_pass",
+            "log_has_fail_token"
+          ],
+          "log_hits": [
+            {
+              "log": "s09-serve.log",
+              "token": "SERVE_STANDARD_FAIL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "summary": "PPU/probes/rerun_20261026_out/batch-a-s01-s08/summary.tsv",
+      "rows": 8,
+      "old_rc_only_overall": false,
+      "strict_overall": false,
+      "flags": [
+        {
+          "step": "s06",
+          "rc": "139⚠️SIGSEGV",
+          "verdict": "CONTRACT_INVARIANTS_PASS",
+          "issues": [
+            "rc=139"
+          ],
+          "log_hits": []
+        }
+      ]
+    },
+    {
+      "summary": "PPU/probes/rerun_20261026_out/batch-b-s09-s13/summary.tsv",
+      "rows": 5,
+      "old_rc_only_overall": true,
+      "strict_overall": false,
+      "flags": [
+        {
+          "step": "s09",
+          "rc": "0",
+          "verdict": "(no-verdict)",
+          "issues": [
+            "verdict_bad",
+            "verdict_no_pass"
+          ],
+          "log_hits": []
+        }
+      ]
+    },
+    {
+      "summary": "PPU/probes/rerun_20261026_out/batch-c-s13-c13fix/summary.tsv",
+      "rows": 1,
+      "old_rc_only_overall": true,
+      "strict_overall": true,
+      "flags": []
+    },
+    {
+      "summary": "PPU/probes/rerun_20261026_out/batch-d-s13-c13dir/summary.tsv",
+      "rows": 1,
+      "old_rc_only_overall": true,
+      "strict_overall": true,
+      "flags": []
+    },
+    {
+      "summary": "PPU/probes/rerun_20261027_out/batch-v2img-s03-s06/summary.tsv",
+      "rows": 2,
+      "old_rc_only_overall": true,
+      "strict_overall": true,
+      "flags": []
+    },
+    {
+      "summary": "PPU/probes/rerun_20261027_out/summary.tsv",
+      "rows": 5,
+      "old_rc_only_overall": true,
+      "strict_overall": true,
+      "flags": []
+    },
+    {
+      "summary": "PPU/probes/v2_acceptance_20261103_out/acceptance/summary.tsv",
+      "rows": 13,
+      "old_rc_only_overall": true,
+      "strict_overall": true,
+      "flags": []
+    }
+  ]
+}
