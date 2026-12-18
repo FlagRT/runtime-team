@@ -298,8 +298,8 @@ env_packages:
     install: up.sh
 ```
 
-> 现行生效范围：`ascend-train-comm/v3` 现行运行环境为 `env/v2`，本条目随该目录生效
-> （第 1 版 `env/v1` 与 `demo/` 不加装）。
+> 实例适用范围：该条目由 `ascend-train-comm/v3` 的 `env/v2` 加装（`env/v1` 与 `demo/` 不加装）。
+> 当前生效的训练镜像与运行环境见[现行锁定声明](stack.lock.910c.v4.yaml)的 `lock.train`。
 
 ## 4. 管理脚本：`dev/lib/baseline.py`
 

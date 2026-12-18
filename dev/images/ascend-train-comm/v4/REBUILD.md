@@ -2,8 +2,9 @@
 
 ## 父镜像与构建输入
 
-- 父镜像 tag 为 `flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64`，image ID 为 `sha256:e13a15d0d02b86e9cd7b1656df3c6b52838c258f270b6b894a91c2b074da5f15`。父镜像以本机 image ID 为锚，现行锁定声明未登记 registry digest；构建机本地 `RepoDigests=[]`。上游 L1 的 digest 单独记录在父基线的 `base_image.digest`。
-- 版本依据为[现行锁定声明](../../../stack.lock.910c.v4.yaml)的 `lock.train` 及[父镜像基线](../v3/image.baseline.yaml)。从[父镜像离线包](../v3/ARCHIVE.md)加载已锚定的镜像，并核对 tag 与本机 ID。
+- 父镜像 tag 为 `flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64`，image ID 为 `sha256:e13a15d0d02b86e9cd7b1656df3c6b52838c258f270b6b894a91c2b074da5f15`。父镜像以本机 image ID 为锚，构建机本地 `RepoDigests=[]`。上游 L1 的 digest 单独记录在父基线的 `base_image.digest`。
+- 父镜像版本以[父镜像基线](../v3/image.baseline.yaml)为准。从[父镜像离线包](../v3/ARCHIVE.md)加载已锚定的镜像，并核对 tag 与本机 ID。
+- 现行训练腿发布物由[现行锁定声明](../../../stack.lock.910c.v4.yaml)的 `lock.train` 指定。
 - 目标 Python 为 `/usr/local/python3.11.15/bin/python3`。路径见[父镜像配方](../v3/Dockerfile.repro)的 `ARG PYTHON_BIN`，现行锁定声明的 `per_leg.train.python` 记录同一路径。
 - 固化内容为设备执行上下文 0.4.0、显存池管理器 0.3.0、框架接入 0.4.0 和 cann-shmem 1.6.0。三个组件的 wheel 为纯 Python（`py3-none-any`），cann-shmem 为适用于 CPython 3.11、Linux arm64 的二进制 wheel（`cp311-cp311-linux_aarch64`）。[输入锁定清单](assets/wheels.lock)每行分别登记 SHA-256、文件名与原始下载链接。
 - wheel 文件保存在 `assets/wheels/`，按镜像目录 Git 忽略规则独立取用。重建和基线复核均须保留该路径的已校验文件；离线时可从同版本离线存档补齐。
