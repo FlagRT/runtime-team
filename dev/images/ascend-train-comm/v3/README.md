@@ -6,21 +6,20 @@
   `flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64`
   (npu1-11 image id `e13a15d0d02b`)。内容为基座镜像
   [`../../ascend-operator-runtime/v3/`](../../ascend-operator-runtime/v3/README.md) 全部组件 +
-  FlagCX(公开主干 `4e0e0cbcbf721169ca82348080f8353aebfe2c31`)。本镜像为 现行训练腿发布物
-  (见 [`dev/stack.lock.910c.v4.yaml`](../../../stack.lock.910c.v4.yaml) 的 `lock.train`);
-  推理腿为华为昇腾官方 `vllm-ascend`,见同文件 `lock.infer`;
+  FlagCX(公开主干 `4e0e0cbcbf721169ca82348080f8353aebfe2c31`)。本镜像是历史训练腿发布物，也是后续固化镜像的构建父镜像。
+  现行训练腿发布物见[现行锁定声明](../../../stack.lock.910c.v4.yaml)的 `lock.train`，推理腿见同文件的 `lock.infer`。
   tag 中的 `comm` 字样为历史命名,保留不改。
-- 版本事实见 [`image.baseline.yaml`](image.baseline.yaml);现行运行环境(推荐用法)见
+- 版本事实见 [`image.baseline.yaml`](image.baseline.yaml)；本镜像的第 2 版运行环境见
   [`env/v2/`](env/v2/docker-compose.yml)(pip-editable 三挂载:FlagCX 修复提交(原生 DDP 可用)+flagos-device-context+FlagMemory,层包 cann-shmem 1.6.0);
   [`env/v1/`](env/v1/docker-compose.yml) 为第 1 版;
   [`demo/`](demo/docker-compose.yml) 为冻结的第 0 版验收记录(ADR-0008)。
 - `repro_status`:🟡 partial-repro。
-  - 推理:可用,前提为两项运行时配置(已写入现行运行环境 env/v2,见本 README「复现」节)。
+  - 推理:可用,前提为两项运行时配置(已写入本镜像的运行环境 env/v2,见本 README「复现」节)。
   - 训练:2 卡手动 DDP 写法(梯度 all_reduce 后显式 `torch.npu.synchronize()`)可用,
     Qwen2.5-1.5B 24 步 loss 2.8911 → 2.5528;PyTorch 原生 `DistributedDataParallel`
-    封装在镜像固化形态下不可用(现行运行环境 env/v2 挂载覆盖修复后可用)。
+    封装在镜像固化形态下不可用(本镜像的运行环境 env/v2 挂载覆盖修复后可用)。
   - 升 🟢 条件:FlagCX c10d 层修复异步返回,原生 DDP 双卡验证通过。
-- 已知限制(下表为**镜像内固化形态**;现行运行环境 env/v2 挂载覆盖修复后的 FlagCX,第一行的原生 DDP
+- 已知限制(下表为**镜像内固化形态**;本镜像的运行环境 env/v2 挂载覆盖修复后的 FlagCX,第一行的原生 DDP
   不可用不再命中——按运行环境版本分述,详见 `docs/基座发版说明-20261014.md`):
 
 | 问题 | 归属 | 详情 |
@@ -36,7 +35,7 @@
 | 项 | 要求 | 获取方式 |
 |---|---|---|
 | 镜像 | 本目录完整镜像 tag(见上) | 先按基座目录构建 `ascend-operator-runtime` v3,再执行本目录 `build.sh`(见 `REBUILD.md`);或从 `ARCHIVE.md` 所列离线包 `docker load` |
-| 运行环境 | `env/v2/`(现行;`env/v1/` 为第 1 版,`demo/` 为冻结验收记录) | 随仓;image id 与三挂载提交由 `up.sh --strict` 核对;env/v2 以 pip-editable 挂载 FlagCX(须处于登记的修复提交)/flagos-device-context/FlagMemory,层包 cann-shmem;其余 repo 为固化资产不受宿主检出影响 |
+| 运行环境 | `env/v2/`(本镜像的第 2 版;`env/v1/` 为第 1 版,`demo/` 为冻结验收记录) | 随仓;image id 与三挂载提交由 `up.sh --strict` 核对;env/v2 以 pip-editable 挂载 FlagCX(须处于登记的修复提交)/flagos-device-context/FlagMemory,层包 cann-shmem;其余 repo 为固化资产不受宿主检出影响 |
 | 卡 | 2 × 910C | 启动前 `docker ps` 确认本机无其他带卡容器(昇腾驱动对带卡容器独占);多项验证共用一个容器,以 `ASCEND_RT_VISIBLE_DEVICES` 分区 |
 | 模型与数据(仅训练) | Qwen2.5-1.5B;wikitext-2-raw-v1 | 模型目录经 `FLAGRT_MODELS_DIR` 挂到容器内 `/workspace/models`(npu1-11 现有副本 `/home/xliu969/models/Qwen2.5-1.5B`);数据集由脚本经 `datasets.load_dataset("Salesforce/wikitext", ...)` 拉取,需可访问 HuggingFace 或其镜像 |
 

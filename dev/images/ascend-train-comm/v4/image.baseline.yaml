@@ -1,12 +1,13 @@
 schema: flagrt.baseline/v1
 kind: image
 generated_by: dev/lib/baseline.py export --image dev/images/ascend-train-comm/v4
-generated_at: 2026-12-18T16:06:53+08:00
+generated_at: 2026-12-18T21:06:25+08:00
 
 image:
-  ref: flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-v4-arm64
-  id: sha256:346a83a07edd163f49b3c7d910e9645c4b7e73b41de75bac6e15a678f8353f39                 # check 项
+  ref: flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64
+  id: sha256:9d3b597d60b684714de00a848f65c880ab4ba823d7efa19ef5eead6bb83b12cc                 # check 项
   recipe: [dev/images/ascend-operator-runtime/v3/Dockerfile.repro, dev/images/ascend-train-comm/v3/Dockerfile.repro, dev/images/ascend-train-comm/v4/Dockerfile.repro]
+  env_current: dev/images/ascend-train-comm/v4/env/v0/          # 现行推荐运行环境（check 项）
 
 base_image:                                    # L1
   # 厂商基座：被动继承、按 digest 锁定、本组无法重建 —— 这是设计边界，不是缺陷（§3.1）。
@@ -83,6 +84,13 @@ baked_packages:                                # 预编译发行包：版本 pin
     install: pip (local wheel, --no-deps)
     pin: version + wheel sha256 (构建上下文，由 check 离线核对)
     wheel: {filename: flagrt_framework_adapter-0.4.0-py3-none-any.whl, sha256: 11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166, source: dev/images/ascend-train-comm/v4/assets/wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl}
+  - name: cann-shmem
+    layer: L3
+    version: 1.6.0
+    index_url: null
+    install: pip (local wheel, --no-deps)
+    pin: version + wheel sha256 (构建上下文，由 check 离线核对)
+    wheel: {filename: cann_shmem-1.6.0-cp311-cp311-linux_aarch64.whl, sha256: 308a1c5a3dfe039d77d1159e27f3b1c16f38f4990a19c1fc68c7c052dee2b3f5, source: dev/images/ascend-train-comm/v4/assets/wheels/cann_shmem-1.6.0-cp311-cp311-linux_aarch64.whl}
 
 baked_resources:
   # 恒为本组配方带入（§4.2 模式 4）：改配方 + 重新构建即可变更。

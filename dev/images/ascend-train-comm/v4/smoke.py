@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the three baked wheels using short-lived, device-free containers."""
+"""Verify the baked wheels using short-lived, device-free containers."""
 
 import base64
 from datetime import datetime, timezone
@@ -20,6 +20,7 @@ PACKAGES = (
     ("flagos-device-context", "runtime", "0.4.0", "__component_version__"),
     ("flagmemory", "flagmemory", "0.3.0", "__version__"),
     ("flagrt-framework-adapter", "flagrt_adapter", "0.4.0", None),
+    ("cann-shmem", None, "1.6.0", None),
 )
 PARENT_REF = "flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64"
 PARENT_ID = "sha256:e13a15d0d02b86e9cd7b1656df3c6b52838c258f270b6b894a91c2b074da5f15"
@@ -27,13 +28,14 @@ PYTHON_BIN = "/usr/local/python3.11.15/bin/python3"
 # The device-free smoke environment has no host driver libraries. Disable
 # torch backend autoload so importing the adapter does not try to load FlagCX.
 DOCKER_FLAGS = (
-    "--rm", "--network=none", "--pull=never", "--runtime=runc",
+    "--network=none", "--pull=never", "--runtime=runc",
+    "--label=io.flagrt.probe=ascend-train-v4-smoke",
     "--env", "TORCH_DEVICE_BACKEND_AUTOLOAD=0",
 )
 RESULT_PREFIX = "FLAGRT_SMOKE_RESULT="
 
 
-def check_parent(item):
+def pip_show(item):
     result = subprocess.run(
         [sys.executable, "-m", "pip", "show", item["distribution"]],
         capture_output=True, text=True, check=False,
@@ -43,6 +45,11 @@ def check_parent(item):
         "stdout": result.stdout.strip(),
         "stderr": result.stderr.strip(),
     }
+    return result
+
+
+def check_parent(item):
+    result = pip_show(item)
     item["parent_distribution_absent"] = (
         result.returncode == 1
         and not result.stdout.strip()
@@ -51,6 +58,24 @@ def check_parent(item):
     )
     if not item["parent_distribution_absent"]:
         raise ValueError("anchored parent did not prove absence of the distribution")
+
+
+def site_package_roots():
+    return [Path(p).resolve() for p in site.getsitepackages() if Path(p).name == "site-packages"]
+
+
+def check_pip_installed(item):
+    result = pip_show(item)
+    if result.returncode != 0:
+        raise ValueError("pip show did not find the installed distribution")
+    headers = dict(line.split(": ", 1) for line in result.stdout.splitlines() if ": " in line)
+    location = Path(headers["Location"]).resolve(strict=True)
+    item["installed_version"] = headers["Version"]
+    item["version_match"] = item["installed_version"] == item["expected_version"]
+    item["install_location"] = str(location)
+    item["in_site_packages"] = location in site_package_roots()
+    if not (item["version_match"] and item["in_site_packages"]):
+        raise ValueError("pip version or installation location check failed")
 
 
 def check_installed(item, version_attr):
@@ -76,8 +101,7 @@ def check_installed(item, version_attr):
         item["module_version"] = None if module_version is None else str(module_version)
         item["version_match"] &= item["module_version"] == item["expected_version"]
 
-    roots = [Path(p).resolve() for p in site.getsitepackages() if Path(p).name == "site-packages"]
-    item["in_site_packages"] = any(root in module_path.parents for root in roots)
+    item["in_site_packages"] = any(root in module_path.parents for root in site_package_roots())
     owned = next(
         (entry for entry in dist.files or () if entry.locate().resolve() == module_path),
         None,
@@ -102,6 +126,8 @@ def container_probe(mode):
         try:
             if mode == "parent":
                 check_parent(item)
+            elif module is None:
+                check_pip_installed(item)
             else:
                 check_installed(item, version_attr)
         except Exception as exc:
@@ -112,9 +138,10 @@ def container_probe(mode):
     return 0 if passed else 1
 
 
-def run_container(mode, image_id, source):
+def run_container(mode, image_id, source, keep_containers):
+    flags = DOCKER_FLAGS if keep_containers else ("--rm", *DOCKER_FLAGS)
     command = [
-        "docker", "run", *DOCKER_FLAGS, "-i", "--entrypoint", PYTHON_BIN, image_id, "-", mode,
+        "docker", "run", *flags, "-i", "--entrypoint", PYTHON_BIN, image_id, "-", mode,
     ]
     result = subprocess.run(command, input=source, capture_output=True, text=True, check=False)
     payload = {"overall": "FAIL", "checks": []}
@@ -137,7 +164,7 @@ def inspect(image):
     return json.loads(result)[0]
 
 
-def run_host():
+def run_host(keep_containers):
     import yaml
 
     script = Path(__file__).resolve()
@@ -157,7 +184,7 @@ def run_host():
             raise ValueError("target layers do not start with the pinned parent's layers")
         source = script.read_text()
         for mode, image_id in (("parent", parent["Id"]), ("installed", target["Id"])):
-            probe = run_container(mode, image_id, source)
+            probe = run_container(mode, image_id, source, keep_containers)
             report[mode] = probe
             if probe["rc"] != 0 or probe["overall"] != "PASS":
                 break
@@ -178,6 +205,6 @@ def run_host():
 if __name__ == "__main__":
     if len(sys.argv) == 2 and sys.argv[1] in ("parent", "installed"):
         sys.exit(container_probe(sys.argv[1]))
-    if len(sys.argv) != 1:
-        sys.exit("usage: python3 smoke.py")
-    sys.exit(run_host())
+    if sys.argv[1:] not in ([], ["--keep-containers"]):
+        sys.exit("usage: python3 smoke.py [--keep-containers]")
+    sys.exit(run_host(keep_containers=len(sys.argv) == 2))

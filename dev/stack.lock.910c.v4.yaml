@@ -3,7 +3,7 @@
 # 文件：dev/stack.lock.910c.v4.yaml
 # 效力：本文件是全组结论性验证的唯一环境依据；任何变更需更新本文件并知会全组
 # 起草：device-context（Kistich）提案 ｜ 总组定稿 ｜ 依据：运行时层原型验证-战略目标-910C
-# 记录：2026-09-09 ｜ v4 更新：2026-10-14 ｜ 状态：生效
+# 记录：2026-09-09 ｜ 更新：2026-12-18 ｜ 状态：生效
 # 版本化规范见战略文档 §8（v1/v2/v3 已按该规范标 LEGACY、归档于 dev/archive/，文件头各有说明）
 # 决策依据见指挥台 ADR-0004。
 # 版本事实：镜像 ref / image id / digest 一律以 lock 各条目 base_image_entry 所指目录的 image.baseline.yaml
@@ -12,7 +12,7 @@
 
 version: 4
 recorded_at: "2026-09-09"
-updated_at: "2026-10-14"
+updated_at: "2026-12-18"
 owner: 总组
 chip: "昇腾 910C"
 acceptance_model: "Qwen/Qwen3-Embedding-0.6B"
@@ -21,7 +21,7 @@ flagtree_line: |
   训练腿（lock.train）—— FlagTree ascend3.5 线：按 FlagTree ascend 手册路径构建，
   FlagTree triton_v3.5.x（commit 15ec1a6c，triton 3.5.1）为镜像内 baked 层；
   整套栈 CANN 9.0.0 / Python 3.11 / torch 2.10.0 / vLLM 0.20.2。版本事实以
-  dev/images/ascend-train-comm/v3/image.baseline.yaml 为准。
+  dev/images/ascend-train-comm/v4/image.baseline.yaml 为准。
   推理腿（lock.infer）—— 华为昇腾官方 vllm-ascend 镜像：版本纪元对齐 ascend3.5
   （CANN 9.0.0 / Python 3.11 / torch 2.10.0 / vLLM 0.20.2），但不是 FlagTree 构建物。
   手册：https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-ascend
@@ -46,12 +46,12 @@ device_registration:
 # 锁定镜像（两腿分栈）
 # ---------------------------------------------------------------
 lock:
-  train:                                # 训练腿：2 卡分布式微调（组内完整镜像）
-    # 版本事实（ref/id/digest）以 base_image_entry 所指目录 image.baseline.yaml 为准（ADR-0030）
-    notes: "= 基座镜像超集（含推理栈组件，V4 用于训练腿）；已知限制按运行环境版本分述（ADR-0008）：现行运行环境 env/v2 以 pip-editable 挂载 FlagCX（须处于修复提交 62fe615）＋ flagos-device-context ＋ FlagMemory，层包 cann-shmem 1.6.0（up.sh --strict 核对），原生 DDP 可用；镜像内固化 FlagCX 为修复前形态，A-2 在该形态仍命中（不用原生 DDP 封装、不用列表形式 all_gather，每个 collective 后显式 torch.npu.synchronize()）。限制清单见 docs/基座发版说明-20261014.md"
-    container_name: "flagrt-train-v3-env-v2-910c（训练腿现行运行环境容器：dev/images/ascend-train-comm/v3/env/v2/；env/v1 为第 1 版、demo/ 为冻结的第 0 版验收记录）"
-    base_image_entry: "dev/images/ascend-train-comm/v3"        # 血统 / 内置版本 / 重建配方 / 离线归档指针
-    registry_status: "组内镜像无 registry 要求；离线包在 npu1-11 /mnt/raid/user_cache/xliu969/v3-round4-archive/，含 SHA256SUMS；也可按仓内配方重建（先建 dev/images/ascend-operator-runtime/v3 基座再执行 build.sh，见各目录 REBUILD.md）。跨机 image id 不同属预期（id 见 image.baseline.yaml；npu1-27 侧不作分发源）｜ repro_status 🟡 partial-repro"
+  train:                                # 训练腿：昇腾训练环境（组内构建）
+    notes: "设备执行上下文、显存池管理器、框架接入和 cann-shmem 由镜像内 wheel 提供。运行环境只挂载 FlagCX，采用 pip-editable 装配基线登记的修复提交。功能验收范围、镜像与运行环境各项限制及解除条件见 docs/基座发版说明-20261218-昇腾训练.md 的验收覆盖与已知限制节。运行环境的属主与诊断事项见 dev/images/ascend-train-comm/v4/env/README.md"
+    container_name: "flagrt-train-v4-env-v0-910c"
+    base_image_entry: "dev/images/ascend-train-comm/v4"
+    env_baseline: "dev/images/ascend-train-comm/v4/env/v0/env.baseline.yaml"
+    registry_status: "组内镜像；配方和锁定输入见 dev/images/ascend-train-comm/v4/REBUILD.md，离线分发，归档清单和独立回读结果见 dev/images/ascend-train-comm/v4/ARCHIVE.md ｜ repro_status 🟡 partial-repro"
   infer:                                # 推理腿：单卡推理服务（华为昇腾官方镜像）
     # 版本事实（ref/id/digest）以 base_image_entry 所指目录 image.baseline.yaml 为准（ADR-0030）
     notes: "推理框架 vLLM 0.20.2 由华为昇腾官方镜像自带。显式禁用 vllm-plugin-FL：起服务前 unset VLLM_PLUGINS（该插件无 ascend 后端，开启即 RuntimeError: Device string must not be empty）。统一经 dev/device-context/prototype/scripts/serve_standard.sh 起服务。不携带任何已知限制条目（训练腿限制为 A-2~A-4，与本腿无关）"
@@ -65,16 +65,8 @@ lock:
 # ---------------------------------------------------------------
 candidates:
   train:
-    status: "无在途候选：v3 完整镜像已进入 lock.train；是否再立新候选血统由总组另行裁定"
-    superseded_lineages: |
-      v1（flagrt/ascend-operator-runtime-comm:0.1.3-…，dev/images/ascend-train-comm/v1）：
-      2026-09-09 起进入 lock 的旧血统，构建方式未按官方手册，已随 v2 文件一并标
-      LEGACY，保留供历史结论追溯。
-      v2（flagrt/ascend-operator-runtime-comm:1.0.0-flagtree3.5-…，
-      dev/images/ascend-train-comm/v2，父层 ascend-operator-runtime/v2）：2026-09-12
-      登记的候选新血统（真机 2 卡通信 40/40 通过），已由 v3 完整镜像取代
-      （superseded），不再作为切换候选。三条血统（v1/v2/v3）目录并存归档、各自
-      无取代关系（并存归档），索引见 dev/images/image_list.md 版本索引。
+    status: "无在途候选。当前训练镜像与首发运行环境见 lock.train。"
+    superseded_lineages: "既有训练镜像及冻结环境按 dev/images/image_list.md 的版本索引归档。"
 
 # ---------------------------------------------------------------
 # vllm-plugin-FL 在 910C 的状态（挂起）
@@ -91,7 +83,7 @@ fl_catchup_policy:
       status: "挂起，不跟进"
     - id: FL-3
       symptom: "shmem 缺失：FlagTree triton 的 triton/experimental/tle 顶层无条件 import shmem，凡在该 triton 下编译含 for 循环的 Triton kernel 即失败"
-      status: "挂起，不跟进（归属算子编译方向，组外）。V4 两条腿的标准路径均不触发：训练腿不编译 Triton kernel，推理腿走官方栈。该路径仍在训练腿发布物镜像内 —— 凡在该镜像内编译含 for 循环的 Triton kernel（例如启用 FlagGems 接管算子）仍会命中"
+      status: "挂起，不跟进（归属算子编译方向，组外）。V4 两条腿的标准路径均不触发：训练腿不编译 Triton kernel，推理腿走官方栈。训练腿 cann-shmem 的安装和 Python 入口已核对，原生加载与功能调用待验"
       case: "dev/issues/shmem-missing/"
 
 # ---------------------------------------------------------------
@@ -149,13 +141,12 @@ per_leg:
   train:
     device_backend: "npu（torch_npu autoload + FlagCX 原生 flagcx c10d 后端，Route A）"
     note: |
-      训练腿在其现行运行环境 env/v2 容器内运行，多项训练侧验证共用该容器、以
-      ASCEND_RT_VISIBLE_DEVICES 分区（昇腾驱动对带卡容器独占，第二个带卡容器
-      一律 EBUSY）。env/v2 挂载覆盖宿主 FlagCX（须处于修复提交），原生 DDP 可用；
-      镜像内固化形态仍受 A-2 约束：须手动多卡写法，每个 collective 后显式
-      torch.npu.synchronize()，不用列表形式 all_gather、不用原生 DDP 封装。
-      学习率显式用 1e-5（默认 5e-5 在 bf16+AdamW 下第 16 步 NaN，A-4）。
-    python: "/usr/local/python3.11.15/bin/python3（= 两目录 Dockerfile.repro 的 ARG PYTHON_BIN；镜像内 Python 3.11.15）"
+      训练腿使用 lock.train 登记的运行环境。启动前核对两张空闲 die，在容器内使用
+      ASCEND_RT_VISIBLE_DEVICES 选择设备。FlagCX 以宿主源码覆盖镜像内副本；
+      现行运行环境的集合通信、原生 DDP 和跨卡功能待验。镜像内未覆盖的 FlagCX
+      仍沿用父镜像的手动多卡与同步约束。训练脚本的 bf16 + AdamW 配置显式使用 1e-5。
+      无设备映射时，在 Python 进程启动前设置 TORCH_DEVICE_BACKEND_AUTOLOAD=0。
+    python: "/usr/local/python3.11.15/bin/python3"
   infer:
     device_backend: "npu（torch_npu，Route A）"
     note: |

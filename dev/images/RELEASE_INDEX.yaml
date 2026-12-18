@@ -2,16 +2,16 @@
 # 互锁校验：python3 dev/lib/check_release.py；导航入口：dev/images/README.md §1。
 schema: flagrt.release-index/v1
 generated_by: dev/lib/release_index.py export
-generated_at: '2026-11-22T19:57:56+08:00'
+generated_at: '2026-12-18T21:57:17+08:00'
 environments:
   ascend910c-train:
     image:
-      ref: flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64
-      id: sha256:e13a15d0d02b86e9cd7b1656df3c6b52838c258f270b6b894a91c2b074da5f15
-      baseline: dev/images/ascend-train-comm/v3/image.baseline.yaml
+      ref: flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64
+      id: sha256:9d3b597d60b684714de00a848f65c880ab4ba823d7efa19ef5eead6bb83b12cc
+      baseline: dev/images/ascend-train-comm/v4/image.baseline.yaml
     env_current:
-      dir: dev/images/ascend-train-comm/v3/env/v2
-      baseline: dev/images/ascend-train-comm/v3/env/v2/env.baseline.yaml
+      dir: dev/images/ascend-train-comm/v4/env/v0
+      baseline: dev/images/ascend-train-comm/v4/env/v0/env.baseline.yaml
     env_form: up-sh
     stack_lock: dev/stack.lock.910c.v4.yaml
   ascend910c-infer:

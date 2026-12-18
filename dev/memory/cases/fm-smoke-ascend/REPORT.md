@@ -7,29 +7,38 @@
 - **验收对象**：FlagMemory v0.3.0 池核心语义在昇腾 910C 真卡上的最小功能面。
   判据载体 = FM 仓 `tests/pool/test_pool_ascend_realcard.py`（3 用例：真分配与跨流依赖 /
   复用拒绝旧租约 / 借用方保护；有界预算安全契约，累计分配上限 64MiB）。
-- **运行环境**：直接引用现行环境目录
-  [`dev/images/ascend-train-comm/v3/env/v2`](../../../images/ascend-train-comm/v3/env/v2/)
-  （引用方式见 [`env/README.md`](env/README.md)），`up.sh --strict` 机器核对。
+- **运行环境**：[昇腾 910C 训练固化镜像的运行环境](../../../images/ascend-train-comm/v4/env/v0/)。
+  装配和版本来源见[环境说明](env/README.md)。
 - **单入口**：`TRAIN_DIE_A=<die> TRAIN_DIE_B=<die> bash dev/memory/cases/fm-smoke-ascend/run.sh`
-  （选卡纪律：npu-smi 挑零计算进程 die；容器内 0 号设备 = TRAIN_DIE_A）。
+  （执行前核对两张 die 的 HBM 为驱动基线且零计算进程，并逐张通过开设备探针；
+  容器内设备 0 对应 `TRAIN_DIE_A`）。
 
 ## 判据表
 
-| 判定项 | 判据 | 结果 |
+| 判定项 | 判据 | 固化镜像结果 |
 |---|---|---|
-| C1 环境核对 | `up.sh --strict` 全绿（镜像 id、三挂载 commit、cann-shmem 装后核对） | **通过**（镜像 e13a15d0d02b／FlagCX 62fe615 覆盖生效／dc 984687f／FM 58e60a9＋cann-shmem 1.6.0 装后核对） |
-| C2 版本面 | 容器内 `import flagmemory` == 0.3.0 | **通过**（FM_VERSION 0.3.0） |
-| C3 功能面 | `test_pool_ascend_realcard.py` 3/3 pass（0 fail / 0 error / 0 skip） | **通过**（3 passed in 9.14s） |
-| 机器可判 | `evidence/summary.json` `result: PASS`，run.sh 退出码 0 | **通过**（退出码 0，`overall: PASS`） |
+| 环境核对 | 严格核对运行环境基线并确认容器实际镜像 | 启动前后各 2 PASS / 0 FAIL，容器实际镜像与镜像基线一致 |
+| 版本面 | 容器内 `flagmemory.__version__ == "0.3.0"`，核对镜像内包加载位置 | 收集前与用例前均通过，搜索路径遮蔽项为空。cann-shmem 的 Python 入口在 pytest 会话收尾实测导入，路径与 wheel 记录一致 |
+| 功能面 | `test_pool_ascend_realcard.py` 3/3 pass（0 fail / 0 error / 0 skip） | **3/3 pass**，0 fail、0 error、0 skip |
+| 机器可判 | 结果为 PASS，入口退出码为 0 | 结果为 PASS，入口退出码为 0，判定行 `overall: PASS` |
 
-## 通过态
+判定表对应本目录归档的真卡原始产物。
+2026-12-18 在 910c-11 以 `TRAIN_DIE_A=2`、`TRAIN_DIE_B=7` 执行。
+die 2 与 die 7 分别通过单 die 容器开设备探针，`torch_npu.npu.device_count()` 均为 1。
+池用例使用容器内设备 0。通信库沿用宿主既有工作副本，容器装配前后基线核对均通过。测试来自 FlagMemory 提交 `58e60a94929e8920166fe634b1709290fef1bf4f`。
 
-首次真机执行：2026-11-19，机器 910c-11，die 0/1（执行前后两 die 零计算进程、回落核验干净）。
+## 覆盖范围
+
+- 本证据包覆盖昇腾 910C 单 die 的显存池冒烟 3 条，以及四个固化 Python 包的加载位置与版本。
+- 未覆盖设备执行上下文与框架接入的功能用例，两者只核对装配面。cann-shmem 原生库功能、
+  通信库集合通信和跨卡功能用例均在本样例覆盖范围之外。第二张 die 仅参与选卡探针，池用例在第一张 die 上运行。
 
 ## 证据指针
 
-- 机器可判结果：[`evidence/summary.json`](evidence/summary.json)
-- 完整日志：执行机 `/tmp/fm-smoke-ascend-<时间戳>/`（不入仓）
+- [机器可判结果](evidence/summary.json)记录用例计数、加载位置断言、镜像 ID 和版本锚。
+- 原始产物完整保留，包括 [JUnit](evidence/junit.xml)、[pytest 日志](evidence/pytest.log)及[加载位置证据](evidence/imports.json)。
+- [同次运行的宿主侧记录](evidence/README.md#宿主侧原始记录)含完整入口日志、容器实际镜像 ID、
+  挂载、两张 die 的开设备探针、设备前后读数及入口判定原始行。
 
 <!-- changelog
 2026-11-18 首建

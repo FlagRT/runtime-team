@@ -72,6 +72,6 @@ DOCKER_BUILDKIT=0 docker build --network=none \
   -f "$RECIPE" \
   --build-arg "PARENT_IMAGE=$PARENT_IMAGE" \
   --build-arg "PYTHON_BIN=$PYTHON_BIN" \
-  -t flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-v4-arm64 "$CTX"
+  -t flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64 "$CTX"
 
 printf '%s\n' '构建后验收、基线导出和归档操作见 REBUILD.md。'
