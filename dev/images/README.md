@@ -23,7 +23,7 @@
 - [`../ENV-SPEC.md`](../ENV-SPEC.md) —— 环境基线唯一规范（概念、判定规则、文件形态、工具与用法）
 - [`../_template/README.md`](../_template/README.md) —— 自建运行环境目录模板
 - 各镜像 `v<N>/README.md` 与其现行运行环境目录（现行是哪版见 §1 两锚点）：
-  [`ascend-train-comm/v3/`](ascend-train-comm/v3/)｜[`ascend-infer-vllm/v1/`](ascend-infer-vllm/v1/)｜[`kunlun-operator-runtime/v2/`](kunlun-operator-runtime/v2/)｜[`kunlun-infer-vllm/v1/`](kunlun-infer-vllm/v1/)｜[`cambricon-mlu-runtime/v1/`](cambricon-mlu-runtime/v1/)｜[`cambricon-infer-vllm/v1/`](cambricon-infer-vllm/v1/)｜[`thead-ppu-runtime/v2/`](thead-ppu-runtime/v2/)
+  [昇腾 910C 训练镜像](image_list.md#昇腾-910c)｜[`ascend-infer-vllm/v1/`](ascend-infer-vllm/v1/)｜[`kunlun-operator-runtime/v2/`](kunlun-operator-runtime/v2/)｜[`kunlun-infer-vllm/v1/`](kunlun-infer-vllm/v1/)｜[`cambricon-mlu-runtime/v1/`](cambricon-mlu-runtime/v1/)｜[`cambricon-infer-vllm/v1/`](cambricon-infer-vllm/v1/)｜[`thead-ppu-runtime/v2/`](thead-ppu-runtime/v2/)
 - 发版事实与限制清单（发版说明）：[`../../docs/基座发版说明-20261014.md`](../../docs/基座发版说明-20261014.md)（910C）｜[`../../docs/基座发版说明-20261015-MLU590.md`](../../docs/基座发版说明-20261015-MLU590.md)｜[`../../docs/基座发版说明-20261015-PPU.md`](../../docs/基座发版说明-20261015-PPU.md)
 - 起容器：`dev/lib/up.sh <env-dir> [--strict]`（机制见 ENV-SPEC §4.3）；服务起法以各腿锁定声明与各 `v<N>/README.md` 为准
 
@@ -79,8 +79,8 @@ dev/images/
 版本事实（镜像 id、各 repo commit、资源 sha256）以 `image.baseline.yaml` 为准；构建过程与验证记录见 `REBUILD.md`；
 机制见 [`../ENV-SPEC.md`](../ENV-SPEC.md)。
 
-**运行环境目录切换规则**。镜像版本 v3 及更早保留各自的 `demo/` 作为冻结的验收记录，永久保留，不回改。
-从镜像版本 v4 起，新建的镜像版本目录只设 `env/v0/`，作为验收与首发推荐环境，正式发版时冻结。
+**运行环境目录切换规则**。已存在 `demo/` 的镜像版本目录保留该目录作为冻结的验收记录，永久保留，不回改。
+新建的镜像版本目录只设 `env/v0/`，作为验收与首发推荐环境，正式发版时冻结。
 发版后的环境改动新建 `env/v1/`，后续按整数修订号递增。
 
 现行推荐运行环境以 [`RELEASE_INDEX.yaml`](RELEASE_INDEX.yaml)（机读）与

@@ -57,8 +57,8 @@ die 2 与 die 7 分别通过单 die 容器开设备探针，`torch_npu.npu.devic
 
 - [机器可判结果](evidence/summary.json)记录用例计数、加载位置断言、镜像 ID 和版本锚。
 - 原始产物完整保留，包括 [JUnit](evidence/junit.xml)、[pytest 日志](evidence/pytest.log)及[加载位置证据](evidence/imports.json)。
-- 完整入口日志与设备读数在 910c-11 的 `/tmp/pool-ascend910c-20261218-213829-v5qCgd/`，
-  含入口日志、pytest 日志、JUnit、两次加载位置断言和宿主设备前后读数。
+- [同次运行的宿主侧记录](evidence/README.md#宿主侧原始记录)含完整入口日志、容器实际镜像 ID、
+  挂载、两张 die 的开设备探针、设备前后读数及入口判定原始行。
 - 运行环境与镜像版本来源见[环境说明](env/README.md)。
 
 <!-- changelog: 2026-11-15 新建（S4-A 验收样例一，模板首件）。

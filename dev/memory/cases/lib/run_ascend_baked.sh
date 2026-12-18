@@ -61,7 +61,9 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 echo "== $CASE $(date -Is) die=$TRAIN_DIE_A/$TRAIN_DIE_B log=$LOG_DIR"
-# 使用组件仓当前检出，记录实际测试来源。
+# 作为发版证据的验收，组件仓检出必须等于该组件的发布提交。
+# FlagRT/FlagMemory 的 v0.3.0 发布标签解引用到此提交。
+readonly TEST_RELEASE_COMMIT=58e60a94929e8920166fe634b1709290fef1bf4f
 CASE_TEST_REPO="$(realpath -e "${FLAGMEMORY_TEST_REPO:-$WORKSPACE_ROOT/FlagMemory}")" || exit 2
 export CASE_TEST_REPO
 TEST_COMMIT="$(git -C "$CASE_TEST_REPO" rev-parse --verify HEAD)" || exit 2
@@ -70,6 +72,12 @@ if [[ "$(git -C "$CASE_TEST_REPO" rev-parse --show-toplevel)" != "$CASE_TEST_REP
   echo "[FAIL] FlagMemory 测试目录和 pytest 配置须来自干净的组件仓检出: $CASE_TEST_REPO" >&2
   exit 2
 fi
+if [[ "$TEST_COMMIT" != "$TEST_RELEASE_COMMIT" ]]; then
+  printf '[FAIL] FlagMemory 检出 HEAD=%s 与登记的发布提交不一致（v0.3.0=%s），拒绝执行。\n' \
+    "$TEST_COMMIT" "$TEST_RELEASE_COMMIT" >&2
+  exit 2
+fi
+echo "[PASS] FlagMemory 检出 HEAD 与发布提交 v0.3.0 一致: $TEST_COMMIT"
 echo "[INFO] 只读挂载组件仓测试文件 FlagRT/FlagMemory@$TEST_COMMIT"
 
 readarray -t image < <(python3 - "$ENV_DIR" <<'PY'
@@ -115,6 +123,8 @@ if ! "${compose[@]}" up -d --no-recreate --wait --wait-timeout 300; then
   tail -20 "$LOG_DIR/compose.log"
   exit 2
 fi
+docker inspect --type container --format '{"Id":{{json .Id}},"Image":{{json .Image}},"Mounts":{{json .Mounts}}}' \
+  "$CONTAINER" > "$LOG_DIR/container-inspect.json"
 got="$(docker inspect --type container --format '{{.Image}}' "$CONTAINER")"
 [[ "$got" == "${image[0]}" ]] || { echo "[FAIL] 容器实际镜像 id=$got，预期 ${image[0]}"; exit 2; }
 echo "[PASS] 容器实际镜像 id=$got"

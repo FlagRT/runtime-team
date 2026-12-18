@@ -34,8 +34,8 @@ GENERATED_BY = "dev/lib/release_index.py export"
 #   stack_lock  = 该环境所在的现行锁定声明
 ENVIRONMENTS = {
     "ascend910c-train": {
-        "baseline": "dev/images/ascend-train-comm/v3/image.baseline.yaml",
-        "env_dir": "dev/images/ascend-train-comm/v3/env/v2",
+        "baseline": "dev/images/ascend-train-comm/v4/image.baseline.yaml",
+        "env_dir": "dev/images/ascend-train-comm/v4/env/v0",
         "env_form": "up-sh",
         "stack_lock": "dev/stack.lock.910c.v4.yaml",
     },
