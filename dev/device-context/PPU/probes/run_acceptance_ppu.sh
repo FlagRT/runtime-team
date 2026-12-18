@@ -177,8 +177,11 @@ column -t -s $'\t' "$SUMMARY" 2>/dev/null || cat "$SUMMARY"
 echo
 # ⚠️ 失败判定必须**同时**看 rc 与 verdict：委派段（s09/s10）的委派脚本恒 exit 0，
 #    真失败只体现在 verdict 文本（12-16 实测：s09 verdict=SERVE_STANDARD_FAIL 而 rc=0 ⇒ 旧写法误报 PASS）
-sel_fail() { awk -F'\t' 'NR>1 && ($2!=0 || $3 ~ /FAIL/)' "$SUMMARY"; }
+# ⚠️ 2026-12-18 再加固（回应总组 12-17 问询 §二.4）：verdict 缺失/未出结论（`(no-verdict)`）
+#    或含 `PARTIAL`/`not-ready` 也一律算失败 —— 否则 grep 漏词仍会落成 PASS。
+#    另见 `prototype/scripts/replay_acceptance_history.py`（用本规则回放全部历史 summary.tsv）。
+sel_fail() { awk -F'\t' 'NR>1 && ($2!=0 || $3 ~ /FAIL|PARTIAL|no-verdict|not-ready/ || $3 !~ /PASS|通过/)' "$SUMMARY"; }
 n_fail=$(sel_fail | wc -l | tr -d ' ')
 n_all=$(( $(wc -l < "$SUMMARY") - 1 ))
-if [ "$n_fail" -eq 0 ]; then echo "overall: PASS（$n_all 段 rc=0 且 verdict 无 FAIL）"; exit 0
-else echo "overall: FAIL（$n_fail/$n_all 段 rc≠0 或 verdict 含 FAIL）"; sel_fail | sed 's/^/  /'; exit 1; fi
+if [ "$n_fail" -eq 0 ]; then echo "overall: PASS（$n_all 段 rc=0 且 verdict 均为 PASS、无 FAIL/PARTIAL/no-verdict）"; exit 0
+else echo "overall: FAIL（$n_fail/$n_all 段 rc≠0 或 verdict 含 FAIL/PARTIAL/no-verdict 或缺 PASS）"; sel_fail | sed 's/^/  /'; exit 1; fi

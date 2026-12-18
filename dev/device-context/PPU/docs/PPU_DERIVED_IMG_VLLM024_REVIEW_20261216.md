@@ -80,6 +80,10 @@ AssertionError
 
 `VLLM_PLUGINS=""` 禁用插件后：回落到内置 CUDA 平台，启动即 `ModuleNotFoundError: No module named 'vllm._C_stable_libtorch'`（该 flagos 构建的 vLLM 走 plugin 平台），**不能作为绕法**。
 
+> **补记（2026-12-18，回应总组 12-17 问询）**
+> ① 本缺陷与昆仑芯 11-22 登记的 `dev/issues/vllm-plugin-fl-pooling-dispatch`（`worker.py execute_model()` 的 `isinstance` 漏 `AsyncModelRunnerOutput`；当时插件 0.2.0 / vLLM 0.13 的约 L849，本镜像插件 0.3.0rc2.post3 / vLLM 0.24 的 L1031，**同一行语义**）同源；该缺陷的**一行修复已在 `FlagRT/vllm-plugin-FL` 的 `dev-1.0`**（合并 `039fb46`，修复本体 `0c833a4`），但**未提上游、现行发版镜像未重打包** ⇒ 任何厂商/智源按其构建的镜像都不会自带。
+> ② **口径更正**：§5 第 3 条里「路线②镜像内 plugin 同为 0.3.0rc2.post3」**不是我们在新底座镜像里亲测**——该版本号引自显存方向 12-08 E2E 的容器内实测记录（`dev/memory/cases/e2e-vllm-kv-offload-ppu-ptg1/REPORT.md` 与 `fm-dev-env-ppu/env/image.anchor.yaml`）；我方只对路线①派生镜像 `thead-base-vllm024-test:20261208` 实测过（本报告 §1 的包版本表）。因此「同风险」属引用+推断，构建新底座时应加对照组实测，详 `docs/INQUIRY_REPLY_20261218.md`。
+
 ## 4 运行环境适配（已实测并记录）
 
 | 现象 | 根因 | 处置 |
@@ -97,7 +101,7 @@ AssertionError
    - s07 训练腿 docker exec 增 `-e USE_HUB_KERNELS=0`（针对 transformers ≥5 的离线机；v2 上 4.x 会忽略该变量）。
    - 校验：`bash -n` 通过；用本次原始 `summary.tsv` 回放 —— 修后 grep 能抓出 `SERVE_STANDARD_FAIL`、新判定 `($2!=0 || $3 ~ /FAIL/)` 计出 1 段失败（旧式只看 rc 得 0 段 ⇒ 即误报来源）。
 2. **未改** `serve_standard.sh` / runtime：s09 的阻断点在第三方 plugin 的 WorkerFL；`VLLM_PLUGINS=""` 亦不可行（§3）。`VLLM_HOST_IP` / `NCCL_SOCKET_IFNAME=lo` 属 PTG_1 环境特异，由外传 env 提供，不写入脚本默认。
-3. 建议（if 后续把带 vLLM 0.24 的基座定为锚点）：请上游修 `WorkerFL.execute_model` 的 isinstance（纳入 `AsyncModelRunnerOutput`）或换含修复的 `vllm-plugin-FL` 版本；否则 device-context **embedding 服务化判据**在该基座系列上恒 FAIL（路由①派生镜像与路线②镜像内 plugin 同为 0.3.0rc2.post3，需同样处理）。
+3. 建议（if 后续把带 vLLM 0.24 的基座定为锚点）：请上游修 `WorkerFL.execute_model` 的 isinstance（纳入 `AsyncModelRunnerOutput`）或换含修复的 `vllm-plugin-FL` 版本；否则 device-context **embedding 服务化判据**在该基座系列上恒 FAIL（路线①派生镜像与路线②镜像内 plugin 同为 0.3.0rc2.post3，需同样处理；⚠️ 路线②版本号为引用显存方向实测记录、非我方亲测，见 §3 补记②）。
 
 ## 6 证据目录
 
