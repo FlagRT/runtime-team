@@ -3,7 +3,7 @@
 样例直接引用[训练固化镜像的运行环境](../../../../images/ascend-train-comm/v4/env/v0/)。
 执行前后用基线工具核对镜像 ID、FlagCX 挂载路径和修复提交。Compose 只映射
 `TRAIN_DIE_A` 与 `TRAIN_DIE_B`，测试使用容器内设备 0（对应 `TRAIN_DIE_A`）。
-启动时等待 FlagCX 装配完成。
+启动时等待 FlagCX 装配完成。宿主侧使用环境基线登记的干净工作副本，执行账号须能读取 Git 配置。本环境的 FlagCX 仍以读写挂载和可编辑安装装配，容器内以 root 构建时可能在宿主源码树留下 root 属主产物。
 
 | 核对项 | 来源 |
 |---|---|
@@ -14,7 +14,7 @@
 运行环境层包为空。样例将 FlagMemory 组件仓只读挂载到 `/workspace/FlagMemory`，
 容器设 `PYTHONSAFEPATH=1`，pytest 使用 `--import-mode=importlib`。夹具发现范围从
 `tests/pool` 开始，池用例及池夹具的同目录助手通过 `PYTHONPATH` 显式可见。收集前与用例执行前
-各核对一次加载位置、版本与搜索路径，并写入机器可判结果。容器缺 pytest 时按需安装。
+各核对一次加载位置、版本与搜索路径，并写入机器可判结果。pytest 会话收尾额外记录 cann-shmem 的 Python 入口实际导入路径，原生库状态随证据保留。容器缺 pytest 时按需安装。
 
 默认从工作区根下的 `FlagMemory` 读取测试，也可用 `FLAGMEMORY_TEST_REPO` 指定已有组件仓工作副本。
 执行前选择两张 HBM 处于驱动基线且无计算进程的 die。用相同固化镜像逐张确认：

@@ -1,13 +1,13 @@
 {
   "before_collection": {
-    "cwd": "/opt/flagmemory-tests",
+    "cwd": "/workspace/FlagMemory",
+    "safe_path": true,
     "sys_path": [
-      "/opt/flagrt-case",
+      "/workspace/FlagMemory/tests/pool",
       "/usr/local/Ascend/ascend-toolkit/latest/python/site-packages",
       "/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe",
       "/usr/local/Ascend/cann-9.0.0/python/site-packages",
       "/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe",
-      "/opt/flagmemory-tests",
       "/usr/local/python3.11.15/lib/python311.zip",
       "/usr/local/python3.11.15/lib/python3.11",
       "/usr/local/python3.11.15/lib/python3.11/lib-dynload",
@@ -17,17 +17,16 @@
       "/usr/local/python3.11.15/lib/python3.11/site-packages/setuptools/_vendor"
     ],
     "resolved_sys_path": [
-      "/opt/flagrt-case",
+      "/workspace/FlagMemory/tests/pool",
       "/usr/local/Ascend/cann-9.0.0/python/site-packages",
       "/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe",
       "/usr/local/Ascend/cann-9.0.0/python/site-packages",
       "/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe",
-      "/opt/flagmemory-tests",
       "/usr/local/python3.11.15/lib/python311.zip",
       "/usr/local/python3.11.15/lib/python3.11",
       "/usr/local/python3.11.15/lib/python3.11/lib-dynload",
       "/usr/local/python3.11.15/lib/python3.11/site-packages",
-      "/opt/flagmemory-tests/__editable__.vllm-0.20.2+empty.finder.__path_hook__",
+      "/workspace/FlagMemory/__editable__.vllm-0.20.2+empty.finder.__path_hook__",
       "/usr/local/Ascend/cann-9.0.0/python/site-packages/mspti/lib64",
       "/usr/local/python3.11.15/lib/python3.11/site-packages/setuptools/_vendor"
     ],
@@ -73,6 +72,10 @@
         "module": null,
         "version": "1.6.0",
         "distribution_location": "/usr/local/python3.11.15/lib/python3.11/site-packages",
+        "module_candidate": "/usr/local/python3.11.15/lib/python3.11/site-packages/shmem/__init__.py",
+        "record_files_verified": 103,
+        "record_mismatches": [],
+        "record_match": true,
         "in_site_packages": true,
         "version_match": true,
         "pass": true
@@ -81,16 +84,14 @@
     "pass": true
   },
   "before_tests": {
-    "cwd": "/opt/flagmemory-tests",
+    "cwd": "/workspace/FlagMemory",
+    "safe_path": true,
     "sys_path": [
-      "/opt/flagmemory-tests/tests/pool",
-      "/opt/flagmemory-tests/tests",
-      "/opt/flagrt-case",
+      "/workspace/FlagMemory/tests/pool",
       "/usr/local/Ascend/ascend-toolkit/latest/python/site-packages",
       "/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe",
       "/usr/local/Ascend/cann-9.0.0/python/site-packages",
       "/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe",
-      "/opt/flagmemory-tests",
       "/usr/local/python3.11.15/lib/python311.zip",
       "/usr/local/python3.11.15/lib/python3.11",
       "/usr/local/python3.11.15/lib/python3.11/lib-dynload",
@@ -100,19 +101,16 @@
       "/usr/local/python3.11.15/lib/python3.11/site-packages/setuptools/_vendor"
     ],
     "resolved_sys_path": [
-      "/opt/flagmemory-tests/tests/pool",
-      "/opt/flagmemory-tests/tests",
-      "/opt/flagrt-case",
+      "/workspace/FlagMemory/tests/pool",
       "/usr/local/Ascend/cann-9.0.0/python/site-packages",
       "/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe",
       "/usr/local/Ascend/cann-9.0.0/python/site-packages",
       "/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe",
-      "/opt/flagmemory-tests",
       "/usr/local/python3.11.15/lib/python311.zip",
       "/usr/local/python3.11.15/lib/python3.11",
       "/usr/local/python3.11.15/lib/python3.11/lib-dynload",
       "/usr/local/python3.11.15/lib/python3.11/site-packages",
-      "/opt/flagmemory-tests/__editable__.vllm-0.20.2+empty.finder.__path_hook__",
+      "/workspace/FlagMemory/__editable__.vllm-0.20.2+empty.finder.__path_hook__",
       "/usr/local/Ascend/cann-9.0.0/python/site-packages/mspti/lib64",
       "/usr/local/python3.11.15/lib/python3.11/site-packages/setuptools/_vendor"
     ],
@@ -158,11 +156,20 @@
         "module": null,
         "version": "1.6.0",
         "distribution_location": "/usr/local/python3.11.15/lib/python3.11/site-packages",
+        "module_candidate": "/usr/local/python3.11.15/lib/python3.11/site-packages/shmem/__init__.py",
+        "record_files_verified": 103,
+        "record_mismatches": [],
+        "record_match": true,
         "in_site_packages": true,
         "version_match": true,
         "pass": true
       }
     },
     "pass": true
+  },
+  "shmem_after_tests": {
+    "__file__": "/usr/local/python3.11.15/lib/python3.11/site-packages/shmem/__init__.py",
+    "native_loaded": false,
+    "matches_record": true
   }
 }

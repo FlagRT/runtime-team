@@ -15,12 +15,80 @@ can not use command: npu-smi info
 [PASS] before_collection flagmemory: /usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/__init__.py version=0.3.0
 [PASS] before_collection flagos-device-context: /usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py version=0.4.0
 [PASS] before_collection flagrt-framework-adapter: /usr/local/python3.11.15/lib/python3.11/site-packages/flagrt_adapter/__init__.py version=0.4.0
-[PASS] before_collection cann-shmem: /usr/local/python3.11.15/lib/python3.11/site-packages version=1.6.0
+[PASS] before_collection cann-shmem: /usr/local/python3.11.15/lib/python3.11/site-packages/shmem/__init__.py version=1.6.0 RECORD files verified=103
 [PASS] before_tests flagmemory: /usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/__init__.py version=0.3.0
 [PASS] before_tests flagos-device-context: /usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py version=0.4.0
 [PASS] before_tests flagrt-framework-adapter: /usr/local/python3.11.15/lib/python3.11/site-packages/flagrt_adapter/__init__.py version=0.4.0
-[PASS] before_tests cann-shmem: /usr/local/python3.11.15/lib/python3.11/site-packages version=1.6.0
-...                                                                      [100%]
+[PASS] before_tests cann-shmem: /usr/local/python3.11.15/lib/python3.11/site-packages/shmem/__init__.py version=1.6.0 RECORD files verified=103
+...                                                                      [100%]======================================================================
+  SHMEM 安装前环境检测
+  开始时间：2026-12-18 13:40:48
+======================================================================
+
+[34m============================================================[0m
+[34m  第一步：确定芯片平台[0m
+[34m============================================================[0m
+[31m[ERROR][0m npu-smi 命令不可用，无法检测芯片平台
+
+[34m============================================================[0m
+[34m  第二步：检查版本基线[0m
+[34m============================================================[0m
+[32m[INFO][0m HDK 版本：UNKNOWN
+[32m[INFO][0m CANN 版本：9.0.0
+[32m[INFO][0m CANN 版本基线判定：OK (>= 8.2.0)
+[32m[INFO][0m HDK 版本基线判定：UNKNOWN（无法获取版本）
+
+[34m============================================================[0m
+[34m  第三步：检测拓扑链路[0m
+[34m============================================================[0m
+[31m[ERROR][0m npu-smi 命令不可用，无法检测拓扑
+
+[34m============================================================[0m
+[34m  第四步：检测 SDMA（适用平台：910B/C）[0m
+[34m============================================================[0m
+[32m[INFO][0m SDMA 支持：N/A（当前平台为 UNKNOWN，SDMA 仅适用于 910B/C）
+
+[34m============================================================[0m
+[34m  第五步：检测 UDMA（适用平台：Ascend950）[0m
+[34m============================================================[0m
+[32m[INFO][0m UDMA 支持：N/A（当前平台为 UNKNOWN，UDMA 仅适用于 Ascend950）
+
+[34m============================================================[0m
+[34m  第六步：检测 RDMA（适用平台：所有平台）[0m
+[34m============================================================[0m
+[32m[INFO][0m 芯片型号未知，尝试通用 RDMA 检测...
+[32m[INFO][0m 910B/C 平台 RDMA 检测
+[33m[WARN][0m RDMA 检测：未检测到 IP 配置
+[32m[INFO][0m 请手动执行以下命令设置 RDMA QoS 环境变量：
+  export HCCL_RDMA_TC=132
+  export HCCL_RDMA_SL=4
+
+[34m============================================================[0m
+[34m  第七步：包级别检查[0m
+[34m============================================================[0m
+[32m[INFO][0m 包 CANN 版本：9.0.0
+[32m[INFO][0m 包 UDMA 支持：是
+[32m[INFO][0m 目标 backend：910（检测芯片：UNKNOWN）
+[32m[INFO][0m 找到 libshmem.so（910 backend）：/usr/local/python3.11.15/lib/python3.11/site-packages/shmem/backends/910/libshmem.so
+[32m[INFO][0m SdmaTransportManager 符号：已找到 ✓
+[32m[INFO][0m RdmaTransportManager 符号：已找到 ✓
+[32m[INFO][0m UdmaTransportManager 符号：N/A（UDMA 仅 Ascend950 支持）
+[32m[INFO][0m 包 910 RDMA 后端：默认
+[32m[INFO][0m root_info_generate 工具：已包含 ✓
+
+[34m============================================================[0m
+[34m  环境检测总结[0m
+[34m============================================================[0m
+  芯片：UNKNOWN，0 卡
+  MTE  ：UNKNOWN
+  SDMA ：N/A（非 910B/C 平台）
+  UDMA ：N/A（非 Ascend950 平台）
+  RDMA ：否（未检测到 IP 配置）
+  RDMA 后端：DEFAULT
+  包 RDMA 后端：默认
+[34m============================================================[0m
+[INFO] cann-shmem after tests: {"__file__": "/usr/local/python3.11.15/lib/python3.11/site-packages/shmem/__init__.py", "native_loaded": false, "matches_record": true}
+
 =============================== warnings summary ===============================
 ../../usr/local/python3.11.15/lib/python3.11/site-packages/_pytest/config/__init__.py:1273
   /usr/local/python3.11.15/lib/python3.11/site-packages/_pytest/config/__init__.py:1273: PytestAssertRewriteWarning: Module already imported so cannot be rewritten: anyio
@@ -28,4 +96,4 @@ can not use command: npu-smi info
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 ----------- generated xml file: /tmp/flagrt-case-evidence/junit.xml ------------
-3 passed, 1 warning in 1.10s
+3 passed, 1 warning in 2.03s

@@ -124,6 +124,25 @@ def main():
             if not record("before_tests"):
                 pytest.exit("baked package provenance check failed", returncode=1)
 
+        def pytest_sessionfinish(self, session, exitstatus):
+            # Verify the Python entry point after the pool tests so shmem's
+            # import-time checks and sys.path changes cannot affect them.
+            if exitstatus != 0:
+                return
+            try:
+                module = importlib.import_module("shmem")
+                location = str(Path(module.__file__).resolve(strict=True))
+                evidence = {
+                    "__file__": location,
+                    "native_loaded": vars(module).get("_NATIVE_LOADED"),
+                    "matches_record": location == stages["before_tests"]["packages"]["cann-shmem"]["module_candidate"],
+                }
+            except Exception as exc:
+                evidence = {"error": f"{type(exc).__name__}: {exc}"}
+            stages["shmem_after_tests"] = evidence
+            out.write_text(json.dumps(stages, indent=2) + "\n", encoding="utf-8")
+            print(f"[INFO] cann-shmem after tests: {json.dumps(evidence)}", flush=True)
+
     return pytest.main(sys.argv[1:], plugins=[CheckCollectedPaths()])
 
 
