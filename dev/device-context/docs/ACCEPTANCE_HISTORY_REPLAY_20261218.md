@@ -1,6 +1,6 @@
 # 历史验收结果回放核对（回应总组 12-17 问询 §二.4）
 
-> 时间：2026-12-18 ｜ 范围：`dev/device-context/` 下**全部 12 份归档 `summary.tsv`**（PPU 7 份、MLU590 3 份、含空表 1 份、PPU 衍生复核 1 份）与同目录步骤日志
+> 时间：2026-12-18 ｜ 范围：`dev/device-context/` 下**12 份历史归档 `summary.tsv`**（PPU 7 份、MLU590 3 份、含空表 1 份、PPU 衍生复核 1 份）与同目录步骤日志；**+ 2026-12-18 复验新增 2 份**（`PPU/probes/retest_20261218_out/`，见 §7）
 > 复算入口：`prototype/scripts/replay_acceptance_history.py`（输出机器可读结果 `docs/acceptance_history_replay_20261218.json`）
 > 触发问题：**「之前几轮的复跑（比如 11 月 3 日平头哥基座那次 13 段全过）有没有可能也掩盖过真实失败？」**
 
@@ -26,7 +26,7 @@
 
 对照列：`旧式(只看 rc)` = 所有行 rc=0 即 PASS；`加固后` = 上述规则全部满足。
 
-## 2 全部 12 份 summary.tsv 重判结果（原文取自脚本输出）
+## 2 全部 12 份历史 summary.tsv 重判结果（12-17 前归档；原文取自脚本输出）
 
 | summary.tsv | 行数 | 旧式(只看 rc) | 加固后 | 标记 |
 |---|---|---|---|---|
@@ -42,8 +42,11 @@
 | `PPU/probes/v2_acceptance_20261103_out/acceptance/summary.tsv` | 13 | PASS | **PASS** | —（见 §3.1 补充：form 臂另验真 PASS） |
 | `PPU/probes/derived_img20261208_review_20261216_out/acceptance_ppu/img20261208_20261216/summary.tsv` | 0 | PASS | PASS（空） | 首轮失败尝试，无行 |
 | `PPU/probes/derived_img20261208_review_20261216_out/acceptance_ppu/img20261208_20261216_full/summary.tsv` | 13 | PASS | **FAIL** | `s09` `(no-verdict)` + 日志 `SERVE_STANDARD_FAIL`（见 §3.4） |
+| `PPU/probes/retest_20261218_out/acceptance_ppu/r1218_base/summary.tsv` | 1 | PASS | **FAIL** | **12-18 新增**（对照臂，未打补丁）：`s09` verdict=`SERVE_STANDARD_FAIL SERVE_STANDARD_FAIL ` —— **真失败、属预期**（见 §7） |
+| `PPU/probes/retest_20261218_out/acceptance_ppu/r1218_patch/summary.tsv` | 1 | PASS | **PASS** | **12-18 新增**（实验臂，容器内一行补丁）：`SERVE_STANDARD_PASS SERVE_LEG_PASS \| 10/10 SERVE_STANDARD_PASS `（见 §7） |
 
-汇总：**旧式 PASS 11/12 · 加固后 PASS 9/12**；3 条 flagged 的逐条定性见 §3。
+汇总（**12 份历史**）：**旧式 PASS 11/12 · 加固后 PASS 9/12**；3 条 flagged 的逐条定性见 §3。
+若计入 12-18 新增的 2 份（§7）：**14 份 → 旧式 PASS 13/14 · 加固后 PASS 10/14**；新增 flagged 1 条 = `r1218_base` 的 `s09`（对照臂的真失败，预期之内）。
 
 ## 3 三条 flagged 的逐条定性
 
@@ -82,10 +85,21 @@
 
 | 文件 | 变更 |
 |---|---|
-| `PPU/probes/run_acceptance_ppu.sh` | `sel_fail()` 改为：`rc≠0` 或 verdict 含 `FAIL|PARTIAL|no-verdict|not-ready` 或缺 `PASS|通过` 均判失败；`bash -n` 通过；用本文件 §2 样本回放：12-16 全量表判出 s09 失败、11-03 v2 表 0 失败 |
+| `PPU/probes/run_acceptance_ppu.sh` | `sel_fail()` 改为：`rc≠0` 或 verdict 含 `FAIL\|PARTIAL\|no-verdict\|not-ready` 或缺 `PASS\|通过` 均判失败；`bash -n` 通过；用本文件 §2 样本回放：12-16 全量表判出 s09 失败、11-03 v2 表 0 失败；**12-18 实测里它把对照臂（rc=0 但 `SERVE_STANDARD_FAIL`）判成 `overall: FAIL`、把补丁臂判成 `overall: PASS`** |
 | `prototype/scripts/replay_acceptance_history.py` | 新增：扫描全部 `summary.tsv` + 步骤日志，按加固规则重算并列出 flag（可复算） |
 | `docs/acceptance_history_replay_20261218.json` | 上述脚本的机器可读输出 |
 
 ## 6 对总组问询的答复（一句话）
 
 **除已发现并已修复的 12-16 `s09` 之外，历史归档没有发现第二例被掩盖的真实失败；11-03 的 13 段全过经原文日志复核成立。**
+
+## 7 12-18 新增两份（复验 A/B，非历史；已计入 §2 表尾两行）
+
+来源：`PPU/docs/PPU_S09_PLUGIN_FIX_AB_20261218.md`（同日 PTG_1 真机，同派生镜像 `thead-base-vllm024-test:20261208`）。
+
+| summary.tsv | 臂 | verdict（逐字） | 旧式(只看 rc) | 加固后 | 定性 |
+|---|---|---|---|---|---|
+| `retest_20261218_out/acceptance_ppu/r1218_base/summary.tsv` | A 未打补丁 | `SERVE_STANDARD_FAIL SERVE_STANDARD_FAIL ` | PASS（rc=0） | **FAIL** | **真失败、属预期对照**（复现 12-16）；外壳日志 `overall: FAIL` |
+| `retest_20261218_out/acceptance_ppu/r1218_patch/summary.tsv` | B 容器内一行补丁 | `SERVE_STANDARD_PASS SERVE_LEG_PASS \| 10/10 SERVE_STANDARD_PASS ` | PASS | **PASS** | 判据转绿；外壳日志 `overall: PASS` |
+
+说明：这两份**不是历史归档**，是本轮为回答「带修复后 s09 能否转绿」新做的两轮；把 A 臂算作第 4 条 flagged 只是因为**旧式规则同样会把它误判成 PASS**（`run_t3` 恒 exit 0）—— 正好再次说明加固的必要。

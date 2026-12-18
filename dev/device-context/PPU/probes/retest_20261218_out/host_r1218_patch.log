@@ -1,0 +1,16 @@
+run-id: r1218_patch
+证据目录（宿主侧）: /tmp/ppu-retest-20261218/probes_ppu/acceptance_ppu/r1218_patch
+
+===== [s09] 09:49:55 =====
+  rc=0  verdict=SERVE_STANDARD_PASS SERVE_LEG_PASS | 10/10 SERVE_STANDARD_PASS 
+    ready=1
+    [4] 语义: 同主题 0.6572 / 异主题 0.2809 / 区分度 0.3763
+    [5] 吞吐: 3.54 句/s | p50 146.1ms | max 2037.8ms
+    === SERVE_LEG_PASS | 10/10 ===
+      "verdict": "SERVE_LEG_PASS"
+
+=========== 汇总（/tmp/ppu-retest-20261218/probes_ppu/acceptance_ppu/r1218_patch/summary.tsv）===========
+step  rc  verdict
+s09   0   SERVE_STANDARD_PASS SERVE_LEG_PASS | 10/10 SERVE_STANDARD_PASS 
+
+overall: PASS（1 段 rc=0 且 verdict 均为 PASS、无 FAIL/PARTIAL/no-verdict）

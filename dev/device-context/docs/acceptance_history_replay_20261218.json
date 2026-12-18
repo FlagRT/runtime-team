@@ -1,5 +1,5 @@
 {
-  "root": ".",
+  "root": "dev/device-context",
   "summaries": [
     {
       "summary": "MLU590/probes/acceptance_20261103_out/run/summary.tsv",
@@ -112,6 +112,37 @@
     {
       "summary": "PPU/probes/rerun_20261027_out/summary.tsv",
       "rows": 5,
+      "old_rc_only_overall": true,
+      "strict_overall": true,
+      "flags": []
+    },
+    {
+      "summary": "PPU/probes/retest_20261218_out/acceptance_ppu/r1218_base/summary.tsv",
+      "rows": 1,
+      "old_rc_only_overall": true,
+      "strict_overall": false,
+      "flags": [
+        {
+          "step": "s09",
+          "rc": "0",
+          "verdict": "SERVE_STANDARD_FAIL SERVE_STANDARD_FAIL ",
+          "issues": [
+            "verdict_bad",
+            "verdict_no_pass",
+            "log_has_fail_token"
+          ],
+          "log_hits": [
+            {
+              "log": "s09-serve.log",
+              "token": "SERVE_STANDARD_FAIL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "summary": "PPU/probes/retest_20261218_out/acceptance_ppu/r1218_patch/summary.tsv",
+      "rows": 1,
       "old_rc_only_overall": true,
       "strict_overall": true,
       "flags": []
