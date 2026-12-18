@@ -8,7 +8,11 @@
 
 | 文件 | 内容 | image ID | registry digest | 大小（字节） | SHA-256 |
 |---|---|---|---|---|---|
-| `ascend-train-comm-v4-arm64.tar.gz` | `flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-v4-arm64` | `待构建后登记` | `待发布到镜像仓库后登记` | `待离线包生成并回读后登记` | `待离线包生成并回读后登记` |
+| `ascend-train-comm-v4-arm64.tar.gz` | `flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-v4-arm64` | `sha256:346a83a07edd163f49b3c7d910e9645c4b7e73b41de75bac6e15a678f8353f39` | `待发布到镜像仓库后登记` | `待离线包生成并回读后登记` | `待离线包生成并回读后登记` |
+
+- 构建时间为 `2026-12-18T08:05:33.594168083Z`（UTC）。
+- 固化形态冒烟为 `PASS`，三个包均通过版本、导入、加载位置和安装记录核对，父镜像均查不到。见[固化形态冒烟结果](evidence/summary.json)。
+- 镜像推送到镜像仓库并核对清单后登记 registry digest。离线包生成、独立回读并核对镜像 ID 后登记字节数与 SHA-256。
 
 ## 构建成功后的归档与回读
 

@@ -8,7 +8,11 @@
 
 | 文件 | 内容 | image ID | registry digest | 大小（字节） | SHA-256 |
 |---|---|---|---|---|---|
-| `ascend-infer-vllm-v2-arm64.tar.gz` | `flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64` | `待构建后登记` | `待发布到镜像仓库后登记` | `待离线包生成并回读后登记` | `待离线包生成并回读后登记` |
+| `ascend-infer-vllm-v2-arm64.tar.gz` | `flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64` | `sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581` | `待发布到镜像仓库后登记` | `待离线包生成并回读后登记` | `待离线包生成并回读后登记` |
+
+- 构建时间为 `2026-12-18T08:05:36.309970297Z`（UTC）。
+- 固化形态冒烟为 `PASS`，三个包均通过版本、导入、加载位置和安装记录核对，父镜像均查不到。见[固化形态冒烟结果](evidence/summary.json)。
+- 镜像推送到镜像仓库并核对清单后登记 registry digest。离线包生成、独立回读并核对镜像 ID 后登记字节数与 SHA-256。
 
 ## 构建成功后的归档与回读
 

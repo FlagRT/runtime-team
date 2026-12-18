@@ -1,0 +1,133 @@
+{
+  "overall": "PASS",
+  "recorded_at": "2026-12-18T08:16:42.724757+00:00",
+  "image": {
+    "ref": "flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-v4-arm64",
+    "id": "sha256:346a83a07edd163f49b3c7d910e9645c4b7e73b41de75bac6e15a678f8353f39"
+  },
+  "parent_image": {
+    "ref": "flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64",
+    "id": "sha256:e13a15d0d02b86e9cd7b1656df3c6b52838c258f270b6b894a91c2b074da5f15"
+  },
+  "parent": {
+    "overall": "PASS",
+    "checks": [
+      {
+        "distribution": "flagos-device-context",
+        "module": "runtime",
+        "expected_version": "0.4.0",
+        "pip_show": {
+          "rc": 1,
+          "stdout": "",
+          "stderr": "WARNING: Package(s) not found: flagos-device-context"
+        },
+        "parent_distribution_absent": true
+      },
+      {
+        "distribution": "flagmemory",
+        "module": "flagmemory",
+        "expected_version": "0.3.0",
+        "pip_show": {
+          "rc": 1,
+          "stdout": "",
+          "stderr": "WARNING: Package(s) not found: flagmemory"
+        },
+        "parent_distribution_absent": true
+      },
+      {
+        "distribution": "flagrt-framework-adapter",
+        "module": "flagrt_adapter",
+        "expected_version": "0.4.0",
+        "pip_show": {
+          "rc": 1,
+          "stdout": "",
+          "stderr": "WARNING: Package(s) not found: flagrt-framework-adapter"
+        },
+        "parent_distribution_absent": true
+      }
+    ],
+    "command": [
+      "docker",
+      "run",
+      "--rm",
+      "--network=none",
+      "--pull=never",
+      "--runtime=runc",
+      "--env",
+      "TORCH_DEVICE_BACKEND_AUTOLOAD=0",
+      "-i",
+      "--entrypoint",
+      "/usr/local/python3.11.15/bin/python3",
+      "sha256:e13a15d0d02b86e9cd7b1656df3c6b52838c258f270b6b894a91c2b074da5f15",
+      "-",
+      "parent"
+    ],
+    "rc": 0
+  },
+  "installed": {
+    "overall": "PASS",
+    "checks": [
+      {
+        "distribution": "flagos-device-context",
+        "module": "runtime",
+        "expected_version": "0.4.0",
+        "imported": true,
+        "distribution_count": 1,
+        "installed_version": "0.4.0",
+        "version_match": true,
+        "module_path": "/usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py",
+        "interface_version": "0.1.0",
+        "module_version_field": "__component_version__",
+        "module_version": "0.4.0",
+        "in_site_packages": true,
+        "owned_by_distribution": true,
+        "record_hash_match": true
+      },
+      {
+        "distribution": "flagmemory",
+        "module": "flagmemory",
+        "expected_version": "0.3.0",
+        "imported": true,
+        "distribution_count": 1,
+        "installed_version": "0.3.0",
+        "version_match": true,
+        "module_path": "/usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/__init__.py",
+        "module_version_field": "__version__",
+        "module_version": "0.3.0",
+        "in_site_packages": true,
+        "owned_by_distribution": true,
+        "record_hash_match": true
+      },
+      {
+        "distribution": "flagrt-framework-adapter",
+        "module": "flagrt_adapter",
+        "expected_version": "0.4.0",
+        "imported": true,
+        "distribution_count": 1,
+        "installed_version": "0.4.0",
+        "version_match": true,
+        "module_path": "/usr/local/python3.11.15/lib/python3.11/site-packages/flagrt_adapter/__init__.py",
+        "in_site_packages": true,
+        "owned_by_distribution": true,
+        "record_hash_match": true
+      }
+    ],
+    "command": [
+      "docker",
+      "run",
+      "--rm",
+      "--network=none",
+      "--pull=never",
+      "--runtime=runc",
+      "--env",
+      "TORCH_DEVICE_BACKEND_AUTOLOAD=0",
+      "-i",
+      "--entrypoint",
+      "/usr/local/python3.11.15/bin/python3",
+      "sha256:346a83a07edd163f49b3c7d910e9645c4b7e73b41de75bac6e15a678f8353f39",
+      "-",
+      "installed"
+    ],
+    "rc": 0
+  }
+}

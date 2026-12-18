@@ -1,0 +1,86 @@
+schema: flagrt.baseline/v1
+kind: image
+generated_by: dev/lib/baseline.py export --image dev/images/ascend-infer-vllm/v2
+generated_at: 2026-12-18T16:06:53+08:00
+
+image:
+  ref: flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64
+  id: sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581                 # check 项
+  recipe: [dev/images/ascend-infer-vllm/v2/Dockerfile.repro]
+
+baked_repos:
+  # ──────────────── 厂商基座自带（被动继承，不可重建） ────────────────
+  # 本组配方未声明这些资产，只能记录其版本事实；要变更须按 §2.2 在运行环境挂载覆盖。
+  vllm:
+    layer: L3
+    from: base_image
+    commit: bc150f50299199599673614f80d12a196f377655
+    commit_source: in-image-git
+    version: 0.20.2+empty
+    source_path: /vllm-workspace/vllm
+    install: editable-in-image
+    info: {committed_at: '2026-05-07 18:25:36 -0700'}
+  vllm_ascend:
+    layer: L3
+    from: base_image
+    commit: 367b8e62da799870a7476ce34f5f7658589a8aad
+    commit_source: in-image-git
+    version: 0.20.2rc1
+    source_path: /vllm-workspace/vllm-ascend
+    install: editable-in-image
+    info: {committed_at: '2026-06-03 22:14:23 +0800'}
+  torch_npu:
+    layer: L2
+    from: base_image
+    commit: unavailable
+    version: 2.10.0
+    install: pip (wheel)
+    info: unavailable
+  triton_ascend:
+    layer: L2
+    from: base_image
+    commit: unavailable
+    version: 3.2.1
+    install: pip (wheel)
+    info: 组内其他环境所用 triton_ascend 3.2.1 wheel 的来源镜像（VERSIONS.md §1）
+  triton:
+    layer: L2
+    from: base_image
+    commit: unavailable
+    version: 3.5.0
+    install: pip (wheel)
+    info: unavailable
+  transformers:
+    layer: L3
+    from: base_image
+    commit: unavailable
+    version: 5.5.3
+    install: pip (wheel)
+    info: unavailable
+
+baked_packages:                                # 预编译发行包：版本 pin，无 commit
+  # wheel.source 为构建上下文文件路径时，check 离线复核版本与 sha256。
+  # wheel.source 为索引页时，check --online 核对索引公布的 sha256。
+  - name: flagos-device-context
+    layer: L3
+    version: 0.4.0
+    index_url: null
+    install: pip (local wheel, --no-deps)
+    pin: version + wheel sha256 (构建上下文，由 check 离线核对)
+    wheel: {filename: flagos_device_context-0.4.0-py3-none-any.whl, sha256: e4db9702338887104b9876b727b024ec6c47cbbed81de2e67f55461af82a60b9, source: dev/images/ascend-infer-vllm/v2/assets/wheels/flagos_device_context-0.4.0-py3-none-any.whl}
+  - name: flagmemory
+    layer: L3
+    version: 0.3.0
+    index_url: null
+    install: pip (local wheel, --no-deps)
+    pin: version + wheel sha256 (构建上下文，由 check 离线核对)
+    wheel: {filename: flagmemory-0.3.0-py3-none-any.whl, sha256: 38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665, source: dev/images/ascend-infer-vllm/v2/assets/wheels/flagmemory-0.3.0-py3-none-any.whl}
+  - name: flagrt-framework-adapter
+    layer: L3
+    version: 0.4.0
+    index_url: null
+    install: pip (local wheel, --no-deps)
+    pin: version + wheel sha256 (构建上下文，由 check 离线核对)
+    wheel: {filename: flagrt_framework_adapter-0.4.0-py3-none-any.whl, sha256: 11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166, source: dev/images/ascend-infer-vllm/v2/assets/wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl}
+
+baked_resources: []

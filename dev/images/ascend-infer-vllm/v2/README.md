@@ -3,13 +3,12 @@
 ## 用途与现状
 
 这是昇腾 910C 推理腿的本组派生基座镜像，继承华为昇腾官方 vLLM 推理栈，为推理环境提供设备执行上下文、显存池管理器和框架接入。
-三个组件从[锁定的发行 wheel](assets/wheels.lock)装入父镜像 Python。当前为构建准备，`repro_status` 为 🟡（配方就绪，待实机重建和验证）。
+三个组件从[锁定的发行 wheel](assets/wheels.lock)装入父镜像 Python。固化形态冒烟通过，`repro_status` 为 🟡（配方和构建输入齐备，完整重建等价性待验证）。
 
-- 目标 tag 为 `flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64`。
-- 目标 image ID 为 `待构建后登记`，registry digest 为 `待发布到镜像仓库后登记`。采集时点见[重建与登记步骤](REBUILD.md)。
-v=>isInfer(v)
- ? `- 运行环境须提供宿主昇腾驱动与选定 die；服务入口见 [昇腾推理服务脚本](../../../device-context/prototype/scripts/serve_standard.sh)，由其执行 \`unset VLLM_PLUGINS\`。`
- : `- 镜像固化的 FlagCX 沿用父镜像的[已知限制](../v3/README.md#用途与现状)。训练运行环境的 FlagCX 修复挂载与 \`cann-shmem\` 层包见[现行运行环境声明](../v3/env/v2/docker-compose.yml)，由运行环境装配。`
+- 镜像 tag 为 `flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64`。
+- 完整 image ID 为 `sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581`，构建时间为 `2026-12-18T08:05:36.309970297Z`（UTC）。
+- registry digest 待镜像推送至镜像仓库并核对后登记。采集时点见[重建与登记步骤](REBUILD.md)。
+- 运行环境须提供宿主昇腾驱动与选定 die；服务入口见[昇腾推理服务脚本](../../../device-context/prototype/scripts/serve_standard.sh)，由其执行 `unset VLLM_PLUGINS`。
 
 
 ### 入档门槛与资产来源
@@ -18,8 +17,8 @@ v=>isInfer(v)
 
 | [镜像目录规范第 4.5 节](../../README.md#45-入档门槛) | 当前判断 |
 |---|---|
-| 1. 镜像基线记录版本事实与来源 | 待构建并由 `baseline.py export --image` 导出，当前未满足。 |
-| 2. `repro_status` 至少为 🟡 | 配方与已核对的构建输入就绪，满足 🟡 准备口径。升 🟢 需要实机重建与功能等价验证。 |
+| 1. 镜像基线记录版本事实与来源 | 已登记[镜像基线](image.baseline.yaml)，三个固化包的实装版本与 wheel 校验值均通过离线核对。 |
+| 2. `repro_status` 至少为 🟡 | 配方和已核对的构建输入齐备，固化形态冒烟通过。升 🟢 需要实机重建与功能等价验证。 |
 | 3. 上游发布镜像的无配方例外 | 适用于华为昇腾官方父镜像，其登记提供可拉取的 digest 与上游来源。本组派生镜像有配方，按自建镜像入档。 |
 
 | 来源类别 | 派生镜像基线中的归属 |
@@ -40,13 +39,13 @@ v=>isInfer(v)
 | 构建输入 | 三个发行 wheel 位于 `assets/wheels/`。缺件时构建入口按[直链与校验值](assets/wheels.lock)补齐。 |
 | 真卡验收 | 单个空闲 910C die、宿主昇腾驱动、模型目录；选卡和服务配置按[父镜像运行环境说明](../v1/README.md#复现envv2-起容器--serve_standard-起服务)。 |
 
-从本目录执行 `./build.sh --prepare-only` 可核对输入。具备构建窗口时执行 `./build.sh`，预期得到上面的目标 tag。离线包见[归档清单](ARCHIVE.md)。
+从本目录执行 `./build.sh --prepare-only` 可核对输入。具备构建窗口时执行 `./build.sh`，预期得到上面的镜像 tag。离线包见[归档清单](ARCHIVE.md)。
 
 ## 验证
 
 | 入口 | 类别 | 通过判据 | 当前状态 |
 |---|---|---|---|
 | `./build.sh --prepare-only` | 输入校验 | 三个 wheel 的 SHA-256 均为 `OK`，退出码为 0 | 三个均通过 |
-| [无卡验证命令](REBUILD.md#构建后验证和基线导出) | 验证 | 三个发行包的实装版本匹配、模块可以导入，输出 `overall: PASS` | 待构建 |
-| `python3 dev/lib/baseline.py check --image dev/images/ascend-infer-vllm/v2`（仓根） | 版本核对 | 退出码为 0，镜像 ID 与 wheel 版本及 SHA-256 核对通过 | 待基线导出 |
+| [无卡验证命令](REBUILD.md#构建后验证和基线导出) | 验证 | 版本匹配、模块可导入并从镜像内 `site-packages` 加载、包归属和安装记录匹配、父镜像查不到三个包 | `PASS`，见[固化形态冒烟结果](evidence/summary.json) |
+| `python3 dev/lib/baseline.py check --image dev/images/ascend-infer-vllm/v2`（仓根） | 版本核对 | 退出码为 0，镜像 ID 与 wheel 版本及 SHA-256 核对通过 | 已导出，离线核对退出码为 0 |
 | [推理服务启动标准](../../../device-context/prototype/scripts/serve_standard.sh) | 真卡验收 | 使用派生镜像验证服役就绪及冒烟，退出码为 0，输出 `SERVE_STANDARD_PASS`。 | 待派生镜像运行环境就绪 |

@@ -14,7 +14,7 @@
 
 ```bash
 ./build.sh --prepare-only     # 校验并按需下载构建输入
-./build.sh                    # 在允许构建的窗口执行，生成下文的目标 tag
+./build.sh                    # 在允许构建的窗口执行，生成下文的镜像 tag
 ```
 
 可指定 `./build.sh [--prepare-only] <构建上下文目录>`。脚本会将配方和三个锁定 wheel 复制到指定目录，并保留本版本目录的 wheel 供基线工具读取。使用专用的构建上下文目录。
@@ -23,44 +23,33 @@
 
 ## 构建后验证和基线导出
 
-仓根执行以下无卡包验收。三个版本必须匹配且模块可导入；退出时应输出 `overall: PASS`：
-
-```bash
-image='flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64'
-docker run --rm --network=none --entrypoint '/usr/local/python3.11.15/bin/python3' "$image" -c '
-from importlib import import_module
-from importlib.metadata import version
-
-for dist, expected, module in (
-    ("flagos-device-context", "0.4.0", "runtime"),
-    ("flagmemory", "0.3.0", "flagmemory"),
-    ("flagrt-framework-adapter", "0.4.0", "flagrt_adapter"),
-):
-    actual = version(dist)
-    if actual != expected:
-        raise SystemExit(f"{dist}: expected {expected}, got {actual}")
-    import_module(module)
-print("overall: PASS")
-'
-```
-
-在同一解释器下采集、排序并比对父镜像与目标镜像的 `pip freeze`；检查差异限于上述三个包，保留完整快照用于重建比对。真卡验收时用派生镜像的环境配置验证，避免三个源码挂载覆盖镜像内 wheel。用选定 die、宿主驱动和模型运行服务冒烟。
-
-确认包验收后在仓根导出镜像基线并运行核对：
+在仓根导出镜像基线并执行离线核对：
 
 ```bash
 python3 dev/lib/baseline.py export --image dev/images/ascend-infer-vllm/v2
 python3 dev/lib/baseline.py check --image dev/images/ascend-infer-vllm/v2
 ```
 
-检查三个 `baked_packages` 条目的实装版本、`wheel.filename`、`wheel.sha256` 和 `wheel.source`。镜像基线以工具导出结果为准。用于发布验收的环境配置就绪后，按规范登记相关运行环境基线，并用 `up.sh --strict` 核对。
+检查三个 `baked_packages` 条目的实装版本、`wheel.filename`、`wheel.sha256` 和 `wheel.source`。镜像基线以工具导出结果为准。
+
+以导出的镜像基线为锚，从仓根执行固化形态冒烟：
+
+```bash
+python3 dev/images/ascend-infer-vllm/v2/smoke.py
+```
+
+脚本使用短生命周期、无网络、无 NPU 设备映射、无挂载的容器。验收要求三个包版本匹配、可以导入、加载路径属于镜像内 `site-packages` 且匹配发行包的安装记录，父镜像对照查不到三个包。脚本输出 `"overall": "PASS"` 时退出码为 0，并把结果写入[固化形态冒烟结果](evidence/summary.json)。
+
+完整重建等价性验证需在同一解释器下采集、排序并比对父镜像与目标镜像的 `pip freeze`，检查差异限于上述三个包，保留完整快照用于重建比对。真卡验收时用派生镜像的环境配置验证，避免三个源码挂载覆盖镜像内 wheel。用选定 die、宿主驱动和模型运行服务冒烟。用于发布验收的环境配置就绪后，按规范登记相关运行环境基线，并用 `up.sh --strict` 核对。
 
 ## 产物登记时点
 
 | 字段 | 当前值 | 何时填写 |
 |---|---|---|
-| 目标 tag | `flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64` | 配方已声明。 |
-| 目标 image ID | `待构建后登记` | 构建成功后按 `docker image inspect --format '{{.Id}}' "$image"` 实测，导出到镜像基线并填归档清单。 |
+| 镜像 tag | `flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64` | 依据构建配方和 Docker 本机登记。 |
+| 构建时间（UTC） | `2026-12-18T08:05:36.309970297Z` | 读取 `docker image inspect` 的 `.Created`。 |
+| 完整 image ID | `sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581` | 核对 Docker 本机 ID 与[镜像基线](image.baseline.yaml)。 |
+| 固化形态冒烟 | `PASS`，三个包均通过版本、导入、加载位置和安装记录核对，父镜像均查不到 | 见[固化形态冒烟结果](evidence/summary.json)。 |
 | 目标 registry digest | `待发布到镜像仓库后登记` | 镜像推送 registry 后按 `RepoDigests` 或 registry manifest 查询并核对；纯离线发布时登记无 registry digest。 |
 | 归档大小、SHA-256 | `待离线包生成并回读后登记` | 平台一致的独立 Docker 存储回读、镜像 ID 核对通过后，用 `stat -c %s` 和 `sha256sum` 登记压缩包。 |
 
