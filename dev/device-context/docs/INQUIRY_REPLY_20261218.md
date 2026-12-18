@@ -11,7 +11,7 @@
 | **§一** s09 embedding 失败是否即昆仑芯 11 月同一缺陷同一行 | **确认同源、同一行语义**（插件 `worker.py` `execute_model()` 的 `isinstance` 漏 `AsyncModelRunnerOutput`）；修复 11-22 已在 `FlagRT/vllm-plugin-FL` `dev-1.0`（合并 `039fb46`，本体 `0c833a4`），未提上游、发版镜像未重打包 | `dev/issues/vllm-plugin-fl-pooling-dispatch/README.md`（在公共 `dev-1.0` 上，非我方分支）；本仓 PPU 报告 §3 补记①（12-18 追加） |
 | **§二.1** 13 段测的是派生镜像不假；「两张镜像插件版本相同」是实测还是推断？ | **只有路线①（`thead-base-vllm024-test:20261208`）是我方亲测**；**路线②**（`flagrelease_ppu_vllm024_gems_540:1012`）的 `0.3.0rc2.post3` 是**引用显存方向 12-08 容器内实测记录**，不是我方亲测 ⇒ 原报告那句属**引用+推断**，我方**已更正口径**；支持总组在新底座镜像里加对照组实测 | `PPU/docs/PPU_DERIVED_IMG_VLLM024_REVIEW_20261216.md` §3 补记②（新增）+ §5 第 3 条加⚠️ |
 | **§二.2** 发版镜像带上修复后 s09 能否转绿？要不要配合复跑？ | **预期转绿，但须新镜像实测一次才能判绿**（我方不替总组判）。同一补丁在昆仑芯 11-22 实测 `overall: PASS` / `EMBED_OK, dim= 1024`；本层 runtime 未改、其余 12 段在派生镜像上已 PASS ⇒ 阻断点只在第三方 plugin。**要复跑，我方配合**，命令见 §2.2 | 见 §2.2（一套命令 + PTG_1 适配改法） |
-| **§二.3** 12-16/17 提交还在个人分支，发版前先合公共开发线 | **已合入 `dev-1.0` 并推送**（`--no-ff` 合并，见 §2.3；合入范围 134 文件 +10314/−48，`dryrun_merge_dev1.0.sh` 干跑 0 冲突） | 见 §2.3 |
+| **§二.3** 12-16/17 提交还在个人分支，发版前先合公共开发线 | **已合入 `dev-1.0` 并推送**（合并提交 **`1a1f603`**；合入范围 134 文件 +10314/−48，`dryrun_merge_dev1.0.sh` 干跑 0 冲突） | 见 §2.3 |
 | **§二.4** 验收脚本判定漏洞有没有掩盖过真实失败？拿历史结果回放核一遍 | **已回放全部 12 份历史 `summary.tsv`**：旧式（只看 rc）PASS 11/12 → 加固后 PASS **9/12**；被掩盖的真实失败**只有 1 条 = 12-16 的 s09**（当日已发现已修）。**11-03 平头哥 13 段全过是真的**（form 臂原始日志 `SERVE_STANDARD_PASS (ready=1 smoke=1)`）；10-26 的 s09 `(no-verdict)` 是路径 bug 造成的**假 FAIL**；10-26 的 `s06 rc=139` 是真非零退出（平台 weakref 第 5 载体，已修）但判据 4/4 PASS；寒武纪三轮干净 | `docs/ACCEPTANCE_HISTORY_REPLAY_20261218.md` + `docs/acceptance_history_replay_20261218.json` + 回放器 `prototype/scripts/replay_acceptance_history.py`；脚本判定同步加固 |
 | **§二.5** s09 是否四家必须？能不能按芯片声明不适用？平头哥上谁真要用向量/池化服务 | **是四家同口径的验收判据之一，不是可声明不适用的项**（接入手册 §6.2 把「服务化」与「推理前向」并列，参考锚点三实例 910C / P800 / MLU590 都跑 embedding 服务）；PPU 上**四个方向有实际使用**（见 §2.5 表），不是纸面判据 | 见 §2.5（证据逐条带路径与行号） |
 | **§三.1** 固化 v0.4.0；若要带壁仞/两新字段须给 v0.5.0 确切日期 | **固化 v0.4.0 我方无异议**（v0.4.0 确实不含壁仞、不含 `HANDLE_EXT_KEYS` 两字段）。**v0.5.0 确切发布日期：待我方确认后另报**（不自造日期）；内容清单与已做的前置见 §3.1 | 自建仓 `main` **版本号已按总组提醒从 0.4.0 推进为 0.5.0**（`pyproject.toml` / `runtime/__init__.py` `/ README.md`），tag/Release 待打 |
@@ -111,7 +111,7 @@ env VLLM_HOST_IP=127.0.0.1 RUNID=<runid> bash dev/device-context/PPU/probes/run_
 |---|---|
 | 合入前 | 个人分支 `kistich/device-context` 领先/落后 `dev-1.0` = 7 / 160（共同祖先 `4e9c124`）；`dev-1.0` 上 device-context 最后更新 11-19（`e8c3274`）；`origin/dev-1.0` tip `88b9b3b` |
 | 干跑 | `dev/device-context/scripts/dryrun_merge_dev1.0.sh`：**0 冲突**、merge rc=0；待合入 **134 文件 +10314/−48**（64 PPU · 54 MLU590 · 7 prototype · 4 docs · 2 summary · STATUS/README/BR_0）；干跑 D 14 项＝`dev-1.0` 自身删的 `dev/images/*/lock.yaml`，与本次合并无关 |
-| 执行 | **已按 `dev/sync_to_dev.sh` 流程合入并推送**：`dev-1.0` 上产生合并提交 `Merge kistich/device-context into dev-1.0`（`--no-ff`，父 `88b9b3b` + 个人分支本轮 HEAD；准确 hash 见本轮记录） |
+| 执行 | **已按 `dev/sync_to_dev.sh` 流程合入并推送**：`dev-1.0` 合并提交 **`1a1f603`**（`Merge kistich/device-context into dev-1.0`，`--no-ff`，第一父 `88b9b3b`、第二父 `6328e92`；`6328e92` = 个人分支把 `dev-1.0` 并入的合并提交，其第一父为本轮内容提交 `8f38c24`）。`origin/dev-1.0` 已到 `1a1f603` |
 | 共享层改动提醒 | 本轮对共享层的改动只有 `prototype/scripts/replay_acceptance_history.py`（新增，只读脚本）与 `PPU/probes/run_acceptance_ppu.sh` 的 `sel_fail()`；`runtime/` 只有一处版本号字符串由 `0.4.0` → `0.5.0`（见 §3.1），**无接口/签名改动** ⇒ 五后端离线回归不受影响（12-17 实测 ascend 92/0/2 · kunlun 114/0/1 · ppu 118/0/1 · cambricon 113/0/0 · biren 83/0/1） |
 
 ### 2.4 历史验收结果回放（「之前有没有掩盖过真实失败」）
