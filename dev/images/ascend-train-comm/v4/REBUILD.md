@@ -50,7 +50,7 @@ python3 dev/images/ascend-train-comm/v4/smoke.py
 | 构建时间（UTC） | `2026-12-18T11:02:23.893782077Z` | 读取 `docker image inspect` 的 `.Created`。 |
 | 完整 image ID | `sha256:9d3b597d60b684714de00a848f65c880ab4ba823d7efa19ef5eead6bb83b12cc` | 核对 Docker 本机 ID 与[镜像基线](image.baseline.yaml)。 |
 | 固化形态冒烟 | `PASS`，三个组件均通过版本、导入、镜像内加载位置、包归属和安装记录核对，cann-shmem 通过 pip 版本和镜像内安装位置核对，父镜像中四个包均查不到 | 见[固化形态冒烟结果](evidence/summary.json)。 |
-| 目标 registry digest | `待发布到镜像仓库后登记` | 镜像推送 registry 后按 `RepoDigests` 或 registry manifest 查询并核对；纯离线发布时登记无 registry digest。 |
-| 归档大小、SHA-256 | `待离线包生成并回读后登记` | 平台一致的独立 Docker 存储回读、镜像 ID 核对通过后，用 `stat -c %s` 和 `sha256sum` 登记压缩包。 |
+| 目标 registry digest | 无（离线分发） | 推送镜像仓库时，以 `RepoDigests` 或仓库清单核对。 |
+| 归档大小、SHA-256 | 见[归档清单与回读结果](ARCHIVE.md) | 平台一致的独立 Docker 存储回读、镜像 ID 核对通过后，用 `stat -c %s` 和 `sha256sum` 登记压缩包。 |
 
 归档方式与文件名见[离线归档清单](ARCHIVE.md)。

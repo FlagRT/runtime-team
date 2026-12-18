@@ -47,11 +47,11 @@ device_registration:
 # ---------------------------------------------------------------
 lock:
   train:                                # 训练腿：昇腾训练环境（组内构建）
-    notes: "设备执行上下文、显存池管理器、框架接入和 cann-shmem 由镜像内 wheel 提供。运行环境只挂载 FlagCX，采用 pip-editable 装配基线登记的修复提交。功能验收范围与限制见 dev/images/ascend-train-comm/v4/README.md"
+    notes: "设备执行上下文、显存池管理器、框架接入和 cann-shmem 由镜像内 wheel 提供。运行环境只挂载 FlagCX，采用 pip-editable 装配基线登记的修复提交。功能验收范围、镜像与运行环境各项限制及解除条件见 docs/基座发版说明-20261218-昇腾训练.md 的验收覆盖与已知限制节。运行环境的属主与诊断事项见 dev/images/ascend-train-comm/v4/env/README.md"
     container_name: "flagrt-train-v4-env-v0-910c"
     base_image_entry: "dev/images/ascend-train-comm/v4"
     env_baseline: "dev/images/ascend-train-comm/v4/env/v0/env.baseline.yaml"
-    registry_status: "组内镜像；配方和锁定输入见 dev/images/ascend-train-comm/v4/REBUILD.md，离线包和回读状态见 dev/images/ascend-train-comm/v4/ARCHIVE.md ｜ repro_status 🟡 partial-repro"
+    registry_status: "组内镜像；配方和锁定输入见 dev/images/ascend-train-comm/v4/REBUILD.md，离线分发，归档清单和独立回读结果见 dev/images/ascend-train-comm/v4/ARCHIVE.md ｜ repro_status 🟡 partial-repro"
   infer:                                # 推理腿：单卡推理服务（华为昇腾官方镜像）
     # 版本事实（ref/id/digest）以 base_image_entry 所指目录 image.baseline.yaml 为准（ADR-0030）
     notes: "推理框架 vLLM 0.20.2 由华为昇腾官方镜像自带。显式禁用 vllm-plugin-FL：起服务前 unset VLLM_PLUGINS（该插件无 ascend 后端，开启即 RuntimeError: Device string must not be empty）。统一经 dev/device-context/prototype/scripts/serve_standard.sh 起服务。不携带任何已知限制条目（训练腿限制为 A-2~A-4，与本腿无关）"
@@ -145,6 +145,7 @@ per_leg:
       ASCEND_RT_VISIBLE_DEVICES 选择设备。FlagCX 以宿主源码覆盖镜像内副本；
       现行运行环境的集合通信、原生 DDP 和跨卡功能待验。镜像内未覆盖的 FlagCX
       仍沿用父镜像的手动多卡与同步约束。训练脚本的 bf16 + AdamW 配置显式使用 1e-5。
+      无设备映射时，在 Python 进程启动前设置 TORCH_DEVICE_BACKEND_AUTOLOAD=0。
     python: "/usr/local/python3.11.15/bin/python3"
   infer:
     device_backend: "npu（torch_npu，Route A）"
