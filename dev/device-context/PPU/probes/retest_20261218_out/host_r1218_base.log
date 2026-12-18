@@ -1,0 +1,15 @@
+run-id: r1218_base
+证据目录（宿主侧）: /tmp/ppu-retest-20261218/probes_ppu/acceptance_ppu/r1218_base
+
+===== [s09] 09:32:31 =====
+  rc=0  verdict=SERVE_STANDARD_FAIL SERVE_STANDARD_FAIL 
+    ===== [A] serve_standard.sh（SERVE_FORM=embed · DEV=0 · EAGER=1 · STOP_AFTER=1）=====
+    [verdict] SERVE_STANDARD_FAIL (ready=1 smoke=0)
+    ready=0
+
+=========== 汇总（/tmp/ppu-retest-20261218/probes_ppu/acceptance_ppu/r1218_base/summary.tsv）===========
+step  rc  verdict
+s09   0   SERVE_STANDARD_FAIL SERVE_STANDARD_FAIL 
+
+overall: FAIL（1/1 段 rc≠0 或 verdict 含 FAIL/PARTIAL/no-verdict 或缺 PASS）
+  s09	0	SERVE_STANDARD_FAIL SERVE_STANDARD_FAIL 

@@ -9,8 +9,8 @@
 | 问询项 | 我方答复 | 本轮动作 / 证据 |
 |---|---|---|
 | **§一** s09 embedding 失败是否即昆仑芯 11 月同一缺陷同一行 | **确认同源、同一行语义**（插件 `worker.py` `execute_model()` 的 `isinstance` 漏 `AsyncModelRunnerOutput`）；修复 11-22 已在 `FlagRT/vllm-plugin-FL` `dev-1.0`（合并 `039fb46`，本体 `0c833a4`），未提上游、发版镜像未重打包 | `dev/issues/vllm-plugin-fl-pooling-dispatch/README.md`（在公共 `dev-1.0` 上，非我方分支）；本仓 PPU 报告 §3 补记①（12-18 追加） |
-| **§二.1** 13 段测的是派生镜像不假；「两张镜像插件版本相同」是实测还是推断？ | **只有路线①（`thead-base-vllm024-test:20261208`）是我方亲测**；**路线②**（`flagrelease_ppu_vllm024_gems_540:1012`）的 `0.3.0rc2.post3` 是**引用显存方向 12-08 容器内实测记录**，不是我方亲测 ⇒ 原报告那句属**引用+推断**，我方**已更正口径**；支持总组在新底座镜像里加对照组实测 | `PPU/docs/PPU_DERIVED_IMG_VLLM024_REVIEW_20261216.md` §3 补记②（新增）+ §5 第 3 条加⚠️ |
-| **§二.2** 发版镜像带上修复后 s09 能否转绿？要不要配合复跑？ | **预期转绿，但须新镜像实测一次才能判绿**（我方不替总组判）。同一补丁在昆仑芯 11-22 实测 `overall: PASS` / `EMBED_OK, dim= 1024`；本层 runtime 未改、其余 12 段在派生镜像上已 PASS ⇒ 阻断点只在第三方 plugin。**要复跑，我方配合**，命令见 §2.2 | 见 §2.2（一套命令 + PTG_1 适配改法） |
+| **§二.1** 13 段测的是派生镜像不假；「两张镜像插件版本相同」是实测还是推断？ | 原报告那句原为**引用+推断**（路线① 我方亲测；路线② 版本号引自显存方向 12-08 记录）⇒ 已更正口径；**12-18 已补实测**：路线② 镜像内 `vllm-plugin-fl 0.3.0rc2.post3`、其 `worker.py` 与派生镜像 **md5 逐字节相同 `0f2b9650…`**（均未修，L1031）⇒ 「同版本同风险」**已由实测坐实** | `PPU/docs/PPU_S09_PLUGIN_FIX_AB_20261218.md` §0/§2；`PPU/probes/retest_20261218_out/route2_and_md5_probe_20261218.txt`；补记② 在 `PPU_DERIVED_IMG_VLLM024_REVIEW_20261216.md` §3 |
+| **§二.2** 发版镜像带上修复后 s09 能否转绿？要不要配合复跑？ | **能转绿（12-18 真机 A/B 证得）**：同一派生镜像、同机同日、同脚本，容器内只给 `worker.py:1031` 一行 `isinstance` 补丁 ⇒ `SERVE_STANDARD_FAIL (ready=1 smoke=0)` → `SERVE_STANDARD_PASS (ready=1 smoke=1)` + `SERVE_LEG_PASS \| 10/10`（区分度 0.3763、同卡跨流 3.0、超长 400→L2_PARAM/raise），`overall: PASS`。仍**以新底座镜像自身实测为准**（我方不替总组判）；复跑命令见 §2.2 | `PPU/docs/PPU_S09_PLUGIN_FIX_AB_20261218.md` §3；`PPU/probes/retest_20261218_out/` |
 | **§二.3** 12-16/17 提交还在个人分支，发版前先合公共开发线 | **已合入 `dev-1.0` 并推送**（合并提交 **`1a1f603`**；合入范围 134 文件 +10314/−48，`dryrun_merge_dev1.0.sh` 干跑 0 冲突） | 见 §2.3 |
 | **§二.4** 验收脚本判定漏洞有没有掩盖过真实失败？拿历史结果回放核一遍 | **已回放全部 12 份历史 `summary.tsv`**：旧式（只看 rc）PASS 11/12 → 加固后 PASS **9/12**；被掩盖的真实失败**只有 1 条 = 12-16 的 s09**（当日已发现已修）。**11-03 平头哥 13 段全过是真的**（form 臂原始日志 `SERVE_STANDARD_PASS (ready=1 smoke=1)`）；10-26 的 s09 `(no-verdict)` 是路径 bug 造成的**假 FAIL**；10-26 的 `s06 rc=139` 是真非零退出（平台 weakref 第 5 载体，已修）但判据 4/4 PASS；寒武纪三轮干净 | `docs/ACCEPTANCE_HISTORY_REPLAY_20261218.md` + `docs/acceptance_history_replay_20261218.json` + 回放器 `prototype/scripts/replay_acceptance_history.py`；脚本判定同步加固 |
 | **§二.5** s09 是否四家必须？能不能按芯片声明不适用？平头哥上谁真要用向量/池化服务 | **是四家同口径的验收判据之一，不是可声明不适用的项**（接入手册 §6.2 把「服务化」与「推理前向」并列，参考锚点三实例 910C / P800 / MLU590 都跑 embedding 服务）；PPU 上**四个方向有实际使用**（见 §2.5 表），不是纸面判据 | 见 §2.5（证据逐条带路径与行号） |
@@ -42,16 +42,18 @@
 
 ### 2.1 两张镜像的「插件版本相同」：实测还是推断？
 
-**答：路线①实测，路线②引用；原表述属推断，我方已更正。**
+**答：12-17 当时路线①实测、路线②引用（属推断，我方已更正口径）；12-18 已在 PTG_1 补实测：两张镜像内插件 `worker.py` 逐字节相同、同为未修版。**
 
 | 镜像 | vllm-plugin-FL | 谁测的 | 依据 |
 |---|---|---|---|
 | 路线① 派生快照 `thead-base-vllm024-test:20261208`（父 = v2 锚定镜像，80 层） | **0.3.0rc2.post3**（`/opt/vllm-plugin-FL`，import 自 `vllm_fl`） | **我方亲测**（12-16，容器 `ppu1-dc-review` = 该镜像本身） | 本报告 §1 包版本表；同轮 `12-08 image-provenance.txt` 的 `candidate-freeze`：`[opt-vllm-plugin-FL.tar.gz]`、`git+…@f1052770…`、tag `v0.3.0-rc2.post3` |
-| 路线② `harbor.baai.ac.cn/flagrelease-public/flagrelease_ppu_vllm024_gems_540:1012`（id `sha256:6cd05dcd…08527`） | 0.3.0rc2.post3 | **显存方向**（12-08 容器内实测，写入其 case 报告） | `dev/memory/cases/e2e-vllm-kv-offload-ppu-ptg1/REPORT.md` 第 31 行原文：「服务容器实测 `vllm-plugin-FL 0.3.0rc2.post3`、Torch `2.11.0+v0.1.0.ppu2.1.0.oe`」；另 `fm-dev-env-ppu/env/image.anchor.yaml` |
+| 路线② `harbor.baai.ac.cn/flagrelease-public/flagrelease_ppu_vllm024_gems_540:1012`（id `sha256:6cd05dcd…08527`） | 0.3.0rc2.post3 | **显存方向**（12-08 容器内实测，写入其 case 报告）＋ **我方 12-18 实测复核**（`importlib.metadata` 直读 `0.3.0rc2.post3`；`worker.py` md5 `0f2b9650be06f9a75bf0273449516197` 与路线① 逐字节相同） | 引用源：`dev/memory/cases/e2e-vllm-kv-offload-ppu-ptg1/REPORT.md` 第 31 行原文「服务容器实测 `vllm-plugin-FL 0.3.0rc2.post3`、Torch `2.11.0+v0.1.0.ppu2.1.0.oe`」；12-18 实测原文 `PPU/probes/retest_20261218_out/route2_and_md5_probe_20261218.txt` §2/§4 |
 
-我方**未**在路线②镜像里跑过 `pip show / import vllm_fl`，也**未**在该镜像上测 embedding —— 因此「同版本 ⇒ 同风险」是**引用 + 推断**。原报告 §5 第 3 条那句已加⚠️限定，§3 追加补记②。
+**12-17 当时**：我方**未**在路线②镜像里跑过包检查，也**未**在该镜像上测 embedding ⇒ 把「同版本 ⇒ 同风险」定性为**引用 + 推断**（原报告 §5 第 3 条已加⚠️、§3 补记②）。
 
-**支持总组加对照组**，建议至少两项（都很轻，各 1 分钟）：
+**12-18 复验补齐（已实测）**：`docker run --rm` 只读进路线② 镜像 —— `vllm-plugin-fl 0.3.0rc2.post3`、`vllm 0.24.0+empty`、`torch 2.11.0+v0.1.0.ppu2.1.0.oe`、`transformers 5.19.0`、`flag_gems 5.4.0+g0d95c2092`（Python 3.12.3）；`/opt/vllm-plugin-FL/.git/HEAD` = `ref: refs/heads/0.3.0-rc2`；两镜像 `/opt/vllm-plugin-FL/vllm_fl/worker/worker.py` **md5 同为 `0f2b9650be06f9a75bf0273449516197`**（59766 字节 / mtime `Oct 12 16:37`），**同为未修**（L1031 `isinstance(output, (ModelRunnerOutput, NoneType)):`，L1034 `assert isinstance(output, IntermediateTensors)`）。⇒ 「同版本同风险」**已由实测坐实**（且是逐字节相同，不只是版本号相同）。⚠️ 两镜像**其余包不同**：`torch 2.10.0` vs `2.11.0+…`、`transformers 5.27.0` vs `5.19.0`、`vllm 0.24.0+flagos` vs `0.24.0+empty`。全部原文见 `PPU/docs/PPU_S09_PLUGIN_FIX_AB_20261218.md` §2 与 `PPU/probes/retest_20261218_out/route2_and_md5_probe_20261218.txt`。
+
+**给总组的对照实测**（新底座镜像上了照跑，各 1 分钟）：
 
 ```bash
 # ① 认插件版本（新底座镜像内）
@@ -63,21 +65,21 @@ docker run --rm <新底座镜像> bash -lc 'python3 -c "import importlib.metadat
 
 ### 2.2 带修复后 s09 能否转绿？要不要配合复跑？
 
-**答：预期转绿，但必须在新镜像上实测一次才算；我方配合复跑。**
+**答：已在派生镜像上按「只打那一行补丁 + 复跑 s09」实测 —— 转绿；新底座镜像上照样再跑一次即可。**
 
 - 为什么预期转绿：本层 runtime 代码在该镜像上未改（`serve_standard.sh` / runtime 均未动，12-16 报告 §5），其余 12 段已 PASS；阻断点唯在第三方 plugin 的 `WorkerFL.execute_model`。同一补丁在昆仑芯（插件 0.2.0 / vLLM 0.13）实测 `overall: PASS` + `EMBED_OK, dim= 1024`。
-- 为什么仍要实测：s09 不只是「服务起来了」——判据是 `serve_standard.sh` 的**五项全套**（见下），派生镜像上只走到第 2 项就 500，后 3 项**从未在新底座上验证过**（如实标注：未验证）。
+- 12-16 时为什么仍要实测：s09 不只是「服务起来了」——判据是 `serve_standard.sh` 的**五项全套**（见下），派生镜像上只走到第 2 项就 500，后 4 项当时**未验证**；**12-18 已补齐**（见下表第三列）。
 
-| s09 子判据（`prototype/scripts/serve_standard.sh`） | 12-16 派生镜像 | 新底座预期 |
+| s09 子判据（`prototype/scripts/serve_standard.sh`） | 12-16 派生镜像（未打补丁） | 12-18 一行补丁后实测（B 臂 `r1218_patch`） |
 |---|---|---|
-| 服务就绪 `ready=1` | ✅ `ready=1`（`t=70s` form / `45s` consumer） | 同（已知可行） |
-| `POST /v1/embeddings` 冒烟 `smoke=1`（`维度=1024 范数=1.000000`） | ❌ HTTP 500 `AssertionError` L1034 | 修复后应 PASS（**待实测**） |
-| 语义区分度 / 吞吐 / p50（锚点：910C 0.4123·108 句/s、P800 0.4102·30.70 句/s） | 未跑到 | **未验证** |
-| 超长输入 → HTTP 400 → 统一分级 `L2_PARAM/raise` 且业务继续 | 未跑到 | **未验证** |
-| 服务与设备上下文**同卡共存** | 未跑到 | **未验证** |
-| 消费方腿 `SERVE_LEG_PASS n/n` | ❌ `Connection refused`（服务已挂） | **待实测** |
+| 服务就绪 `ready=1` | ✅ `ready=1`（`t=70s` form / `45s` consumer） | ✅ `ready=1`（form `t=40s`；A 臂未修时 `t=80s`） |
+| `POST /v1/embeddings` 冒烟 `smoke=1`（`维度=1024 范数=1.000000`） | ❌ HTTP 500 `AssertionError` L1034 | ✅ `维度=1024 范数=1.000000`；`[verdict] SERVE_STANDARD_PASS (ready=1 smoke=1)` |
+| 语义区分度 / 吞吐 / p50（锚点：910C 0.4123·108 句/s、P800 0.4102·30.70 句/s） | 未跑到 | ✅ 区分度 **0.3763**（判据 ≥0.10）· 3.54 句/s · p50 146.1 ms · max 2037.8 ms（⚠️ **不作性能结论**，见 `PPU_S09_PLUGIN_FIX_AB_20261218.md` §5） |
+| 超长输入 → HTTP 400 → 统一分级 `L2_PARAM/raise` 且业务继续 | 未跑到 | ✅ `HTTP 400`（`maximum context length is 4096 tokens…`）→ `L2_PARAM` / `disposition=raise`；`error_grading_consistency` ✅、`business_continues` ✅ |
+| 服务与设备上下文**同卡共存** | 未跑到 | ✅ `stream_on_serving_device`：服务运行同卡上跨流计算 `= 3.0`；`device_context`：后端=ppu 设备数=2 已绑定 device 0 |
+| 消费方腿 `SERVE_LEG_PASS n/n` | ❌ `Connection refused`（服务已挂） | ✅ `SERVE_LEG_PASS \| 10/10`（10 项 `detail` 逐字见 `retest_20261218_out/dc_t3_20261014/r1218_patch-t3/consumer/proto_infer_serve_result.json`） |
 
-**复跑方式（我方给命令，谁执行都行；总组要自己跑就按 A，要我方跑就 B）**
+**复跑方式（我方给命令，谁执行都行；总组要自己跑就按 A，要我方跑就 B）** —— 12-18 我方已按此在 PTG_1 跑过两轮（A 臂未修 / B 臂一行补丁，见 `PPU/docs/PPU_S09_PLUGIN_FIX_AB_20261218.md` §3）
 
 A. 在装好新镜像的机器上（容器名 / 路径按实际改）：
 
@@ -126,6 +128,8 @@ env VLLM_HOST_IP=127.0.0.1 RUNID=<runid> bash dev/device-context/PPU/probes/run_
 | 旧式（只看 rc）判 PASS | 11 / 12 |
 | 加固规则（rc ≠ 0 ∨ verdict 含 `FAIL/PARTIAL/no-verdict/not-ready` ∨ verdict 缺 `PASS/通过` ∨ 同目录步骤日志出现明确失败词）判 PASS | **9 / 12** |
 | flagged 行 | **3** 条（PPU 2 条 s09 + 1 条 s06），逐条定性见下 |
+
+> 12-18 复验新增的 2 份 `summary.tsv`（`PPU/probes/retest_20261218_out/`：对照臂未打补丁 / 补丁臂）已计入回放表尾与 §7：**全量 14 份 → 旧式 PASS 13/14、加固后 PASS 10/14**；新增 flagged 1 条 = 对照臂 `r1218_base` 的 `s09`（真失败、属预期对照，正好再次说明加固必要）。
 
 | flagged | 定性 | 结论 |
 |---|---|---|
@@ -213,7 +217,9 @@ Release 正文 §6 附件表已改正，并在 §6.1 留一行勘误（写明上
 | `dev/device-context/docs/acceptance_history_replay_20261218.json` | **新增**：回放机器可读结果 |
 | `dev/device-context/docs/ACCEPTANCE_HISTORY_REPLAY_20261218.md` | **新增**：回放报告（§2 全表 12 份、§3 三条 flagged 定性、§6 对总组答复） |
 | `dev/device-context/PPU/probes/run_acceptance_ppu.sh` | **加固判定** `sel_fail()`（`PARTIAL`/`no-verdict`/`not-ready`/缺 PASS 均判失败） |
-| `dev/device-context/PPU/docs/PPU_DERIVED_IMG_VLLM024_REVIEW_20261216.md` | §3 追加补记①②（同源 + 路线②口径更正）；§5 第 3 条加⚠️ |
+| `dev/device-context/PPU/docs/PPU_DERIVED_IMG_VLLM024_REVIEW_20261216.md` | §3 追加补记①②（同源 + 路线②口径更正）、**③ 12-18 复验**；§5 第 3 条⚠️ 改口径 |
+| `dev/device-context/PPU/docs/PPU_S09_PLUGIN_FIX_AB_20261218.md` | **新增**：12-18 真机复验报告（路线②镜像实测 md5 + s09 一行补丁 A/B：FAIL→PASS） |
+| `dev/device-context/PPU/probes/retest_20261218_out/` | **新增**：复验证据（两臂 `summary.tsv` / `serve_standard.log` / `vllm_serve.log` / `proto_infer_serve_result.json` / `MANIFEST.md` / 探测原文） |
 | `summary/WEEKLY_REPORT_20261216.md` | 把「两张镜像插件同版本」一句改成「引用显存方向 12-08 记录 ⇒ 推断同风险，待新底座实测」 |
 | `dev/device-context/docs/INQUIRY_REPLY_20261218.md` | 本文件 |
 | `dev/device-context/STATUS.md` | 第三十九轮条目 |
@@ -223,6 +229,6 @@ Release 正文 §6 附件表已改正，并在 §6.1 留一行勘误（写明上
 ## 5 依赖总组 / 待确认事项
 
 1. **新底座镜像固化修复**：构建时让 `vllm-plugin-FL` 的 commit ≥ `039fb46`（含 `0c833a4`）。属基座/镜像构建侧，我方无法代做（我方对 `vllm-plugin-FL` dev-1.0 有写权、对上游 `flagos-ai/vllm-plugin-FL` 无写权）。
-2. **新镜像上留一次 embedding 实测**（§2.1 两项 + §2.2 一次 s09 复跑），作为 s09 转绿的唯一判据；我方配合执行或收结果都行。
+2. **新镜像上留一次 embedding 实测**（§2.1 两项 + §2.2 一次 s09 复跑）—— **12-18 已在派生镜像上以一行补丁做 A/B 验证（FAIL → PASS，10/10）**，可作预期参考，但仍以新底座镜像自身实测为最终判据；我方配合执行或收结果都行。
 3. **v0.5.0 发布日期**：待我方确认后另报（内容清单见 §3.1）。
 4. 已确认无异议：v0.4.0 固化（不含壁仞、不含两字段）。
