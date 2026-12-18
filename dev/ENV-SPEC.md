@@ -301,6 +301,8 @@ env_packages:
 
 ## 4. 管理脚本：`dev/lib/baseline.py`
 
+本工具链要求宿主 Python 解释器版本为 3.8 或更高。
+
 ### 4.1 动作与场景
 
 | 动作 | 镜像场景（`--image <image-dir>`） | 运行环境场景（`<env-dir>`） |

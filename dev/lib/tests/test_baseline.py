@@ -9,6 +9,9 @@
 docker 调用（image inspect / docker run 读 pip 元数据）在单测里全部 mock，
 不需要本机有镜像；git 操作用临时仓库真跑。
 """
+import __future__
+import ast
+import hashlib
 import io
 import json
 import os
@@ -1961,6 +1964,91 @@ class TestEditableInImageGitAnchor(TempCase):
              mock.patch("sys.stdout", new_callable=io.StringIO) as out:
             self.assertEqual(baseline.check_image(d), 0)
         self.assertIn("跳过该项", out.getvalue())
+
+
+class TestLocalWheelBaseline(TempCase):
+    WHEEL = "smoke_pkg-1.2.3+local-py3-none-any.whl"
+    CONTENT = "local wheel fixture\n"
+    VERSION = "1.2.3+local"
+    DIST = "smoke-pkg"
+
+    def _export(self, copy, install, source):
+        d = self.image_dir(DF_HEAD + copy + "\n" + install + "\n",
+                           assets={source: self.CONTENT}, tag="flagrt/wheel:1")
+        with mock.patch.object(baseline, "inspect_image", fake_inspect()), \
+             mock.patch.object(baseline, "image_python_report", return_value=BASE_REPORT), \
+             mock.patch.object(baseline, "resolve_index_wheel") as resolve:
+            self.assertEqual(baseline.main(["export", "--image", str(d)]), 0)
+            resolve.assert_not_called()
+        data = baseline.load_yaml(d / "image.baseline.yaml")
+        self.assertEqual(data["baked_repos"], {})
+        pkg, = data["baked_packages"]
+        self.assertEqual(pkg["name"], self.DIST)
+        self.assertEqual(pkg["version"], self.VERSION)
+        self.assertEqual(pkg["wheel"], {
+            "filename": self.WHEEL,
+            "sha256": hashlib.sha256(self.CONTENT.encode("utf-8")).hexdigest(),
+            "source": baseline.rel_to_repo(d / source),
+        })
+        return d
+
+    def test_export_copied_wheel_file(self):
+        source = f"assets/dist/{self.WHEEL}"
+        self._export(f"COPY {source} /opt/wheels/{self.WHEEL}",
+                     f"RUN pip install --no-deps /opt/wheels/{self.WHEEL}", source)
+
+    def test_export_copied_wheel_glob(self):
+        self._export("COPY src/dist/*.whl /opt/wheels/",
+                     "RUN cd /opt/wheels && pip install --no-deps ./*.whl",
+                     f"src/dist/{self.WHEEL}")
+
+    def test_export_copied_wheel_directory(self):
+        self._export("COPY src/wheelhouse/ /opt/wheels\nWORKDIR /opt",
+                     "RUN pip install --no-deps ./wheels/", f"src/wheelhouse/{self.WHEEL}")
+
+    def test_export_unrecognized_wheel_reports_instruction_start_line(self):
+        d = self.image_dir(
+            DF_HEAD + "COPY assets/present.txt /opt/wheels/\n"
+            "# No COPY for the requested wheel.\n"
+            "RUN pip install --no-deps \\\n"
+            f"    /opt/wheels/{self.WHEEL}\n",
+            assets={"assets/present.txt": "present"}, tag="flagrt/wheel:1")
+        with mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            self.assertEqual(baseline.main(["export", "--image", str(d)]), 2)
+        self.assertIn("Dockerfile 第 6 行", err.getvalue())
+        self.assertIn(self.WHEEL, err.getvalue())
+
+    def test_check_copied_wheel_verifies_both_anchors_offline(self):
+        source = f"dist/{self.WHEEL}"
+        d = self._export(f"WORKDIR /opt/wheels\nCOPY {source} /opt/wheels",
+                         f"RUN pip install --no-deps ./{self.WHEEL}", source)
+        with mock.patch.object(baseline, "inspect_image", fake_inspect()), \
+             mock.patch.object(baseline, "resolve_index_wheel") as resolve, \
+             mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(baseline.main(["check", "--image", str(d)]), 0)
+            self.assertIn("wheel sha256 与构建上下文一致", out.getvalue())
+            self.assertIn(f"version={self.VERSION}", out.getvalue())
+
+            (d / source).write_bytes(b"changed")
+            self.assertEqual(baseline.main(["check", "--image", str(d)]), 1)
+            self.assertIn("wheel sha256 与构建上下文不一致", out.getvalue())
+
+            path = d / "image.baseline.yaml"
+            data = baseline.load_yaml(path)
+            del data["baked_packages"][0]["wheel"]["source"]
+            path.write_text(baseline.y(data) + "\n", encoding="utf-8")
+            self.assertEqual(baseline.main(["check", "--image", str(d)]), 1)
+            self.assertIn("缺少构建上下文文件来源", out.getvalue())
+            resolve.assert_not_called()
+
+
+class TestPythonCompatibility(unittest.TestCase):
+    def test_baseline_compiles_with_python38_grammar_and_postponed_annotations(self):
+        source = Path(baseline.__file__)
+        tree = ast.parse(source.read_text(encoding="utf-8"), filename=str(source),
+                         feature_version=(3, 8))
+        code = compile(tree, str(source), "exec")
+        self.assertTrue(code.co_flags & __future__.annotations.compiler_flag)
 
 
 _REAL_RESOLVE = baseline.resolve_index_wheel

@@ -25,6 +25,7 @@ import hashlib
 import html
 import json
 import os
+import posixpath
 import re
 import shlex
 import subprocess
@@ -32,7 +33,7 @@ import sys
 import time
 import unicodedata
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import yaml
 
@@ -133,8 +134,8 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
 
 
-def rel_to_repo(p) -> str:
-    p = Path(p).resolve()
+def rel_to_repo(p, *, resolve=True) -> str:
+    p = Path(p).resolve() if resolve else Path(p).absolute()
     try:
         return str(p.relative_to(REPO_ROOT))
     except ValueError:
@@ -360,7 +361,7 @@ def _packaging():
 
     baseline.py 的硬依赖只有 yaml（包版本的常规归一化由 _strip_local 自己处理）。
     wheel 文件名解析与 PEP 440 版本相等属规范细节，手搓容易错，故这两条按需引入：模式 6 的
-    wheel sha256（索引页匹配）与 wheel 单文件固化（文件名解析、版本三方核对）。"""
+    wheel sha256（索引页匹配）与 wheel 单文件固化（文件名解析和版本核对）。"""
     try:
         from packaging.utils import canonicalize_name, parse_wheel_filename
         from packaging.version import Version
@@ -634,10 +635,10 @@ def _instruction_lines(text: str):
     for no, line in lines:
         m = re.match(r"^([A-Za-z]+)\s+(.*)$", line)
         if not m:
-            raise BaselineError(f"无法解析的 Dockerfile 指令: {line[:80]}")
+            raise BaselineError(f"{_where(no)}无法解析的 Dockerfile 指令: {line[:80]}")
         op = m.group(1).upper()
         if op not in KNOWN_OPS:
-            raise BaselineError(f"不识别的 Dockerfile 指令 {op}（§4.2 只识别受支持的模式）")
+            raise BaselineError(f"{_where(no)}不识别的 Dockerfile 指令 {op}（§4.2 只识别受支持的模式）")
         out.append((no, op, m.group(2).strip()))
     return out
 
@@ -700,6 +701,15 @@ def _wheel_files(image_dir: Path, s: str):
     return wheels, [f for f in files if not f.name.endswith(WHEEL_SUFFIX)], is_dir
 
 
+def _wheel_identity(filename):
+    _, parse_wheel_filename, _ = _packaging()
+    try:
+        name, version, _, _ = parse_wheel_filename(filename)
+    except ValueError as e:
+        raise BaselineError(f"无法解析 wheel 文件名 {filename}: {e}") from e
+    return str(name), str(version)
+
+
 class _Recipe:
     """单个 Dockerfile 的固化判定结果。"""
 
@@ -710,7 +720,8 @@ class _Recipe:
         self.dir_repo = {}    # 镜像内目录 -> repo 名
         self.resources = []
         self.packages = {}    # pip 发行名 -> 发行包：索引发行包（§4.2 模式 6）或 wheel 单文件固化
-        self.wheels = {}      # 镜像内 wheel 路径 -> COPY 带进来的 wheel（见 add_wheels）
+        self.wheels = {}      # 镜像内 wheel 路径 -> 构建上下文内原文件
+        self.workdir = "/"
         self.patch_dirs = {}  # 镜像内 patches 目录 -> assets 相对路径
         self.warnings = []
 
@@ -743,8 +754,60 @@ class _Recipe:
         }
         return self.packages[dist]
 
-    def copy(self, src: str, dest: str):
-        s, dest = src.lstrip("./"), dest.rstrip("/")
+    def add_wheels(self, files, dest, as_dir):
+        path = posixpath.normpath(posixpath.join(self.workdir, dest))
+        as_dir = as_dir or path == self.workdir or any(posixpath.dirname(p) == path for p in self.wheels)
+        for file in files:
+            target = posixpath.join(path, file.name) if as_dir else path
+            if target.endswith(WHEEL_SUFFIX):
+                self.wheels[target] = file
+
+    def install_wheels(self, target, opts, cwd):
+        """将镜像内的文件、通配目标或目录第一层对应到 COPY 的原文件。"""
+        if not self.wheels or "://" in target:
+            return False
+        path = posixpath.normpath(posixpath.join(cwd, target))
+        if path in self.wheels:
+            matches = [(path, self.wheels[path])]
+        elif any(c in path for c in "*?["):
+            matches = [(dest, file) for dest, file in self.wheels.items() if PurePosixPath(dest).match(path)]
+        else:
+            matches = [(dest, file) for dest, file in self.wheels.items() if posixpath.dirname(dest) == path]
+        for dest, file in matches:
+            name, version = _wheel_identity(file.name)
+            filename = posixpath.basename(dest)
+            if filename != file.name and _wheel_identity(filename) != (name, version):
+                raise BaselineError(f"COPY 后的 wheel 文件名改变了包名或版本: {file.name} -> {filename}")
+            if name in self.packages:
+                raise BaselineError(f"同一发行包在本层安装两次，无法判定: {name}")
+            try:
+                digest = sha256_file(file)
+            except OSError as e:
+                raise BaselineError(f"无法读取构建上下文的 wheel {file}: {e}", code=1) from e
+            self.packages[name] = {
+                "name": name, "version": version, "index_url": None,
+                "install": "pip (local wheel" + (", --no-deps" if "--no-deps" in opts else "") + ")",
+                "wheel": {"filename": file.name, "sha256": digest,
+                          "source": rel_to_repo(file, resolve=False)},
+            }
+        return bool(matches)
+
+    def copy(self, src: str, dest: str, multiple=False, from_stage=False):
+        s = src.lstrip("./")
+        wheel_copy = _wheel_files(self.image_dir, s) if not from_stage else None
+        if wheel_copy:
+            wheels, other, is_dir = wheel_copy
+            self.add_wheels(wheels, dest, is_dir or dest.endswith("/") or multiple
+                            or len(wheels) + len(other) > 1)
+            # 真正的源码目录即使带有 wheel，仍可按原规则安装源码。
+            source_repo = (is_dir and re.fullmatch(r"src/[^/]+/?", s)
+                           and any(f.name in ("pyproject.toml", "setup.py") for f in other))
+            if not source_repo and not s.startswith("assets/"):
+                return
+        elif dest.endswith(WHEEL_SUFFIX) and not multiple:
+            path = posixpath.normpath(posixpath.join(self.workdir, dest))
+            self.wheels.pop(path, None)
+        dest = dest.rstrip("/")
         if s.startswith("src/"):
             parts = [p for p in s.split("/") if p]
             if len(parts) != 2:
@@ -758,12 +821,14 @@ class _Recipe:
                 if not local.is_dir():
                     raise BaselineError(f"COPY 的 assets 目录不存在: {local}")
                 files = sorted(f for f in local.rglob("*") if f.is_file())
+            elif wheel_copy:
+                files = other
             elif local.is_file():
                 files = [local]
             else:
                 raise BaselineError(f"COPY 的 assets 文件不存在: {local}")
             self.resources += [{"name": f.name, "kind": "asset", "path": rel_to_repo(f)}
-                               for f in files]
+                               for f in files if not wheel_copy or f not in wheels]
         else:
             raise BaselineError(
                 f"COPY 来源不在 §4.2 识别范围内（只识别 src/<Repo>/ 与 assets/…）: {src}")
@@ -834,12 +899,13 @@ class _Recipe:
                 name = m_url.group(1)[:-len("_URL")].lower().replace("_", "-")
                 self.resources.append({"name": name, "kind": "url", "url": url})
 
-        # 安装侧：pip install <已登记目录|.>
-        cd_dir = None
+        # 安装侧：pip install <已登记的源码目录、wheel 或索引发行包>
+        cd_dir, wheel_cwd = None, self.workdir
         for seg in _segments(body):
             m_cd = re.search(r"\bcd\s+(\S+)", seg)
             if m_cd and "pip" not in seg:
                 cd_dir = m_cd.group(1).rstrip("/")
+                wheel_cwd = posixpath.normpath(posixpath.join(wheel_cwd, m_cd.group(1)))
             if not re.search(r"pip\s+install\b", seg):
                 continue
             toks = shlex.split(seg)
@@ -868,12 +934,14 @@ class _Recipe:
                 continue
             d = cd_dir if targets[0] in (".", "./") else targets[0].rstrip("/")
             if d not in self.dir_repo:
+                if self.install_wheels(targets[0], opts, wheel_cwd):
+                    continue
                 if not re.search(r"[/.]", targets[0]):
                     raise BaselineError(
                         f"pip install 从索引安装但未固定版本（§4.2 模式 6 要求 "
                         f"<pkg>==<version> 或 ===<version>），拒绝猜测: {seg[:80]}")
-                raise BaselineError(f"pip install 的来源未登记为固化 repo（§4.2 只识别 COPY src/<Repo>/ 与"
-                                    f" 构建期 git fetch 两种来源）: {seg[:80]}")
+                raise BaselineError(f"pip install 的来源未登记为固化 repo 或 COPY 带入的 wheel（§4.2）: "
+                                    f"{targets[0]}")
             repo = self.repos[self.dir_repo[d]]
             # 只记录 USE_* 构建开关（偏离已接受）
             use = [t for t in toks[:i] if re.match(r"^USE_[A-Z0-9_]*=", t)]
@@ -895,7 +963,7 @@ def analyze_dockerfile(image_dir) -> _Recipe:
     if not df.is_file():
         raise BaselineError(f"未找到 Dockerfile.repro: {df}")
     r = _Recipe(image_dir)
-    for op, body in parse_instructions(df.read_text(encoding="utf-8")):
+    for line, op, body in _instruction_lines(df.read_text(encoding="utf-8")):
         if op == "ARG":
             m = re.match(r"^(\w+)\s*=\s*(.*)$", body)
             if m:
@@ -904,17 +972,31 @@ def analyze_dockerfile(image_dir) -> _Recipe:
                 r.args.setdefault(body.strip(), "")
         elif op == "FROM":
             r.from_ref = expand(body.split()[0], r.args)
+            r.workdir = "/"
+            r.wheels.clear()
+            r.packages = {name: pkg for name, pkg in r.packages.items() if "wheel" not in pkg}
         elif op == "LABEL":
             for k, v in re.findall(r'([\w.\-]+)\s*=\s*("(?:[^"\\]|\\.)*"|\S+)', body):
                 r.labels[k] = expand(v[1:-1].replace('\\"', '"') if v.startswith('"') else v, r.args)
-        elif op == "COPY":
-            toks = [t for t in shlex.split(expand(body, r.args)) if not t.startswith("--")]
-            if len(toks) < 2:
-                raise BaselineError(f"COPY 操作数不足: {body}")
-            for src in toks[:-1]:
-                r.copy(src, toks[-1])
-        elif op == "RUN":
-            r.run(body)
+        elif op == "WORKDIR":
+            path = expand(body, r.args)
+            r.workdir = posixpath.normpath(posixpath.join(r.workdir, path))
+        elif op in ("COPY", "RUN"):
+            try:
+                if op == "COPY":
+                    words = shlex.split(expand(body, r.args))
+                    toks = [t for t in words if not t.startswith("--")]
+                    if len(toks) < 2:
+                        raise BaselineError(f"COPY 操作数不足: {body}")
+                    from_stage = any(t.startswith("--from=") for t in words)
+                    for src in toks[:-1]:
+                        r.copy(src, toks[-1], multiple=len(toks) > 2, from_stage=from_stage)
+                else:
+                    r.run(body)
+            except BaselineError as e:
+                raise BaselineError(f"{_where(line)}{e}", code=e.code) from e
+            except (OSError, ValueError) as e:
+                raise BaselineError(f"{_where(line)}无法处理 {op}: {e}") from e
     for d, name in r.dir_repo.items():
         if not r.repos[name].get("install"):
             raise BaselineError(
@@ -1211,14 +1293,15 @@ def export_image(image_dir, demo=None, env_current=None, image_ref=None) -> int:
     # == 镜像内实装 dist 版本。第三条边是 commit 情形做不到的（源码固化后可能已删），
     # 所以无 commit 的资产可核对性并不弱于有 commit 的资产。
     baked_packages = []
-    if recipe.packages:
+    index_packages = {dist: pkg for dist, pkg in recipe.packages.items() if "wheel" not in pkg}
+    if index_packages:
         python_bin = recipe.args.get("PYTHON_BIN")
         if not python_bin:
             raise BaselineError("Dockerfile 未声明 ARG PYTHON_BIN，无法读取镜像内实装版本"
                                 "以核对索引发行包的版本锚（§4.2 模式 6）")
         installed = image_python_report(ref, python_bin)["versions"]
-        wheel_tags = image_wheel_tags(ref, python_bin, recipe.packages.keys())
-        for dist, pkg in recipe.packages.items():
+        wheel_tags = image_wheel_tags(ref, python_bin, index_packages.keys())
+        for dist, pkg in index_packages.items():
             key = dist.replace("-", "_")
             label_key = VERSION_LABEL.get(dist)
             if not label_key:
@@ -1250,7 +1333,7 @@ def export_image(image_dir, demo=None, env_current=None, image_ref=None) -> int:
                 try:
                     wheel = resolve_index_wheel(pkg["index_url"], dist, actual,
                                                 tag=tags[0] if tags else None)
-                    wheel["source"] = "index-page-pep503"
+                    wheel["source"] = INDEX_WHEEL_SOURCE
                     wheel["fetched_at"] = now_iso()
                 except BaselineError as e:
                     warnings.append(f"{dist}: 未能取到 wheel sha256，本项只有 version 一个锚"
@@ -1266,6 +1349,14 @@ def export_image(image_dir, demo=None, env_current=None, image_ref=None) -> int:
             if wheel:
                 entry["wheel"] = wheel
             baked_packages.append(entry)
+
+    for dist, pkg in recipe.packages.items():
+        if "wheel" in pkg:
+            baked_packages.append({
+                "name": dist, "layer": LAYER.get(dist, DEFAULT_LAYER), "version": pkg["version"],
+                "index_url": pkg["index_url"], "install": pkg["install"],
+                "pin": "version + wheel sha256 (构建上下文，由 check 离线核对)", "wheel": pkg["wheel"],
+            })
 
     # 完整包清单：assets/provenance/ 下名字含 pipfreeze 的快照。多份时按 PACKAGES_PREFER
     # 的标记顺序挑（各血统的命名惯例登记在那张表里），同一标记内取名字最大的一份；
@@ -1333,12 +1424,17 @@ def export_image(image_dir, demo=None, env_current=None, image_ref=None) -> int:
             info_v = e.pop("info", None)
             L.append(f"    info: {y(info_v) if info_v else 'unavailable'}")
             L += [f"    {k}: {y(v)}" for k, v in e.items() if v is not None]
-    # 模式 4/6 只可能出现在本组配方里，父基线继承来的也是本组自建镜像的产物：恒为本组带入。
     if baked_packages:
-        L += ["", "baked_packages:                                # 索引发行包：版本 pin，无 commit",
-              "  # 恒为本组配方带入（§4.2 模式 6）：改 pin + 重新构建即可变更。",
-              "  # wheel 块（若有）是索引页 PEP 503 的 `#sha256=`，由 check --online 核对；",
-              "  # 它防的是「上游以同一版本号重发不同内容」，不证明镜像内字节即此指纹（§4.2）。"]
+        L.append("")
+        if len(baked_packages) != len(index_packages):
+            L += ["baked_packages:                                # 预编译发行包：版本 pin，无 commit",
+                  "  # wheel.source 为构建上下文文件路径时，check 离线复核版本与 sha256。",
+                  "  # wheel.source 为索引页时，check --online 核对索引公布的 sha256。"]
+        else:
+            L += ["baked_packages:                                # 索引发行包：版本 pin，无 commit",
+                  "  # 恒为本组配方带入（§4.2 模式 6）：改 pin + 重新构建即可变更。",
+                  "  # wheel 块（若有）是索引页 PEP 503 的 `#sha256=`，由 check --online 核对；",
+                  "  # 它防的是「上游以同一版本号重发不同内容」，不证明镜像内字节即此指纹（§4.2）。"]
         for pkg in baked_packages:
             # 块式映射：wheel 是嵌套块，平铺进一行流式映射会长到不可读（index_url 已经很长）
             wheel = pkg.pop("wheel", None)
@@ -1426,6 +1522,27 @@ def _check_editable_git(image_dir, ref, baked, report):
             report.append(("PASS", name, f"{path}/.git HEAD={head[:12]}（镜像自证，不依赖标签）"))
 
 
+def _check_local_wheel(pkg, source, report):
+    wheel, name = pkg["wheel"], pkg.get("name")
+    try:
+        path = REPO_ROOT / source
+        dist, version = _wheel_identity(path.name)
+        got = sha256_file(path)
+    except (BaselineError, OSError, TypeError) as e:
+        report.append(("FAIL", name, f"无法核对构建上下文的 wheel {source}: {e}"))
+        return
+    if path.name != wheel.get("filename") or dist != name or version != pkg.get("version"):
+        report.append(("FAIL", name, f"wheel 文件名或版本与基线不一致: {path.name} ({dist}=={version})，"
+                                     f"基线 {wheel.get('filename')} ({name}=={pkg.get('version')})"))
+    else:
+        report.append(("PASS", name, f"wheel version={version}（{path.name}）"))
+    want = wheel.get("sha256")
+    if got != want:
+        report.append(("FAIL", name, f"wheel sha256 与构建上下文不一致: 基线 {want} 文件 {got}"))
+    else:
+        report.append(("PASS", name, f"wheel sha256 与构建上下文一致: {path.name} {got[:12]}…"))
+
+
 def _check_wheel_sha256(pkg, name, online, report):
     """附加核对：索引页 PEP 503 的 `#sha256=` 与基线记的 wheel.sha256 比对。
 
@@ -1505,9 +1622,17 @@ def check_image(image_dir, online=False) -> int:
             report.append(("FAIL", name, f"标签 {key} 不一致: 基线 {item.get('commit')} 镜像 {labels[key]}"))
         else:
             report.append(("PASS", name, f"{key}={labels[key][:12]}"))
-    # 索引发行包：核对项是 version 标签（§4.2 模式 6）。缺标签即 FAIL —— 它是该资产
-    # 唯一的版本锚，跳过就等于零校验。
-    for pkg in (data.get("baked_packages") or []) if labels is not None else []:
+    # 索引发行包核对 version 标签（§4.2 模式 6），构建上下文的 wheel 离线核对文件。
+    for pkg in data.get("baked_packages") or []:
+        source = (pkg.get("wheel") or {}).get("source")
+        if source and source != INDEX_WHEEL_SOURCE:
+            _check_local_wheel(pkg, source, report)
+            continue
+        if "index_url" in pkg and pkg["index_url"] is None:
+            report.append(("FAIL", pkg.get("name"), "本地 wheel 缺少构建上下文文件来源（wheel.source）"))
+            continue
+        if labels is None:
+            continue
         name = pkg.get("name")
         key = VERSION_LABEL.get(name)
         if not key:
