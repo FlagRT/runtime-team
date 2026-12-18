@@ -27,18 +27,18 @@
 |---|---|---|
 | 环境核对 | 严格核对运行环境基线并确认容器实际镜像 | 启动前后各 2 PASS / 0 FAIL，容器镜像 ID 为 `sha256:9d3b597d60b684714de00a848f65c880ab4ba823d7efa19ef5eead6bb83b12cc` |
 | 固化包加载 | 收集前和用例前核对包归属、加载位置和版本 | 两阶段均通过，搜索路径遮蔽项为空 |
-| 池真卡套件 | `test_pool_realcard.py` 11/11 pass（0 fail / 0 error / 0 skip） | **未通过**，0/11 pass、0 fail、0 error、11 skip |
-| 机器可判 | 结果为 PASS，入口退出码为 0 | 结果为 FAIL，入口退出码为 1，判定行 `overall: FAIL` |
+| 池真卡套件 | `test_pool_realcard.py` 11/11 pass（0 fail / 0 error / 0 skip） | **11/11 pass**，0 fail、0 error、0 skip |
+| 机器可判 | 结果为 PASS，入口退出码为 0 | 结果为 PASS，入口退出码为 0，判定行 `overall: PASS` |
 
-2026-12-18 在 910c-11 的 die 6/7 执行。宿主 NPU 3 无计算进程。
-容器内 `torch_npu` 报告 `Can't get ascend_hal device count`，11 条 JUnit 跳过原因
-均为「这台机器上取不到 0 号卡」（容器内设备 0 对应宿主 die 6）。具体设备不可用原因待定位。
+2026-12-18 在 910c-11 以 `TRAIN_DIE_A=2`、`TRAIN_DIE_B=7` 执行。
+die 2 与 die 7 分别通过单 die 容器开设备探针，`torch_npu.npu.device_count()` 均为 1。
+样例按现有配置使用容器内设备 0。
 
 ## 判据与口径
 
 - 单入口：`TRAIN_DIE_A=<die> TRAIN_DIE_B=<die> bash dev/memory/cases/pool-ascend910c/run.sh`
-  （选卡纪律：npu-smi 挑显存为驱动基线带且零进程的两张 die，每次执行前重新核对；
-  并存空壳带卡容器可共存，共享所选 die 的容器出现计算进程时停止样例）。
+  （执行前核对两张 die 的 HBM 为驱动基线且零计算进程，并逐张通过开设备探针；
+  共享所选 die 的容器出现活跃 NPU 进程时停止样例）。
 - 运行口径（FM 仓 `tests/README` 与该测试文件头部）：显式指到
   `tests/pool/test_pool_realcard.py`，置 `FLAGMEMORY_ENABLE_LEGACY_CUDA=I_ACCEPT_LEGACY_RISKS`，
   `-o addopts= -m realcard`，`FLAGMEMORY_REALCARD_DEVICE=0`（容器内 0 号 = TRAIN_DIE_A）。
@@ -49,7 +49,7 @@
 ## 证据指针
 
 - [机器可判结果](evidence/summary.json)记录用例计数、加载位置断言、镜像 ID 和版本锚。
-- 完整日志在 910c-11 的 `/tmp/pool-ascend910c-20261218-193510-gMIebs/`，
+- 完整日志在 910c-11 的 `/tmp/pool-ascend910c-20261218-204932-aRdh17/`，
   含入口日志、pytest 日志、JUnit、两次加载位置断言和宿主设备前后读数。
 - 运行环境与镜像版本来源见[环境说明](env/README.md)。
 
