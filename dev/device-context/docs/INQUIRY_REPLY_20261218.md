@@ -221,7 +221,7 @@ Release 正文 §6 附件表已改正，并在 §6.1 留一行勘误（写明上
 | `dev/device-context/PPU/docs/PPU_S09_PLUGIN_FIX_AB_20261218.md` | **新增**：12-18 真机复验报告（路线②镜像实测 md5 + s09 一行补丁 A/B：FAIL→PASS） |
 | `dev/device-context/PPU/probes/retest_20261218_out/` | **新增**：复验证据（两臂 `summary.tsv` / `serve_standard.log` / `vllm_serve.log` / `proto_infer_serve_result.json` / `MANIFEST.md` / 探测原文） |
 | `summary/WEEKLY_REPORT_20261216.md` | 把「两张镜像插件同版本」一句改成「引用显存方向 12-08 记录 ⇒ 推断同风险，待新底座实测」 |
-| `dev/device-context/docs/INQUIRY_REPLY_20261218.md` | 本文件 |
+| `dev/device-context/docs/INQUIRY_REPLY_20261218.md` | 本文件（含 12-18 复验补记）；个人分支提交 `3f6b95a`，合入 `dev-1.0` 的合并提交 `a6857f5`（2026-12-18） |
 | `dev/device-context/STATUS.md` | 第三十九轮条目 |
 | 自建仓 `flagos-device-context`：`RELEASE_NOTES_v0.4.0.md`(§6/§6.1)、`pyproject.toml`、`runtime/__init__.py`、`README.md` | 版本号 → 0.5.0；Notes 补 SHA-256 + 文件名勘误 |
 | GitHub Release `runtime-v0.4.0` 正文 | 已 PATCH：补 §6.1 SHA-256、改附件表文件名、留勘误 |
