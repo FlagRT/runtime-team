@@ -1,46 +1,221 @@
 {
   "schema": "flagrt.case-summary/v1",
   "case": "pool-ascend910c",
-  "executed_at": "2026-11-15T13:28:25+08:00",
-  "result": "PASS",
+  "executed_at": "2026-12-18T19:36:06+08:00",
+  "result": "FAIL",
   "criteria": {
-    "suite": "FlagMemory tests/pool/test_pool_realcard.py",
     "expect_total": 11
   },
   "counts": {
     "total": 11,
-    "passed": 11,
+    "passed": 0,
     "failed": 0,
     "errors": 0,
-    "skipped": 0
+    "skipped": 11
   },
   "tests": {
-    "tests.pool.test_pool_realcard.TestNormal::test_判据一_按大小分级的块池": "pass",
-    "tests.pool.test_pool_realcard.TestNormal::test_判据二_按流顺序分配与归还": "pass",
-    "tests.pool.test_pool_realcard.TestNormal::test_自管路是这一款芯片上的必经路": "pass",
-    "tests.pool.test_pool_realcard.TestNormal::test_水位双指标在真卡上都有真数": "pass",
-    "tests.pool.test_pool_realcard.TestNormal::test_整理与压力回收把块交回底座": "pass",
-    "tests.pool.test_pool_realcard.TestNormal::test_完整生命周期走一遍并留下证据": "pass",
-    "tests.pool.test_pool_realcard.TestBoundary::test_实测得到的粒度是正数且档位按它切": "pass",
-    "tests.pool.test_pool_realcard.TestBoundary::test_屏障超时在真卡上也是可恢复态": "pass",
-    "tests.pool.test_pool_realcard.TestError::test_未record的事件在这一栈上原生误报已完成": "pass",
-    "tests.pool.test_pool_realcard.TestError::test_重复归还由池账本拦下": "pass",
-    "tests.pool.test_pool_realcard.TestError::test_容量不足时报错不静默缩小请求": "pass"
+    "tests.pool.test_pool_realcard.TestNormal::test_判据一_按大小分级的块池": "skip",
+    "tests.pool.test_pool_realcard.TestNormal::test_判据二_按流顺序分配与归还": "skip",
+    "tests.pool.test_pool_realcard.TestNormal::test_自管路是这一款芯片上的必经路": "skip",
+    "tests.pool.test_pool_realcard.TestNormal::test_水位双指标在真卡上都有真数": "skip",
+    "tests.pool.test_pool_realcard.TestNormal::test_整理与压力回收把块交回底座": "skip",
+    "tests.pool.test_pool_realcard.TestNormal::test_完整生命周期走一遍并留下证据": "skip",
+    "tests.pool.test_pool_realcard.TestBoundary::test_实测得到的粒度是正数且档位按它切": "skip",
+    "tests.pool.test_pool_realcard.TestBoundary::test_屏障超时在真卡上也是可恢复态": "skip",
+    "tests.pool.test_pool_realcard.TestError::test_未record的事件在这一栈上原生误报已完成": "skip",
+    "tests.pool.test_pool_realcard.TestError::test_重复归还由池账本拦下": "skip",
+    "tests.pool.test_pool_realcard.TestError::test_容量不足时报错不静默缩小请求": "skip"
   },
+  "pytest_exit_code": 0,
   "image": {
-    "ref": "flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64",
-    "id": "sha256:e13a15d0d02b86e9cd7b1656df3c6b52838c258f270b6b894a91c2b074da5f15"
+    "ref": "flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64",
+    "id": "sha256:9d3b597d60b684714de00a848f65c880ab4ba823d7efa19ef5eead6bb83b12cc",
+    "baseline": "../../image.baseline.yaml"
+  },
+  "image_packages": {
+    "flagos-device-context": "0.4.0",
+    "flagmemory": "0.3.0",
+    "flagrt-framework-adapter": "0.4.0",
+    "cann-shmem": "1.6.0"
   },
   "env": {
-    "dir": "dev/images/ascend-train-comm/v3/env/v2",
+    "dir": "dev/images/ascend-train-comm/v4/env/v1",
     "mounted_repos": {
-      "FlagCX": "62fe6153852658f17e729a06be4da1c766201ef7",
-      "flagos-device-context": "984687f1b7e76593276552fc18b86dafb6494791",
-      "FlagMemory": "58e60a94929e8920166fe634b1709290fef1bf4f"
+      "FlagCX": "62fe6153852658f17e729a06be4da1c766201ef7"
     },
-    "env_packages": {
-      "cann-shmem": "1.6.0"
+    "env_packages": []
+  },
+  "test_files": {
+    "repository": "FlagRT/FlagMemory",
+    "commit": "58e60a94929e8920166fe634b1709290fef1bf4f"
+  },
+  "import_location_pass": true,
+  "import_provenance": {
+    "before_collection": {
+      "cwd": "/opt/flagmemory-tests",
+      "sys_path": [
+        "/opt/flagrt-case",
+        "/usr/local/Ascend/ascend-toolkit/latest/python/site-packages",
+        "/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe",
+        "/usr/local/Ascend/cann-9.0.0/python/site-packages",
+        "/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe",
+        "/opt/flagmemory-tests",
+        "/usr/local/python3.11.15/lib/python311.zip",
+        "/usr/local/python3.11.15/lib/python3.11",
+        "/usr/local/python3.11.15/lib/python3.11/lib-dynload",
+        "/usr/local/python3.11.15/lib/python3.11/site-packages",
+        "__editable__.vllm-0.20.2+empty.finder.__path_hook__",
+        "/usr/local/Ascend/cann-9.0.0/python/site-packages/mspti/lib64",
+        "/usr/local/python3.11.15/lib/python3.11/site-packages/setuptools/_vendor"
+      ],
+      "resolved_sys_path": [
+        "/opt/flagrt-case",
+        "/usr/local/Ascend/cann-9.0.0/python/site-packages",
+        "/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe",
+        "/usr/local/Ascend/cann-9.0.0/python/site-packages",
+        "/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe",
+        "/opt/flagmemory-tests",
+        "/usr/local/python3.11.15/lib/python311.zip",
+        "/usr/local/python3.11.15/lib/python3.11",
+        "/usr/local/python3.11.15/lib/python3.11/lib-dynload",
+        "/usr/local/python3.11.15/lib/python3.11/site-packages",
+        "/opt/flagmemory-tests/__editable__.vllm-0.20.2+empty.finder.__path_hook__",
+        "/usr/local/Ascend/cann-9.0.0/python/site-packages/mspti/lib64",
+        "/usr/local/python3.11.15/lib/python3.11/site-packages/setuptools/_vendor"
+      ],
+      "shadow_paths": [],
+      "packages": {
+        "flagmemory": {
+          "expected_version": "0.3.0",
+          "module": "flagmemory",
+          "version": "0.3.0",
+          "distribution_location": "/usr/local/python3.11.15/lib/python3.11/site-packages",
+          "__file__": "/usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/__init__.py",
+          "owned_by_distribution": true,
+          "module_version": "0.3.0",
+          "in_site_packages": true,
+          "version_match": true,
+          "pass": true
+        },
+        "flagos-device-context": {
+          "expected_version": "0.4.0",
+          "module": "runtime",
+          "version": "0.4.0",
+          "distribution_location": "/usr/local/python3.11.15/lib/python3.11/site-packages",
+          "__file__": "/usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py",
+          "owned_by_distribution": true,
+          "module_version": "0.4.0",
+          "in_site_packages": true,
+          "version_match": true,
+          "pass": true
+        },
+        "flagrt-framework-adapter": {
+          "expected_version": "0.4.0",
+          "module": "flagrt_adapter",
+          "version": "0.4.0",
+          "distribution_location": "/usr/local/python3.11.15/lib/python3.11/site-packages",
+          "__file__": "/usr/local/python3.11.15/lib/python3.11/site-packages/flagrt_adapter/__init__.py",
+          "owned_by_distribution": true,
+          "in_site_packages": true,
+          "version_match": true,
+          "pass": true
+        },
+        "cann-shmem": {
+          "expected_version": "1.6.0",
+          "module": null,
+          "version": "1.6.0",
+          "distribution_location": "/usr/local/python3.11.15/lib/python3.11/site-packages",
+          "in_site_packages": true,
+          "version_match": true,
+          "pass": true
+        }
+      },
+      "pass": true
     },
-    "cann-shmem_installed": "1.6.0"
+    "before_tests": {
+      "cwd": "/opt/flagmemory-tests",
+      "sys_path": [
+        "/opt/flagmemory-tests/tests/pool",
+        "/opt/flagmemory-tests/tests",
+        "/opt/flagrt-case",
+        "/usr/local/Ascend/ascend-toolkit/latest/python/site-packages",
+        "/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe",
+        "/usr/local/Ascend/cann-9.0.0/python/site-packages",
+        "/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe",
+        "/opt/flagmemory-tests",
+        "/usr/local/python3.11.15/lib/python311.zip",
+        "/usr/local/python3.11.15/lib/python3.11",
+        "/usr/local/python3.11.15/lib/python3.11/lib-dynload",
+        "/usr/local/python3.11.15/lib/python3.11/site-packages",
+        "__editable__.vllm-0.20.2+empty.finder.__path_hook__",
+        "/usr/local/Ascend/cann-9.0.0/python/site-packages/mspti/lib64",
+        "/usr/local/python3.11.15/lib/python3.11/site-packages/setuptools/_vendor"
+      ],
+      "resolved_sys_path": [
+        "/opt/flagmemory-tests/tests/pool",
+        "/opt/flagmemory-tests/tests",
+        "/opt/flagrt-case",
+        "/usr/local/Ascend/cann-9.0.0/python/site-packages",
+        "/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe",
+        "/usr/local/Ascend/cann-9.0.0/python/site-packages",
+        "/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe",
+        "/opt/flagmemory-tests",
+        "/usr/local/python3.11.15/lib/python311.zip",
+        "/usr/local/python3.11.15/lib/python3.11",
+        "/usr/local/python3.11.15/lib/python3.11/lib-dynload",
+        "/usr/local/python3.11.15/lib/python3.11/site-packages",
+        "/opt/flagmemory-tests/__editable__.vllm-0.20.2+empty.finder.__path_hook__",
+        "/usr/local/Ascend/cann-9.0.0/python/site-packages/mspti/lib64",
+        "/usr/local/python3.11.15/lib/python3.11/site-packages/setuptools/_vendor"
+      ],
+      "shadow_paths": [],
+      "packages": {
+        "flagmemory": {
+          "expected_version": "0.3.0",
+          "module": "flagmemory",
+          "version": "0.3.0",
+          "distribution_location": "/usr/local/python3.11.15/lib/python3.11/site-packages",
+          "__file__": "/usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/__init__.py",
+          "owned_by_distribution": true,
+          "module_version": "0.3.0",
+          "in_site_packages": true,
+          "version_match": true,
+          "pass": true
+        },
+        "flagos-device-context": {
+          "expected_version": "0.4.0",
+          "module": "runtime",
+          "version": "0.4.0",
+          "distribution_location": "/usr/local/python3.11.15/lib/python3.11/site-packages",
+          "__file__": "/usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py",
+          "owned_by_distribution": true,
+          "module_version": "0.4.0",
+          "in_site_packages": true,
+          "version_match": true,
+          "pass": true
+        },
+        "flagrt-framework-adapter": {
+          "expected_version": "0.4.0",
+          "module": "flagrt_adapter",
+          "version": "0.4.0",
+          "distribution_location": "/usr/local/python3.11.15/lib/python3.11/site-packages",
+          "__file__": "/usr/local/python3.11.15/lib/python3.11/site-packages/flagrt_adapter/__init__.py",
+          "owned_by_distribution": true,
+          "in_site_packages": true,
+          "version_match": true,
+          "pass": true
+        },
+        "cann-shmem": {
+          "expected_version": "1.6.0",
+          "module": null,
+          "version": "1.6.0",
+          "distribution_location": "/usr/local/python3.11.15/lib/python3.11/site-packages",
+          "in_site_packages": true,
+          "version_match": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    }
   }
 }

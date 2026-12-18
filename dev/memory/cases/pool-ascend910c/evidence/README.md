@@ -1,6 +1,5 @@
-# evidence
+# 验收证据
 
-run.sh 执行时产出 `summary.json`（机器可判：用例名→pass/fail、计数、镜像 id、commit 锚、
-层包实装版本）到本目录；完整日志留在执行机器 `/tmp/<case>-<时间戳>/`，不进仓。
-
-当前状态：待真机执行（见 ../REPORT.md 通过态）。
+[机器可判结果](summary.json)由入口根据 pytest/JUnit、加载位置断言和生成的基线写出。
+当前固化镜像的判定为 FAIL，见[样例报告](../REPORT.md)。
+完整日志留在执行机的 `/tmp/pool-ascend910c-*/`。
