@@ -13,8 +13,14 @@
 
 退出码：0 一致/成功；1 不一致（check）或交叉核对失败（export/load）；
 2 用法或文件格式错误；3 load 被安全规则中止。
+
+解释器下限 Python 3.8（dev/ENV-SPEC.md §4）：docker_inspect_state / container_pip_version 的注解
+用了 PEP 604 的 `X | None`，3.8/3.9 只有在不求值注解时才导入得了，故文件头必须有下面这行 future import。
 """
+from __future__ import annotations
+
 import argparse
+import fnmatch
 import hashlib
 import html
 import json
@@ -343,19 +349,25 @@ def cached_download_sha256(url: str) -> str:
 # 代理：**不在命令里硬编码 --noproxy**，走 curl 的标准环境变量。需要绕过代理的机器
 # （实测本机访问 resource.flagos.net 即需要）在调用前 `export no_proxy='*'`。
 INDEX_HTTP_TIMEOUT = 30
+# baked_packages[].wheel.source 的取值之一：索引页 PEP 503 的 `#sha256=`（模式 6）。wheel 单文件固化
+# （_Recipe.add_wheels）的 source 是构建上下文内该 wheel 文件的仓内路径，check 据此分流。
+INDEX_WHEEL_SOURCE = "index-page-pep503"
+WHEEL_SUFFIX = ".whl"
 
 
 def _packaging():
-    """软依赖 packaging：只有 wheel sha256 这条路径需要它，缺它不影响其余任何功能。
+    """软依赖 packaging：只有 wheel 相关的两条路径需要它，缺它不影响其余任何功能。
 
     baseline.py 的硬依赖只有 yaml（包版本的常规归一化由 _strip_local 自己处理）。
-    wheel 文件名解析与 PEP 440 版本相等属规范细节，手搓容易错，故这一条按需引入。"""
+    wheel 文件名解析与 PEP 440 版本相等属规范细节，手搓容易错，故这两条按需引入：模式 6 的
+    wheel sha256（索引页匹配）与 wheel 单文件固化（文件名解析、版本三方核对）。"""
     try:
         from packaging.utils import canonicalize_name, parse_wheel_filename
         from packaging.version import Version
     except ImportError as e:
         raise BaselineError(
-            f"wheel sha256 核对需要 packaging 包（仅此功能需要，其余功能不依赖它）: {e}\n"
+            f"wheel 文件名解析与 wheel sha256 核对需要 packaging 包"
+            f"（仅这两项功能需要，其余功能不依赖它）: {e}\n"
             f"安装：python3 -m pip install packaging", code=1)
     return canonicalize_name, parse_wheel_filename, Version
 
@@ -597,27 +609,36 @@ KNOWN_OPS = {"FROM", "ARG", "LABEL", "ENV", "RUN", "COPY", "SHELL", "WORKDIR", "
 
 
 def parse_instructions(text: str):
-    lines, cur = [], ""
-    for raw in text.splitlines():
+    """[(指令, 余下内容)]，续行并成一条；带行号的版本见 _instruction_lines()。"""
+    return [(op, body) for _, op, body in _instruction_lines(text)]
+
+
+def _instruction_lines(text: str):
+    """同 parse_instructions，但每条带它在 Dockerfile 里的起始行号：[(行号, 指令, 余下内容)]。
+
+    行号供报错指明「哪一行没被识别」（wheel 单文件固化的几处报错用到）。"""
+    lines, cur, start = [], "", 0
+    for no, raw in enumerate(text.splitlines(), 1):
         s = raw.strip()
         if s.startswith("#") or (not cur and not s):
             continue
         if s.endswith("\\"):
+            start = start or no
             cur += s[:-1].strip() + " "
             continue
-        lines.append((cur + s).strip())
-        cur = ""
+        lines.append((start or no, (cur + s).strip()))
+        cur, start = "", 0
     if cur.strip():
-        lines.append(cur.strip())
+        lines.append((start, cur.strip()))
     out = []
-    for line in lines:
+    for no, line in lines:
         m = re.match(r"^([A-Za-z]+)\s+(.*)$", line)
         if not m:
             raise BaselineError(f"无法解析的 Dockerfile 指令: {line[:80]}")
         op = m.group(1).upper()
         if op not in KNOWN_OPS:
             raise BaselineError(f"不识别的 Dockerfile 指令 {op}（§4.2 只识别受支持的模式）")
-        out.append((op, m.group(2).strip()))
+        out.append((no, op, m.group(2).strip()))
     return out
 
 
@@ -647,6 +668,38 @@ def _repo_name(url: str) -> str:
     return re.sub(r"\.git$", "", url.rsplit("/", 1)[-1])
 
 
+# ---- wheel 单文件固化（dev/images/TODO.md #24）：COPY 把 .whl 带进镜像，随后 pip install 该 .whl ----
+#
+# 与模式 6 是同一类资产（预编译发行包、以 version 为锚、不可下放），区别只在 wheel 从哪来：模式 6
+# 从包索引取，这里是构建上下文里的文件。所以 sha256 不必去索引页换 —— 对构建上下文里的那个文件
+# 直接实测即可，check 时也能对照同一个文件复核，不联网。
+
+def _where(line) -> str:
+    """报错前缀：指明是 Dockerfile 的哪一行（没有行号信息时为空）。"""
+    return f"Dockerfile 第 {line} 行：" if line else ""
+
+
+def _wheel_files(image_dir: Path, s: str):
+    """COPY 源 s 在构建上下文（image_dir）里带进镜像的文件，分成 (wheel 文件, 其余文件, 源是否目录)。
+
+    没带进任何 .whl 时返回 None，调用方照原规则处理该 COPY。认三种写法：`…/a.whl`（文件）、
+    `…/*.whl`（通配）、`…/`（目录第一层的 *.whl；更深的子目录不看）。是不是目录、里面有什么，
+    一律以构建上下文为准 —— 与 assets/ 目录的既有判定同一口径。"""
+    local = image_dir / s
+    if any(c in s for c in "*?["):
+        files, is_dir = sorted(p for p in image_dir.glob(s) if p.is_file()), False
+    elif local.is_file():
+        files, is_dir = [local], False
+    elif local.is_dir():
+        files, is_dir = sorted(p for p in local.iterdir() if p.is_file()), True
+    else:
+        return None
+    wheels = [f for f in files if f.name.endswith(WHEEL_SUFFIX)]
+    if not wheels:
+        return None
+    return wheels, [f for f in files if not f.name.endswith(WHEEL_SUFFIX)], is_dir
+
+
 class _Recipe:
     """单个 Dockerfile 的固化判定结果。"""
 
@@ -656,7 +709,8 @@ class _Recipe:
         self.repos = {}       # name -> 判定信息（按出现顺序）
         self.dir_repo = {}    # 镜像内目录 -> repo 名
         self.resources = []
-        self.packages = {}    # pip 发行名 -> 索引发行包（§4.2 模式 6，版本 pin、无 commit）
+        self.packages = {}    # pip 发行名 -> 发行包：索引发行包（§4.2 模式 6）或 wheel 单文件固化
+        self.wheels = {}      # 镜像内 wheel 路径 -> COPY 带进来的 wheel（见 add_wheels）
         self.patch_dirs = {}  # 镜像内 patches 目录 -> assets 相对路径
         self.warnings = []
 
