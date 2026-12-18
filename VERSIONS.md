@@ -1,6 +1,7 @@
 # VERSIONS.md —— 物资起始清单与版本事实源
 
 > 用途：**新成员起步 + 组级版本事实源**——只记仓库、设备层构成与公共环境变量；各芯片可复现的镜像 / venv 组合以对应子方向 README 为准。
+> 定位：通用开发底座说明；基座镜像栈的版本事实以 [`dev/images`](dev/images/README.md) 两锚点（USAGE_MATRIX.md / RELEASE_INDEX.yaml）为准。
 > 设备层 = 各芯片厂商设备插件（昇腾 `torch_npu`、昆仑芯厂商 CUDA 兼容 torch）；其上 FlagGems（算子）/ FlagCX（通信）/ vllm-plugin-FL（推理插件）/ vLLM。
 
 ## 0. 物资起始清单（一屏）
@@ -18,7 +19,7 @@
 
 ## 1. 开源代码仓（6 个；原 5 个 fork 基线于 2026-08-17 锁定）
 
-> 原 5 个仓的基线 commit 与上游一致（见 §1 表格）；FlagPerf 按 FlagRT fork 的 `main` 对齐。成员直接 clone FlagRT 组织仓，无需 fork。
+> 原 5 个仓的基线 commit 与上游一致（见 §1 表格）；FlagPerf 同步上游用 `main`，团队协作开发在 `dev-1.0`。成员直接 clone FlagRT 组织仓，无需 fork。
 > **注**：PyTorch-Plugin-FL 上游已改名 **Torch-FL**（2026-08-18 确认，旧名 301 重定向）；本地目录/容器路径沿用 PyTorch-Plugin-FL（clone 时指定目录名）。
 > **FlagTree 版本线**：**BAAI·FlagTree 官方指南**（非华为）见 **FlagTree ascend 用户手册** <https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-ascend>（分 ascend3.5 / ascend3.2）。本表 FlagTree 行的 `triton_v3.2.x` 是通用 dev 底座口径，与 910C 原型镜像所走的 ascend3.5 线是两套东西；两条线的对照、`triton_ascend` 版本号的常见误读、fork 分支切换的前置条件统一见 `dev/images/image_list.md`「版本线」节，此处不重复。
 
@@ -29,7 +30,7 @@
 | FlagGems | github.com/flagos-ai/FlagGems | master@c22f8eb | flag_gems 0.0.0（editable） | 多芯片 triton 算子库 | packaging≥26.0、PyYAML==6.0.1、sqlalchemy==2.0.48、numpy；昇腾组合 torch==2.10.0+cpu + torch_npu（厂商设备插件） |
 | vllm-plugin-FL | github.com/flagos-ai/vllm-plugin-FL | main@db9afd6 | vllm-plugin-fl 0.0.0（editable） | 推理插件（KV Cache 挂载点、Platform 层） | 运行时 pyyaml；配套 vllm==0.20.2；Python 3.10~3.13；构建需 torch≥2.7.1 |
 | FlagTree | github.com/flagos-ai/FlagTree | 分支 triton_v3.2.x | triton_ascend 3.2.1（import 报 3.2.0，已知差异） | 编译层（triton kernel 编译） | 构建 setuptools/wheel/cmake≥3.18/ninja≥1.11.1；triton_ascend 3.2.1 wheel 无 PyPI 发行，**从 vllm-ascend 镜像拷出**（cp311）。**原型口径与手册链接见上方 FlagTree 版本线注**及 `dev/images/image_list.md` |
-| FlagPerf | github.com/flagos-ai/FlagPerf | main（FlagRT fork） | FlagPerf | AI 硬件评测与基准测试 | 依赖以 FlagPerf 仓库自身 README/requirements 为准；不自动并入 §3 运行组合；性能评测的宿主入口、运行环境和验证边界见 `dev/performance/README.md` |
+| FlagPerf | github.com/flagos-ai/FlagPerf | main（上游同步）+ dev-1.0（团队开发，Tag v0.3.0） | flagperf-inference 0.3.0 | AI 硬件评测与监控诊断 | 依赖以 FlagPerf 仓库自身 README/requirements 为准；不自动并入 §3 运行组合；性能评测的宿主入口、运行环境和验证边界见 `dev/performance/README.md` |
 
 ### 1.1 协同开发链接（FlagRT 组织主干）
 
@@ -42,7 +43,7 @@
 | FlagGems | github.com/flagos-ai/FlagGems | github.com/FlagRT/FlagGems | main + dev-1.0 |
 | vllm-plugin-FL | github.com/flagos-ai/vllm-plugin-FL | github.com/FlagRT/vllm-plugin-FL | main + dev-1.0 |
 | FlagTree | github.com/flagos-ai/FlagTree | github.com/FlagRT/FlagTree | triton_v3.2.x（与上游同步） |
-| FlagPerf | github.com/flagos-ai/FlagPerf | github.com/FlagRT/FlagPerf | main（clone 基线；协作分支按 fork 实际配置） |
+| FlagPerf | github.com/flagos-ai/FlagPerf | github.com/FlagRT/FlagPerf | main + dev-1.0 |
 
 ## 2. 基础镜像
 
@@ -67,7 +68,7 @@
 **昇腾 910C**
 - 推理结论性测试：`quay.io/ascend/vllm-ascend` 镜像自带 python 3.11 + torch 2.10.0+cpu + **torch_npu 2.10.0** + vllm 0.20.2 + vllm_ascend（device-context P0–P3 在此验证）
 - 训练 / device-context / conformance / 通信：容器内装 **torch_npu 2.10.0** + FlagCX（`plugin/torch`）+ FlagGems（± vllm-plugin-FL）；具体镜像与 venv 组合以 `dev/device-context/README.md`、`dev/communication/README.md` 为准
-- **候选血统（Route A 默认 + 训练/推理统一基座，v3）**：版本事实见 `dev/images/ascend-train-comm/v3/image.baseline.yaml`；运行环境 `dev/images/ascend-train-comm/v3/env/v1/`（`demo/` 为冻结验收记录），用 `dev/lib/up.sh <env-dir> [--strict]` 启动（启动前核对基线）；机制见 `dev/ENV-SPEC.md`，构建与验证记录见 `dev/images/ascend-operator-runtime/v3/lock.yaml`、`dev/images/ascend-train-comm/v3/lock.yaml`
+- **候选血统（Route A 默认 + 训练/推理统一基座，v3）**：版本事实见 `dev/images/ascend-train-comm/v3/image.baseline.yaml`；运行环境 `dev/images/ascend-train-comm/v3/env/v2/`（`env/v1/` 为第 1 版、`demo/` 为冻结验收记录），用 `dev/lib/up.sh <env-dir> [--strict]` 启动（启动前核对基线）；机制见 `dev/ENV-SPEC.md`，构建与验证记录见 `dev/images/ascend-operator-runtime/v3/lock.yaml`、`dev/images/ascend-train-comm/v3/lock.yaml`
 
 **昆仑芯 P800**（厂商官方发布镜像内）
 - python 3.10 + 厂商 CUDA 兼容 torch 2.9 + vllm 0.13 + **vllm-plugin-FL** + FlagGems + FlagCX + triton 3.0.0；口径见 `dev/memory/README.md`
@@ -87,6 +88,8 @@
 
 ## 5. 变更记录
 
+- 2026-12-16：§1 / §1.1 将 `FlagPerf` 协作分支由 `main` 对齐为 `main + dev-1.0`（同步 `dev/repos.yaml`），版本标识更新为 Tag `v0.3.0`（`dev-1.0@7ea7b031`，`flagperf-inference 0.3.0`）
+- 2026-11-15：§3 昇腾 910C 候选血统 v3 运行环境指针改指 `env/v2/`（`env/v1/` 为第 1 版），与现行锁定声明同步；推理腿现行运行环境同步为 `dev/images/ascend-infer-vllm/v1/env/v2/`
 - 2026-10-11：§3 昆仑芯 P800 增加候选血统指针（`dev/images/kunlun-operator-runtime/v2/` 的 `image.baseline.yaml` + `demo/`）；同步 v1 状态变化（`repro_status` 🟢 → 🟡，归档镜像为 `docker commit` 产物）。版本号与索引不在本文件重复，仍以 `dev/images/image_list.md` 和各 `image.baseline.yaml` 为准
 - 2026-09-09：§2 加注——910C 原型阶段锁定镜像自成一套，索引见 `dev/images/image_list.md`，状态见 `dev/stack.lock.910c.v1.yaml`；本节通用 dev 底座不用于原型结论性验证。不新开 VERSIONS 版本文件（镜像索引归 `dev/images/image_list.md`）。
 - 2026-09-03：§2 基础镜像加注——明确该镜像为「昇腾工具链底座」而非设备层交付物；`pytorch-plugin-fl` 名与 `/data_lib` 挂载为 B 线（已冻结）血统残留、保留无害；harbor 源与本地副本同一 IMAGE ID；大小订正 13.7GB→11.2GB。同步 `compose.base.yml` 顶部与 `/data_lib` 挂载注释

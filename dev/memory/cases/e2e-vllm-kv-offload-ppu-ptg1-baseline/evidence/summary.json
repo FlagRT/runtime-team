@@ -1,0 +1,45 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "case": "e2e-vllm-kv-offload-ppu-ptg1-baseline",
+  "result": "PASS",
+  "stage": "complete",
+  "reason": "收到正常生成响应并观测到 connector 调度和 D2H 请求",
+  "target": "PTG_1",
+  "recorded_at": "2026-12-08T22:08:53.118942+08:00",
+  "log_dir": "/tmp/xliu969-ppu-ptg1-e2e-20261208/run-20261208-220649-TkyL3z",
+  "runtime_team_head_at_run": "d6cba23df17e5f22da380788c930814b3b7a2e26",
+  "flagmemory_head": "3b7cdb1df0a59ea0dd935ab6fef0432ca7301dc6",
+  "image": {
+    "ref": "thead-base-vllm024-test:20261208",
+    "used_id": "sha256:8f85a892256849a77c35233031b0c9f2aa453d7de05fbb754c479967c8f5e7ba",
+    "parent_id": "sha256:1ba7ead15378160ba9aa1dafcfb77686de6b16732590ffab062bab19c60c32b8"
+  },
+  "probe_image_id": "sha256:1ba7ead15378160ba9aa1dafcfb77686de6b16732590ffab062bab19c60c32b8",
+  "model": "/bmcp_lvm_fs/cusa/models/Qwen3-32B",
+  "requested_card": "3",
+  "selected_card": 3,
+  "bus_id": "00000001:81:00.0",
+  "device": "/dev/alixpu_ppu3",
+  "idle_indices_before": [
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "containers_with_explicit_device_mapping": [],
+  "probe_exit_code": 0,
+  "container_launch_attempted": true,
+  "checks": {
+    "card_preflight": "PASS",
+    "image_check": "PASS",
+    "device_probe": "PASS",
+    "environment": "PASS",
+    "service_ready": "PASS",
+    "inference": "PASS",
+    "scheduler_log": "PASS",
+    "dma_store_log": "PASS"
+  },
+  "cleanup": "PASS",
+  "after_snapshot": "PASS"
+}

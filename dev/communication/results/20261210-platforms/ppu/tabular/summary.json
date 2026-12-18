@@ -1,0 +1,48 @@
+{
+  "esmm": {
+    "steps": 50,
+    "train_rows": 1600,
+    "eval_rows": 8192,
+    "max_gradient_error": 7.078051567077637e-07,
+    "max_parameter_error": 4.544854164123535e-06,
+    "equal_final_weights": true,
+    "validation_auc": {
+      "click": 0.5266491565542116,
+      "joint_purchase": 0.6657303370786517
+    },
+    "positive_examples": {
+      "click": 386,
+      "joint_purchase": 4
+    }
+  },
+  "dlrm": {
+    "steps": 50,
+    "train_rows": 1600,
+    "eval_rows": 8192,
+    "max_gradient_error": 3.5762786865234375e-07,
+    "max_parameter_error": 2.384185791015625e-07,
+    "equal_final_weights": true,
+    "validation_auc": {
+      "click": 0.5873404707185137
+    },
+    "positive_examples": {
+      "click": 1801
+    }
+  },
+  "ple": {
+    "steps": 50,
+    "train_rows": 1600,
+    "eval_rows": 8192,
+    "max_gradient_error": 5.960464477539063e-08,
+    "max_parameter_error": 2.9802322387695312e-08,
+    "equal_final_weights": true,
+    "validation_auc": {
+      "income": 0.5316161380999189,
+      "marital_status": 0.6431944881473846
+    },
+    "positive_examples": {
+      "income": 612,
+      "marital_status": 2935
+    }
+  }
+}

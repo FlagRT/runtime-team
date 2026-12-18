@@ -1,0 +1,97 @@
+# Copyright 2026 Suscom Lab, The Hong Kong University of Science and Technology (Guangzhou)
+model: DCN-Mix
+configurations:
+  criteo-kaggle:
+    profile:
+      model: DCN-Mix
+      dataset: Criteo Kaggle
+      module: ads
+    train:
+      name: dcn_mix_paper
+      seed: 2021
+      batch_size: 512
+      eval_batch_size: 65536
+      epochs: 3
+      early_stop_patience: 0
+      monitor: AUC
+      ema_decay: 0.9999
+      model:
+        model_type: dcn_mix
+        torch_dtype: fp32
+        embedding_dim: 39
+        num_cross_layers: 3
+        num_experts: 4
+        low_rank: 64
+        cross_activation: hard_tanh
+        cross_gate: constant
+        cross_init: he
+        parallel_dnn_hidden_units:
+        - 512
+        - 512
+        dnn_activations: relu
+        net_dropout: 0.0
+        batch_norm: false
+      data:
+        path: ${oc.env:MODEL_DATA_DIR}
+        valid_split: valid
+        group_key: null
+        num_workers: 2
+        max_samples: null
+        eval_max_samples: null
+      optimizer:
+        name: adam
+        lr: 0.0005
+        weight_decay: 0.0
+        embedding_regularizer: 1.0e-05
+        max_gradient_norm: 10
+      scheduler:
+        type: none
+        warmup_steps: 0
+      loss: bce
+  movielens-1m:
+    profile:
+      model: DCN-Mix
+      dataset: MovieLens-1M
+      module: ads
+    train:
+      name: dcn_mix_ml1m_paper
+      seed: 2021
+      batch_size: 128
+      eval_batch_size: 65536
+      epochs: 32
+      early_stop_patience: 0
+      monitor: AUC
+      ema_decay: 0.9999
+      model:
+        model_type: dcn_mix
+        torch_dtype: fp32
+        embedding_dim: 30
+        num_cross_layers: 3
+        num_experts: 4
+        low_rank: 64
+        cross_activation: hard_tanh
+        cross_gate: constant
+        cross_init: he
+        parallel_dnn_hidden_units:
+        - 512
+        - 512
+        dnn_activations: relu
+        net_dropout: 0.0
+        batch_norm: false
+      data:
+        path: ${oc.env:MODEL_DATA_DIR}
+        valid_split: valid
+        group_key: null
+        num_workers: 0
+        max_samples: null
+        eval_max_samples: null
+      optimizer:
+        name: adam
+        lr: 0.0005
+        weight_decay: 0.0
+        embedding_regularizer: 1.0e-05
+        max_gradient_norm: 10
+      scheduler:
+        type: none
+        warmup_steps: 0
+      loss: bce

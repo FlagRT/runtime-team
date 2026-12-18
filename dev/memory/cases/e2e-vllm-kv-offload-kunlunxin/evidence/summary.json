@@ -1,0 +1,118 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "case": "e2e-vllm-kv-offload-kunlunxin",
+  "executed_at": "2026-12-12T21:35:47+08:00",
+  "host": "VM-20-44-ubuntu",
+  "log_dir": "/tmp/e2e-vllm-kv-offload-kunlunxin-d1iczhsa",
+  "runtime_team_commit": "db23c8664ceb2c12cf420add5989db7522ce5222",
+  "preferred_card": 6,
+  "selected_card": 6,
+  "container": "xliu969-fm-kv-e2e-d1iczhsa",
+  "model_dir": "/data2/xliu969/models/Qwen2.5-1.5B",
+  "flagmemory_target_commit": "3b7cdb1df0a59ea0dd935ab6fef0432ca7301dc6",
+  "steps": {
+    "card_available": "PASS",
+    "strict_container": "PASS",
+    "vllm_ready": "PASS",
+    "inference": "PASS",
+    "connector_offload": "PASS",
+    "cleanup": "PASS",
+    "device_probe": "PASS"
+  },
+  "result": "PASS",
+  "selected_pci_bus_id": "0000:b6:00.0",
+  "selected_device_node": "/dev/xpu5",
+  "image": {
+    "ref": "harbor.baai.ac.cn/flagrelease-public/kunlunxin001-gems5.0.0-treenone-triton3.0.0-cx0.13.0-plugin0.2.0-vllm0.20.2-cp310-pt29-x64-v5.0.21.43:tele4",
+    "id": "sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1",
+    "baseline": "/data2/xliu969/code/runtime-team-e2e-vllm-kv-offload-kunlunxin-20261208/dev/images/kunlun-infer-vllm/v1/image.baseline.yaml"
+  },
+  "service": {
+    "steps": {
+      "vllm_ready": "PASS",
+      "inference": "PASS",
+      "connector_offload": "PASS"
+    },
+    "host": "127.0.0.1",
+    "port": 8100,
+    "model": "qwen2.5-1.5b-kv-e2e",
+    "completion_http_status": 200,
+    "request_id": "cmpl-ab160f01002c348b",
+    "usage": {
+      "prompt_tokens": 591,
+      "total_tokens": 607,
+      "completion_tokens": 16,
+      "prompt_tokens_details": null
+    },
+    "finish_reason": "length",
+    "checkpoints": {
+      "xpu_worker_swapped": true,
+      "cache_registered": true,
+      "copy_backend_started": true,
+      "request_reached_connector": true,
+      "completed_d2h_store": true
+    },
+    "completed_d2h_store_events": [
+      {
+        "event": 0,
+        "kv_blocks": 36
+      },
+      {
+        "event": 1,
+        "kv_blocks": 1
+      }
+    ],
+    "completed_d2h_store_total_blocks": 37,
+    "response_evidence": "generation-response.json"
+  },
+  "created_container_attempted": true,
+  "docker_ps_names_unchanged": true,
+  "device_occupancy_unchanged": true,
+  "device_probe": {
+    "timeout_seconds": 60,
+    "result": "PASS",
+    "probes": {
+      "int64": {
+        "operation": "torch.zeros_like",
+        "shape": [
+          4096
+        ],
+        "elements": 4096,
+        "nonzero_elements": 0,
+        "synchronize_seconds": 0.000119,
+        "elapsed_seconds_to_readback": 1.639591,
+        "container_wall_ms": 2370,
+        "exit_code": 0,
+        "result": "PASS"
+      },
+      "bf16": {
+        "operation": "torch.zeros",
+        "shape": [
+          512,
+          4096
+        ],
+        "elements": 2097152,
+        "nonzero_elements": 0,
+        "synchronize_seconds": 0.000128,
+        "elapsed_seconds_to_readback": 1.684086,
+        "container_wall_ms": 2372,
+        "exit_code": 0,
+        "result": "PASS"
+      }
+    },
+    "log": "post-reset-zero.txt"
+  },
+  "container_devices": [
+    {
+      "PathOnHost": "/dev/xpu5",
+      "PathInContainer": "/dev/xpu5",
+      "CgroupPermissions": "rwm"
+    },
+    {
+      "PathOnHost": "/dev/xpuctrl",
+      "PathInContainer": "/dev/xpuctrl",
+      "CgroupPermissions": "rwm"
+    }
+  ],
+  "peer_container_instance_unchanged": true
+}

@@ -1,16 +1,7 @@
 # 镜像索引
 
-> 本文件只做索引：有哪些镜像、各自状态、归档目录在哪。新增版本在对应表尾追加一行。
->
-> | 想查 | 看哪里 |
-> |---|---|
-> | 版本事实（commit、资源 sha256） | v3：各 `v<N>/image.baseline.yaml`（`python3 dev/lib/baseline.py list` 一次列全）；v1/v2 与未接入基线机制的版本：各 `v<N>/lock.yaml` |
-> | 层级构成（L1~L4 由哪些层组成） | 各 `v<N>/lock.yaml` 的 `layers:` 字段 |
-> | 过程叙述（尝试了什么、round 之间为什么切换、STOP CONDITION 怎么发现） | [`PROCESS.md`](PROCESS.md) |
-> | 怎么用、已知限制 | 各 `v<N>/README.md` 与其现行运行环境目录（910C 两腿为 `env/` 系列，其余为 `demo/`） |
-> | 用途 / 使用约束 | 消费方文档：`dev/stack.lock.910c.*.yaml` 现行版本、`docs/` 阶段目标文档 |
-> | 目录规范、入档门槛、"官方"的三个主体定义 | [`README.md`](README.md)（§2/§5/§4.0） |
-> | 分层设计依据 | [`docs/运行时基座建设-黄金准则与方案存档.v1.md`](../../docs/运行时基座建设-黄金准则与方案存档.v1.md) |
+> 本文件 = 全量历史版本归档（追加式，新增版本在对应表尾追加一行）：有哪些镜像、各自状态、归档目录在哪。
+> 现行生效一页见 [`USAGE_MATRIX.md`](USAGE_MATRIX.md) / [`RELEASE_INDEX.yaml`](RELEASE_INDEX.yaml)，导航见 [`README.md`](README.md)。
 
 ---
 
@@ -60,16 +51,16 @@
 | v2 | `flagrt/ascend-operator-runtime-comm:1.0.0-flagtree3.5-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64` | 🟢 functional-repro（真机 2 卡 40/40） | `ascend-train-comm/v2/` |
 | v3 | `flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64`（npu1-11 `e13a15d0d02b`） | 🟡 partial-repro | [`ascend-train-comm/v3/`](ascend-train-comm/v3/README.md) |
 
-> v3 是**训练腿发布物**（🟡；已知限制 A-2~A-4，其中 A-2 按运行环境版本分述：现行 env/v1 挂载覆盖含修复的 FlagCX 后不命中），现行运行环境
-> [`ascend-train-comm/v3/env/v1/`](ascend-train-comm/v3/env/v1/docker-compose.yml)（demo/ 为冻结的第 0 版验收记录）；两条 v3 的 🟡 成因与升 🟢
+> v3 是**训练腿发布物**（🟡；已知限制 A-2~A-4，其中 A-2 按运行环境版本分述：现行 env/v2 挂载覆盖含修复的 FlagCX 后不命中），现行运行环境
+> [`ascend-train-comm/v3/env/v2/`](ascend-train-comm/v3/env/v2/docker-compose.yml)（env/v1 为第 1 版、demo/ 为冻结的第 0 版验收记录）；两条 v3 的 🟡 成因与升 🟢
 > 条件见各自 README 的「已知限制」，待修缺陷的 case 包见 [`../issues/`](../issues/README.md)。
-> 跨机 image id 不同属预期（内容同源）：npu1-27 侧为 `be30a952c2eb` / `7028028bb62c`，见各 `lock.yaml`。
+> 跨机 image id 不同属预期（内容同源）：npu1-27 侧为 `be30a952c2eb` / `7028028bb62c`，见 `stack.lock.910c.v4.yaml` 与各目录 REBUILD.md。
 
 **`ascend-infer-vllm` 系列**（华为昇腾官方一体镜像，非本组构建）
 
 | 版本 | tag | repro_status | 目录 |
 |---|---|---|---|
-| v1 | `quay.io/ascend/vllm-ascend:v0.20.2rc1-a3`（`@sha256:5cf8a2b6…`） | 🟢 digest 锁定、已归档、已验证可拉；登记式基线 + env/v1 现行运行环境（ADR-0007/0008） | `ascend-infer-vllm/v1/` |
+| v1 | `quay.io/ascend/vllm-ascend:v0.20.2rc1-a3`（`@sha256:5cf8a2b6…`） | 🟢 digest 锁定、已归档、已验证可拉；登记式基线 + env/v2 现行运行环境（ADR-0007/0008） | `ascend-infer-vllm/v1/` |
 
 > 该系列为**现行推理腿**（华为昇腾官方镜像，digest 锁定，🟢），公开 registry 按 digest 拉取；
 > 不携带已知限制 A-1~A-4 任何一条。起服务纪律（`unset VLLM_PLUGINS`、经
@@ -84,7 +75,7 @@
 
 **BAAI·FlagTree 官方指南**：FlagTree xpu 用户手册 <https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-xpu>
 （线号 xpu3.6，无多线分叉）。本条目显式 pin 在 `flagtree 0.6.1+xpu3.6`，不跟随手册当前最新版本——
-memory、device-context 两个子方向已各自验证该组合可用，理由与实测证据见该版本 `lock.yaml`。
+memory、device-context 两个子方向已各自验证该组合可用，理由与实测证据见该版本 REBUILD.md。
 
 ## 版本索引
 
@@ -98,7 +89,7 @@ memory、device-context 两个子方向已各自验证该组合可用，理由�
 > v1 2026-10-11 由 🟢 降为 🟡：归档镜像经查实是 `docker commit` 产物，不是其
 > `Dockerfile.repro` 的构建产物，🟢 的定义（README §5）不成立；镜像本身可用，其运行时
 > 验证结论（771 passed、训练 6/6、推理 PASSED）仍然成立。证据与影响见
-> `kunlun-operator-runtime/v1/lock.yaml` 的 `known_issues: v1-image-is-docker-commit-not-build`。
+> 依据见 `docs/裁定备忘-20261014-总组.md`。
 > v2 用修正后的配方走正规 `docker build` 重建，组件集合与 pin 与 v1 完全相同，**从零重建用 v2**。
 > v1 未接入环境基线机制（无 `image.baseline.yaml` 与 demo 运行环境目录）；v2 已接入
 > （`kunlun-operator-runtime/v2/image.baseline.yaml` + `kunlun-operator-runtime/v2/demo/`）。
@@ -174,7 +165,7 @@ flagtree 线号理解。
 > 做到「拉起镜像即可服务化」。派生层**只做加法**：不升级/降级基座任何包、不装本组运行时。
 >
 > 分发：本机构建、**未 push**（`RepoDigests` 为空）⇒ 走离线包（[`thead-ppu-runtime/v2/ARCHIVE.md`](thead-ppu-runtime/v2/ARCHIVE.md)）
-> + 仓内配方重建，与训练腿镜像同口径。跨机 image id 不同属预期，版本锚 = `lock.yaml` 的 `image_id` + wheel sha256。
+> + 仓内配方重建，与训练腿镜像同口径。跨机 image id 不同属预期，版本锚 = `image.baseline.yaml` 的 `image.id` + wheel sha256。
 > 离线包实测：17.15 GiB · sha256 `6ab0dfb9…` · `pigz -t` rc=0 · `docker load` 回读 image id 与发布物逐字相同。
 >
 > 流程状态：**v2 为现行生效版本**（2026-10-29 总组裁定切生效，指挥台 ADR-0011；
@@ -208,7 +199,7 @@ flagtree 线号理解。
 > 已接入基线机制（推理腿为登记式，ADR-0007）。
 > 三条自建血统 v1/v2/v3 并存归档，v1/v2 供历史结论追溯。`kunlun-operator-runtime v1` 已
 > `superseded_by: v2`，**不得用于从零重建**（其归档镜像是 `docker commit` 产物，见该目录
-> `lock.yaml` known_issues）。
+> `docs/裁定备忘-20261014-总组.md`）。
 > 分发方式：组内镜像（训练腿）无 registry 要求，走离线包与仓内配方重建；推理腿为公开
 > registry 官方镜像，按 digest 拉取。
 

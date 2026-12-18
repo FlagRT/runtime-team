@@ -1,0 +1,75 @@
+log dir /tmp/e2e-vllm-kv-offload-kunlunxin-jchtzwd1
+card 6 0000:b6:00.0 /dev/xpu5
+container cfb43eacedbd8dc84f1ad198c4f0373b65260e96d127c24cc3f7178d3873c2ac
+{
+  "tag": "torchprobe",
+  "script": "/diag/torch_copy_probe.py",
+  "script_args": [],
+  "script_env": [],
+  "shm_size": null,
+  "ptrace": true,
+  "log_dir": "/tmp/e2e-vllm-kv-offload-kunlunxin-jchtzwd1",
+  "selected_card": 6,
+  "selected_pci": "0000:b6:00.0",
+  "selected_device_node": "/dev/xpu5",
+  "preferred_cards": [
+    5
+  ],
+  "idle_cards": [
+    6
+  ],
+  "container": "xliu969-fm-kv-torchprobe-jchtzwd1",
+  "image": {
+    "ref": "harbor.baai.ac.cn/flagrelease-public/kunlunxin001-gems5.0.0-treenone-triton3.0.0-cx0.13.0-plugin0.2.0-vllm0.20.2-cp310-pt29-x64-v5.0.21.43:tele4",
+    "id": "sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1",
+    "baseline": "/data2/xliu969/code/runtime-team-e2e-vllm-kv-offload-kunlunxin-20261208/dev/images/kunlun-infer-vllm/v1/image.baseline.yaml"
+  },
+  "started": "2026-12-08 14:51:26",
+  "command": [
+    "docker",
+    "exec",
+    "cfb43eacedbd8dc84f1ad198c4f0373b65260e96d127c24cc3f7178d3873c2ac",
+    "/root/miniconda/envs/python310_torch29_cuda/bin/python",
+    "/diag/torch_copy_probe.py"
+  ],
+  "script_exit": 1,
+  "containers_remaining": "none",
+  "card_before": {
+    "pci_bus_id": "0000:b6:00.0",
+    "memory_mib": 0,
+    "util_percent": 0,
+    "pids": [],
+    "containers": [],
+    "device_node": "/dev/xpu5"
+  },
+  "card_after": {
+    "pci_bus_id": "0000:b6:00.0",
+    "memory_mib": 0,
+    "util_percent": 0,
+    "pids": [],
+    "containers": [],
+    "device_node": "/dev/xpu5"
+  },
+  "docker_ps_names_unchanged": true,
+  "torch-copy-probe": {
+    "interpreter": "/root/miniconda/envs/python310_torch29_cuda/bin/python",
+    "step_timeout_s": 90.0,
+    "visible": null,
+    "steps": [
+      {
+        "step": "import",
+        "outcome": "ok",
+        "stdout": "torch 2.9.0+cu129 devices 1",
+        "stderr": "XCCL /opt/kunlun/lib/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m",
+        "seconds": 1.8
+      },
+      {
+        "step": "alloc_device",
+        "outcome": "HANG after 90.0s",
+        "stdout": "torch 2.9.0+cu129 devices 1\ntorch.Size([1048576]) torch.float32 cuda:0",
+        "seconds": 91.3
+      }
+    ],
+    "hang_free": false
+  }
+}

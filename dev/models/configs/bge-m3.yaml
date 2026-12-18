@@ -1,0 +1,47 @@
+# Copyright 2026 Suscom Lab, The Hong Kong University of Science and Technology (Guangzhou)
+model: BAAI/bge-m3
+configurations:
+  t2ranking:
+    train:
+      attention_backend: flash
+      skip_nonfinite: false
+      master_dtype: fp32
+      deterministic: false
+      name: bge-m3
+      task: embedding
+      seed: 42
+      batch_size: 10
+      gradient_accumulation_steps: 4
+      epochs: 3
+      temperature: 0.05
+      model:
+        model_type: bge_m3
+        model_path: ${oc.env:RETRIEVAL_MODEL_DIR}
+        max_length: 512
+        torch_dtype: bf16
+        freeze_backbone: false
+        unified_finetuning: false
+      data:
+        path: ${oc.env:RETRIEVAL_T2RANKING}
+        validation_path: ${oc.env:RETRIEVAL_T2RANKING}
+        test_path: ${oc.env:RETRIEVAL_T2RANKING}
+        train_split: train
+        validation_split: validation
+        test_split: test
+        eval_max_samples: 256
+        split_modulo: 20
+        shuffle_buffer: 20000
+        length_sort_window: 256
+        num_negatives: 3
+        max_samples: null
+        num_workers: 0
+        shuffle_seed: 42
+        format: triplet
+      optimizer:
+        lr: 2.0e-05
+        weight_decay: 0.01
+        lr_decay_style: cosine
+        min_lr: 2.0e-06
+        warmup_steps: 200
+        max_grad_norm: 1.0
+        name: adamw

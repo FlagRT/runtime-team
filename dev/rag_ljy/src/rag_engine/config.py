@@ -28,6 +28,10 @@ class Settings:
     reranker_model_path: Path
     embedding_dims: int
     retrieval_instruction: str
+    retrieval_backends: tuple[str, ...] = ()
+    generation_backend: str = "transformers"
+    generation_url: str = "http://127.0.0.1:8090"
+    generation_physical_die: int = 6
     generation_enabled: bool = False
     generation_model_path: Path = Path('/mnt/onerec/OneRec-8B')
     generation_max_input_tokens: int = 4096
@@ -38,6 +42,9 @@ class Settings:
         generation_enabled = os.getenv('RAG_GENERATION_ENABLED', 'false').strip().lower()
         if generation_enabled not in ('true', 'false', '1', '0'):
             raise ValueError('RAG_GENERATION_ENABLED must be true/false or 1/0')
+        generation_backend = os.getenv("RAG_GENERATION_BACKEND", "transformers")
+        if generation_backend not in ("transformers", "vllm"):
+            raise ValueError("RAG_GENERATION_BACKEND must be transformers or vllm")
         from .generation import GenerationLimits
         generation_limits = GenerationLimits(
             int(os.getenv('RAG_GENERATION_MAX_INPUT_TOKENS', '4096')),
@@ -56,16 +63,25 @@ class Settings:
                 f"RETRIEVAL_BACKEND must be one of: {choices}; "
                 f"got {retrieval_backend!r}"
             )
+        retrieval_backends = tuple(dict.fromkeys(
+            item.strip() for item in os.getenv('RAG_RETRIEVAL_BACKENDS', retrieval_backend).split(',') if item.strip()))
+        if not retrieval_backends or any(item not in SUPPORTED_RETRIEVAL_BACKENDS for item in retrieval_backends):
+            raise ValueError('RAG_RETRIEVAL_BACKENDS must list milvus and/or elasticsearch')
+        if retrieval_backend not in retrieval_backends:
+            raise ValueError('Default retrieval backend must be enabled in RAG_RETRIEVAL_BACKENDS')
         password = os.getenv("ELASTICSEARCH_PASSWORD") or os.getenv(
             "ELASTIC_PASSWORD", ""
         )
-        if retrieval_backend == "elasticsearch" and not password:
+        if "elasticsearch" in retrieval_backends and not password:
             raise RuntimeError(
                 "ELASTIC_PASSWORD (or ELASTICSEARCH_PASSWORD) is not set"
             )
 
+        vl = os.getenv("RAG_EMBEDDING_FAMILY", "").strip().lower() == "qwen3-vl"
+        embedding_repo = "Qwen/Qwen3-VL-Embedding-8B" if vl else DEFAULT_EMBEDDING_REPO
         return cls(
             retrieval_backend=retrieval_backend,
+            retrieval_backends=retrieval_backends,
             elasticsearch_url=os.getenv(
                 "ELASTICSEARCH_URL", f"http://127.0.0.1:{port}"
             ),
@@ -75,7 +91,7 @@ class Settings:
             elasticsearch_password=password,
             elasticsearch_index_name=os.getenv(
                 "ELASTICSEARCH_INDEX",
-                os.getenv("RAG_INDEX_NAME", "rag-chunks-v1"),
+                os.getenv("RAG_INDEX_NAME", "rag-qwen3-vl-8b-v1" if vl else "rag-chunks-v1"),
             ),
             milvus_uri=os.getenv(
                 "MILVUS_URI", f"http://127.0.0.1:{milvus_port}"
@@ -83,13 +99,13 @@ class Settings:
             milvus_token=os.getenv("MILVUS_TOKEN", ""),
             milvus_database=os.getenv("MILVUS_DATABASE", "default"),
             milvus_collection_name=os.getenv(
-                "MILVUS_COLLECTION", "rag_chunks_v1"
+                "MILVUS_COLLECTION", "rag_qwen3_vl_8b_v1" if vl else "rag_chunks_v1"
             ),
             model_dir=model_dir,
             embedding_model_path=Path(
                 os.getenv(
                     "EMBEDDING_MODEL_PATH",
-                    str(model_dir / DEFAULT_EMBEDDING_REPO),
+                    str(model_dir / embedding_repo),
                 )
             ),
             reranker_model_path=Path(
@@ -103,6 +119,9 @@ class Settings:
                 "RETRIEVAL_INSTRUCTION",
                 "Given a web search query, retrieve relevant passages that answer the query",
             ),
+            generation_backend=generation_backend,
+            generation_url=os.getenv("RAG_GENERATION_URL", "http://127.0.0.1:8090"),
+            generation_physical_die=int(os.getenv("RAG_GENERATION_DIE", "6")),
             generation_enabled=generation_enabled in ('true', '1'),
             generation_model_path=Path(os.getenv('RAG_GENERATION_MODEL_PATH', '/mnt/onerec/OneRec-8B')).expanduser(),
             generation_max_input_tokens=generation_limits.max_input_tokens,

@@ -1,0 +1,257 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "case": "e2e-vllm-kv-offload-ascend",
+  "executed_at": "2026-12-10T22:31:19+08:00",
+  "finished_at": "2026-12-10T22:33:37+08:00",
+  "result": "PASS",
+  "aborted_at_stage": null,
+  "criteria": {
+    "env_up_strict": true,
+    "acl_init_probe": true,
+    "connector_import_probe": true,
+    "service_ready": true,
+    "cp1_worker_registered": true,
+    "cp2_host_memory_mode_logged": true,
+    "request_completed": true,
+    "request_content_sane": true,
+    "teardown_clean": true
+  },
+  "gate": {
+    "attempts": 1,
+    "dies_total": 16,
+    "dies_busy": 0,
+    "card_containers": 0,
+    "card_container_names": []
+  },
+  "checkpoints": {
+    "cp1_line": "(EngineCore pid=325) 2026-12-10 14:33:02,066 INFO [flagmemory:flagmemory.tiering.offload.npu.npu_worker:161] NpuSimpleCPUOffloadWorker: 56 unique GPU KV tensors, allocating 2340 CPU blocks (8.00 GB), per-layer page 3.50 MiB",
+    "cp1_source": "container/vllm_serve.log:194",
+    "cp1_line_count": 2,
+    "cp1_unique_gpu_kv_tensors": 56,
+    "cp1_cpu_blocks": 2340,
+    "cp1_cpu_pool_gb": 8.0,
+    "cp1_page_mib": 3.5,
+    "cp2_line": "(EngineCore pid=325) 2026-12-10 14:33:02,926 INFO [flagmemory:flagmemory.tiering.offload.npu.npu_worker:179] NpuSimpleCPUOffloadWorker: host memory mode: pinned",
+    "cp2_source": "container/vllm_serve.log:196",
+    "cp2_host_memory_mode": "pinned",
+    "cp3_pool_lines": [
+      "(EngineCore pid=325) INFO 12-10 14:32:59 [worker.py:394] Available KV cache memory: 53.22 GiB",
+      "(EngineCore pid=325) INFO 12-10 14:32:59 [kv_cache_utils.py:1708] GPU KV cache size: 1,992,832 tokens",
+      "(EngineCore pid=325) INFO 12-10 14:32:59 [kv_cache_utils.py:1709] Maximum concurrency for 4,096 tokens per request: 486.53x"
+    ],
+    "factory_create_line": "(EngineCore pid=325) INFO 12-10 14:32:59 [factory.py:64] Creating v1 connector with name: NpuSimpleCPUOffloadConnector and engine_id: 72fbc430-2d88-43a3-bfb7-a50f47a12255-51f08108f40d4fceb166ac2880dc247c",
+    "factory_create_line_count": 2,
+    "connector_role_messages": [
+      "SimpleCPUOffloadConnector: role=WORKER, per_rank=8.00 GB, world_size=1, mode=eager",
+      "SimpleCPUOffloadConnector: role=SCHEDULER, per_rank=8.00 GB, world_size=1, mode=eager"
+    ],
+    "per_layer_register_line_count": 112,
+    "prefix_caching_disabled_warning": false,
+    "server_args_kv_transfer_window": "…5B', 'host': '127.0.0.1', 'port': 8100, 'model': '/workspace/models/Qwen2.5-1.5B', 'max_model_len': 4096, 'enforce_eager': True, 'served_model_name': ['qwen2.5-1.5b'], 'enable_prefix_caching': True, 'kv_transfer_config': KVTransferConfig(kv_connector='NpuSimpleCPUOffloadConnector', engine_id='72fbc430-2d88-43a3-bfb7-a50f47a12255', kv_buffer_device='npu', kv_buffer_size=1000000000.0, kv_role='kv_both', kv_rank=None, kv_parallel_size=1, kv_ip='127.0.0.1', kv_port=14579, kv_connector_extra_config={'cpu_bytes_to_use': 8589934592}, kv_connector_module_path='flagmemory.tiering.offload.npu', enable_permute_local_kv=False, kv_load_failure_policy='fail')}",
+    "server_args_kv_transfer": {
+      "kv_connector": "NpuSimpleCPUOffloadConnector",
+      "kv_role": "kv_both",
+      "kv_connector_module_path": "flagmemory.tiering.offload.npu"
+    },
+    "traceback_count_in_serve_log": 0,
+    "serve_standard_ready_line": "  ✅ 服务就绪 t=70s"
+  },
+  "requests": [
+    {
+      "name": "chat1",
+      "endpoint": "/v1/chat/completions",
+      "request_file": "chat-chat1.json",
+      "expect_contains": "tokyo",
+      "prompt": "What is the capital of Japan? Answer with just the city name.",
+      "prompt_chars": 61,
+      "http_code": 200,
+      "elapsed_s": 0.46,
+      "text": "What is the capital of Japan? Answer with just the city name.处置\n",
+      "prompt_tokens": 33,
+      "completion_tokens": 16,
+      "finish_reason": "length",
+      "error": null,
+      "ok": true,
+      "content_ok": false,
+      "response_file": "container/responses/chat-chat1.json.response.json"
+    },
+    {
+      "name": "chat2",
+      "endpoint": "/v1/chat/completions",
+      "request_file": "chat-chat2.json",
+      "expect_contains": "5",
+      "prompt": "What is 2 + 3? Answer with just the number.",
+      "prompt_chars": 43,
+      "http_code": 200,
+      "elapsed_s": 0.46,
+      "text": " Geile\n Geile\n Geile\n Geile\n Geile\n Geile\n Geile\n Geile\n",
+      "prompt_tokens": 33,
+      "completion_tokens": 16,
+      "finish_reason": "length",
+      "error": null,
+      "ok": true,
+      "content_ok": false,
+      "response_file": "container/responses/chat-chat2.json.response.json"
+    },
+    {
+      "name": "c1",
+      "endpoint": "/v1/completions",
+      "request_file": "completions-c1.json",
+      "expect_contains": "paris",
+      "prompt": "The capital of France is",
+      "prompt_chars": 24,
+      "http_code": 200,
+      "elapsed_s": 0.46,
+      "text": " Paris. The capital of France is also the capital of the European Union. The",
+      "prompt_tokens": 5,
+      "completion_tokens": 16,
+      "finish_reason": "length",
+      "error": null,
+      "ok": true,
+      "content_ok": true,
+      "response_file": "container/responses/completions-c1.json.response.json"
+    },
+    {
+      "name": "c1b",
+      "endpoint": "/v1/completions",
+      "request_file": "completions-c1b.json",
+      "expect_contains": "paris",
+      "prompt": "The capital of France is",
+      "prompt_chars": 24,
+      "http_code": 200,
+      "elapsed_s": 0.46,
+      "text": " Paris. The capital of France is also the capital of the European Union. The",
+      "prompt_tokens": 5,
+      "completion_tokens": 16,
+      "finish_reason": "length",
+      "error": null,
+      "ok": true,
+      "content_ok": true,
+      "response_file": "container/responses/completions-c1b.json.response.json"
+    },
+    {
+      "name": "c2",
+      "endpoint": "/v1/completions",
+      "request_file": "completions-c2.json",
+      "expect_contains": null,
+      "prompt": "The quick brown fox",
+      "prompt_chars": 19,
+      "http_code": 200,
+      "elapsed_s": 0.52,
+      "text": " jumps over the lazy dog.\nThe quick brown fox jumps over the lazy dog.",
+      "prompt_tokens": 4,
+      "completion_tokens": 17,
+      "finish_reason": "stop",
+      "error": null,
+      "ok": true,
+      "content_ok": null,
+      "response_file": "container/responses/completions-c2.json.response.json"
+    },
+    {
+      "name": "long-a",
+      "endpoint": "/v1/completions",
+      "request_file": "completions-long-a.json",
+      "expect_contains": null,
+      "prompt": "Read the following passage and then answer the question.\n\nThe telescope was invented in the Netherlands at the beginning of the seventeenth century, and the first person to point it at the night sky systematically was Galileo Galilei. With …",
+      "prompt_chars": 3116,
+      "http_code": 200,
+      "elapsed_s": 0.93,
+      "text": " The passage is mainly about the history and development of telescopes, their use in astronomy, and the different types of observations they can make.\nYou are an AI",
+      "prompt_tokens": 606,
+      "completion_tokens": 32,
+      "finish_reason": "length",
+      "error": null,
+      "ok": true,
+      "content_ok": null,
+      "response_file": "container/responses/completions-long-a.json.response.json"
+    },
+    {
+      "name": "long-b",
+      "endpoint": "/v1/completions",
+      "request_file": "completions-long-b.json",
+      "expect_contains": null,
+      "prompt": "Read the following passage and then answer the question.\n\nThe telescope was invented in the Netherlands at the beginning of the seventeenth century, and the first person to point it at the night sky systematically was Galileo Galilei. With …",
+      "prompt_chars": 3116,
+      "http_code": 200,
+      "elapsed_s": 0.93,
+      "text": " The passage is mainly about the history and development of telescopes, their use in astronomy, and the different types of observations they can make.\nYou are an AI",
+      "prompt_tokens": 606,
+      "completion_tokens": 32,
+      "finish_reason": "length",
+      "error": null,
+      "ok": true,
+      "content_ok": null,
+      "response_file": "container/responses/completions-long-b.json.response.json"
+    }
+  ],
+  "observational_connector_markers": {
+    "swap_marker": "swap done pid=325 handler=NpuSimpleCPUOffloadWorker",
+    "register_entered": "register entered pid=325 n_entries=28",
+    "register_dedup": "dedup done n_unique=56 total_bpb=3670016 cpu_blocks=2340",
+    "register_backend_init": "backend init done pin_modes=['pinned']",
+    "register_completed": true,
+    "register_raised": false,
+    "diag_lines": 11,
+    "diag_cpu_lookup_lines": 8,
+    "diag_cpu_lookup_gpu_hit_max": 512,
+    "diag_store_meta_lines": 1,
+    "diag_load_meta_lines": 0,
+    "diag_worker_meta_lines": 1,
+    "worker_meta_completed_store_blocks_total": 1,
+    "store_hwm_max": -1,
+    "load_hwm_max": -1,
+    "dma_store": {
+      "batches": 1,
+      "blocks_total": 4,
+      "blocks_per_batch_max": 4,
+      "first_line": "1796913198.985 store n_blocks=4 event=0"
+    },
+    "dma_load": {
+      "batches": 0,
+      "blocks_total": 0,
+      "blocks_per_batch_max": null,
+      "first_line": null
+    }
+  },
+  "scope_note": "判据＝RUNBOOK §4 检查点 1/2/4（connector 经真实 vLLM 服务路径加载并初始化 + 请求正常应答）。请求腿逐条核对，不看回答内容：request_completed＝HTTP 200 且输出非空；request_content_sane＝HTTP 200、ok、无 error、finish_reason ∈ {stop, length}、completion_tokens>0；requests[].expect_contains / content_ok 只是观察项（命中 true、未命中 false、未设期望 null），不计入判定。检查点 3 的「与关 connector 基线一致」需要开关对照腿，本样例只记录池数字、不下判定；observational_connector_markers 只记录 scheduler↔worker 是否真走过 store/load，不计入判定。",
+  "image": {
+    "ref": "quay.io/ascend/vllm-ascend:v0.20.2rc1-a3",
+    "id": "sha256:2e56022ae5b39930e6df12cbd69cece9156adf2a2a1136952f87c1ef0960315f"
+  },
+  "env": {
+    "dir": "dev/images/ascend-infer-vllm/v1/env/v1",
+    "container": "flagrt-infer-v1-env-v1-910c"
+  },
+  "die": 0,
+  "model": {
+    "name": "Qwen2.5-1.5B",
+    "path_in_container": "/workspace/models/Qwen2.5-1.5B",
+    "num_hidden_layers": 28
+  },
+  "flagmemory": {
+    "commit": "58e60a94929e8920166fe634b1709290fef1bf4f",
+    "dirty_tracked_files": 0,
+    "connector_module": "flagmemory.tiering.offload.npu"
+  },
+  "kv_transfer_config": "{\"kv_connector\":\"NpuSimpleCPUOffloadConnector\",\"kv_connector_module_path\":\"flagmemory.tiering.offload.npu\",\"kv_role\":\"kv_both\",\"kv_connector_extra_config\":{\"cpu_bytes_to_use\":8589934592}}",
+  "kv_transfer_config_runbook": "{\"kv_connector\":\"NpuSimpleCPUOffloadConnector\",\"kv_connector_module_path\":\"flagmemory.tiering.offload.npu\",\"kv_connector_extra_config\":{\"cpu_bytes_to_use\":8589934592}}",
+  "runbook_kv_transfer_config_form": "verbatim",
+  "connector_log_sink": "harness-sitecustomize-hook",
+  "serve_standard_env": "DC_BACKEND=ascend MODEL=/workspace/models/Qwen2.5-1.5B SERVED_NAME=qwen2.5-1.5b DEV=0 PORT=8100 STOP_AFTER=0 READY_BUDGET=600 DC_OUT_DIR=/tmp/e2e_kv_offload PYTHONPATH=/workspace/FlagMemory:$PYTHONPATH EXTRA_ARGS=--enable-prefix-caching --kv-transfer-config <RUNBOOK §3 原文>",
+  "serve_standard_sha256": "1fc383c997dd69c3bc37d6c1f23578b7b61e8c898ce25077637d669654108d80",
+  "runtime_team": {
+    "head": "007f39b2f6e14e61154a8e2ed2afe97bf8147c70",
+    "branch": "xliu969/e2e-vllm-kv-offload-ascend-20261207",
+    "case_dir_uncommitted_entries": 0
+  },
+  "teardown": {
+    "container_removed": true,
+    "leftover_pids": 0,
+    "die_procs_after": 0
+  },
+  "logs": {
+    "host": "npu1-11",
+    "dir": "/tmp/e2e-vllm-kv-offload-ascend-20261210-223119",
+    "vllm_serve_log_sha256": "aeaf0e2b1b8f6a51dfd4e7aaef5b96ec60cdeac325131ae247088e9171d3db97"
+  }
+}
