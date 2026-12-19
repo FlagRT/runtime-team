@@ -54,7 +54,7 @@ lock:
     registry_status: "组内镜像；配方和锁定输入见 dev/images/ascend-train-comm/v4/REBUILD.md，离线分发，归档清单和独立回读结果见 dev/images/ascend-train-comm/v4/ARCHIVE.md ｜ repro_status 🟡 partial-repro"
   infer:                                # 推理腿：单卡推理服务（组内构建；父镜像为华为昇腾官方）
     # 版本事实（ref/id/digest）以 base_image_entry 所指目录 image.baseline.yaml 为准（ADR-0030）
-    notes: "推理框架 vLLM 0.20.2 与 torch_npu/triton/transformers 由华为昇腾官方父镜像自带（quay.io/ascend/vllm-ascend:v0.20.2rc1-a3）。设备执行上下文 0.4.0、显存池管理器 0.3.0、框架接入 0.4.0 以发行 wheel 固化入镜像（从镜像内 site-packages 加载），运行环境 env/v0 零仓挂载。显式禁用 vllm-plugin-FL：起服务前 unset VLLM_PLUGINS（该插件无 ascend 后端，开启即 RuntimeError: Device string must not be empty）。统一经 dev/device-context/prototype/scripts/serve_standard.sh 起服务。不携带训练腿限制 A-2~A-4（与本腿无关）"
+    notes: "推理框架 vLLM 0.20.2 与 torch_npu/triton/transformers 由华为昇腾官方父镜像自带（quay.io/ascend/vllm-ascend:v0.20.2rc1-a3）。设备执行上下文 0.4.0、显存池管理器 0.3.0、框架接入 0.4.0 以发行 wheel 固化入镜像（从镜像内 site-packages 加载），运行环境 env/v0 零仓挂载。vllm-plugin-FL（vLLM 的一个插件，无昇腾后端）：起服务前执行 unset VLLM_PLUGINS（删除 vLLM 的插件选择环境变量）是现行做法；按实测记录，移除该环境变量后，昇腾上平台解析仍为昇腾平台、服务日志无该插件接管痕迹，因此 unset 不等于禁用该插件。显式设置 VLLM_PLUGINS=fl（即主动启用该插件）会让平台解析失败并报 RuntimeError: Device string must not be empty（设备字符串不能为空）。统一经 dev/device-context/prototype/scripts/serve_standard.sh 起服务。不携带训练腿限制 A-2~A-4（与本腿无关）"
     container_name: "flagrt-infer-v2-env-v0-910c"
     base_image_entry: "dev/images/ascend-infer-vllm/v2"
     registry_status: "组内镜像；配方和锁定输入见 dev/images/ascend-infer-vllm/v2/REBUILD.md，归档清单见 dev/images/ascend-infer-vllm/v2/ARCHIVE.md（离线包与独立回读、registry digest 待登记）｜ repro_status 🟡 partial-repro"
