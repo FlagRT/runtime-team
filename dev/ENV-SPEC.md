@@ -233,7 +233,7 @@ x-flagrt:
 
 **`env.baseline.yaml`**：`kind: container`；`image`（`ref`、`id`、`baseline` 指针；`id` 参与 check）；
 镜像固化资产**不抄录**（唯一来源 = 所指 `image.baseline.yaml`，2026-11-18 起停抄）；「环境挂载（env）」分割线之后的 `mounted_repos.<名称>` 记录 `host_path`、
-`remote`、`container_path`、`activation`、`commit`、`dirty`、`pushed`（commit 是否已在某个远端分支上），覆盖固化版本时另记 `overrides_baked`、`baked_commit`、
+`remote`、`container_path`、`activation`、`commit`、`dirty`、`pushed`（commit 的远端在册状态四级：`remote`＝远端可达且包含／`tracking`＝仅本机跟踪引用显示包含、远端未确认／`absent`＝远端可达且不含／`unknown`＝未能查明；export 联网核实后落档，check 只看本机跟踪引用、不联网），覆盖固化版本时另记 `overrides_baked`、`baked_commit`、
 `baked_patches`（§2.2）。实例见 [`images/ascend-train-comm/v3/demo/env.baseline.yaml`](images/ascend-train-comm/v3/demo/env.baseline.yaml)。
 
 **`remote`（外部仓地址）是必含项**：它是该挂载 repo 宿主 checkout 的 `origin` 远端地址，由
@@ -380,12 +380,17 @@ dist 版本（经模式 3 的 `PYTHON_BIN` 读出）须同时相等，三方不�
 
 ### 4.3 运行环境场景的行为
 
-- **export**：工作区不干净时记录 `dirty: true` 并警告；commit 不在任何远端分支上时记录 `pushed: false`
-  并警告（他人 load 时无法取得）；宿主 repo 没有 `origin` 远端时记录 `remote: unavailable` 并警告。
-  验收、出结论或交给他人复现的环境加 `--require-clean`，dirty 与未推送两者任一不满足即拒绝导出。
-- **check**：镜像 id 不一致、挂载 repo commit 不一致、容器内挂载来源与核对的宿主目录不一致，
-  均报告为不一致；工作区不干净、commit 未推送、`origin` 远端与基线 `remote` 不一致只警告；
-  固化部分不与宿主比对。
+- **export**：工作区状态没查出来时按错误拒绝导出，不把「没查出来」记成干净；工作区不干净时记录
+  `dirty: true` 并警告。commit 的远端在册状态按 §3.2 四级记录：export 先 `git fetch` 核实远端——
+  可达且包含记 `pushed: remote`、可达且不含记 `pushed: absent`；远端不可达时回退本机跟踪引用——
+  显示包含记 `pushed: tracking` 并警告（远端未确认），没有佐证记 `pushed: unknown`。`absent` 与
+  `unknown` 均警告（他人 load 时无法取得）。宿主 repo 没有 `origin` 远端时记录 `remote: unavailable`
+  并警告。
+  验收、出结论或交给他人复现的环境加 `--require-clean`，dirty、工作区状态没查出来、`absent`、
+  `unknown` 任一出现即拒绝导出（`tracking` 放行但如实落档并警告）。
+- **check**：镜像 id 不一致、挂载 repo commit 不一致、容器内挂载来源与核对的宿主目录不一致、
+  工作区状态没查出来（不得当作干净），均报告为不一致；工作区不干净、commit 未见于本机跟踪引用
+  （远端在册状态未确认）、`origin` 远端与基线 `remote` 不一致只警告；固化部分不与宿主比对。
 - **向后兼容**：`image.env_current`、`mounted_repos.<名称>.remote` 与 `env_packages` 都是后加的字段，
   不含它们的旧基线文件 `check` 一律报 INFO、不 FAIL（提示重新 `export` 即可补齐）；compose 无
   `x-flagrt.env_packages` 声明的旧环境，`export` 输出与 `up.sh` 行为均不变。
@@ -531,4 +536,12 @@ up.sh 行为不变）。
 - §3.2 末「复用镜像 demo」（extends 继承示例）改写为「装配文件显式从头写」：不再教继承复用；
   其示例指向的旧验收装配带整仓挂载、且 demo/ 目录形态已废止（新建版本目录只设 env/v0），旧 demo
   目录保留为「当时验收所用配置」的历史记录、不再作新建环境起点。
+-->
+
+<!-- changelog: 2026-12-19（二）
+基线工具两处核对缺陷修复（与 baseline.py、单测同一提交）：mounted_repos.pushed 由布尔改四级证据
+（remote／tracking／absent／unknown；export 落档前 git fetch 核实，check 保持离线只看本机跟踪引用），
+「没查出来」不再记成已推送，--require-clean 拒绝 absent/unknown（tracking 放行但如实落档并警告）；
+_host_head 工作区状态改三态（确认干净／确认有改动／没查出来），状态探针失败不再被读成「干净」，
+没查出来时 export 按错误拒绝、check 记 FAIL。§3.2 字段说明与 §4.3 export/check 行为随之同步。
 -->
