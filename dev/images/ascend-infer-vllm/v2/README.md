@@ -8,7 +8,7 @@
 - 镜像 tag 为 `flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64`。
 - 完整 image ID 为 `sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581`，构建时间为 `2026-12-18T08:05:36.309970297Z`（UTC）。
 - registry digest 待镜像推送至镜像仓库并核对后登记。采集时点见[重建与登记步骤](REBUILD.md)。
-- 运行环境须提供宿主昇腾驱动与选定 die；服务入口见[昇腾推理服务脚本](../../../device-context/prototype/scripts/serve_standard.sh)，由其执行 `unset VLLM_PLUGINS`。
+- 本镜像的[首发运行环境](env/v0/docker-compose.yml)位于 `env/v0`。镜像身份与环境指针见[镜像基线](image.baseline.yaml)。
 
 
 ### 入档门槛与资产来源
@@ -37,9 +37,22 @@
 | Linux arm64、可用 Docker | 使用具备 Docker 权限的昇腾构建节点。构建 wheel 层无需 NPU。 |
 | 父镜像、目标解释器 | 父镜像见[既有镜像基线](../v1/image.baseline.yaml)，默认解释器为 `/usr/local/python3.11.15/bin/python3`。获取与核对见[重建步骤](REBUILD.md)。 |
 | 构建输入 | 三个发行 wheel 位于 `assets/wheels/`。缺件时构建入口按[直链与校验值](assets/wheels.lock)补齐。 |
-| 真卡验收 | 单个空闲 910C die、宿主昇腾驱动、模型目录；选卡和服务配置按[父镜像运行环境说明](../v1/README.md#复现envv2-起容器--serve_standard-起服务)。 |
+| 真卡验收 | 一个经实测可打开设备节点的空闲 910C die、宿主昇腾驱动及实际模型目录。 |
 
 从本目录执行 `./build.sh --prepare-only` 可核对输入。具备构建窗口时执行 `./build.sh`，预期得到上面的镜像 tag。离线包见[归档清单](ARCHIVE.md)。
+
+### 启动运行环境
+
+先在宿主用 `npu-smi` 和 Docker 核对设备占用，再用单 die 探针逐张实测能否打开设备节点。昇腾驱动对带卡容器独占，需避开其他带卡容器的占用。选定 die 和现有模型目录后，在协作仓根执行以下命令。
+
+```bash
+INFER_DIE=<已核验的空闲die> FLAGRT_MODELS_DIR=<宿主模型目录> \
+  bash dev/lib/up.sh dev/images/ascend-infer-vllm/v2/env/v0 --strict
+```
+
+- 容器使用 `runc`，通过显式设备映射提供一张 die 和三个控制节点。容器缺少运行 `npu-smi` 所需的宿主工具和配套文件。设备状态在宿主用 `npu-smi` 核对。
+- 唯一的宿主目录挂载为只读驱动目录和只读模型目录。三个组件由镜像内已安装的发行包提供。容器沿用镜像默认的 root 用户，缓存写入容器自己的 `/tmp/flagrt-cache`。
+- 容器进入 `healthy` 后运行验收样例。样例使用 `docker cp` 传入脚本，由[昇腾推理服务脚本](../../../device-context/prototype/scripts/serve_standard.sh)的 `ascend` 分支启动推理服务并执行 `unset VLLM_PLUGINS`。服务的 `MODEL` 使用容器内 `/workspace/models` 下的模型路径。
 
 ## 验证
 
@@ -47,5 +60,5 @@
 |---|---|---|---|
 | `./build.sh --prepare-only` | 输入校验 | 三个 wheel 的 SHA-256 均为 `OK`，退出码为 0 | 三个均通过 |
 | [无卡验证命令](REBUILD.md#构建后验证和基线导出) | 验证 | 版本匹配、模块可导入并从镜像内 `site-packages` 加载、包归属和安装记录匹配、父镜像查不到三个包 | `PASS`，见[固化形态冒烟结果](evidence/summary.json) |
-| `python3 dev/lib/baseline.py check --image dev/images/ascend-infer-vllm/v2`（仓根） | 版本核对 | 退出码为 0，镜像 ID 与 wheel 版本及 SHA-256 核对通过 | 已导出，离线核对退出码为 0 |
-| [推理服务启动标准](../../../device-context/prototype/scripts/serve_standard.sh) | 真卡验收 | 使用派生镜像验证服役就绪及冒烟，退出码为 0，输出 `SERVE_STANDARD_PASS`。 | 待派生镜像运行环境就绪 |
+| `python3 dev/lib/baseline.py check --image dev/images/ascend-infer-vllm/v2`（仓根） | 版本核对 | 退出码为 0，镜像 ID 与 wheel 版本及 SHA-256 核对通过 | 已导出，待执行镜像基线核对 |
+| [推理服务启动标准](../../../device-context/prototype/scripts/serve_standard.sh) | 真卡验收 | 使用派生镜像验证服役就绪及冒烟，退出码为 0，输出 `SERVE_STANDARD_PASS`。 | 待使用首发运行环境做严格启动核对与真卡验收 |
