@@ -1,12 +1,13 @@
 schema: flagrt.baseline/v1
 kind: image
 generated_by: dev/lib/baseline.py export --image dev/images/ascend-infer-vllm/v2
-generated_at: 2026-12-18T16:06:53+08:00
+generated_at: 2026-12-19T08:59:24+08:00
 
 image:
   ref: flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64
   id: sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581                 # check 项
   recipe: [dev/images/ascend-infer-vllm/v2/Dockerfile.repro]
+  env_current: dev/images/ascend-infer-vllm/v2/env/v0/          # 现行推荐运行环境（check 项）
 
 baked_repos:
   # ──────────────── 厂商基座自带（被动继承，不可重建） ────────────────
