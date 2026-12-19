@@ -2,7 +2,7 @@
 
 ## 用途与现状
 
-这是平头哥 PPU 推理腿的本组派生基座镜像。父镜像为 BAAI Harbor 上 `flagrelease-public` 项目的 FlagRelease 系镜像 `harbor.baai.ac.cn/flagrelease-public/flagrelease_ppu_vllm024_gems_540:1012`，自带面向 vLLM 0.24 的推理栈（vllm、vllm-plugin-fl、FlagGems、flagtree）。本组在其上以发行 wheel 装入设备执行上下文、显存池管理器和框架接入，供推理环境使用。
+这是平头哥 PPU 推理腿的本组派生基座镜像。父镜像为智源 Harbor（`harbor.baai.ac.cn`）上 `flagrelease-public` 项目的 FlagRelease 系镜像 `harbor.baai.ac.cn/flagrelease-public/flagrelease_ppu_vllm024_gems_540:1012`，自带面向 vLLM 0.24 的推理栈（vllm、vllm-plugin-fl、FlagGems、flagtree）。本组在其上以发行 wheel 装入设备执行上下文、显存池管理器和框架接入，供推理环境使用。
 三个组件从[锁定的发行 wheel](assets/wheels.lock)装入父镜像的目标解释器 `/usr/local/bin/python3`。`repro_status` 为 🟡：配方与构建输入齐备，完整重建等价性未验证。
 
 - 镜像 tag 为 `flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64`。
@@ -23,7 +23,7 @@
 
 | 来源类别 | 派生镜像基线中的归属 |
 |---|---|
-| 厂商官方基座 | 父镜像自带的 vLLM、vllm-plugin-fl、FlagGems、flagtree、torch 与平头哥 PPU SDK，均为被动继承，本组配方未声明。vLLM 与 vllm-plugin-fl 在父镜像内为 editable 安装，源码位于镜像内 `/opt/vllm` 与 `/opt/vllm-plugin-FL`。 |
+| 厂商官方基座 | 父镜像自带的平头哥 PPU SDK、torch，以及智源 FlagRelease 推理栈的 vLLM、vllm-plugin-fl、FlagGems、flagtree，均为被动继承，本组配方未声明。vLLM 与 vllm-plugin-fl 在父镜像内为 editable 安装，源码位于镜像内 `/opt/vllm` 与 `/opt/vllm-plugin-FL`。 |
 | 本组构建装入 | 三个发行 wheel 由本目录配方装入，归入 `baked_packages`，以实装版本与构建上下文 wheel 的 SHA-256 为锚。下载直链见 [wheel 锁定清单](assets/wheels.lock)，`wheel.source` 由工具记录为仓内构建上下文路径。 |
 | 验证时引用 | 验证脚本、模型与临时挂载的代码进验证或运行环境声明；仅运行时使用的资产不进入镜像基线。固化验收不得以挂载或环境层包覆盖三个组件。 |
 | 宿主机环境 | 宿主 PPU 设备节点（`/dev/alixpu`、`/dev/alixpu_ctl` 与所用卡的 `/dev/alixpu_ppuN`）按运行环境声明授予，PPU SDK 在镜像内，不挂宿主驱动。资产来源为宿主，随运行环境核对。 |
