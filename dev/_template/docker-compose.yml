@@ -9,8 +9,10 @@
 name: flagos-__NAME__
 
 x-flagrt:
-  # image_baseline 指向所选基座镜像的镜像基线（相对本目录）。实例：昇腾 910C 训练腿现行发布物。
-  image_baseline: ../images/ascend-train-comm/v4/image.baseline.yaml
+  # image_baseline 指向所选基座镜像的镜像基线（相对本目录）；查镜像索引「当前生效版本」或
+  # 该血统的锁定声明。未替换时 baseline.py export 报文件不存在。
+  # 实例：昇腾 910C 训练腿现行发布物 ../images/ascend-train-comm/v4/image.baseline.yaml
+  image_baseline: __IMAGE_BASELINE__
   # 以可编辑方式挂载并生效的 repo；无则保持 {}。示例（覆盖镜像内固化的 vllm-plugin-FL）：
   #   vllm-plugin-FL: {activation: pip-editable}
   # 挂载的仓须在下方 volumes 显式挂其仓根，并按 dev/ENV-SPEC.md §5 写 environment / command。
@@ -19,8 +21,11 @@ x-flagrt:
 services:
   runtime-dev:
     container_name: flagos-__NAME__-dev-910c
-    # 所选基座镜像的现行 ref（查镜像索引「当前生效版本」或该血统的锁定声明）。实例：昇腾 910C 训练腿。
-    image: flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64
+    # 所选基座镜像的现行 ref（查镜像索引「当前生效版本」或该血统的锁定声明）；在环境变量或
+    # 同目录 .env 中设 FLAGRT_IMAGE_REF=<完整 ref>，未设即拒绝启动。
+    # 实例：昇腾 910C 训练腿现行发布物
+    #   flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64
+    image: ${FLAGRT_IMAGE_REF:?set_image_ref}
     pull_policy: never
     network_mode: host
     ipc: host
@@ -56,3 +61,11 @@ services:
     # command: [bash, -ec, 'pip install --no-deps --no-build-isolation -e /workspace/vllm-plugin-FL && exec sleep infinity']
     # 注意：容器内实验 venv 不在挂载盘上，容器重建会丢失；重建步骤记入本子方向 README
     restart: 'no'
+
+# ---------------------------------------------------------------
+# changelog
+# 2026-12-19  模板占位符化：image 改为必填变量 ${FLAGRT_IMAGE_REF:?set_image_ref}（缺省即
+#             拒绝启动，同设备变量 ${VAR:?} 写法），原真实标签降为注释里的实例；image_baseline
+#             改为占位符 __IMAGE_BASELINE__（未替换时 baseline.py export 报文件不存在），原具体
+#             版本路径降为注释实例。原因：模板供整份拷走修改，直接生效字段里的真实标签/具体
+#             版本目录漏改会在别的方向或芯片上静默生效，且违反模板只写机制、不绑版本。
