@@ -28,7 +28,7 @@
 | **活跃库 · FlagGems** | 方式：配方带入<br>版本：—（pip 无版本号，源码安装）<br>ID：`f7ae8e6b`<br>备注：分支族含 5.4.0-rc0 | — | 方式：**env 覆盖**<br>版本：4.2.1rc0 基线＋compat 补丁<br>ID：固化 `73c5aff1` → 生效 `4a00b845`（`kunlun-gemm-compat`）<br>备注：opt-in 生效；修 K-1 编译 | 方式：基座自带<br>版本：5.0.0<br>ID：—<br>备注：— | 方式：基座自带<br>版本：5.4.0rc2.post3<br>ID：—<br>备注：验证=当前不可替换（2026-11-05） | 方式：基座自带<br>版本：5.4.0rc2.post3<br>ID：—<br>备注：— | — |
 | **活跃库 · vllm-plugin-FL** | 方式：配方带入<br>版本：release/0.2 线<br>ID：`8b059122`＋补丁 sha256 `b97d0d8b…`<br>备注：**910C 线挂起不跟进**；默认路径不 import | 方式：—<br>版本：—<br>ID：—<br>备注：显式禁用；硬纪律 `unset VLLM_PLUGINS` | 方式：基座自带<br>版本：0.1.0<br>ID：`f9d95f43`<br>备注：纪律 `VLLM_FL_PREFER=vendor`（K-2） | 方式：基座自带<br>版本：0.2.0+`g38e7dbc`<br>ID：`g38e7dbc`（版本串即 commit）<br>备注：加载报错不阻断 | — | 方式：基座自带<br>版本：0.2.2<br>ID：—（Label flagos.plugin）<br>备注：**寒武纪线必需，勿 unset** | —（serve ppu 分支不需要） |
 | **活跃库 · FlagTree** | 方式：配方带入<br>版本：—（pip 无版本号；线=ascend3.5）<br>ID：`15ec1a6c`<br>备注：— | —（无 FlagTree 构建物） | 方式：配方带入<br>版本：0.6.1+xpu3.6<br>ID：wheel sha256 `31863cfe…`<br>备注：一律 `--no-deps`（K-4） | —（treenone） | —（无寒武纪线） | — | 方式：配方带入<br>版本：0.7.0+ppu.gite223f42c<br>ID：commit `e223f42c` ＋ wheel sha256 `b57daff7…`<br>备注：同时提供 triton 3.6.0 |
-| **活跃库 · 自建仓与固化 wheel** | 方式：配方带入<br>版本：设备执行上下文 0.4.0、显存池管理器 0.3.0、框架接入 0.4.0、cann-shmem 1.6.0<br>ID：设备执行上下文 Release untime-v0.4.0`；wheel SHA-256（按前列顺序）`e4db9702…`、`38fa973f…`、`11bf3699…`、`308a1c5a…`<br>备注：版本与完整校验值见[镜像基线](ascend-train-comm/v4/image.baseline.yaml) | 方式：验证时挂载<br>仓：device-context runtime（**v0.4.0**）<br>ID：同①<br>备注：serve 统一入口 | 方式：验证时挂载<br>仓：device-context runtime（**v0.4.0**，`kunlun`）<br>ID：同①<br>备注：FlagPerf 独立使用 | 方式：验证时挂载<br>仓：**FlagMemory xpu connector**（**v0.3.0**）<br>ID：Release `v0.3.0`<br>备注：KV connector 宿主栈 | 方式：验证时挂载<br>仓：device-context runtime（**v0.4.0**，`cambricon`）<br>ID：同①<br>备注：— | 方式：验证时挂载<br>仓：device-context runtime（**v0.4.0**）<br>ID：同①<br>备注：— | 方式：验证时挂载<br>仓：device-context runtime（**v0.4.0**，`ppu`）＋ FlagMemory ppu connector（**v0.3.0**）<br>ID：同① / Release `v0.3.0`<br>备注：— |
+| **活跃库 · 自建仓与固化 wheel** | 方式：配方带入<br>版本：设备执行上下文 0.4.0、显存池管理器 0.3.0、框架接入 0.4.0、cann-shmem 1.6.0<br>ID：设备执行上下文 Release `runtime-v0.4.0`；wheel SHA-256（按前列顺序）`e4db9702…`、`38fa973f…`、`11bf3699…`、`308a1c5a…`<br>备注：版本与完整校验值见[镜像基线](ascend-train-comm/v4/image.baseline.yaml) | 方式：验证时挂载<br>仓：device-context runtime（**v0.4.0**）<br>ID：同①<br>备注：serve 统一入口 | 方式：验证时挂载<br>仓：device-context runtime（**v0.4.0**，`kunlun`）<br>ID：同①<br>备注：FlagPerf 独立使用 | 方式：验证时挂载<br>仓：**FlagMemory xpu connector**（**v0.3.0**）<br>ID：Release `v0.3.0`<br>备注：KV connector 宿主栈 | 方式：验证时挂载<br>仓：device-context runtime（**v0.4.0**，`cambricon`）<br>ID：同①<br>备注：— | 方式：验证时挂载<br>仓：device-context runtime（**v0.4.0**）<br>ID：同①<br>备注：— | 方式：验证时挂载<br>仓：device-context runtime（**v0.4.0**，`ppu`）＋ FlagMemory ppu connector（**v0.3.0**）<br>ID：同① / Release `v0.3.0`<br>备注：— |
 
 ## 备注
 
@@ -42,6 +42,7 @@
 
 <!--
 changelog:
+- 2026-12-19: 训练列「活跃库 · 自建仓与固化 wheel」格：设备执行上下文发布标签错名 `untime-v0.4.0`（起始反引号缺失）订正为 `runtime-v0.4.0`，反引号补全成对。
 - 2026-12-16: 备注「发版约定」行同步 FlagPerf 发版锚点：**v0.3.0**（`dev-1.0@7ea7b031`，PR #20 合入并推送 Tag `v0.3.0`）。
 - 2026-11-17 v3: 「方式」行词汇归一为六值（基座自带／配方带入／env 覆盖／验证时挂载／宿主机侧／—），图例同步重写；版本/ID/备注除 4 处补写（Python③ conda env、FlagCX① 默认生效、FlagGems③ opt-in 生效、vllm-plugin-FL② 显式禁用入备注）外不变。
 -->

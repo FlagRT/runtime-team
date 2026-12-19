@@ -213,7 +213,9 @@ commit 可用 `commit_source: in-image-git` 的口径取自镜像内 `.git`（�
   `dev/communication/env/910c-bucketed`（按用途命名）。
 
 **声明**：在 `docker-compose.yml` 中用顶层扩展字段声明本环境。工具只读取本目录这个文件中的
-声明，`extends` 引入的文件中的 `x-flagrt` 不生效；路径相对本目录。
+声明，`extends` 引入的文件中的 `x-flagrt` 不生效；路径相对本目录。这一语义只是工具取数的边界
+描述，仅对仍以 `extends` 组合装配的存量环境才有意义；新建或改动运行环境一律显式从头写、不使用
+任何继承手段（见本节末「装配文件显式从头写」），声明直接写在本目录这份装配文件里。
 
 ```yaml
 x-flagrt:
@@ -233,7 +235,7 @@ x-flagrt:
 
 **`env.baseline.yaml`**：`kind: container`；`image`（`ref`、`id`、`baseline` 指针；`id` 参与 check）；
 镜像固化资产**不抄录**（唯一来源 = 所指 `image.baseline.yaml`，2026-11-18 起停抄）；「环境挂载（env）」分割线之后的 `mounted_repos.<名称>` 记录 `host_path`、
-`remote`、`container_path`、`activation`、`commit`、`dirty`、`pushed`（commit 是否已在某个远端分支上），覆盖固化版本时另记 `overrides_baked`、`baked_commit`、
+`remote`、`container_path`、`activation`、`commit`、`dirty`、`pushed`（commit 的远端在册状态四级：`remote`＝远端可达且包含／`tracking`＝仅本机跟踪引用显示包含、远端未确认／`absent`＝远端可达且不含／`unknown`＝未能查明；export 联网核实后落档，check 只看本机跟踪引用、不联网），覆盖固化版本时另记 `overrides_baked`、`baked_commit`、
 `baked_patches`（§2.2）。实例见 [`images/ascend-train-comm/v3/demo/env.baseline.yaml`](images/ascend-train-comm/v3/demo/env.baseline.yaml)。
 
 **`remote`（外部仓地址）是必含项**：它是该挂载 repo 宿主 checkout 的 `origin` 远端地址，由
@@ -243,24 +245,12 @@ x-flagrt:
 记 `unavailable` 并告警（版本事实此时留有缺口，不足以交他人复现）。这是 §3.1 六项版本事实里的
 第二项。
 
-**复用镜像 demo**：运行环境目录可经 compose `extends`（按服务）复用镜像 demo，只写差异。
-以下写法在本机 Docker Compose v2.29.7 上经 `docker compose config` 与 `baseline.py export/check`
-验证（设备、挂载、环境变量按键合并，`command` 等标量字段覆盖）：
-
-```yaml
-name: flagrt-<环境名>                     # 必须与 demo 不同
-x-flagrt:
-  image_baseline: ../images/ascend-train-comm/v3/image.baseline.yaml
-  mounted_repos: {}
-services:
-  runtime-dev:
-    extends:
-      file: ../images/ascend-train-comm/v3/demo/docker-compose.yml
-      service: runtime-dev
-    container_name: flagrt-<环境名>-910c   # 必须覆盖，否则与 demo 容器重名
-```
-
-compose `include` 不能覆盖被引入文件中已定义的服务，不用于这一场景。
+**装配文件显式从头写**：新建或改动运行环境时，`docker-compose.yml` 一律从零显式撰写，不以
+compose `extends` / `include` 等继承手段复用任何既有环境的装配文件——包括镜像验收期的 `demo/`
+配置。继承无法剔除被复用文件里已声明的挂载，会把旧装配（含已废止的整仓挂载写法，§3.4）原样
+带进新环境。已发布的旧验收目录（`demo/`）保留原路径与原内容，仍可通过已发布引用复现「该版本
+验收当时所用配置」这一历史事实，但不再作为新建环境的起点。实例：现行昇腾推理腿首发运行环境的
+装配文件即显式从头撰写、零协作仓挂载（见该镜像版本目录 `env/v0/`）。
 
 ### 3.3 运行环境层包（`env_packages`）
 
@@ -300,6 +290,23 @@ env_packages:
 
 > 实例适用范围：该条目由 `ascend-train-comm/v3` 的 `env/v2` 加装（`env/v1` 与 `demo/` 不加装）。
 > 当前生效的训练镜像与运行环境见[现行锁定声明](stack.lock.910c.v4.yaml)的 `lock.train`。
+
+### 3.4 挂载声明口径
+
+新建或改动运行环境时，挂载一律**按组件仓根逐个显式声明**；不把协作仓整根 bind 进容器。
+
+- **本口径管的是「整棵镜像目录被文件系统盖住」**：宿主目录 bind 到容器内路径时，镜像里该路径
+  下已固化的内容会被整棵盖掉；改成只读同样如此——盖住即失效，与读写无关。已有真实案例：某
+  推理腿镜像内固化的厂商推理插件因宿主目录盖住其所在路径而原地失踪，运行时只报「找不到厂商
+  组件」。这一类的唯一解是收缩挂载范围，使容器路径不被宿主目录覆盖镜像固化内容。
+- **本口径不管「同名包抢占搜索路径」**：import 到挂载源码而非镜像内固化包时，直接成因是
+  Python 搜索路径里混进了组件仓目录，与挂载范围无关。实测：安全搜索路径生效时，仓根不会
+  自动进入搜索路径（该包查不到）；手工把仓根插到搜索路径最前面，才会解析到源码。这一类仍由
+  加载位置断言、安全搜索路径、importlib 导入模式那套机制负责。两条口径各管一头、互不替代；
+  不得因为收窄了挂载就撤掉加载位置断言。
+- **红线：仓内普通子目录（非 git 仓根）不作为正式挂载声明**。版本基线按仓根锁定提交；普通
+  子目录没有自己的 git 元数据，工具核对会直接拒绝。给样例临时提供测试素材的，走样例级的临时
+  只读挂载，不进正式运行环境声明。
 
 ## 4. 管理脚本：`dev/lib/baseline.py`
 
@@ -375,12 +382,17 @@ dist 版本（经模式 3 的 `PYTHON_BIN` 读出）须同时相等，三方不�
 
 ### 4.3 运行环境场景的行为
 
-- **export**：工作区不干净时记录 `dirty: true` 并警告；commit 不在任何远端分支上时记录 `pushed: false`
-  并警告（他人 load 时无法取得）；宿主 repo 没有 `origin` 远端时记录 `remote: unavailable` 并警告。
-  验收、出结论或交给他人复现的环境加 `--require-clean`，dirty 与未推送两者任一不满足即拒绝导出。
-- **check**：镜像 id 不一致、挂载 repo commit 不一致、容器内挂载来源与核对的宿主目录不一致，
-  均报告为不一致；工作区不干净、commit 未推送、`origin` 远端与基线 `remote` 不一致只警告；
-  固化部分不与宿主比对。
+- **export**：工作区状态没查出来时按错误拒绝导出，不把「没查出来」记成干净；工作区不干净时记录
+  `dirty: true` 并警告。commit 的远端在册状态按 §3.2 四级记录：export 先 `git fetch` 核实远端——
+  可达且包含记 `pushed: remote`、可达且不含记 `pushed: absent`；远端不可达时回退本机跟踪引用——
+  显示包含记 `pushed: tracking` 并警告（远端未确认），没有佐证记 `pushed: unknown`。`absent` 与
+  `unknown` 均警告（他人 load 时无法取得）。宿主 repo 没有 `origin` 远端时记录 `remote: unavailable`
+  并警告。
+  验收、出结论或交给他人复现的环境加 `--require-clean`，dirty、工作区状态没查出来、`absent`、
+  `unknown` 任一出现即拒绝导出（`tracking` 放行但如实落档并警告）。
+- **check**：镜像 id 不一致、挂载 repo commit 不一致、容器内挂载来源与核对的宿主目录不一致、
+  工作区状态没查出来（不得当作干净），均报告为不一致；工作区不干净、commit 未见于本机跟踪引用
+  （远端在册状态未确认）、`origin` 远端与基线 `remote` 不一致只警告；固化部分不与宿主比对。
 - **向后兼容**：`image.env_current`、`mounted_repos.<名称>.remote` 与 `env_packages` 都是后加的字段，
   不含它们的旧基线文件 `check` 一律报 INFO、不 FAIL（提示重新 `export` 即可补齐）；compose 无
   `x-flagrt.env_packages` 声明的旧环境，`export` 输出与 `up.sh` 行为均不变。
@@ -514,4 +526,31 @@ S4-A 工具补位：baseline.py 落地 §3.3 的机制（S2 只定了规范、�
 核对口径（容器运行中才逐条核对，未运行 INFO 跳过）；§4.3 up.sh 条目补装后流程（起容器 → 幂等
 安装 → --strict 装完复核）；向后兼容条目补 env_packages（旧基线 INFO、旧环境 export 输出与
 up.sh 行为不变）。
+-->
+
+<!-- changelog: 2026-12-19
+主会话裁定（挂载口径与装配文件写法）落两条：
+- 新增 §3.4「挂载声明口径」：挂载按组件仓根逐个显式声明、不挂协作仓整根；本口径只管「整棵镜像
+  目录被文件系统盖住」一类（只读也救不了，缩挂载是唯一解），不管「同名包抢占搜索路径」一类
+  （仍由加载位置断言、安全搜索路径、importlib 导入模式负责，两条口径不得互相替代，不得因收窄
+  挂载而撤掉加载断言）；仓内普通子目录（非 git 仓根）不作正式挂载声明，样例临时素材走样例级
+  临时只读挂载、不进正式运行环境声明。
+- §3.2 末「复用镜像 demo」（extends 继承示例）改写为「装配文件显式从头写」：不再教继承复用；
+  其示例指向的旧验收装配带整仓挂载、且 demo/ 目录形态已废止（新建版本目录只设 env/v0），旧 demo
+  目录保留为「当时验收所用配置」的历史记录、不再作新建环境起点。
+-->
+
+<!-- changelog: 2026-12-19（二）
+基线工具两处核对缺陷修复（与 baseline.py、单测同一提交）：mounted_repos.pushed 由布尔改四级证据
+（remote／tracking／absent／unknown；export 落档前 git fetch 核实，check 保持离线只看本机跟踪引用），
+「没查出来」不再记成已推送，--require-clean 拒绝 absent/unknown（tracking 放行但如实落档并警告）；
+_host_head 工作区状态改三态（确认干净／确认有改动／没查出来），状态探针失败不再被读成「干净」，
+没查出来时 export 按错误拒绝、check 记 FAIL。§3.2 字段说明与 §4.3 export/check 行为随之同步。
+-->
+
+<!-- changelog: 2026-12-19（三）
+§3.2「声明」段：`extends` 引入文件中的 x-flagrt 不生效一句补适用范围——该语义是工具取数的边界
+描述、仅对仍以 extends 组合装配的存量环境才有意义；新建或改动运行环境一律显式从头写、不使用
+任何继承手段（见本节末「装配文件显式从头写」），声明直接写在本目录这份装配文件里。避免与本节
+禁止继承的现行口径并读出「extends 仍可用」的歧义。
 -->

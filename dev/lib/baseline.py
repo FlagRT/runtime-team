@@ -1700,13 +1700,17 @@ def _declared_env_packages(x: dict) -> list:
 
 
 def _host_head(host: Path):
-    """返回 (HEAD, 是否 dirty, 错误信息)。"""
+    """返回 (HEAD, 工作区状态, 错误信息)。工作区状态三态：True=确认有改动，
+    False=确认干净，None=没查出来（此时 err 必非空，调用方不得当成干净）。"""
     if not (host / ".git").exists():
-        return None, False, f"宿主 repo 不存在或不是 git 仓库: {host}"
+        return None, None, f"宿主 repo 不存在或不是 git 仓库: {host}"
     head, err = run_git("rev-parse", "HEAD", cwd=host)
     if head is None:
-        return None, False, f"读取 HEAD 失败: {err}"
-    return head, bool(run_git("status", "--porcelain", cwd=host)[0]), None
+        return None, None, f"读取 HEAD 失败: {err}"
+    status, serr = run_git("status", "--porcelain", cwd=host)
+    if status is None:
+        return head, None, f"读取工作区状态失败: {serr}"
+    return head, bool(status), None
 
 
 def _host_remote(host: Path):
@@ -1719,10 +1723,33 @@ def _host_remote(host: Path):
     return out or None
 
 
-def _on_remote(host: Path, commit: str) -> bool:
-    """commit 是否已在某个远端跟踪分支上（依据本地已 fetch 的远端信息）。"""
+# commit 远端在册状态的四级证据（ENV-SPEC §3.2/§4.3）：「没查出来」不得折叠成「已在远端」。
+REMOTE_CONFIRMED = "remote"    # 远端可达且包含（verify=True：fetch 后按跟踪引用核对）
+REMOTE_TRACKING = "tracking"   # 仅本机跟踪引用显示包含，远端未确认
+REMOTE_ABSENT = "absent"       # 远端可达且不含（verify=True 才可能产出）
+REMOTE_UNKNOWN = "unknown"     # 未能查明：探针失败，或远端不可达且跟踪引用无佐证
+
+
+def _on_remote(host: Path, commit: str, verify: bool = False) -> str:
+    """commit 的远端在册状态（四级证据，ENV-SPEC §3.2）。
+
+    verify=False（check 的离线路径）：只看本机跟踪引用——显示包含记 tracking，
+    没有佐证记 unknown，从不联网。
+    verify=True（export 落档前核实）：先 git fetch origin；fetch 成功则本机跟踪引用
+    即远端此刻的事实——包含记 remote、不含记 absent；fetch 失败（无 origin / 网络
+    不可达）回退离线观测。本机跟踪引用只是上次 fetch 的快照：没 fetch 就可能误报，
+    也不能证明远端此刻真有该提交，故与 remote 严格分级、不得折叠。"""
+    if verify:
+        fetched, _ = run_git("fetch", "--quiet", "origin", cwd=host)
+        if fetched is not None:
+            out, _ = run_git("branch", "-r", "--contains", commit, cwd=host)
+            if out is None:
+                return REMOTE_UNKNOWN
+            return REMOTE_CONFIRMED if out else REMOTE_ABSENT
     out, _ = run_git("branch", "-r", "--contains", commit, cwd=host)
-    return bool(out)
+    if out is None:
+        return REMOTE_UNKNOWN
+    return REMOTE_TRACKING if out else REMOTE_UNKNOWN
 
 
 # ---- 容器侧读取（env_packages 的 check / install 用；单测里 mock） ----
@@ -1819,26 +1846,32 @@ def export_env(env_dir, require_clean=False) -> int:
             entry["baked_commit"] = baked[name].get("commit")
             if baked[name].get("patches"):
                 entry["baked_patches"] = baked[name]["patches"]
-        entry["pushed"] = _on_remote(host, head)
+        entry["pushed"] = _on_remote(host, head, verify=True)
         info = repo_info(name, head)
         if info:
             entry["info"] = info
         mounted[name] = entry
         if is_dirty:
             dirty.append(name)
-    unpushed = [n for n, e in mounted.items() if not e["pushed"]]
+    unpushed = [n for n, e in mounted.items()
+                if e["pushed"] in (REMOTE_ABSENT, REMOTE_UNKNOWN)]
+    unverified = [n for n, e in mounted.items() if e["pushed"] == REMOTE_TRACKING]
     if require_clean and (dirty or unpushed):
         if dirty:
             print(f"[FAIL] --require-clean: 以下挂载 repo 工作区不干净，拒绝导出: {', '.join(dirty)}",
                   file=sys.stderr)
         if unpushed:
-            print(f"[FAIL] --require-clean: 以下挂载 repo 的 commit 不在任何远端分支上，他人无法 load，"
+            print(f"[FAIL] --require-clean: 以下挂载 repo 的 commit 未在远端确认在册"
+                  f"（{REMOTE_ABSENT}=远端确认不含 / {REMOTE_UNKNOWN}=未能查明），他人无法 load，"
                   f"拒绝导出: {', '.join(unpushed)}", file=sys.stderr)
         return 1
     for name in dirty:
         print(f"[WARN] {name}: 工作区不干净，已记录 dirty: true")
     for name in unpushed:
-        print(f"[WARN] {name}: commit 不在任何远端分支上（未 push 或远端信息未 fetch），他人无法 load")
+        print(f"[WARN] {name}: commit 未在远端确认在册（{mounted[name]['pushed']}），他人无法 load")
+    for name in unverified:
+        print(f"[WARN] {name}: 远端不可达，未能确认已推送；本机跟踪引用显示包含，"
+              f"按 {REMOTE_TRACKING} 如实落档")
     for name in no_remote:
         print(f"[WARN] {name}: 宿主 repo 没有 origin 远端，remote 记 unavailable，"
               f"他人无从得知这份代码该从哪个仓取（ENV-SPEC §3.2）")
@@ -1935,8 +1968,11 @@ def check_env(env_dir) -> int:
             report.append(("PASS", name, f"commit={head[:12]}"))
         if dirty:
             report.append(("WARN", name, "工作区有未提交改动（不阻断）"))
-        if not _on_remote(host, head):
-            report.append(("WARN", name, "当前 commit 不在任何远端分支上，他人无法按基线 load（不阻断）"))
+        pushed_level = _on_remote(host, head)  # check 不联网：只看本机跟踪引用
+        if pushed_level == REMOTE_UNKNOWN:
+            report.append(("WARN", name, "当前 commit 未见于本机跟踪引用（可能未 push，或远端信息"
+                                         "未 fetch；check 不联网核对远端），他人可能无法按基线 load"
+                                         "（不阻断）"))
         if item.get("overrides_baked"):
             report.append(("INFO", name, f"覆盖镜像内固化版本 {str(item.get('baked_commit'))[:12]}，"
                                          f"生效方式 {item.get('activation')}"))
