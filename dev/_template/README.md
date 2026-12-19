@@ -16,7 +16,7 @@
 ```
 dev/__NAME__/
 ├── README.md           # 本文档（看板）
-├── docker-compose.yml  # 运行环境：x-flagrt 声明 + extends 复用镜像 demo，只写本方向差异
+├── docker-compose.yml  # 运行环境：x-flagrt 声明 + 装配显式从零撰写（挂载逐组件仓声明，ENV-SPEC §3.2/§3.4）
 ├── env.baseline.yaml   # 运行环境基线，由 baseline.py export 生成，不手工编辑
 ├── .env.example        # 环境变量模板（cp 成 .env 按需调整）
 ├── docs/               # 调研笔记、方案摘录、执行记录（按需建）
@@ -41,16 +41,18 @@ dev/__NAME__/
 
 ```bash
 cp dev/__NAME__/.env.example dev/__NAME__/.env          # 按需调整专属开关
-python3 dev/lib/baseline.py export dev/__NAME__         # 首次及 x-flagrt / 挂载 repo 变更后执行
+npu-smi info | grep -E "910|Process"                    # 挑空闲 die
 docker ps                                               # 昇腾驱动对带卡容器独占：确认无其他带卡容器
-FLAGRT_MODELS_DIR=<模型目录> dev/lib/up.sh dev/__NAME__ # 验收或出结论的运行加 --strict
+TRAIN_DIE_A=<空闲 die> TRAIN_DIE_B=<另一张空闲 die> python3 dev/lib/baseline.py export dev/__NAME__   # 首次及 x-flagrt / 挂载 repo 变更后执行（die 值参与装配插值）
+TRAIN_DIE_A=<空闲 die> TRAIN_DIE_B=<另一张空闲 die> dev/lib/up.sh dev/__NAME__   # 验收或出结论的运行加 --strict
 docker ps | grep flagos-__NAME__-dev-910c
 ```
 
 `up.sh` 先按 `env.baseline.yaml` 核对镜像 id 与挂载 repo，再启动；默认只报告不一致，`--strict`
-时拒绝启动。镜像、设备与公共挂载继承自
-[`ascend-train-comm/v3/demo`](../images/ascend-train-comm/v3/demo/docker-compose.yml)；以可编辑方式
-挂载 repo 的写法见 `dev/ENV-SPEC.md` §5。
+时拒绝启动。镜像、设备与挂载全部显式写在本目录 `docker-compose.yml`：装配从零撰写，不以
+extends / include 等继承手段复用任何既有环境（含镜像 demo）的装配文件（`dev/ENV-SPEC.md` §3.2）；
+挂载按组件仓根逐个显式声明、不挂协作仓整根（§3.4）。以可编辑方式挂载 repo 的写法见
+`dev/ENV-SPEC.md` §5。
 
 修改 repo 代码的流程（挂载覆盖、开发分支提交并推送、`export --require-clean` 记录 commit、固化进新镜像）见
 [运行时基座-使用与维护指南](../../docs/运行时基座-使用与维护指南.md) §4。
@@ -60,7 +62,7 @@ docker ps | grep flagos-__NAME__-dev-910c
 ```bash
 # 进开发容器
 docker exec -it flagos-__NAME__-dev-910c bash
-# 容器内验证挂载（应看到 6 个子库 + dev/ 等公共仓内容）
+# 容器内验证挂载（应看到本环境 volumes 声明的组件仓；默认无挂载时 /workspace 为空）
 docker exec -it flagos-__NAME__-dev-910c bash -c "ls /workspace"
 ```
 

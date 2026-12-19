@@ -1,29 +1,58 @@
-# __NAME_CN__（__NAME__）子方向运行环境（规范见 dev/ENV-SPEC.md §3.2）。
+# __NAME_CN__（__NAME__）子方向运行环境（规范见 dev/ENV-SPEC.md §3.2/§3.4）。
 # 本目录 = 一套运行环境：本文件（启动与装配）+ env.baseline.yaml（baseline.py export 生成）。
-# 经 extends 复用 v3 完整镜像的 demo 运行环境，本文件只写子方向差异。
+# 装配文件显式从零撰写，不以 extends / include 等继承手段复用任何既有环境（含镜像 demo）的
+# 装配文件——继承无法剔除被复用文件里已声明的挂载，会把旧装配原样带进新环境（ENV-SPEC §3.2）。
+# 挂载按组件仓根逐个显式声明、不挂协作仓整根（ENV-SPEC §3.4）。
 # 用法见同目录 README.md「启动容器」。
 
-# 每个运行环境必须使用独立 project 名与容器名，避免与 demo 或其他方向的容器冲突。
+# 每个运行环境必须使用独立 project 名与容器名，避免与其他方向的容器冲突。
 name: flagos-__NAME__
 
 x-flagrt:
-  image_baseline: ../images/ascend-train-comm/v3/image.baseline.yaml
-  # 以可编辑方式挂载并生效的 repo；无则保持 {}。示例（覆盖镜像内固化的 vllm-plugin-FL，
-  # 同时取消下方 environment / command 中对应行的注释，见 dev/ENV-SPEC.md §5）：
+  # image_baseline 指向所选基座镜像的镜像基线（相对本目录）。实例：昇腾 910C 训练腿现行发布物。
+  image_baseline: ../images/ascend-train-comm/v4/image.baseline.yaml
+  # 以可编辑方式挂载并生效的 repo；无则保持 {}。示例（覆盖镜像内固化的 vllm-plugin-FL）：
   #   vllm-plugin-FL: {activation: pip-editable}
+  # 挂载的仓须在下方 volumes 显式挂其仓根，并按 dev/ENV-SPEC.md §5 写 environment / command。
   mounted_repos: {}
 
 services:
   runtime-dev:
-    extends:
-      file: ../images/ascend-train-comm/v3/demo/docker-compose.yml
-      service: runtime-dev
     container_name: flagos-__NAME__-dev-910c
+    # 所选基座镜像的现行 ref（查镜像索引「当前生效版本」或该血统的锁定声明）。实例：昇腾 910C 训练腿。
+    image: flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64
+    pull_policy: never
+    network_mode: host
+    ipc: host
+    shm_size: 512g
+    ulimits:
+      memlock: -1
+    cap_add:
+      - SYS_PTRACE
+    tty: true
+    stdin_open: true
+    # 设备模型按本芯片实测写、不照抄其他芯片（使用与维护指南 §3「接入新芯片」）；昇腾驱动对
+    # 带卡容器独占，起容器前用 npu-smi / docker ps 确认无占用、逐张挑空闲 die，缺省即拒绝启动。
+    devices:
+      - /dev/davinci${TRAIN_DIE_A:?set_unused_die}:/dev/davinci${TRAIN_DIE_A}
+      - /dev/davinci${TRAIN_DIE_B:?set_unused_die}:/dev/davinci${TRAIN_DIE_B}
+      - /dev/davinci_manager:/dev/davinci_manager
+      - /dev/devmm_svm:/dev/devmm_svm
+      - /dev/hisi_hdc:/dev/hisi_hdc
+    volumes:
+      # 只挂本环境声明要用的组件仓根（ENV-SPEC §3.4），不挂协作仓整根。pip-editable 示例：
+      # - ${WORKSPACE_ROOT:?set_workspace_root}/vllm-plugin-FL:/workspace/vllm-plugin-FL
+      - /usr/local/Ascend/driver:/usr/local/Ascend/driver:ro
+      # 模型目录（按需，只读）：
+      # - ${FLAGRT_MODELS_DIR:?set_models_dir}:/workspace/models:ro
     environment:
-      # 子方向专属环境变量（与 .env.example 对应，.env 中可覆盖默认值）
-      # - YOUR_SWITCH=${YOUR_SWITCH:-true}
-      # pip-editable 挂载时必需：
-      # - PYTHONDONTWRITEBYTECODE=1
-      # - GIT_OPTIONAL_LOCKS=0
-    # command: ["bash", "-c", "pip install --no-deps --no-build-isolation -e /workspace/vllm-plugin-FL && exec sleep infinity"]
+      HCCL_WHITELIST_DISABLE: '1'
+      # 子方向专属开关（与 .env.example 对应，.env 可覆盖默认值）：
+      # YOUR_SWITCH: '${YOUR_SWITCH:-true}'
+      # pip-editable 挂载时必需（dev/ENV-SPEC.md §5）：
+      # PYTHONDONTWRITEBYTECODE: '1'
+      # GIT_OPTIONAL_LOCKS: '0'
+    # pip-editable 挂载时先装再常驻（dev/ENV-SPEC.md §5）：
+    # command: [bash, -ec, 'pip install --no-deps --no-build-isolation -e /workspace/vllm-plugin-FL && exec sleep infinity']
     # 注意：容器内实验 venv 不在挂载盘上，容器重建会丢失；重建步骤记入本子方向 README
+    restart: 'no'
