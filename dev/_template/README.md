@@ -43,10 +43,16 @@ dev/__NAME__/
 cp dev/__NAME__/.env.example dev/__NAME__/.env          # 按需调整专属开关
 npu-smi info | grep -E "910|Process"                    # 挑空闲 die
 docker ps                                               # 昇腾驱动对带卡容器独占：确认无其他带卡容器
-TRAIN_DIE_A=<空闲 die> TRAIN_DIE_B=<另一张空闲 die> python3 dev/lib/baseline.py export dev/__NAME__   # 首次及 x-flagrt / 挂载 repo 变更后执行（die 值参与装配插值）
-TRAIN_DIE_A=<空闲 die> TRAIN_DIE_B=<另一张空闲 die> dev/lib/up.sh dev/__NAME__   # 验收或出结论的运行加 --strict
+FLAGRT_IMAGE_REF=<完整镜像 ref> TRAIN_DIE_A=<空闲 die> TRAIN_DIE_B=<另一张空闲 die> python3 dev/lib/baseline.py export dev/__NAME__   # 首次及 x-flagrt / 挂载 repo 变更后执行（镜像 ref 与 die 值参与装配插值）
+FLAGRT_IMAGE_REF=<完整镜像 ref> TRAIN_DIE_A=<空闲 die> TRAIN_DIE_B=<另一张空闲 die> dev/lib/up.sh dev/__NAME__   # 验收或出结论的运行加 --strict
 docker ps | grep flagos-__NAME__-dev-910c
 ```
+
+`FLAGRT_IMAGE_REF` 必填，填所选基座镜像的完整 ref（`仓库名:标签`，按 digest 锁定时为
+`仓库名@sha256:<digest>`）；取值查[镜像索引](../images/image_list.md#当前生效版本) 的
+「当前生效版本」段，或该血统的锁定声明（`dev/stack.lock.<血统>.*.yaml`）。未设置或为空时
+docker compose 拒绝启动，报 `required variable FLAGRT_IMAGE_REF is missing a value: set_image_ref`。
+也可以写进同目录 `.env`（环境变量优先于 `.env`）。
 
 `up.sh` 先按 `env.baseline.yaml` 核对镜像 id 与挂载 repo，再启动；默认只报告不一致，`--strict`
 时拒绝启动。镜像、设备与挂载全部显式写在本目录 `docker-compose.yml`：装配从零撰写，不以
@@ -70,3 +76,9 @@ docker exec -it flagos-__NAME__-dev-910c bash -c "ls /workspace"
 
 - 遵循"不预实现"原则：先有真实问题数据，再动手优化
 - 公共红线（不改宿主配置/驱动、多卡前 npu-smi 确认、DrvMng 上限≈3）见主 README「红线」节
+
+<!-- changelog: 2026-12-19
+启动命令补必填变量 FLAGRT_IMAGE_REF，并说明该变量的取值来源与未设置时的行为。镜像字段已改为
+${FLAGRT_IMAGE_REF:?set_image_ref}（缺省即拒绝启动），原两条命令只带设备变量，照抄会撞
+必填变量缺值。
+-->
