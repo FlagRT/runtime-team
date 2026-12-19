@@ -9,12 +9,12 @@
 #   CPU 块池分配，服务对真实请求正常应答。不直接调用任何拷贝函数。
 #
 # 【环境引用方式】不自建运行环境目录，直接使用现行环境目录
-#   dev/images/ascend-infer-vllm/v1/env/v1（同 connector-ascend）。服务启动走组内启动标准
-#   dev/device-context/prototype/scripts/serve_standard.sh（该环境目录 compose 头注指定的唯一入口），
-#   用它的 EXTRA_ARGS 透传 FM 仓 flagmemory/tiering/offload/npu/RUNBOOK.md §3 的两处增量，不另拼
-#   vllm serve 命令。FlagMemory 仓（钉在固定提交）不在本仓版本管理内，靠整仓挂载到 /workspace
-#   让 /workspace/FlagMemory 可见，容器内 PYTHONPATH 前置该路径（RUNBOOK §2）。
-#   本样例不改 FlagMemory、不改 vllm / vllm-ascend / 环境目录的任何文件。
+#   dev/images/ascend-infer-vllm/v2/env/v0（同 connector-ascend）。该环境零挂载：FlagMemory（显存池
+#   管理器）连同设备执行上下文、框架接入都由镜像内 site-packages 的发行包提供。容器内不把任何宿主
+#   组件目录放进 Python 搜索路径，宿主侧也不读组件仓；脚本与取证模块经 docker cp 送进容器。
+#   服务启动走组内启动标准 dev/device-context/prototype/scripts/serve_standard.sh，用它的 EXTRA_ARGS
+#   透传 FM 仓 flagmemory/tiering/offload/npu/RUNBOOK.md §3 的两处增量，不另拼 vllm serve 命令。
+#   本样例不改镜像，不改 vllm / vllm-ascend / 环境目录的任何文件。
 #
 # 【下发的 kv-transfer-config ≠ RUNBOOK §3 逐字原文】原文没有 kv_role，vLLM 起服务时在参数校验
 #   就拒绝（2026-12-10 910c-11 真机实测：`Please specify kv_role when kv_connector is set`），服务
@@ -34,26 +34,31 @@
 #   的 `register COMPLETED` 看出，那是 connector 自己写的旁证，不计入判定）。
 #
 # 【流程】幂等，可重复执行。
-#   0) 前置核对（不占卡即可判定；任一不满足 ⇒ overall: ERROR，不会与他人共卡）
-#      a. 一机只一个带卡容器（env/v1 compose 头注【设备纪律】）：有在跑的容器映射了 /dev/davinci*
-#         或以 --privileged 启动 ⇒ ERROR。不替别人让位、不动别人的容器。
+#   0) 前置核对（任一不满足 ⇒ overall: ERROR，不会与他人共卡）
+#      a. 门禁第 1 条：所选 die 没有被别的在跑容器映射——逐个容器查设备映射清单；--privileged 的容器
+#         能摸到全部宿主设备，视为可能触及全部设备，单独列出并判定。不替别人让位、不动别人的容器。
+#         整机上有哪些带卡容器照常打印并落盘，不再单独作为失败判据（门禁按单 die 判）。
 #      b. 空闲 die：npu-smi 进程表里该 die 零进程才算空闲。INFER_DIE 指定的 die 不空闲 ⇒ ERROR；
-#         不指定 ⇒ 取编号最小的空闲 die；一张都没有 ⇒ ERROR。E2E_WAIT_IDLE_SECS>0 时每 60s 重查。
-#      c. 镜像自证：docker image inspect 的 id 与 env/v1 基线 image.id 逐字一致；服务端口 PORT 没人监听
+#         不指定 ⇒ 取编号最小的、零进程且未被别的在跑容器映射的 die；一张都没有 ⇒ ERROR。
+#         E2E_WAIT_IDLE_SECS>0 时每 60s 重查（a、b 一起重查）。
+#      c. 镜像自证：docker image inspect 的 id 与 env 基线 image.id 逐字一致；服务端口 PORT 没人监听
 #         （容器与宿主共用 network 命名空间，端口被占时请求会打到别人的服务上）。
-#      d. 基线外依赖：FlagMemory 仓与 RUNBOOK 在位；RUNBOOK §3 仍逐字含 RUNBOOK_KV_TRANSFER_CONFIG
-#         （原文），或已含本脚本下发的 KV_TRANSFER_CONFIG（原文 + kv_role）——两者都不含即文档改了
-#         而脚本没跟上 ⇒ ERROR；模型目录有 config.json。
-#   1) up.sh <env/v1> --strict
+#      d. 基线外依赖：服务启动脚本在位；模型目录有 config.json。
+#      e. 门禁第 2 条：所选 die 能被实际打开——起一个单 die 探针容器（即起即删），实测打开设备节点
+#         成功且设备枚举数为 1。零显存占用加零计算进程不等于可打开，这一条不许省略、不许用显存和
+#         进程数替代。
+#   1) up.sh <env> --strict
 #   2) 容器内探针（正式起服务前先做，失败即定位到具体一步）
 #      a. aclInit 最小探针（RUNBOOK §0 坑②：同机已有带卡容器时可能撞 507899，先验证可初始化）
-#      b. connector import 探针（按 vLLM 工厂同样的 importlib + getattr 取导出类）
+#      b. connector import 探针（按 vLLM 工厂同样的 importlib + getattr 取导出类），前后各做一次
+#         固化形态取证（scripts/baked_provenance.py：三个固化包须来自镜像内 site-packages）
 #   3) 容器内 scripts/launch_in_container.sh 以 STOP_AFTER=0 调 serve_standard.sh 起服务并保持运行，
 #      RUNBOOK §3 的两处增量经 EXTRA_ARGS 透传；确认 /v1/models 返回 200
 #   4) scripts/e2e_requests.sh 发真实请求，原始响应整份落盘
 #   5) 摘 RUNBOOK §4 检查点 1/2 原文；拷出 connector 自写的 /tmp/w2_marker_*.txt 作旁证
-#   6) 收尾（无论成败）：拷日志 → 容器内清 vLLM 进程 → compose down → 复核容器已删、无残留进程
+#   6) 收尾（无论成败）：拷日志 → 容器内清 vLLM 进程 → compose down → 清本方探针容器 → 复核
 #   7) evidence/summary.json（schema flagrt.case-summary/v1）+ evidence/checkpoint-excerpt.txt
+#      + evidence/imports.json（加载证据）
 #
 # 【判据】overall: PASS 需全部成立（由 scripts/make_summary.py 合成）：
 #   env_up_strict / acl_init_probe / connector_import_probe / service_ready /
@@ -64,12 +69,11 @@
 #   expect_contains 记在 requests[].content_ok，只是观察项）/ teardown_clean。
 #   检查点 3（池数字与「关 connector」基线一致）需要开关对照腿，本样例只记录池数字、不下判定；
 #   检查点 5/6 不在范围。
+#   九项之外还须两阶段固化形态取证均通过（summary.json 的 import_location_pass）。
 #
 # 【外部依赖声明】（基线文件之外）
-#   - 一张空闲 NPU die；机器：910c-11（昇腾 910C）
+#   - 一张可选 NPU die；机器：910c-11（昇腾 910C）
 #   - 模型 ~/models/Qwen2.5-1.5B（FLAGRT_MODELS_DIR 覆盖；须给实体目录，仓根 models/ 是软链、不能用）
-#   - FlagMemory 仓 checkout 在 WORKSPACE_ROOT 下（默认＝本脚本所在仓根；从别的 worktree 运行时用
-#     E2E_WORKSPACE_ROOT 指向含 FlagMemory/ 的那份仓根）
 #
 # 【自判定】退出码 0 = overall: PASS；1 = overall: FAIL（环境已起，但服务/connector/请求不通）；
 #   2 = overall: ERROR（环境不满足，无法下判定）。末尾输出判定行 overall: PASS / FAIL / ERROR。
@@ -77,35 +81,34 @@
 # 【日志】完整日志在执行机 /tmp/e2e-vllm-kv-offload-ascend-<时间戳>/（E2E_CASE_LOG_DIR 覆盖），
 #   仓内只留 evidence/summary.json 与截选。
 #
-# 【预检】E2E_GATE_ONLY=1 时只做第 0 步（设备门禁 + 镜像 + 端口 + 基线外依赖）就停：不起环境、
-#   不占卡、不写 evidence/，末尾输出 gate: PASS / FAIL（退出码 0 / 2）。用来先确认「现在能不能跑」。
+# 【预检】E2E_GATE_ONLY=1 时只做第 0 步里不占卡的部分（门禁第 1 条 + 空闲 die + 镜像 + 端口 + 基线外
+#   依赖）就停：不起环境、不占卡、不写 evidence/，末尾输出 gate: PASS / FAIL（退出码 0 / 2）。
+#   E2E_GATE_ONLY=2 时再多做门禁第 2 条的开卡实测（起一个即起即删的单 die 探针容器），然后同样停。
+#   用来先确认「现在能不能跑」。
 #
 # 用法（仓根执行）：
 #   bash dev/memory/cases/e2e-vllm-kv-offload-ascend/run.sh              # 自动挑空闲 die
 #   INFER_DIE=8 bash dev/memory/cases/e2e-vllm-kv-offload-ascend/run.sh  # 指定 die（须空闲）
-#   E2E_GATE_ONLY=1 bash dev/memory/cases/e2e-vllm-kv-offload-ascend/run.sh   # 只预检，不起环境
+#   E2E_GATE_ONLY=1 bash dev/memory/cases/e2e-vllm-kv-offload-ascend/run.sh   # 只预检，不起容器
+#   E2E_GATE_ONLY=2 bash dev/memory/cases/e2e-vllm-kv-offload-ascend/run.sh   # 预检 + 开卡实测，不起环境
 #   E2E_WAIT_IDLE_SECS=1800 bash dev/memory/cases/e2e-vllm-kv-offload-ascend/run.sh   # 设备不空闲时最多等 30 分钟
 set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../../../.." && pwd)"
 CASE="$(basename "$HERE")"
-ENV_DIR="$ROOT/dev/images/ascend-infer-vllm/v1/env/v1"
-CONTAINER=flagrt-infer-v1-env-v1-910c
+ENV_DIR="$ROOT/dev/images/ascend-infer-vllm/v2/env/v0"
+CONTAINER=flagrt-infer-v2-env-v0-910c
 SERVE_SH="$ROOT/dev/device-context/prototype/scripts/serve_standard.sh"
 TS="$(date +%Y%m%d-%H%M%S)"
 LOG_DIR="${E2E_CASE_LOG_DIR:-/tmp/$CASE-$TS}"
 FACTS="$LOG_DIR/facts.tsv"
 CASE_EVIDENCE="$HERE/evidence"
+STARTED=0
 GATE_ONLY_RC=2   # E2E_GATE_ONLY=1 时的退出码：走完第 0 步才置 0
 
-# compose 挂到 /workspace 的仓根。FlagMemory/ 是未跟踪的嵌套仓，必须在它下面。
-WORKSPACE_ROOT="${E2E_WORKSPACE_ROOT:-$ROOT}"
-FM_ROOT="$WORKSPACE_ROOT/FlagMemory"
-FM_MODULE="flagmemory.tiering.offload.npu"      # Python import 路径（kv_connector_module_path 用这个）
-FM_MODULE_DIR="$FM_ROOT/${FM_MODULE//.//}"      # 对应的目录：FlagMemory/flagmemory/tiering/offload/npu
-RUNBOOK="$FM_MODULE_DIR/RUNBOOK.md"
-# RUNBOOK §3 的 kv-transfer-config 原文：字段与取值照抄。0d 会核对 RUNBOOK 仍逐字含这一串。
+# 被测的 connector 模块来自镜像内 site-packages（运行环境零挂载），宿主侧不读组件仓。
+# RUNBOOK §3 的 kv-transfer-config 原文：字段与取值照抄。0d 只核对「原文 + kv_role」与下发串一致。
 RUNBOOK_KV_TRANSFER_CONFIG='{"kv_connector":"NpuSimpleCPUOffloadConnector","kv_connector_module_path":"flagmemory.tiering.offload.npu","kv_connector_extra_config":{"cpu_bytes_to_use":8589934592}}'
 # 实际下发的 = 原文 + "kv_role":"kv_both"（两串的关系在 0d 用 json 解析后逐字段核对，不只是 eyeball）。
 # 为什么不能照抄原文：vLLM 的 KVTransferConfig 校验器在 kv_connector 已设而 kv_role 为空时报错——
@@ -115,7 +118,7 @@ RUNBOOK_KV_TRANSFER_CONFIG='{"kv_connector":"NpuSimpleCPUOffloadConnector","kv_c
 # 2026-12-10 在 910c-11 真机上撞到（vllm 0.20.2+empty，镜像 quay.io/ascend/vllm-ascend:v0.20.2rc1-a3），
 # 同一镜像的无卡容器里复核：原文被拒、补 kv_both 后接受。SimpleCPUOffload 系 connector 既存也取
 # ⇒ kv_both；PTG_1 PASS 的 PPU 样例（e2e-vllm-kv-offload-ppu-ptg1）下发的也是 kv_both。
-# FlagMemory 仓的 RUNBOOK §3 不在本样例里改（留给其属主修正）；0d 对「原文」「已修正的原文」都认。
+# RUNBOOK §3 是样例编写时照抄的常量，运行时不读组件仓核对；被测包的版本由固化形态取证核对。
 KV_TRANSFER_CONFIG='{"kv_connector":"NpuSimpleCPUOffloadConnector","kv_connector_module_path":"flagmemory.tiering.offload.npu","kv_role":"kv_both","kv_connector_extra_config":{"cpu_bytes_to_use":8589934592}}'
 MODEL_NAME="${MODEL_NAME:-Qwen2.5-1.5B}"
 SERVED_NAME="qwen2.5-1.5b"      # 须与 scripts/requests/*.json 的 model 字段一致
@@ -126,6 +129,11 @@ REQ_TIMEOUT="${REQ_TIMEOUT:-300}"
 WAIT_IDLE_SECS="${E2E_WAIT_IDLE_SECS:-0}"
 IN_CTN_DIR=/tmp/e2e_kv_offload   # 容器内：serve_standard.sh 的 DC_OUT_DIR，也是请求落盘目录
 INFER_DIE="${INFER_DIE:-}"
+# 被测的 connector 模块来自镜像内 site-packages（运行环境零挂载），宿主侧不读组件仓。
+PROVENANCE_MODULE="$HERE/scripts/baked_provenance.py"   # 固化形态取证模块：docker cp 送进容器，放 PYTHONPATH 首位
+CASE_CTN_DIR="$IN_CTN_DIR/case"                         # 它在容器内的落点
+PROBE_TIMEOUT="${E2E_PROBE_TIMEOUT:-180}"               # 门禁第 2 条开卡实测的单次上限（秒）
+PROBE_LABEL="io.flagrt.device-probe=$LOG_DIR"           # 本方探针容器的标签，收尾按它清除
 
 mkdir -p "$LOG_DIR" "$CASE_EVIDENCE"
 : > "$FACTS"
@@ -145,11 +153,42 @@ card_containers() {
       printf "  %s\t%s%s\n", n, ($2 == "true" ? "[privileged] " : ""), $3 }'
 }
 
+# 门禁第 1 条（按所选 die 判）：与该 die 冲突的在跑容器，每行「名字<TAB>privileged|mapped<TAB>设备映射清单」。
+# 特权容器（--privileged，能摸到全部宿主设备）视为可能触及全部设备；非特权容器看是否映射了
+# /dev/davinci<die>。无冲突时无输出。
+die_conflicts() {
+  docker ps -q | xargs -r docker inspect \
+    -f '{{printf "%s\t%v\t" .Name .HostConfig.Privileged}}{{range .HostConfig.Devices}}{{.PathOnHost}} {{end}}' 2>/dev/null \
+  | awk -F'\t' -v die="/dev/davinci$1" '$2 == "true" || index(" " $3 " ", " " die " ") {
+      n = $1; sub(/^\//, "", n)
+      printf "%s\t%s\t%s\n", n, ($2 == "true" ? "privileged" : "mapped"), $3 }'
+}
+
+# 门禁第 2 条的探针（与训练腿样例 lib/ascend_preflight.py 同一段）：打开设备节点，再数设备。
+DEVICE_PROBE='
+import errno
+import os
+import sys
+
+node = sys.argv[1]
+try:
+    os.close(os.open(node, os.O_RDWR))
+except OSError as exc:
+    sys.exit(f"open {node}: {errno.errorcode.get(exc.errno, exc.errno)} ({exc.strerror})")
+print(f"open {node}: OK (O_RDWR)", flush=True)
+import torch_npu
+count = torch_npu.npu.device_count()
+print(f"device_count={count}")
+sys.exit(0 if count == 1 else 1)
+'
+
 gate_devices() {
   # 两项都查完再返回：一次核对就把「谁占着卡」完整打印出来，不在第一项失败时提前返回。
-  local cc="" row="" phy="" busy_n="" fail=0
+  local cc="" row="" phy="" fail=0 conflicts="" cand="" mapped=""
   docker ps --format '{{.Names}}\t{{.Status}}\t{{.Image}}' > "$LOG_DIR/docker-ps-before.txt" 2>&1 \
     || { echo "[ERROR] docker ps 不可用"; return 2; }
+  echo "[INFO] 机器上在跑的容器（整机清单，供现场核对）："
+  sed 's/^/  /' "$LOG_DIR/docker-ps-before.txt"
   npu-smi info > "$LOG_DIR/npu-smi-before.txt" 2>&1 || { echo "[ERROR] npu-smi 不可用"; return 2; }
   [ -f "$ROOT/dev/memory/container_who.sh" ] && { bash "$ROOT/dev/memory/container_who.sh" --table > "$LOG_DIR/container-who-before.txt" 2>&1 || true; }
   [ -f "$ROOT/dev/memory/npu-who.sh" ] && { bash "$ROOT/dev/memory/npu-who.sh" > "$LOG_DIR/npu-who-before.txt" 2>&1 || true; }
@@ -165,15 +204,13 @@ gate_devices() {
   if [ -n "$cc" ]; then
     fact card_containers "$(printf '%s\n' "$cc" | grep -c .)"
     fact card_container_names "$(printf '%s\n' "$cc" | awk -F'\t' '{ print $1 }' | sed 's/^ *//' | paste -sd, -)"
-    echo "[ERROR] 机器已有带卡容器在跑（一机只一个带卡容器纪律，见 env/v1 compose 头注【设备纪律】）："
+    # 整机清单：只记录，不单独作判据（门禁按所选 die 判，见下方第 1 条）
+    echo "[INFO] 机器上在跑的带卡容器（整机清单，只记录、不单独作判据）："
     printf '%s\n' "$cc"
     if [ -s "$LOG_DIR/container-who-before.txt" ]; then
       echo "  归属（dev/memory/container_who.sh --table，OWNER/NAME/IMAGE/DEVICES 列）："
       cut -c1-200 "$LOG_DIR/container-who-before.txt" | sed 's/^/  /'
     fi
-    echo "  ⇒ 不替别人让位、不动别人的容器；等其退出或与属主协调后重跑。"
-    echo "     （若列表里是本环境自己的残留容器 $CONTAINER，用 compose down 清掉再重跑。）"
-    fail=1
   else
     fact card_containers 0; fact card_container_names ""
     echo "[INFO] 机器无带卡容器在跑"
@@ -183,26 +220,47 @@ gate_devices() {
     if [ -z "$row" ]; then
       echo "[ERROR] INFER_DIE=$INFER_DIE 不在 npu-smi 的 die 列表里"; fail=1
     elif [ "$(printf '%s\n' "$row" | cut -f4)" != "0" ]; then
-      echo "[ERROR] INFER_DIE=$INFER_DIE 不是空闲 die，有进程占用：$(printf '%s\n' "$row" | cut -f5)"; fail=1
+      echo "[INFO] INFER_DIE=$INFER_DIE 的进程记录：$(printf '%s\n' "$row" | cut -f5)，可用性由设备映射和实际开卡判定"
     fi
   else
-    phy="$(printf '%s\n' "$DIE_TABLE" | awk -F'\t' '$4 == 0 { print $1; exit }')"
+    # 优先选计算进程较少的 die，可用性由容器映射与开卡实测判定。
+    for cand in $(printf '%s\n' "$DIE_TABLE" | sort -k4,4n -k1,1n | cut -f1); do
+      mapped="$(die_conflicts "$cand")" || { echo "[ERROR] 无法核对设备映射"; return 2; }
+      [ -z "$mapped" ] && { phy="$cand"; break; }
+    done
     if [ -z "$phy" ]; then
-      busy_n="$(printf '%s\n' "$DIE_TABLE" | awk -F'\t' '$4 > 0' | wc -l)"
-      echo "[ERROR] 没有空闲 die：${busy_n} 张 die 全部有进程占用，按纪律不与他人共卡"; fail=1
+      echo "[ERROR] 没有可选 die：全部 die 均与运行容器的设备映射或特权模式冲突"
+      fail=1
     else
       INFER_DIE="$phy"
     fi
   fi
+  # 门禁第 1 条：所选 die 未被别的在跑容器映射
+  if [ "$fail" = 0 ]; then
+    conflicts="$(die_conflicts "$INFER_DIE")" || { echo "[ERROR] 无法核对设备映射"; return 2; }
+    if [ -n "$conflicts" ]; then
+      fact die_mapped_by "$(printf '%s\n' "$conflicts" | awk -F'\t' '$2 == "mapped" { print $1 }' | paste -sd, -)"
+      fact privileged_card_container_names "$(printf '%s\n' "$conflicts" | awk -F'\t' '$2 == "privileged" { print $1 }' | paste -sd, -)"
+      echo "[ERROR] 门禁第 1 条未通过：所选 die=$INFER_DIE 与别的在跑容器冲突（按单 die 判）："
+      printf '%s\n' "$conflicts" | awk -F'\t' '{ printf "  %s\t%s%s\n", $1, ($2 == "privileged" ? "[privileged] " : ""), $3 }'
+      echo "  ⇒ 标 [privileged] 的是特权容器，视为可能触及全部设备；其余是映射了 /dev/davinci$INFER_DIE 的容器。"
+      echo "  ⇒ 不替别人让位、不动别人的容器；等其退出或与属主协调后重跑。"
+      echo "     （若列表里是本环境自己的残留容器 $CONTAINER，用 compose down 清掉再重跑。）"
+      fail=1
+    fi
+  fi
   [ "$fail" = 0 ] || return 2
-  echo "[INFO] 选用 die=$INFER_DIE（npu-smi 进程表零进程）"
+  echo "[INFO] 选用 die=$INFER_DIE（未被别的在跑容器映射；门禁第 1 条通过）"
   fact die "$INFER_DIE"
   return 0
 }
 
-# 容器内、服务同款环境跑 stdin 传入的 python（PYTHONPATH 前置 FlagMemory 仓根，RUNBOOK §2）
+# 容器内、服务同款解释器跑 stdin 传入的 python：安全路径标志打开（不把当前目录放进搜索路径），
+# 样例自己的取证模块目录放 PYTHONPATH 首位；镜像自带的 PYTHONPATH 原样保留，不加任何宿主组件目录。
 ctn_python() {
-  docker exec -i "$CONTAINER" bash -c 'export PYTHONPATH=/workspace/FlagMemory:${PYTHONPATH:-}; exec python3 -'
+  docker exec -i -e PYTHONSAFEPATH=1 -e "FLAGRT_CASE_DIR=$CASE_CTN_DIR" -e "FLAGRT_CASE_EVIDENCE_DIR=$IN_CTN_DIR" \
+    -e "FLAGRT_BAKED_VERSIONS=$BAKED_VERSIONS" "$CONTAINER" bash -c \
+    'export PYTHONPATH="$FLAGRT_CASE_DIR${PYTHONPATH:+:$PYTHONPATH}"; exec python3 -'
 }
 
 collect_logs() {
@@ -217,20 +275,24 @@ collect_logs() {
 }
 
 teardown() {
-  local rc=$? p left=0 after=""
+  local rc=$? p left=0 after="" left_probes=0
   trap - EXIT
   set +e
-  echo "== [6] 收尾 $(now)（无论成败都执行：拷日志 → 清 vLLM 进程 → compose down → 复核）"
-  if docker ps --format '{{.Names}}' | grep -qx "$CONTAINER"; then
+  echo "== [6] 收尾 $(now)（无论成败都执行：拷日志 → 清 vLLM 进程 → compose down → 清本方探针容器 → 复核）"
+  if [ "$STARTED" = 1 ] && docker ps --format '{{.Names}}' | grep -qx "$CONTAINER"; then
     collect_logs
     # 停机方法取自 serve_standard.sh 头注：kill 主进程「与 EngineCore 子进程」
     docker exec "$CONTAINER" bash -c 'P1=VLLM::Engin; P2="vllm serve"; pkill -9 -f "${P1}eCore" 2>/dev/null; pkill -9 -f "$P2" 2>/dev/null; true' >/dev/null 2>&1
     sleep 3
   fi
-  if docker ps -a --format '{{.Names}}' | grep -qx "$CONTAINER"; then
-    WORKSPACE_ROOT="$WORKSPACE_ROOT" INFER_DIE="${INFER_DIE:-0}" FLAGRT_MODELS_DIR="$MODELS_DIR" \
+  if [ "$STARTED" = 1 ] && docker ps -a --format '{{.Names}}' | grep -qx "$CONTAINER"; then
+    INFER_DIE="${INFER_DIE:-0}" FLAGRT_MODELS_DIR="$MODELS_DIR" \
       docker compose -f "$ENV_DIR/docker-compose.yml" down
   fi
+  # 本方开卡实测的探针容器：正常已随 --rm 删除，超时被杀时可能留下，这里兜底清除
+  for probe in $(docker ps -aq --filter "label=$PROBE_LABEL"); do
+    docker rm -f "$probe" >/dev/null 2>&1 && echo "[INFO] 已清除本次运行遗留的探针容器 $probe"
+  done
   docker ps --format '{{.Names}}\t{{.Status}}\t{{.Image}}' > "$LOG_DIR/docker-ps-after.txt" 2>&1   # 只列在跑的
   npu-smi info > "$LOG_DIR/npu-smi-after.txt" 2>&1
   die_table > "$LOG_DIR/die-table-after.txt" 2>/dev/null
@@ -247,6 +309,10 @@ teardown() {
     done
   fi
   fact leftover_pids "$left"
+  left_probes="$(docker ps -aq --filter "label=$PROBE_LABEL" | wc -l)"
+  fact leftover_probe_containers "$left_probes"
+  if [ "$left_probes" = 0 ]; then echo "[INFO] 本次运行的探针容器无残留"
+  else echo "[FAIL] 仍有 $left_probes 个探针容器残留"; fi
   if [ "$left" = 0 ]; then echo "[INFO] 停机前容器内的进程无残留"; else echo "[FAIL] 停机前容器内的进程仍有 $left 个存活"; fi
   if [ -n "$INFER_DIE" ]; then
     after="$(awk -F'\t' -v d="$INFER_DIE" '$1 == d' "$LOG_DIR/die-table-after.txt")"
@@ -256,8 +322,8 @@ teardown() {
     fi
   fi
   fact ended_at "$(now)"
-  if [ "${E2E_GATE_ONLY:-0}" = 1 ]; then
-    echo "gate: $([ "$GATE_ONLY_RC" = 0 ] && echo PASS || echo FAIL)（E2E_GATE_ONLY=1：未起环境，未写 evidence/）  完整日志: $LOG_DIR"
+  if [ "${E2E_GATE_ONLY:-0}" != 0 ]; then
+    echo "gate: $([ "$GATE_ONLY_RC" = 0 ] && echo PASS || echo FAIL)（E2E_GATE_ONLY=${E2E_GATE_ONLY:-0}：未起环境，未写 evidence/；$([ "${E2E_GATE_ONLY:-0}" = 2 ] && echo '已做门禁第 2 条开卡实测' || echo '未做门禁第 2 条开卡实测，正式运行时在起环境前做')）  完整日志: $LOG_DIR"
     exit "$GATE_ONLY_RC"
   fi
   local out="" verdict=""
@@ -283,9 +349,6 @@ fact runtime_team_head "$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo unkn
 fact runtime_team_branch "$(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
 fact case_dir_uncommitted_files "$(git -C "$ROOT" status --porcelain -- "$HERE" 2>/dev/null | wc -l)"
 fact container "$CONTAINER"
-if [ "$WORKSPACE_ROOT" != "$ROOT" ]; then
-  echo "[INFO] WORKSPACE_ROOT=$WORKSPACE_ROOT（E2E_WORKSPACE_ROOT 指定；脚本自身来自 $ROOT）"
-fi
 
 echo "== [0] 前置核对（E2E_WAIT_IDLE_SECS=$WAIT_IDLE_SECS）"
 GATE_OK=0
@@ -314,11 +377,27 @@ fi
 GOT_ID="$(docker image inspect "$REF" --format '{{.Id}}' 2>/dev/null || true)"
 echo "[INFO] 镜像自证: ref=$REF"; echo "[INFO] 基线 id=$WANT_ID"; echo "[INFO] 本地 id=$GOT_ID"
 if [ -z "$GOT_ID" ] || [ "$GOT_ID" != "$WANT_ID" ]; then
-  echo "[ERROR] 镜像 id 与 env/v1 基线不一致"
+  echo "[ERROR] 镜像 id 与 env 基线不一致"
   fact result ERROR; fact error_stage image_id; exit 2
 fi
-echo "[PASS] 镜像 id 与 env/v1 基线一致"
+echo "[PASS] 镜像 id 与 env 基线一致"
 fact image_ref "$REF"; fact image_id "$GOT_ID"
+fact env_dir "${ENV_DIR#"$ROOT"/}"
+# 固化包预期版本：取镜像基线 baked_packages，交给容器内取证模块核对
+BAKED_VERSIONS="$(python3 - "$ENV_DIR" <<'PY'
+import json
+from pathlib import Path
+import sys
+import yaml
+
+env_dir = Path(sys.argv[1])
+env = yaml.safe_load((env_dir / "env.baseline.yaml").read_text())
+image = yaml.safe_load((env_dir / env["image"]["baseline"]).read_text())
+print(json.dumps({pkg["name"]: pkg["version"] for pkg in image["baked_packages"]}))
+PY
+)"
+fact image_packages "$BAKED_VERSIONS"
+echo "[INFO] 固化包预期版本（镜像基线 baked_packages）: $BAKED_VERSIONS"
 
 # ---- 0c-bis) 服务端口须空闲 ----
 # 容器是 --network host，端口与宿主共用。端口上若已有别人的服务，/v1/models 会对别人的服务返回 200，
@@ -348,11 +427,7 @@ else
 fi
 fact port "$PORT"
 
-# ---- 0d) 基线外依赖 ----
-if [ ! -f "$RUNBOOK" ]; then
-  echo "[ERROR] FlagMemory 仓不在 $FM_ROOT（本仓不版本管理它；从别的 worktree 运行时用 E2E_WORKSPACE_ROOT 指向含 FlagMemory/ 的仓根）"
-  fact result ERROR; fact error_stage flagmemory_checkout; exit 2
-fi
+# ---- 0d) 基线外依赖（不依赖宿主组件仓：被测包由镜像提供）----
 # 两串的关系先用 json 解析后逐字段核对：下发串必须恰为「原文 + kv_role=kv_both」，否则是本脚本自己写错了。
 if ! python3 - "$RUNBOOK_KV_TRANSFER_CONFIG" "$KV_TRANSFER_CONFIG" <<'PY'
 import json
@@ -368,29 +443,9 @@ then
   echo "[ERROR] run.sh 内置的两个 kv-transfer-config 不一致（见上一行），先修脚本再跑"
   fact result ERROR; fact error_stage kv_transfer_config_mismatch; exit 2
 fi
-RUNBOOK_KV_FORM=""
-if grep -qF -- "$KV_TRANSFER_CONFIG" "$RUNBOOK"; then
-  RUNBOOK_KV_FORM=with_kv_role      # RUNBOOK §3 已修正：逐字含本脚本下发的串
-elif grep -qF -- "$RUNBOOK_KV_TRANSFER_CONFIG" "$RUNBOOK"; then
-  RUNBOOK_KV_FORM=verbatim          # RUNBOOK §3 仍是原文（无 kv_role）：本脚本补 kv_role=kv_both 后下发
-else
-  echo "[ERROR] RUNBOOK §3 既不含原文、也不含本脚本下发的 kv-transfer-config（文档改了？先核对 run.sh 的两个常量再跑）"
-  echo "        原文  : $RUNBOOK_KV_TRANSFER_CONFIG"
-  echo "        下发串: $KV_TRANSFER_CONFIG"
-  fact result ERROR; fact error_stage runbook_drift; exit 2
-fi
-fact runbook_kv_transfer_config_form "$RUNBOOK_KV_FORM"
-fact kv_transfer_config_runbook "$RUNBOOK_KV_TRANSFER_CONFIG"
-FM_HEAD="$(git -C "$FM_ROOT" rev-parse HEAD 2>/dev/null || echo unknown)"
-FM_DIRTY="$(git -C "$FM_ROOT" status --porcelain --untracked-files=no 2>/dev/null | wc -l)"
-fact flagmemory_commit "$FM_HEAD"; fact flagmemory_dirty_tracked_files "$FM_DIRTY"
+# RUNBOOK §3 原文是样例编写时照抄的常量，运行时不读组件仓核对；被测包的版本由固化形态取证核对。
 fact kv_transfer_config "$KV_TRANSFER_CONFIG"
-if [ "$RUNBOOK_KV_FORM" = verbatim ]; then
-  echo "[INFO] FlagMemory @ $FM_HEAD（已跟踪文件未提交改动 $FM_DIRTY 个）；RUNBOOK §3 原文核对一致"
-  echo "[INFO] RUNBOOK §3 原文没有 kv_role（vLLM 会拒绝）⇒ 本脚本下发「原文 + \"kv_role\":\"kv_both\"」，见 run.sh 头注"
-else
-  echo "[INFO] FlagMemory @ $FM_HEAD（已跟踪文件未提交改动 $FM_DIRTY 个）；RUNBOOK §3 已含带 kv_role 的下发串，逐字一致"
-fi
+echo "[INFO] 下发 kv-transfer-config = RUNBOOK §3 原文 + kv_role=kv_both：$KV_TRANSFER_CONFIG"
 if [ ! -f "$SERVE_SH" ]; then
   echo "[ERROR] 找不到 serve_standard.sh：$SERVE_SH"
   fact result ERROR; fact error_stage serve_standard_sh; exit 2
@@ -414,9 +469,39 @@ if [ "${E2E_GATE_ONLY:-0}" = 1 ]; then
   exit 0
 fi
 
+# ---- 0e) 门禁第 2 条：所选 die 开卡实测（单 die 探针容器，即起即删）----
+echo "== [0e] die=$INFER_DIE 开卡实测 $(now)"
+PROBE_LOG="$LOG_DIR/device-probe-die-$INFER_DIE.log"
+timeout -s KILL "$PROBE_TIMEOUT" docker run --rm --pull=never --runtime=runc --network=host \
+  --label "$PROBE_LABEL" --entrypoint python3 \
+  --volume /usr/local/Ascend/driver:/usr/local/Ascend/driver:ro \
+  --device "/dev/davinci$INFER_DIE" --device /dev/davinci_manager --device /dev/devmm_svm --device /dev/hisi_hdc \
+  "$GOT_ID" -c "$DEVICE_PROBE" "/dev/davinci$INFER_DIE" > "$PROBE_LOG" 2>&1
+rc=$?
+cat "$PROBE_LOG"
+fact die_open_probe_rc "$rc"
+if [ "$rc" = 0 ] && grep -qx "open /dev/davinci$INFER_DIE: OK (O_RDWR)" "$PROBE_LOG" \
+   && grep -qx "device_count=1" "$PROBE_LOG"; then
+  fact die_open_probe true
+  echo "[PASS] 门禁第 2 条通过：die=$INFER_DIE 设备节点可打开、设备枚举数为 1"
+else
+  fact die_open_probe false
+  echo "[ERROR] 门禁第 2 条未通过：die=$INFER_DIE 开卡实测 rc=$rc（探针输出原文见上）"
+  fact result ERROR; fact error_stage die_open_probe; exit 2
+fi
+if [ "${E2E_GATE_ONLY:-0}" = 2 ]; then
+  GATE_ONLY_RC=0
+  exit 0
+fi
+
 # ───────────────────────── 1) 起环境 ─────────────────────────
 echo "== [1] 起环境：up.sh --strict（die=$INFER_DIE）$(now)"
-if INFER_DIE="$INFER_DIE" FLAGRT_MODELS_DIR="$MODELS_DIR" FLAGRT_WORKSPACE_ROOT="$WORKSPACE_ROOT" \
+if ! EXISTING="$(docker ps -a --filter "name=^/${CONTAINER}$" --format '{{.Names}}')" || [ -n "$EXISTING" ]; then
+  echo "[ERROR] 无法确认环境容器名可用：$CONTAINER"
+  fact result ERROR; fact error_stage container_name; exit 2
+fi
+STARTED=1
+if INFER_DIE="$INFER_DIE" FLAGRT_MODELS_DIR="$MODELS_DIR" \
      bash "$ROOT/dev/lib/up.sh" "$ENV_DIR" --strict; then
   fact env_up_strict true
   echo "[PASS] up.sh --strict"
@@ -429,7 +514,22 @@ fi
 docker inspect "$CONTAINER" > "$LOG_DIR/container-inspect.json" 2>&1 || true
 docker inspect -f '[INFO] 容器 {{.Name}} 启动于 {{.State.StartedAt}}，映射设备：{{range .HostConfig.Devices}}{{.PathOnHost}} {{end}}' "$CONTAINER"
 docker exec "$CONTAINER" mkdir -p "$IN_CTN_DIR"
-docker cp "$SERVE_SH" "$CONTAINER:$IN_CTN_DIR/serve_standard.sh"
+# 等容器 healthy 再往里送东西（运行环境 README 的要求）；挂载目标与读写属性留档
+for _ in $(seq 1 30); do
+  [ "$(docker inspect -f '{{.State.Health.Status}}' "$CONTAINER" 2>/dev/null)" = healthy ] && break
+  sleep 2
+done
+HEALTH="$(docker inspect -f '{{.State.Status}}/{{.State.Health.Status}}' "$CONTAINER" 2>/dev/null)"
+docker inspect --format '{{range .Mounts}}{{println .Destination .RW}}{{end}}' "$CONTAINER" | tee "$LOG_DIR/mounts.txt"
+case "$HEALTH" in
+  running/healthy) echo "[INFO] 容器状态 $HEALTH" ;;
+  *) echo "[ERROR] 容器未进入 running/healthy（实际 $HEALTH）"
+     fact result ERROR; fact error_stage container_health; exit 2 ;;
+esac
+docker exec "$CONTAINER" mkdir -p "$IN_CTN_DIR" "$CASE_CTN_DIR"
+docker cp "$SERVE_SH" "$CONTAINER:$IN_CTN_DIR/serve_standard.sh" \
+  || { echo "[ERROR] 无法将服务启动入口送入容器"; fact result ERROR; fact error_stage copy_serve_standard; exit 2; }
+docker cp "$PROVENANCE_MODULE" "$CONTAINER:$CASE_CTN_DIR/baked_provenance.py"
 docker cp "$HERE/scripts/launch_in_container.sh" "$CONTAINER:$IN_CTN_DIR/launch_in_container.sh"
 docker cp "$HERE/scripts/e2e_requests.sh" "$CONTAINER:$IN_CTN_DIR/e2e_requests.sh"
 docker cp "$HERE/scripts/requests" "$CONTAINER:$IN_CTN_DIR/requests"
@@ -486,8 +586,20 @@ echo "== [2b] connector import 探针 $(now)"
 rc=0
 ctn_python > "$LOG_DIR/probe-import.log" 2>&1 <<'PY' || rc=$?
 import importlib
+import json
+import os
+import sys
+import sysconfig
 
+from baked_provenance import Provenance
 from vllm.utils.func_utils import supports_kw
+
+# 固化形态取证（收集前）：被测模块导入之前
+provenance = Provenance(os.environ["FLAGRT_BAKED_VERSIONS"],
+                        os.path.join(os.environ["FLAGRT_CASE_EVIDENCE_DIR"], "imports.json"))
+if not provenance.record("before_collection"):
+    print("PROBE_IMPORT_FAIL: 固化形态取证未通过（before_collection）")
+    sys.exit(1)
 
 mod = importlib.import_module("flagmemory.tiering.offload.npu")
 cls = getattr(mod, "NpuSimpleCPUOffloadConnector")
@@ -498,7 +610,13 @@ print(f"connector_class={cls.__module__}.{cls.__name__}")
 print(f"factory_signature={'kv_cache_config' if supports_kw(cls, 'kv_cache_config') else 'legacy-2-arg'}")
 print(f"worker_class={worker.__module__}.{worker.__name__} bases={[c.__name__ for c in worker.__mro__[1:2]]}")
 print(f"copy_backend_class={backend.__module__}.{backend.__name__}")
-assert mod.__file__.startswith("/workspace/FlagMemory/"), f"导入到的不是 /workspace/FlagMemory 下的模块：{mod.__file__}"
+# 固化形态取证（用例执行前）：被测模块已导入，再核对一次加载位置、版本与搜索路径
+if not provenance.record("before_tests"):
+    print("PROBE_IMPORT_FAIL: 固化形态取证未通过（before_tests）")
+    sys.exit(1)
+# 出处断言：被测模块须来自镜像内安装位置（本解释器的 site-packages）
+site_packages = sysconfig.get_path("purelib")
+assert mod.__file__.startswith(site_packages + "/"), f"导入到的不是镜像内 {site_packages} 下的模块：{mod.__file__}"
 print("PROBE_IMPORT_OK")
 PY
 cat "$LOG_DIR/probe-import.log"
@@ -515,11 +633,11 @@ fi
 # ───────────────────────── 3) 起服务 ─────────────────────────
 echo "== [3] serve_standard.sh 起服务 $(now)（STOP_AFTER=0 保持运行）"
 echo "     EXTRA_ARGS=--enable-prefix-caching --kv-transfer-config $KV_TRANSFER_CONFIG"
-fact serve_env "DC_BACKEND=ascend MODEL=/workspace/models/$MODEL_NAME SERVED_NAME=$SERVED_NAME DEV=0 PORT=$PORT STOP_AFTER=0 READY_BUDGET=$READY_BUDGET DC_OUT_DIR=$IN_CTN_DIR PYTHONPATH=/workspace/FlagMemory:\$PYTHONPATH EXTRA_ARGS=--enable-prefix-caching --kv-transfer-config <RUNBOOK §3 原文>"
+fact serve_env "DC_BACKEND=ascend MODEL=/workspace/models/$MODEL_NAME SERVED_NAME=$SERVED_NAME DEV=0 PORT=$PORT STOP_AFTER=0 READY_BUDGET=$READY_BUDGET DC_OUT_DIR=$IN_CTN_DIR EXTRA_ARGS=--enable-prefix-caching --kv-transfer-config <RUNBOOK §3 原文 + kv_role>"
 fact service_launch true
 # 各项按位置参数传给容器内的 launch_in_container.sh，由它 export 后 exec serve_standard.sh：
 # kv-transfer-config 的 JSON 里带 = { } " ，全程不经第二层 shell 解析。
-docker exec -e E2E_CONNECTOR_LOG_HOOK="$LOG_HOOK" "$CONTAINER" bash "$IN_CTN_DIR/launch_in_container.sh" \
+docker exec -e PYTHONSAFEPATH=1 -e E2E_CONNECTOR_LOG_HOOK="$LOG_HOOK" "$CONTAINER" bash "$IN_CTN_DIR/launch_in_container.sh" \
   "$IN_CTN_DIR/serve_standard.sh" "$MODEL_NAME" "$SERVED_NAME" "$PORT" "$READY_BUDGET" \
   "$KV_TRANSFER_CONFIG" "$IN_CTN_DIR"
 

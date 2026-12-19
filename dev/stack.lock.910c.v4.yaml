@@ -3,7 +3,7 @@
 # 文件：dev/stack.lock.910c.v4.yaml
 # 效力：本文件是全组结论性验证的唯一环境依据；任何变更需更新本文件并知会全组
 # 起草：device-context（Kistich）提案 ｜ 总组定稿 ｜ 依据：运行时层原型验证-战略目标-910C
-# 记录：2026-09-09 ｜ 更新：2026-12-18 ｜ 状态：生效
+# 记录：2026-09-09 ｜ 更新：2026-12-19 ｜ 状态：生效
 # 版本化规范见战略文档 §8（v1/v2/v3 已按该规范标 LEGACY、归档于 dev/archive/，文件头各有说明）
 # 决策依据见指挥台 ADR-0004。
 # 版本事实：镜像 ref / image id / digest 一律以 lock 各条目 base_image_entry 所指目录的 image.baseline.yaml
@@ -12,7 +12,7 @@
 
 version: 4
 recorded_at: "2026-09-09"
-updated_at: "2026-12-18"
+updated_at: "2026-12-19"
 owner: 总组
 chip: "昇腾 910C"
 acceptance_model: "Qwen/Qwen3-Embedding-0.6B"
@@ -22,11 +22,11 @@ flagtree_line: |
   FlagTree triton_v3.5.x（commit 15ec1a6c，triton 3.5.1）为镜像内 baked 层；
   整套栈 CANN 9.0.0 / Python 3.11 / torch 2.10.0 / vLLM 0.20.2。版本事实以
   dev/images/ascend-train-comm/v4/image.baseline.yaml 为准。
-  推理腿（lock.infer）—— 华为昇腾官方 vllm-ascend 镜像：版本纪元对齐 ascend3.5
-  （CANN 9.0.0 / Python 3.11 / torch 2.10.0 / vLLM 0.20.2），但不是 FlagTree 构建物。
+  推理腿（lock.infer）—— 本组派生固化镜像（父镜像 = 华为昇腾官方 vllm-ascend）：版本纪元对齐
+  ascend3.5（CANN 9.0.0 / Python 3.11 / torch 2.10.0 / vLLM 0.20.2），但不是 FlagTree 构建物。
   手册：https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-ascend
   triton_ascend 3.2.1 是华为昇腾 Triton 插件（triton-ascend，与 triton 是两个包）的
-  版本号，wheel 取自 vllm-ascend:v0.20.2rc1-a3（即 lock.infer 镜像），import 自报
+  版本号，wheel 取自 vllm-ascend:v0.20.2rc1-a3（lock.infer 现行镜像的父镜像），import 自报
   3.2.0，不代表 ascend3.2 线。
 
 # ---------------------------------------------------------------
@@ -52,13 +52,13 @@ lock:
     base_image_entry: "dev/images/ascend-train-comm/v4"
     env_baseline: "dev/images/ascend-train-comm/v4/env/v0/env.baseline.yaml"
     registry_status: "组内镜像；配方和锁定输入见 dev/images/ascend-train-comm/v4/REBUILD.md，离线分发，归档清单和独立回读结果见 dev/images/ascend-train-comm/v4/ARCHIVE.md ｜ repro_status 🟡 partial-repro"
-  infer:                                # 推理腿：单卡推理服务（华为昇腾官方镜像）
+  infer:                                # 推理腿：单卡推理服务（组内构建；父镜像为华为昇腾官方）
     # 版本事实（ref/id/digest）以 base_image_entry 所指目录 image.baseline.yaml 为准（ADR-0030）
-    notes: "推理框架 vLLM 0.20.2 由华为昇腾官方镜像自带。显式禁用 vllm-plugin-FL：起服务前 unset VLLM_PLUGINS（该插件无 ascend 后端，开启即 RuntimeError: Device string must not be empty）。统一经 dev/device-context/prototype/scripts/serve_standard.sh 起服务。不携带任何已知限制条目（训练腿限制为 A-2~A-4，与本腿无关）"
-    container_name: "flagrt-infer-v1-env-v2-910c（推理腿现行运行环境容器：dev/images/ascend-infer-vllm/v1/env/v2/；env/v1 为第 1 版、demo/ 为冻结的第 0 版验收记录）"
-    base_image_entry: "dev/images/ascend-infer-vllm/v1"
-    registry_status: "华为昇腾官方镜像，公开可拉取（digest 见 image.baseline.yaml）｜ repro_status 🟢"
-    env_baseline: "推理腿已按登记式基线接入环境基线机制（ADR-0007，修订 ADR-0006）：dev/images/ascend-infer-vllm/v1/ 含登记式 image.baseline.yaml（上游官方镜像无仓内配方，整体被动继承，commit 取镜像内 .git）+ env/v2 现行运行环境（ADR-0008；up.sh --strict 核对 image id，含宿主 /usr/local/Ascend/driver 挂载、单 die 映射与 flagos-device-context / FlagMemory 挂载；env/v1 为第 1 版、demo/ 为冻结的第 0 版验收记录）；版本主锚仍为 registry digest。服务启动统一经 dev/device-context/prototype/scripts/serve_standard.sh（组内启动标准，唯一服务入口）——env 管容器生命周期，serve 管服务启动，两层不冲突"
+    notes: "推理框架 vLLM 0.20.2 与 torch_npu/triton/transformers 由华为昇腾官方父镜像自带（quay.io/ascend/vllm-ascend:v0.20.2rc1-a3）。设备执行上下文 0.4.0、显存池管理器 0.3.0、框架接入 0.4.0 以发行 wheel 固化入镜像（从镜像内 site-packages 加载），运行环境 env/v0 零仓挂载。显式禁用 vllm-plugin-FL：起服务前 unset VLLM_PLUGINS（该插件无 ascend 后端，开启即 RuntimeError: Device string must not be empty）。统一经 dev/device-context/prototype/scripts/serve_standard.sh 起服务。不携带训练腿限制 A-2~A-4（与本腿无关）"
+    container_name: "flagrt-infer-v2-env-v0-910c"
+    base_image_entry: "dev/images/ascend-infer-vllm/v2"
+    registry_status: "组内镜像；配方和锁定输入见 dev/images/ascend-infer-vllm/v2/REBUILD.md，归档清单见 dev/images/ascend-infer-vllm/v2/ARCHIVE.md（离线包与独立回读、registry digest 待登记）｜ repro_status 🟡 partial-repro"
+    env_baseline: "dev/images/ascend-infer-vllm/v2/env/v0/env.baseline.yaml"
 
 # ---------------------------------------------------------------
 # 候选血统 —— 无在途候选；已进入 lock 的历史血统在此注明 superseded
@@ -67,6 +67,9 @@ candidates:
   train:
     status: "无在途候选。当前训练镜像与首发运行环境见 lock.train。"
     superseded_lineages: "既有训练镜像及冻结环境按 dev/images/image_list.md 的版本索引归档。"
+  infer:
+    status: "无在途候选。当前推理镜像与首发运行环境见 lock.infer。"
+    superseded_lineages: "既有推理镜像（华为官方 v1 血统）及冻结环境按 dev/images/image_list.md 的版本索引归档。"
 
 # ---------------------------------------------------------------
 # vllm-plugin-FL 在 910C 的状态（挂起）
@@ -102,26 +105,28 @@ runtime:
 # ---------------------------------------------------------------
 rules:
   - |
-    【最高优先级 · 2026-10-14 修订】一台机器同时只跑一个带卡容器。
-    机制：容器默认挂满 16 张 davinci 设备（compose 的 devices: 整值给出），设备级独占，
-    因此第二个带卡容器一律 EBUSY —— 这是真实的硬约束。
+    【最高优先级 · 2026-10-14 修订 · 2026-12-19 改单 die 判定】设备门禁按单张 die 判定，不按整机判。
+    判定口径：所选 die 未被别的运行容器映射，且所选 die 能被实际打开并枚举，即可使用。
+    特权模式容器按可能触及全部 die 判定。
+    机制：昇腾驱动的设备级独占按 die 生效。按单 die 判定的前提是运行环境只显式映射
+    所选 die 与必要控制节点，不再把设备整值给出；容器若默认挂满 16 张 davinci 设备
+    （compose 的 devices: 整值给出）即占用全部 die，第二个带卡容器一律 EBUSY。
     → 需要同时做多项验证时：**共用一个容器**，以 ASCEND_RT_VISIBLE_DEVICES 分区，
       把不同验证绑到不同的卡上（设备模型与实测证据见 dev/issues/README.md「共享机器」节）。
-    → 两条腿（训练/推理）串行执行即可：跑完一条停掉再起下一条。v3 两腿同镜像同容器，
-      本身就以分区方式共用。
+    → 本方自己的多个带卡容器（含训练/推理两腿）之间仍需串行：跑完一条停掉再起下一条。
     → 出现 acl.init() 返回 500000（ACL_ERROR_INTERNAL_ERROR）、伴随
       DrvMngGetConsoleLogLevel failed(ret=4) / path string is NULL、
-      torch.npu.device_count()=0（设备"凭空消失"）时，第一时间核查带卡容器数与设备占用，
-      不要先怀疑镜像、驱动或代码。
-    ⚠️ 历史口径澄清（三个数的差异来源）：本条 2026-09-08 原写「并发上限 3」（观测 4 个
-      并发时 acl.init()=500000，降到 3 个后恢复），另有实测「上限 2」（-8020 device is used）
-      的记录，而 dev/issues/README.md 记带卡容器独占（= 1）。三者的差异来自两件事被混为一谈：
-      ① 设备级独占（挂满 16 设备 ⇒ 只能 1 个容器）；② 驱动 DrvMng 名额（历史观测 2~3）。
-      当前操作口径 =「1 个带卡容器 + 容器内用 ASCEND_RT_VISIBLE_DEVICES 分区」；
-      驱动名额的真实上限待专项实测后回填本节。
+      torch.npu.device_count()=0（设备"凭空消失"）时，第一时间核查带卡容器数与设备占用
+      （运行容器设备映射表 + 单 die 探针实测），不要先怀疑镜像、驱动或代码。
+    ⚠️ 当前门禁的覆盖边界（驱动名额）：本门禁只覆盖设备级独占这一层（所选 die 未被
+      别的运行容器映射，且所选 die 能被实际打开并枚举）。驱动 DrvMng 名额是另一层：
+      「1 个 / 2 个 / 3 个」三个数的差异来自设备级独占（挂满 16 张 davinci 设备 ⇒
+      只能 1 个容器）与驱动名额（历史观测 2~3 个带卡容器）两件事被混为一谈。驱动
+      名额的真实上限尚未专项实测（待专项实测后回填本节）。若所选 die 两项检查都
+      通过但仍打不开，应怀疑驱动名额，而非镜像或代码。
   - "结论性验证只在锁定镜像内做；日常调试容器结果不作为验收依据"
   - "任何镜像变更必须更新本文件并知会全组"
-  - "起容器前自查：本机无其他带卡容器（有则与占用方共用容器或约时间）、镜像与本文件一致（含 registry_status）、容器名符合规范、卡资源空闲"
+  - "起容器前自查：所选 die 未被别的运行容器映射、且能被实际打开并枚举（被占则换 die 或与占用方约时间；特权模式容器按可能触及全部 die 判定）、镜像与本文件一致（含 registry_status）、容器名符合规范、卡资源空闲"
   - "合入把关五条：镜像与 stack.lock 一致 ｜ 容器/分支命名合规 ｜ 接口约定章节完稿且下游确认 ｜ 能跑自己那段 demo ｜ 无环境分叉"
   - |
     基座镜像入锁门槛：任何镜像进入本文件 lock: 前，dev/images/<name>/v<N>/ 必须存在且含 image.baseline.yaml，
@@ -155,7 +160,7 @@ per_leg:
       服务参数：vllm serve <model> --runner pooling --convert embed --port 8100
       （该版本 vLLM 无 --task 参数）。通信后端为原生 hccl。
       不需要 shmem 占位模块、PYTHONPATH 前置、VLLM_FL_FLAGOS_BLACKLIST。
-  concurrency: "两腿是两个容器（lock.train / lock.infer 各一），仍受「一台机器同时只跑一个带卡容器」约束 ⇒ 两腿必须串行：跑完一条停掉再起下一条。单腿内的多项验证共用该腿容器、以 ASCEND_RT_VISIBLE_DEVICES 分区、串行执行"
+  concurrency: "两腿是两个容器（lock.train / lock.infer 各一）。设备门禁按单张 die 判定：所选 die 未被别的运行容器映射，且所选 die 能被实际打开并枚举，即可使用；特权模式容器按可能触及全部 die 判定。本方自己的多个带卡容器之间仍需串行：两腿跑完一条停掉再起下一条。单腿内的多项验证共用该腿容器、以 ASCEND_RT_VISIBLE_DEVICES 分区、串行执行"
 
 # ---------------------------------------------------------------
 # 变更记录
@@ -314,3 +319,37 @@ changelog:
       FlagMemory 58e60a9，供 npu KV connector 场景；up.sh --strict 核对口径不变）。RELEASE_INDEX /
       USAGE_MATRIX / release_index 声明表同步；env/v1 保留为第 1 版；container_name 由旧口径名
       改指 env/v2 容器。
+
+  - date: "2026-12-19"
+    who: "总组"
+    what: |
+      推理腿换锁到本组派生固化镜像 ascend-infer-vllm v2（父镜像 = 华为昇腾官方
+      vllm-ascend:v0.20.2rc1-a3；设备执行上下文 0.4.0、显存池管理器 0.3.0、框架接入 0.4.0
+      以发行 wheel 固化入镜像）+ 首发运行环境 env/v0（零仓挂载、单 die 映射）。真卡验收两项
+      样例已归档（字节级 5 项判据全真、端到端 9 项判据全真，见 dev/memory/cases/connector-ascend/
+      与 dev/memory/cases/e2e-vllm-kv-offload-ascend/）。华为官方 v1 镜像转历史血统（v1 文件头
+      已标）；RELEASE_INDEX / USAGE_MATRIX / image_list / release_index 声明表同步。
+
+  - date: "2026-12-19"
+    who: "总组"
+    what: |
+      设备门禁由「一台机器同时只跑一个带卡容器」整机口径改为按单张 die 判定：所选 die
+      未被别的运行容器映射，且所选 die 能被实际打开并枚举；特权模式容器按可能触及全部
+      die 判定。本方自己的多个带卡容器之间仍需串行（保留）。依据 2026-12-18 用户裁定：
+      昇腾驱动的设备独占按 die 生效——训练腿发版归档的设备探针日志证明，另有带卡容器
+      占着别的 die 时所选 die 仍能成功打开并枚举；本轮推理两个样例也是在受保护业务容器
+      （占另两张 die）运行期间跑通的。同步修订 rules 第 1 条（删除其历史口径澄清段与
+      v3 同容器时代残留句）、「起容器前自查」条与 per_leg.concurrency。
+
+  - date: "2026-12-19"
+    who: "总组"
+    what: |
+      回补上一笔设备门禁改按单张 die 判定修订中删多的现状内容：① 恢复设备级独占的
+      成因机制（容器默认挂满 16 张 davinci 设备即占用全部 die；按单 die 判定的前提是
+      运行环境只显式映射所选 die 与必要控制节点、不再把设备整值给出）；② 恢复排障
+      经验（设备计数读成 0 时先核查带卡容器数与设备占用，再怀疑镜像、驱动或代码）；
+      ③ 把驱动名额未知数写为现行注意事项（本门禁只覆盖设备级独占，驱动名额上限尚未
+      专项实测、待专项实测后回填；所选 die 两项检查都通过但仍打不开时先怀疑驱动名额）；
+      ④ 起容器前自查条上一笔已按单 die 口径改写，本轮核对无缺。回补依据：主会话逐行
+      比对上一笔修订的删除行，判定删多了——成因机制是放宽依据本身，排障经验与新旧
+      口径均不冲突，驱动名额直接关系新门禁覆盖边界。
