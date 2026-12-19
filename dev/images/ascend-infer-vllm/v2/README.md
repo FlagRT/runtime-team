@@ -60,5 +60,9 @@ INFER_DIE=<已核验的空闲die> FLAGRT_MODELS_DIR=<宿主模型目录> \
 |---|---|---|---|
 | `./build.sh --prepare-only` | 输入校验 | 三个 wheel 的 SHA-256 均为 `OK`，退出码为 0 | 三个均通过 |
 | [无卡验证命令](REBUILD.md#构建后验证和基线导出) | 验证 | 版本匹配、模块可导入并从镜像内 `site-packages` 加载、包归属和安装记录匹配、父镜像查不到三个包 | `PASS`，见[固化形态冒烟结果](evidence/summary.json) |
-| `python3 dev/lib/baseline.py check --image dev/images/ascend-infer-vllm/v2`（仓根） | 版本核对 | 退出码为 0，镜像 ID 与 wheel 版本及 SHA-256 核对通过 | 已导出，待执行镜像基线核对 |
-| [推理服务启动标准](../../../device-context/prototype/scripts/serve_standard.sh) | 真卡验收 | 使用派生镜像验证服役就绪及冒烟，退出码为 0，输出 `SERVE_STANDARD_PASS`。 | 待使用首发运行环境做严格启动核对与真卡验收 |
+| `python3 dev/lib/baseline.py check --image dev/images/ascend-infer-vllm/v2`（仓根） | 版本核对 | 退出码为 0，镜像 ID 与 wheel 版本及 SHA-256 核对通过 | 已导出，不联网的镜像基线核对退出码为 0。镜像内源码提交号的附加核对（起容器读取镜像内源码版本编号）因构建机缺少容器默认联网用的网桥被跳过，改由镜像 ID 逐字一致兜底（见[发版说明已知限制](../../../../docs/基座发版说明-20261219-昇腾推理.md#已知限制)） |
+| [推理服务启动标准](../../../device-context/prototype/scripts/serve_standard.sh) | 真卡验收 | 使用派生镜像验证服役就绪及冒烟，退出码为 0，输出 `SERVE_STANDARD_PASS`。 | 已完成（2026-12-19 在昇腾 910C 真卡的 2 号 die 上）：经 `up.sh --strict` 严格启动核对通过，服务 65 秒就绪、自带生成冒烟（发一条短生成请求）通过，两个验收样例的判定项全部为真（见下两行）。样例以保持运行模式起服务（要接着发请求），没有走判据里会输出 `SERVE_STANDARD_PASS` 的停机验证模式。 |
+| [KV 缓存卸载字节级样例](../../../memory/cases/connector-ascend/REPORT.md) | 单 die（单张加速卡）功能 | 五项判定全部为真：KV 缓存（模型推理时的键值缓存）从 NPU 搬到宿主内存（D2H）和从宿主内存搬回 NPU（H2D）前后逐字节一致、换入后新旧块号并存、带在途任务销毁时先排空、空闲时重复销毁结果一致；退出码 0 | `PASS` |
+| [端到端 KV 缓存卸载样例](../../../memory/cases/e2e-vllm-kv-offload-ascend/REPORT.md) | 单 die（单张加速卡）功能 | 九项判定全部为真（严格启动、设备初始化 aclInit 探针（调用昇腾初始化接口的检查）、KV 卸载连接器导入、服务就绪、KV 张量注册、宿主内存模式、请求完成、请求协议健全、收尾干净），7 条请求全部 HTTP 200（请求成功）；退出码 0 | `PASS` |
+
+各项当前状态、规避方式和解除条件见[推理腿发版说明的已知限制](../../../../docs/基座发版说明-20261219-昇腾推理.md#已知限制)。
