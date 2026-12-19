@@ -5,9 +5,22 @@
 > 本文件只记现行判据口径与已执行结果。从零到判定的过程、踩坑清单、判据口径的由来见
 > [`NOTES-step-by-step.md`](NOTES-step-by-step.md)。
 
-## 结论（现状）
+## 固化环境真卡结果（2026-12-19）
 
-**PASS。仓内 `evidence/` 是 2026-12-10 22:31 在 910c-11 die 0 的一次完整真跑：`result: PASS`，9 项判据全部为 true。**
+昇腾 910C（`npu1-11`）die 2 上运行 Qwen2.5-1.5B，退出码 0，九项判据全部为 `true`。
+真实请求 7/7 返回 HTTP 200，均有非空生成且结束原因、生成计数符合原判据。两条 chat 回答
+未命中内容期望，保留为观察项。服务在 65 秒就绪，注册 56 个唯一 KV 张量，分配 2340 个
+CPU 块，宿主内存模式为 `pinned`。记录到 1 批 D2H store（4 块），H2D load 记录为 0 批。
+
+同一运行的[机器判定](evidence/summary.json)、[判据日志截选](evidence/checkpoint-excerpt.txt)、
+[原始服务日志](evidence/realcard/container/vllm_serve.log)、[原始请求结果](evidence/realcard/container/responses/)、
+[两阶段组件加载证据](evidence/imports.json)和[宿主属主前后对照](evidence/host-ownership/comparison.md)已归档。
+两个阶段均在实际解释器内核对了安全路径、搜索路径和发行包来源，遮蔽路径为空。清理后本方环境、
+探针容器和进程的残留数均为 0。
+
+## 旧环境真卡记录（2026-12-10）
+
+**PASS。以下为 2026-12-10 22:31 在 910c-11 die 0 的旧环境真机记录：`result: PASS`，9 项判据全部为 true。**
 
 这次真跑走完了第 1–6 步（起环境、aclInit、connector 加载、服务就绪、发请求、收尾）：`vllm serve` 经 connector
 工厂加载 `flagmemory.tiering.offload.npu`，worker 侧完成 KV 张量注册与 CPU 块池分配；`/v1/completions` 与
@@ -29,22 +42,22 @@
 两条 chat 请求（`chat1` / `chat2`）的回答没有命中内容期望（`content_ok: false`）。内容期望是观察项、不计入判定，
 逐条取值见「判据口径」。
 
-证据：[`evidence/summary.json`](evidence/summary.json)（`result: PASS`）、
-[`evidence/checkpoint-excerpt.txt`](evidence/checkpoint-excerpt.txt)。两份文件由现行 `scripts/make_summary.py` 对这次
+原环境的[机器判定](https://github.com/FlagRT/runtime-team/blob/62795fb/dev/memory/cases/e2e-vllm-kv-offload-ascend/evidence/summary.json)
+与[日志截选](https://github.com/FlagRT/runtime-team/blob/62795fb/dev/memory/cases/e2e-vllm-kv-offload-ascend/evidence/checkpoint-excerpt.txt)。两份文件由现行 `scripts/make_summary.py` 对这次
 真跑的完整日志目录离线生成；真跑时仓的提交是 `007f39b`（记在 `runtime_team.head`），用该提交的汇总脚本对同一份
 日志给出的 `result` 是 `FAIL`，两者只差 `request_content_sane` 一项的口径。完整日志在 910c-11
 `/tmp/e2e-vllm-kv-offload-ascend-20261210-223119/`（临时目录，不进仓）。
 
 ## 判据口径
 
-`overall: PASS` 需以下 9 项全真（`scripts/make_summary.py` 合成）。没执行到的阶段判据为 `null`，不是 `false`。
+`overall: PASS` 需以下 9 项全真，并通过收集前和执行前的固化组件加载核对（`scripts/make_summary.py` 合成）。没执行到的阶段判据为 `null`，不是 `false`。
 退出码 0 / 1 / 2 对应 `PASS` / `FAIL`（环境已起，但服务、connector 或请求不通）/ `ERROR`（环境不满足，无法下判定）。
 
 | 判据 | 判什么 |
 |---|---|
-| `env_up_strict` | `up.sh --strict` 通过（镜像 id 与 env/v1 基线一致） |
+| `env_up_strict` | `up.sh --strict` 通过（镜像 id 与首发运行环境基线一致） |
 | `acl_init_probe` | 容器内 aclInit 最小探针通过（只见 1 张 die，matmul 与 CPU 参考一致） |
-| `connector_import_probe` | `flagmemory.tiering.offload.npu` 从 `/workspace/FlagMemory` 导入，导出类在位 |
+| `connector_import_probe` | `flagmemory.tiering.offload.npu` 从当前解释器的镜像内 `site-packages` 导入，导出类在位 |
 | `service_ready` | `GET /v1/models` 返回 200 |
 | `cp1_worker_registered` | 服务日志出现 `NpuSimpleCPUOffloadWorker: N unique GPU KV tensors, allocating M CPU blocks` |
 | `cp2_host_memory_mode_logged` | 服务日志出现 `NpuSimpleCPUOffloadWorker: host memory mode: …` |
@@ -52,8 +65,11 @@
 | `request_content_sane` | 每条请求 HTTP 200、`ok`、无 `error`、`finish_reason` 为 `stop` 或 `length`、`completion_tokens`>0；不看回答内容 |
 | `teardown_clean` | 环境容器已删、停机前容器内进程无残留 |
 
-基线外依赖：一张空闲 NPU die（机器 910c-11）；模型 `~/models/Qwen2.5-1.5B`；FlagMemory 仓 checkout 在
-`WORKSPACE_ROOT` 下（钉在 `58e60a94929e8920166fe634b1709290fef1bf4f`）。
+基线外依赖为一张通过门禁的 NPU die 和模型 `~/models/Qwen2.5-1.5B`（昇腾 910C，主机名 `npu1-11`）。
+
+逐容器核对所选 die 的显式设备映射，特权容器单列并按可能访问所有 die 判定。单 die 探针必须实际打开
+设备节点并枚举到 1 张卡。整机容器清单、各 die 的显存及进程照常记录，本方带卡容器串行运行。
+发版需同步修订协作仓[昇腾锁定声明的整机单容器约束](../../../stack.lock.910c.v4.yaml#L105)。
 
 **请求腿的内容期望是观察项，不计入判定。** [`scripts/requests/expectations.json`](scripts/requests/expectations.json)
 给 `c1` / `c1b` / `chat1` / `chat2` 四条请求设了内容期望（回答应包含的子串，不区分大小写），没列出的三条只要求
@@ -83,16 +99,14 @@
 - **与 `connector-ascend` 的区别**：那个样例绕开 vLLM、直接驱动 `NpuDmaCopyBackend` 做字节级搬运，
   证明的是搬运函数本身对不对；本样例不直接调用任何拷贝函数，证明的是「这条服务路径本身通不通」。
   两者互补，不能互相替代。
-- **环境**：直接引用现行环境目录
-  [`dev/images/ascend-infer-vllm/v1/env/v1`](../../../images/ascend-infer-vllm/v1/env/v1/)（华为昇腾官方
-  vllm-ascend 镜像，单 die 映射，`up.sh --strict` 核对镜像 id）。FlagMemory 仓不在本仓版本管理内，
-  靠整仓挂载到 `/workspace` 让 `/workspace/FlagMemory` 可见，容器内 `PYTHONPATH` 前置该路径。
+- **环境**：引用[昇腾推理固化镜像的首发运行环境](../../../images/ascend-infer-vllm/v2/env/v0/)。
+  仅映射所选 die 和三个控制节点，只读挂载驱动与模型目录。被测组件从镜像内 `site-packages` 加载。
+  标准服务入口、样例脚本、探针与日志钩子均经 `docker cp` 送入。
 - **服务启动**：走组内启动标准 `dev/device-context/prototype/scripts/serve_standard.sh`（不另拼命令），
   FM 仓 `flagmemory/tiering/offload/npu/RUNBOOK.md` §3 的两处增量经它的 `EXTRA_ARGS` 透传：
   `--enable-prefix-caching --kv-transfer-config '{"kv_connector":"NpuSimpleCPUOffloadConnector","kv_connector_module_path":"flagmemory.tiering.offload.npu","kv_role":"kv_both","kv_connector_extra_config":{"cpu_bytes_to_use":8589934592}}'`。
   **这与 RUNBOOK §3 的逐字原文差一个 `kv_role`**：原文没有它，vLLM 0.20.2 的参数校验直接拒绝
-  （`Please specify kv_role when kv_connector is set`），服务起不来。`run.sh` 仍逐字
-  核对原文在位，下发「原文 + `"kv_role":"kv_both"`」，两串都记进 evidence；RUNBOOK 自身没在本样例里改。
+  （`Please specify kv_role when kv_connector is set`）。`run.sh` 核对两串内置参数的关系，归档实际下发串。
   模型用 `~/models/Qwen2.5-1.5B`（RUNBOOK 举例的是 OneRec-8B，这里换成加载快的小模型）。
 - **取证钩子**：connector 用 `vllm.logger.init_logger(__name__)` 打的检查点 1/2 两行，在真实 `vllm serve` 下
   默认发不出来（vLLM 只给 `vllm.*` 日志树配 handler，`flagmemory.*` 的有效级别被根 logger 的 WARNING 压住）。
@@ -102,13 +116,12 @@
   输出经 stderr 进 `vllm_serve.log`。它只影响日志可见性，不改 connector 的执行路径，不改 FlagMemory / vLLM 的文件。
   开关 `E2E_CONNECTOR_LOG_HOOK`（默认开，经 `docker exec -e` 传进容器）；`summary.json` 的
   `connector_log_sink` 记本次取值。
-- **流程**（`run.sh`，幂等，失败路径同样收尾）：0 前置核对（设备门禁 / 镜像 id / 端口 / RUNBOOK 原文
-  仍含同一串 kv-transfer-config / 模型）→ 1 `up.sh --strict` → 2 容器内探针（aclInit 最小探针，对应
+- **流程**（`run.sh`，幂等，失败路径同样收尾）：0 前置核对（设备门禁 / 镜像 id / 端口 / 下发参数 / 模型）→ 1 `up.sh --strict` → 2 容器内探针（aclInit 最小探针，对应
   RUNBOOK §0 坑②；connector import 探针）→ 3 起服务并保持运行 → 4 发真实请求（`/v1/completions`
   与 `/v1/chat/completions`，原始响应整份落盘）→ 5 摘检查点 1/2 原文 → 6 收尾（拷日志 → 清 vLLM
-  进程 → `compose down` → 复核容器已删、无残留进程）→ 7 `evidence/summary.json`。
+  进程 → `compose down` → 复核容器已删、无残留进程）→ 7 归档[机器判定](evidence/summary.json)和[两阶段组件加载证据](evidence/imports.json)。
 
-## 已验证的与未验证的（请按这个口径看待本目录）
+## 旧环境的验证范围（2026-12）
 
 **已验证（真机，2026-12-10 22:31，910c-11 die 0）**
 
@@ -146,7 +159,7 @@ H2D 0 批。
 - 检查点 3 需要开关对照腿，本样例设计上不下判定；检查点 5/6 不在范围。
 - 换入（H2D load）没有在这次真跑里触发（0 批）；换入换出的正确性是 `connector-ascend` 的事。
 
-## 有没有踩到 RUNBOOK §5 翻车表里的坑、用了哪种绕过
+## 旧环境的 RUNBOOK 核对（2026-12）
 
 - **翻车表五条在 22:31 真跑里一条都没有挡路**：`NpuDmaCopyBackend` 正常启动（`started for device npu:0`），
   服务日志里没有 Traceback；`pin_memory()` 可用（`host memory mode: pinned`，没走 pageable 降级）；D2H copy
@@ -161,7 +174,7 @@ H2D 0 批。
   这两行不出现，`cp1` / `cp2` 判 false。connector 侧自己的 logger 级别问题留给 FlagMemory 属主处理。
 - 没有与他人共卡；没有放宽门禁；没有改 FlagMemory、vllm / vllm-ascend、环境目录的任何文件。
 
-## 收尾状态
+## 旧环境的收尾状态（2026-12）
 
 - 22:31 那次：环境容器 `flagrt-infer-v1-env-v1-910c` 已删，无残留进程，die 0 上零进程。
 - 机器上 8 个只挂 `sleep infinity` 的占位容器在这次真跑前处于停止状态（腾机器；名字与 id 清单
@@ -174,20 +187,15 @@ H2D 0 批。
 
 ## 复跑
 
+仓根执行，例中的 die 2 须先核对现场。预检模式 1 只核对设备映射，模式 2 追加开卡实测。
+
 ```bash
-# 机器上没有别人的带卡容器、且有零进程的 die 时（仓根执行；从别的 worktree 运行时加
-# E2E_WORKSPACE_ROOT=<含 FlagMemory/ 的仓根>）
-E2E_GATE_ONLY=1 bash dev/memory/cases/e2e-vllm-kv-offload-ascend/run.sh   # 先预检，输出 gate: PASS 再继续
-bash dev/memory/cases/e2e-vllm-kv-offload-ascend/run.sh                   # 全流程，末尾 overall: PASS / FAIL / ERROR
-E2E_WAIT_IDLE_SECS=1800 bash dev/memory/cases/e2e-vllm-kv-offload-ascend/run.sh   # 设备不空闲时最多等 30 分钟，每 60s 重查
-# 不占卡的自测
-bash dev/memory/cases/e2e-vllm-kv-offload-ascend/scripts/selftest_offline.sh <含 FlagMemory/ 的仓根>
-# 用已有的完整日志目录离线重算 evidence（只读日志目录，不起环境、不占卡）
+export INFER_DIE=2 FLAGRT_MODELS_DIR="$(readlink -f "$HOME/models")"
+E2E_GATE_ONLY=2 bash dev/memory/cases/e2e-vllm-kv-offload-ascend/run.sh
+bash dev/memory/cases/e2e-vllm-kv-offload-ascend/run.sh
+bash dev/memory/cases/e2e-vllm-kv-offload-ascend/scripts/selftest_offline.sh
 python3 dev/memory/cases/e2e-vllm-kv-offload-ascend/scripts/make_summary.py <日志目录> <summary.json> <checkpoint-excerpt.txt>
 ```
-
-跑完后 `evidence/summary.json` 与 `evidence/checkpoint-excerpt.txt` 会被该次结果覆盖，REPORT 的结论节
-与判据表需要按实际结果重写。
 
 ## 适用边界
 
@@ -197,5 +205,12 @@ python3 dev/memory/cases/e2e-vllm-kv-offload-ascend/scripts/make_summary.py <日
 - 请求集里有一组长 prompt（约 3 千字符）的重复请求，目的是让 eager 模式的 scheduler 真的调度一次
   D2H store；它是观察项（记在 `observational_connector_markers`），不计入判定，也不代表验证了换入换出
   的正确性——后者是 `connector-ascend` 的事。
-- FlagMemory 仓钉在提交 `58e60a94929e8920166fe634b1709290fef1bf4f` 时编写；RUNBOOK §3 原文若改动，
-  `run.sh` 会在预检阶段拒绝执行（防止文档改了、脚本还在跑旧参数）。
+- `run.sh` 内置的参数原文录自显存组件仓的 `flagmemory/tiering/offload/npu/RUNBOOK.md` §3。
+  运行时核对实际下发串等于该常量加 `kv_role=kv_both`。
+
+<!-- changelog
+2026-12-19：出处断言由 /workspace/FlagMemory/ 改为本解释器的镜像内 site-packages，因固化环境
+从镜像安装位置加载显存组件。模块、导出类与 connector_import_probe 键保留。设备门禁由整机拒绝
+改为核对所选 die 的映射及实测打开、枚举。旧环境的整机单容器条款见协作仓
+dev/stack.lock.910c.v4.yaml 第 105、124、158 行，需随推理固化镜像发版同步修订。
+-->
