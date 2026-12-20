@@ -50,10 +50,12 @@ vllm-plugin-fl 按同一[锁定清单](assets/wheels.lock)登记的提交 `b15ff
 | 容器内 `/tmp/flagrt-cache` | 固定 XDG、vLLM、Triton、TorchInductor 和 Hugging Face 的缓存位置，写入容器可写层。 |
 | `/workspace` 与进程健康检查 | 工作目录在容器内，健康检查核对 PID 1 为 `sleep`。 |
 
-从协作仓根运行：
+从协作仓根运行。启动脚本按宿主 `PATH` 查找 `python3`，本工具链要求宿主解释器为 3.8 或更高（见 [环境规范](../../../ENV-SPEC.md) §4）；默认 `python3` 低于该下限的宿主，用 `FLAGRT_PYTHON` 指定达标解释器，不达标时启动脚本在调用基线工具前即报错退出。
 
 ```bash
 bash dev/lib/up.sh dev/images/thead-ppu-runtime/v3/env/v0 --strict
+# 宿主默认 python3 低于下限时（实例：平头哥两台机器为 3.6.8）
+FLAGRT_PYTHON=/usr/bin/python3.11 bash dev/lib/up.sh dev/images/thead-ppu-runtime/v3/env/v0 --strict
 WORKSPACE_ROOT=$PWD docker compose -f dev/images/thead-ppu-runtime/v3/env/v0/docker-compose.yml down
 ```
 
