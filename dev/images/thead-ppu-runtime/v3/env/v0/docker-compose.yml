@@ -1,0 +1,34 @@
+name: flagrt-ppu-infer-v3-env-v0
+
+x-flagrt:
+  image_baseline: ../../image.baseline.yaml
+  mounted_repos: {}
+  env_packages: []
+
+services:
+  runtime-infer:
+    image: flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64
+    pull_policy: never
+    runtime: runc
+    user: '0:0'
+    network_mode: none
+    working_dir: /workspace
+    # The image entrypoint runs ppu-smi. Start only the lifecycle process here.
+    entrypoint: []
+    command: [sleep, infinity]
+    environment:
+      DO_NOT_TRACK: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      XDG_CACHE_HOME: /tmp/flagrt-cache
+      VLLM_CACHE_ROOT: /tmp/flagrt-cache/vllm
+      VLLM_ASSETS_CACHE: /tmp/flagrt-cache/vllm/assets
+      TRITON_CACHE_DIR: /tmp/flagrt-cache/triton
+      TORCHINDUCTOR_CACHE_DIR: /tmp/flagrt-cache/torchinductor
+      HF_HOME: /tmp/flagrt-cache/huggingface
+      HF_HUB_CACHE: /tmp/flagrt-cache/huggingface/hub
+    healthcheck:
+      test: [CMD, grep, -qx, sleep, /proc/1/comm]
+      interval: 2s
+      timeout: 2s
+      retries: 3
+    restart: 'no'

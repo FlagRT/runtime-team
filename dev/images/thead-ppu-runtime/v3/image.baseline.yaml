@@ -1,12 +1,13 @@
 schema: flagrt.baseline/v1
 kind: image
 generated_by: dev/lib/baseline.py export --image dev/images/thead-ppu-runtime/v3
-generated_at: 2026-12-20T16:24:14+08:00
+generated_at: 2026-12-20T17:23:15+08:00
 
 image:
   ref: flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64
   id: sha256:7586f6d74ab087c3aad4643689994b941f0c61fd2e4de7b072be5f1832fc2836                 # check 项
   recipe: [dev/images/thead-ppu-runtime/v3/Dockerfile.repro]
+  env_current: dev/images/thead-ppu-runtime/v3/env/v0/          # 现行推荐运行环境（check 项）
 
 base_image:                                    # L1
   # 厂商基座：被动继承、按 digest 锁定、本组无法重建 —— 这是设计边界，不是缺陷（§3.1）。

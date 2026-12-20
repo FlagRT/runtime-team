@@ -27,7 +27,7 @@ vllm-plugin-fl 按同一[锁定清单](assets/wheels.lock)登记的提交 `b15ff
 | 厂商官方基座 | 父镜像自带的平头哥 PPU SDK、torch，以及智源 FlagRelease 推理栈的 vLLM、FlagGems、flagtree 与 vllm-plugin-fl 的基座树，均为被动继承，本组配方未声明。vLLM 在镜像内为 editable 安装，源码位于镜像内 `/opt/vllm`；vllm-plugin-fl 的基座树源码位于镜像内 `/opt/vllm-plugin-FL`，不在解释器搜索路径上。 |
 | 本组构建装入 | 三个发行 wheel 由本目录配方装入，归入 `baked_packages`，以实装版本与构建上下文 wheel 的 SHA-256 为锚。vllm-plugin-fl 由本目录配方按基座树加一行修复后的提交以源码装入，归入 `baked_repos`，以提交号为锚。下载直链见[锁定清单](assets/wheels.lock)，`wheel.source` 由工具记录为仓内构建上下文路径。 |
 | 验证时引用 | 验证脚本、模型与临时挂载的代码进验证或运行环境声明；仅运行时使用的资产不进入镜像基线。固化验收不得以挂载或环境层包覆盖三个组件与 vllm-plugin-fl。 |
-| 宿主机环境 | 宿主 PPU 设备节点（`/dev/alixpu`、`/dev/alixpu_ctl` 与所用卡的 `/dev/alixpu_ppuN`）按运行环境声明授予，PPU SDK 在镜像内，不挂宿主驱动。资产来源为宿主，随运行环境核对。 |
+| 宿主机环境 | 宿主 PPU 设备节点（`/dev/alixpu`、`/dev/alixpu_ctl` 与所用卡的 `/dev/alixpu_ppuN`）按真卡样例的运行配置授予，随真卡验收核对。PPU SDK 在镜像内，无需挂载宿主驱动。 |
 
 ## 复现
 
@@ -42,10 +42,19 @@ vllm-plugin-fl 按同一[锁定清单](assets/wheels.lock)登记的提交 `b15ff
 
 ### 启动运行环境
 
-首发运行环境目录为 `env/v0`，含装配文件 `docker-compose.yml` 与工具生成的环境基线 `env.baseline.yaml`。平头哥 PPU 没有带卡容器独占：启动前在宿主用 `ppu-smi` 核对并选定空闲卡；设备按 `/dev/alixpu`、`/dev/alixpu_ctl` 与所用卡的 `/dev/alixpu_ppuN` 显式授予，不需要 `--privileged`，也不挂宿主驱动。三个组件与 vllm-plugin-fl 由镜像内已安装的发行包提供，运行环境不声明对它们的挂载与环境层包。vllm-plugin-FL 仓只可为提供测试文件而临时只读挂载，不在运行环境里声明。目录就绪后，在协作仓根执行：
+首发运行环境目录为 [`env/v0`](env/v0/docker-compose.yml)，装配由 `docker-compose.yml` 声明，镜像引用由工具生成的 `env.baseline.yaml` 登记。环境使用 `runc`，以容器内 `root`（UID/GID `0:0`）运行 `sleep infinity` 管理容器生命周期。镜像默认入口会调用设备探针，本环境直接启动生命周期进程。此配置用于无卡装配核对，关闭容器网络，无宿主目录、卷和设备映射。真卡验收按对应样例声明设备和测试素材。
+
+| 保留项 | 用途 |
+|---|---|
+| 镜像内的设备执行上下文、显存池管理器、框架接入和 vllm-plugin-fl | 由目标解释器的镜像内安装提供。环境声明中的 `mounted_repos` 与 `env_packages` 均为空，避免同名覆盖。 |
+| 容器内 `/tmp/flagrt-cache` | 固定 XDG、vLLM、Triton、TorchInductor 和 Hugging Face 的缓存位置，写入容器可写层。 |
+| `/workspace` 与进程健康检查 | 工作目录在容器内，健康检查核对 PID 1 为 `sleep`。 |
+
+从协作仓根运行：
 
 ```bash
 bash dev/lib/up.sh dev/images/thead-ppu-runtime/v3/env/v0 --strict
+WORKSPACE_ROOT=$PWD docker compose -f dev/images/thead-ppu-runtime/v3/env/v0/docker-compose.yml down
 ```
 
 ## 验证
