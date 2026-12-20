@@ -1,0 +1,75 @@
+# cmd: ./build.sh
+# cwd: dev/images/thead-ppu-runtime/v3 (recipe default context)
+# started: 2026-12-20 10:43:53 +0800
+<repo>/dev/images/thead-ppu-runtime/v3/assets/wheels/flagos_device_context-0.4.0-py3-none-any.whl: OK
+<repo>/dev/images/thead-ppu-runtime/v3/assets/wheels/flagmemory-0.3.0-py3-none-any.whl: OK
+<repo>/dev/images/thead-ppu-runtime/v3/assets/wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl: OK
+<repo>/dev/images/thead-ppu-runtime/v3/assets/src/vllm-plugin-FL-b15ff43d94dbe7a8ae5e8d63cf04c5daf336e977.tar.gz: OK
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0
+            environment-variable.
+
+Sending build context to Docker daemon  4.304MB
+Step 1/12 : ARG PARENT_IMAGE=harbor.baai.ac.cn/flagrelease-public/flagrelease_ppu_vllm024_gems_540:1012
+Step 2/12 : FROM ${PARENT_IMAGE}
+ ---> 6cd05dcdcf30
+Step 3/12 : ARG PARENT_IMAGE
+ ---> Using cache
+ ---> 308ade006bc8
+Step 4/12 : ARG PYTHON_BIN=/usr/local/bin/python3
+ ---> Using cache
+ ---> 0a145cd19806
+Step 5/12 : LABEL org.opencontainers.image.title="FlagRT T-Head PPU vLLM inference runtime with baked components"       org.opencontainers.image.version="v3"       org.opencontainers.image.base.name="${PARENT_IMAGE}"       org.opencontainers.image.base.digest="sha256:399937f1d77a0565ffcfae386d6abc0b9f4f16b1546e9ae46f49d7d75355bb03"
+ ---> Using cache
+ ---> 98945cb3b66b
+Step 6/12 : COPY assets/wheels/flagos_device_context-0.4.0-py3-none-any.whl      assets/wheels/flagmemory-0.3.0-py3-none-any.whl      assets/wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl      /opt/flagrt/runtime-wheels/
+ ---> 28bc25dbf278
+Step 7/12 : RUN "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagos_device_context-0.4.0-py3-none-any.whl     && "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagmemory-0.3.0-py3-none-any.whl     && "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl
+ ---> Running in 06d92187c6b5
+Processing /opt/flagrt/runtime-wheels/flagos_device_context-0.4.0-py3-none-any.whl
+Installing collected packages: flagos-device-context
+Successfully installed flagos-device-context-0.4.0
+Processing /opt/flagrt/runtime-wheels/flagmemory-0.3.0-py3-none-any.whl
+Installing collected packages: flagmemory
+Successfully installed flagmemory-0.3.0
+Processing /opt/flagrt/runtime-wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl
+Installing collected packages: flagrt-framework-adapter
+Successfully installed flagrt-framework-adapter-0.4.0
+ ---> Removed intermediate container 06d92187c6b5
+ ---> 96457f886a4e
+Step 8/12 : ARG VLLM_PLUGIN_FL_COMMIT=b15ff43d94dbe7a8ae5e8d63cf04c5daf336e977
+ ---> Running in a9fd23ce91ca
+ ---> Removed intermediate container a9fd23ce91ca
+ ---> a424ee572bda
+Step 9/12 : ARG VLLM_PLUGIN_FL_VERSION=0.3.0rc2.post3+g${VLLM_PLUGIN_FL_COMMIT}
+ ---> Running in 5b05ed56a195
+ ---> Removed intermediate container 5b05ed56a195
+ ---> bb1f06da0655
+Step 10/12 : LABEL io.flagrt.vllm_plugin_fl.ref="${VLLM_PLUGIN_FL_COMMIT}"
+ ---> Running in ad74c89749c2
+ ---> Removed intermediate container ad74c89749c2
+ ---> fd38cfd75f03
+Step 11/12 : COPY src/vllm-plugin-FL/ /opt/flagrt/src/vllm-plugin-FL/
+ ---> 7f0d8de6a19c
+Step 12/12 : RUN "$PYTHON_BIN" -m pip uninstall --yes vllm-plugin-fl     && SETUPTOOLS_SCM_PRETEND_VERSION="${VLLM_PLUGIN_FL_VERSION}"        "$PYTHON_BIN" -m pip install --no-index --no-deps --no-build-isolation --no-cache-dir /opt/flagrt/src/vllm-plugin-FL     && "$PYTHON_BIN" -c 'import importlib.metadata as m, importlib.util as u, pathlib, sys; d = m.distribution("vllm-plugin-fl"); site = pathlib.Path(d.locate_file("")).resolve(); worker = pathlib.Path(d.locate_file("vllm_fl/worker/worker.py")); loaded = pathlib.Path(u.find_spec("vllm_fl").origin).resolve(); stale = [q.name for q in site.glob("*.pth") if "/opt/vllm-plugin-FL" in q.read_text(errors="replace")] + [q.name for q in site.glob("__editable__*") if "vllm_plugin_fl" in q.name.lower().replace("-", "_")]; assert d.version == sys.argv[1], (d.version, sys.argv[1]); assert worker.is_file() and site in worker.parents, worker; assert site in loaded.parents, loaded; assert "(ModelRunnerOutput, AsyncModelRunnerOutput, NoneType)" in worker.read_text(encoding="utf-8"), worker; assert not stale, stale; print("vllm-plugin-fl", d.version, "loaded from", loaded)' "${VLLM_PLUGIN_FL_VERSION}"     && rm -rf /opt/flagrt/src
+ ---> Running in db01483b2f98
+Found existing installation: vllm-plugin-fl 0.3.0rc2.post3
+Uninstalling vllm-plugin-fl-0.3.0rc2.post3:
+  Successfully uninstalled vllm-plugin-fl-0.3.0rc2.post3
+Processing /opt/flagrt/src/vllm-plugin-FL
+  Preparing metadata (pyproject.toml) ... [?25l- done
+[?25hBuilding wheels for collected packages: vllm-plugin-fl
+  Building wheel for vllm-plugin-fl (pyproject.toml) ... [?25l- \ | done
+[?25h  Created wheel for vllm-plugin-fl: filename=vllm_plugin_fl-0.3.0rc2.post3+gb15ff43d94dbe7a8ae5e8d63cf04c5daf336e977-py3-none-any.whl size=564510 sha256=3275d5bc1b816cede45e46ed5cfb923c339422ed909238d70e6cb82fe044796d
+  Stored in directory: /tmp/pip-ephem-wheel-cache-nrzih96k/wheels/be/55/7a/bbf338b0de0516ff9821e4711aa4f0cd122f463656807e3263
+Successfully built vllm-plugin-fl
+Installing collected packages: vllm-plugin-fl
+Successfully installed vllm-plugin-fl-0.3.0rc2.post3+gb15ff43d94dbe7a8ae5e8d63cf04c5daf336e977
+vllm-plugin-fl 0.3.0rc2.post3+gb15ff43d94dbe7a8ae5e8d63cf04c5daf336e977 loaded from /usr/local/lib/python3.12/site-packages/vllm_fl/__init__.py
+ ---> Removed intermediate container db01483b2f98
+ ---> 7586f6d74ab0
+Successfully built 7586f6d74ab0
+Successfully tagged flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64
+构建后验收、基线导出和归档操作见 REBUILD.md。
+# exit_code: 0
+# ended: 2026-12-20 10:45:10 +0800

@@ -1,0 +1,70 @@
+schema: flagrt.baseline/v1
+kind: image
+generated_by: dev/lib/baseline.py export --image dev/images/thead-ppu-runtime/v3
+generated_at: 2026-12-20T11:01:20+08:00
+
+image:
+  ref: flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64
+  id: sha256:7586f6d74ab087c3aad4643689994b941f0c61fd2e4de7b072be5f1832fc2836                 # check 项
+  recipe: [dev/images/thead-ppu-runtime/v3/Dockerfile.repro]
+
+base_image:                                    # L1
+  # 厂商基座：被动继承、按 digest 锁定、本组无法重建 —— 这是设计边界，不是缺陷（§3.1）。
+  ref: harbor.baai.ac.cn/flagrelease-public/flagrelease_ppu_vllm024_gems_540:1012
+  digest: null
+  provides: {python: 3.12.3, torch: 2.11.0+v0.1.0.ppu2.1.0.oe, torchvision: 0.25.0, torchaudio: 2.10.0}
+
+baked_repos:
+  # ──────────────── 厂商基座自带（被动继承，不可重建） ────────────────
+  # 本组配方未声明这些资产，只能记录其版本事实；要变更须按 §2.2 在运行环境挂载覆盖。
+  vllm:
+    layer: L3
+    from: base_image
+    commit: ee0da84ab9e04ac7610e28580af62c365e898389
+    version: 0.24.0
+    source_path: /opt/vllm
+    install: editable-in-image
+    info: unavailable
+  vllm_plugin_fl:
+    layer: L3
+    from: base_image
+    commit: f1052770d3ff2666d86f46d1779648dba62b2cbc
+    version: 0.3.0rc2.post3
+    source_path: /opt/vllm-plugin-FL
+    install: editable-in-image
+    info: unavailable
+  # ──────────────── 本组配方带入（可控，重建即可变更） ────────────────
+  # 由 image.recipe 列出的 Dockerfile.repro 声明并固化（含父层配方继承来的）。
+  vllm-plugin-FL:
+    layer: L3
+    from: thead-ppu-runtime/v3 Dockerfile.repro(COPY 构建上下文)
+    commit: b15ff43d94dbe7a8ae5e8d63cf04c5daf336e977
+    install: pip (non-editable)
+    info: unavailable
+
+baked_packages:                                # 预编译发行包：版本 pin，无 commit
+  # wheel.source 为构建上下文文件路径时，check 离线复核版本与 sha256。
+  # wheel.source 为索引页时，check --online 核对索引公布的 sha256。
+  - name: flagos-device-context
+    layer: L3
+    version: 0.4.0
+    index_url: null
+    install: pip (local wheel, --no-deps)
+    pin: version + wheel sha256 (构建上下文，由 check 离线核对)
+    wheel: {filename: flagos_device_context-0.4.0-py3-none-any.whl, sha256: e4db9702338887104b9876b727b024ec6c47cbbed81de2e67f55461af82a60b9, source: dev/images/thead-ppu-runtime/v3/assets/wheels/flagos_device_context-0.4.0-py3-none-any.whl}
+  - name: flagmemory
+    layer: L3
+    version: 0.3.0
+    index_url: null
+    install: pip (local wheel, --no-deps)
+    pin: version + wheel sha256 (构建上下文，由 check 离线核对)
+    wheel: {filename: flagmemory-0.3.0-py3-none-any.whl, sha256: 38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665, source: dev/images/thead-ppu-runtime/v3/assets/wheels/flagmemory-0.3.0-py3-none-any.whl}
+  - name: flagrt-framework-adapter
+    layer: L3
+    version: 0.4.0
+    index_url: null
+    install: pip (local wheel, --no-deps)
+    pin: version + wheel sha256 (构建上下文，由 check 离线核对)
+    wheel: {filename: flagrt_framework_adapter-0.4.0-py3-none-any.whl, sha256: 11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166, source: dev/images/thead-ppu-runtime/v3/assets/wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl}
+
+baked_resources: []
