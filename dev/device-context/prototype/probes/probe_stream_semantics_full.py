@@ -47,7 +47,8 @@ from pathlib import Path
 _HERE = Path(__file__).resolve().parent
 #: prototype/ 根（探针位于 prototype/probes/ 下）
 _PKG_DIR = _HERE.parent
-sys.path.insert(0, str(_PKG_DIR))
+if not sys.flags.safe_path:
+    sys.path.insert(0, str(_PKG_DIR))
 
 import torch  # noqa: E402
 
