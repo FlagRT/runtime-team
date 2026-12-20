@@ -38,7 +38,15 @@ python3 dev/lib/baseline.py check --image dev/images/thead-ppu-runtime/v3
 
 检查三个 `baked_packages` 条目的实装版本、`wheel.filename`、`wheel.sha256` 和 `wheel.source`。vllm-plugin-fl 的条目是 `baked_repos` 下的 `vllm-plugin-FL`，`commit` 为 `b15ff43d94dbe7a8ae5e8d63cf04c5daf336e977`，`install` 为 `pip (non-editable)`。镜像基线以工具导出结果为准。宿主默认 `python3` 低于基线工具的版本要求时，改用满足要求的解释器执行上述命令。
 
-固化形态冒烟以导出的镜像基线为锚，使用短生命周期、无网络、无 PPU 设备映射、无挂载的容器。要求三个包版本匹配、可以导入、加载路径属于镜像内 `site-packages` 且匹配发行包的安装记录，父镜像对照查不到三个包。三个包的发行包名分别为 `flagos-device-context`、`flagmemory` 和 `flagrt-framework-adapter`，顶层模块名分别为 `runtime`、`flagmemory` 和 `flagrt_adapter`。冒烟脚本与机器可判结果文件在冒烟通过后登记。
+固化形态冒烟以导出的镜像基线为锚，使用短生命周期、无网络、无 PPU 设备映射、无挂载的容器。要求三个包版本匹配、可以导入、加载路径属于镜像内 `site-packages` 且匹配发行包的安装记录，父镜像对照查不到三个包。三个包的发行包名分别为 `flagos-device-context`、`flagmemory` 和 `flagrt-framework-adapter`，顶层模块名分别为 `runtime`、`flagmemory` 和 `flagrt_adapter`。
+
+```bash
+python3.11 dev/images/thead-ppu-runtime/v3/smoke.py
+```
+
+脚本在仓根执行，先在父镜像、再在本镜像各起一个容器核对，版本锚取自[镜像基线](image.baseline.yaml)：三个包的版本与 wheel SHA-256、vllm-plugin-fl 的提交号；本镜像的 image ID 与基线逐字一致才起容器。vllm-plugin-fl 的核对项为：版本串 `0.3.0rc2.post3+gb15ff43d94dbe7a8ae5e8d63cf04c5daf336e977`，非 editable 安装且不在可编辑安装清单中，`vllm_fl` 自镜像内 `site-packages` 加载并匹配安装记录，`worker.py` 含 `AsyncModelRunnerOutput` 那一行，`site-packages` 内无基座 editable 安装的 `.pth` 与查找器；父镜像对照为 editable 安装，版本串 `0.3.0rc2.post3`，自 `/opt/vllm-plugin-FL` 加载。两侧均记录实际解释器、搜索路径与安全路径标志：`sys.flags.safe_path` 为真，搜索路径上站点目录之外没有同名模块（`shadow_paths` 为空），容器内 PPU 设备节点不可打开。脚本输出 `"overall": "PASS"` 时退出码为 0，并把结果写入[固化形态冒烟结果](evidence/summary.json)、运行日志 [smoke-log.txt](evidence/smoke-log.txt) 与加载证据 [imports.json](evidence/imports.json)。
+
+冒烟容器设 `TORCH_DEVICE_BACKEND_AUTOLOAD=0` 与 `PYTHONSAFEPATH=1`，这是无设备冒烟的专设条件；真卡样例沿用其运行环境与实际后端，不沿用这两个设置。
 
 vllm-plugin-fl 按下列三条核对，父镜像对照的版本串为 `0.3.0rc2.post3` 且出现在 `pip list --editable` 中：
 
@@ -60,7 +68,7 @@ docker run --rm --network none --entrypoint /usr/local/bin/python3 "$image" -c '
 | 镜像 tag | `flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64` | 依据构建配方和 Docker 本机登记。 |
 | 构建时间（UTC） | 待构建后登记 | 读取 `docker image inspect` 的 `.Created`。 |
 | 完整 image ID | 待构建后登记 | 核对 Docker 本机 ID 与镜像基线 `image.baseline.yaml`。 |
-| 固化形态冒烟 | 待执行后登记 | 无卡冒烟通过后登记结果与机器可判结果文件。 |
+| 固化形态冒烟 | `PASS`，三个包与 vllm-plugin-fl 均通过版本、导入、加载位置和安装记录核对，父镜像查不到三个包 | 见[固化形态冒烟结果](evidence/summary.json)。 |
 | 首发运行环境 | 待建成并经严格启动核对后登记 | `env/v0` 的装配文件与环境基线就绪、`up.sh --strict` 通过后登记。 |
 | 目标 registry digest | `待发布到镜像仓库后登记` | 镜像推送 registry 后按 `RepoDigests` 或 registry manifest 查询并核对；纯离线发布时登记无 registry digest。 |
 | 归档大小、SHA-256 | 见[归档清单](ARCHIVE.md) | 平台一致的独立 Docker 存储回读、镜像 ID 核对通过后，用 `stat -c %s` 和 `sha256sum` 登记压缩包。 |

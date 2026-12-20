@@ -55,7 +55,7 @@ bash dev/lib/up.sh dev/images/thead-ppu-runtime/v3/env/v0 --strict
 | `./build.sh --prepare-only` | 输入校验 | 三个 wheel 与 vllm-plugin-fl 源码压缩包的 SHA-256 均为 `OK`，源码压缩包的文件名与直链都含配方声明的提交号，退出码为 0 | 四个输入均通过 |
 | `./build.sh` 的父镜像核对 | 输入校验 | 父镜像 image ID 与登记值逐字一致；不一致或镜像缺失时在开建前退出 | 构建机上的父镜像 image ID 与登记值逐字一致 |
 | [配方内的构建期自检](Dockerfile.repro) | 验证 | 已装 vllm-plugin-fl 的版本串等于登记值，`vllm_fl` 自镜像内 `site-packages` 加载，`worker.py` 该行含 `AsyncModelRunnerOutput`，`site-packages` 内无基座 editable 安装的残留；任一不满足即构建失败 | 待构建后登记 |
-| [无卡验证命令](REBUILD.md#构建后验证和基线导出) | 验证 | 版本匹配、模块可导入并从镜像内 `site-packages` 加载、包归属和安装记录匹配、父镜像查不到三个包；vllm-plugin-fl 的版本串含登记的提交号，父镜像对照为 editable 安装 | 待构建后执行并登记 |
+| [无卡验证命令](REBUILD.md#构建后验证和基线导出) | 验证 | 版本匹配、镜像内记录的 wheel SHA-256 与基线一致、模块可导入并从镜像内 `site-packages` 加载、包归属和安装记录匹配、搜索路径上无同名模块、父镜像查不到三个包；vllm-plugin-fl 的版本串含登记的提交号、非 editable 安装、`worker.py` 含 `AsyncModelRunnerOutput` 那一行，父镜像对照为 editable 安装 | `PASS`，见[固化形态冒烟结果](evidence/summary.json) |
 | `python3 dev/lib/baseline.py check --image dev/images/thead-ppu-runtime/v3`（仓根） | 版本核对 | 退出码为 0，镜像 ID、wheel 版本及 SHA-256、vllm-plugin-fl 的提交标签核对通过 | 待镜像基线导出后核对并登记 |
 | [平头哥验收入口](../../../device-context/PPU/probes/run_acceptance_ppu.sh) | 真卡验收 | 沿用该入口各段的原有判据 | 待执行并登记 |
 | [显存池 wheel 安装样例](../../../memory/cases/fm-wheel-install-ppu/REPORT.md) | 功能 | 沿用样例原有判据，按镜像内已装的形态运行 | 待执行并登记 |
