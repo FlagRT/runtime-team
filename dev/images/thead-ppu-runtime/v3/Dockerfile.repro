@@ -1,4 +1,5 @@
-# 固化设备执行上下文、显存池管理器与框架接入的发行 wheel。
+# 固化设备执行上下文、显存池管理器与框架接入的发行 wheel，
+# 并以非 editable 源码形态装入含池化输出类型判断修复的 vllm-plugin-fl。
 ARG PARENT_IMAGE=harbor.baai.ac.cn/flagrelease-public/flagrelease_ppu_vllm024_gems_540:1012
 FROM ${PARENT_IMAGE}
 
@@ -20,3 +21,28 @@ COPY assets/wheels/flagos_device_context-0.4.0-py3-none-any.whl \
 RUN "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagos_device_context-0.4.0-py3-none-any.whl \
     && "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagmemory-0.3.0-py3-none-any.whl \
     && "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl
+
+# ── vllm-plugin-fl：源码固化层 ──
+# 固化所用提交是基座自带树（标签 v0.3.0-rc2.post3）之上的一个提交，对基座树只改
+# vllm_fl/worker/worker.py 一行：池化输出的类型判断补入 AsyncModelRunnerOutput。
+# 标签 io.flagrt.vllm_plugin_fl.ref 的值即该提交号，是镜像内插件树的版本锚。
+ARG VLLM_PLUGIN_FL_COMMIT=b15ff43d94dbe7a8ae5e8d63cf04c5daf336e977
+# 安装版本串：公开版本与基座自带的一致，local 段记提交号，由版本串即可核对该提交。
+# 源码压缩包不带 .git，setuptools-scm 取不到版本（会落到 pyproject 的 fallback_version），
+# 故构建时经 SETUPTOOLS_SCM_PRETEND_VERSION 显式给定；取值与带 git 元数据时的推导结果同形。
+ARG VLLM_PLUGIN_FL_VERSION=0.3.0rc2.post3+g${VLLM_PLUGIN_FL_COMMIT}
+LABEL io.flagrt.vllm_plugin_fl.ref="${VLLM_PLUGIN_FL_COMMIT}"
+
+COPY src/vllm-plugin-FL/ /opt/flagrt/src/vllm-plugin-FL/
+
+# 先卸掉基座的 editable 安装（dist-info、.pth 与查找器随安装记录一并移除），再以非 editable
+# 形态装入 site-packages。--no-build-isolation：只用镜像内已有的构建依赖；--no-deps：保留基座依赖。
+# 装完即删源码目录，镜像内不留源码副本。
+# 同一条 RUN 内自检，任一断言不满足即构建失败：版本串等于登记值；vllm_fl 自镜像内 site-packages
+# 加载；worker.py 该行含 AsyncModelRunnerOutput；site-packages 内不留基座 editable 安装的 .pth 与查找器
+# （按 .pth 内容和 __editable__*vllm_plugin_fl* 文件名查）。自检写成单行 -c：基线工具按行解析 Dockerfile。
+RUN "$PYTHON_BIN" -m pip uninstall --yes vllm-plugin-fl \
+    && SETUPTOOLS_SCM_PRETEND_VERSION="${VLLM_PLUGIN_FL_VERSION}" \
+       "$PYTHON_BIN" -m pip install --no-index --no-deps --no-build-isolation --no-cache-dir /opt/flagrt/src/vllm-plugin-FL \
+    && "$PYTHON_BIN" -c 'import importlib.metadata as m, importlib.util as u, pathlib, sys; d = m.distribution("vllm-plugin-fl"); site = pathlib.Path(d.locate_file("")).resolve(); worker = pathlib.Path(d.locate_file("vllm_fl/worker/worker.py")); loaded = pathlib.Path(u.find_spec("vllm_fl").origin).resolve(); stale = [q.name for q in site.glob("*.pth") if "/opt/vllm-plugin-FL" in q.read_text(errors="replace")] + [q.name for q in site.glob("__editable__*") if "vllm_plugin_fl" in q.name.lower().replace("-", "_")]; assert d.version == sys.argv[1], (d.version, sys.argv[1]); assert worker.is_file() and site in worker.parents, worker; assert site in loaded.parents, loaded; assert "(ModelRunnerOutput, AsyncModelRunnerOutput, NoneType)" in worker.read_text(encoding="utf-8"), worker; assert not stale, stale; print("vllm-plugin-fl", d.version, "loaded from", loaded)' "${VLLM_PLUGIN_FL_VERSION}" \
+    && rm -rf /opt/flagrt/src

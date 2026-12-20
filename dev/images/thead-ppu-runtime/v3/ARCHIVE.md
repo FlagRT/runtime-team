@@ -12,6 +12,7 @@
 
 - 镜像的构建时间与完整 image ID 见[产物登记时点](REBUILD.md#产物登记时点)。
 - 镜像内预装三个运行时组件：设备执行上下文 0.4.0、显存池管理器 0.3.0、框架接入 0.4.0。
+- 镜像内的 vllm-plugin-fl 为非 editable 的源码安装副本，版本串 `0.3.0rc2.post3+gb15ff43d94dbe7a8ae5e8d63cf04c5daf336e977`，镜像标签 `io.flagrt.vllm_plugin_fl.ref` 记同一提交号。
 - 固化形态冒烟（镜像内无卡快速核对）的结果在冒烟执行后登记。
 
 取得压缩包后，在存放压缩包的目录执行 `sha256sum -c SHA256SUMS` 校验文件完整（应输出 `thead-ppu-runtime-v3-x86_64.tar.gz: OK`）；也可以执行 `sha256sum thead-ppu-runtime-v3-x86_64.tar.gz` 与上表 SHA-256 比对。校验通过后再按下一节载入并核对。
@@ -36,10 +37,11 @@ docker save "$image" | gzip -c > "$archive.partial" &&
 sha256sum -c SHA256SUMS
 docker load --input thead-ppu-runtime-v3-x86_64.tar.gz
 docker image inspect --format '{{.Id}}' flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64
+docker image inspect --format '{{index .Config.Labels "io.flagrt.vllm_plugin_fl.ref"}}' flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64
 ```
 
-读回的完整镜像 ID 应与镜像基线 `image.baseline.yaml` 中 `image.id` 的值逐字一致。再核对镜像平台，并以无设备、无网络、不挂载任何目录的临时容器启动镜像内解释器 `/usr/local/bin/python3`，读取三个组件的安装版本，与镜像基线 `baked_packages` 登记的值比对。
+读回的完整镜像 ID 应与镜像基线 `image.baseline.yaml` 中 `image.id` 的值逐字一致，`io.flagrt.vllm_plugin_fl.ref` 标签值应为 `b15ff43d94dbe7a8ae5e8d63cf04c5daf336e977`。再核对镜像平台，并以无设备、无网络、不挂载任何目录的临时容器启动镜像内解释器 `/usr/local/bin/python3`，读取三个组件的安装版本，与镜像基线 `baked_packages` 登记的值比对；读取 vllm-plugin-fl 的安装版本串，应为 `0.3.0rc2.post3+gb15ff43d94dbe7a8ae5e8d63cf04c5daf336e977`。
 
 回读结果在回读完成后登记，原始记录写入归档目录的 `readback.log`。
 
-保留[锁定清单](assets/wheels.lock)中的三个原始 wheel，供离线重建与基线复核时恢复到 `assets/wheels/`。父镜像按 registry digest 从 Harbor 获取，见[重建步骤](REBUILD.md)。
+保留[锁定清单](assets/wheels.lock)中的三个原始 wheel 与 vllm-plugin-fl 源码压缩包，供离线重建与基线复核时分别恢复到 `assets/wheels/` 与 `assets/src/`。父镜像按 registry digest 从 Harbor 获取，见[重建步骤](REBUILD.md)。

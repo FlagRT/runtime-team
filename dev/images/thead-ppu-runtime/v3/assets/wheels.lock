@@ -1,3 +1,15 @@
 e4db9702338887104b9876b727b024ec6c47cbbed81de2e67f55461af82a60b9 flagos_device_context-0.4.0-py3-none-any.whl https://github.com/FlagRT/flagos-device-context/releases/download/runtime-v0.4.0/flagos_device_context-0.4.0-py3-none-any.whl
 38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665 flagmemory-0.3.0-py3-none-any.whl https://github.com/FlagRT/FlagMemory/releases/download/v0.3.0/flagmemory-0.3.0-py3-none-any.whl
 11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166 flagrt_framework_adapter-0.4.0-py3-none-any.whl https://github.com/FlagRT/framework-adapter/releases/download/framework-adapter-v0.4.0/flagrt_framework_adapter-0.4.0-py3-none-any.whl
+# 每行三个字段：SHA-256、文件、原始下载链接，以空格分隔；# 开头的行是说明。
+# 文件相对 assets/ 记。wheel 只记文件名，位于 assets/wheels/，构建入口校验后复制到构建上下文的 assets/wheels/。
+# 上面三行是三个发行 wheel，校验值与各自发布页登记的一致。
+#
+# 下面一行是 vllm-plugin-fl 的源码压缩包，构建入口校验后解到构建上下文的 src/vllm-plugin-FL/，按源码安装。
+# 来源：FlagRT/vllm-plugin-FL（https://github.com/FlagRT/vllm-plugin-FL），提交 b15ff43d94dbe7a8ae5e8d63cf04c5daf336e977。
+#   该提交的唯一父提交 f1052770d3ff2666d86f46d1779648dba62b2cbc 是基座镜像自带的插件树，带标签 v0.3.0-rc2.post3；
+#   两者只差 vllm_fl/worker/worker.py 一行。
+# 取回：GitHub 按提交号生成的源码压缩包，不带 .git，只有一个顶层目录 vllm-plugin-FL-<提交号>/。
+# 校验：文件完整性与来源以 SHA-256 核对；内容以提交号为锚。GitHub 不保证该压缩包的字节长期不变，
+#   取回后校验不符时，须先按提交号核对内容（与该提交的 git 树逐文件比对），再更新本行的校验值。
+63230c36ad5d0cc81f79b8ecef31105e196de399e3f44e11b6c69e50c6db905d src/vllm-plugin-FL-b15ff43d94dbe7a8ae5e8d63cf04c5daf336e977.tar.gz https://github.com/FlagRT/vllm-plugin-FL/archive/b15ff43d94dbe7a8ae5e8d63cf04c5daf336e977.tar.gz
