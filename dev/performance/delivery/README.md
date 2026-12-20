@@ -1,6 +1,6 @@
 # FlagPerf 阶段交付
 
-从[功能与芯片矩阵](MATRIX.md)定位本期结论，再进入[第一批清单（F01）](ascend910c-profile-r1/README.md)、[第二批清单（F02/F03）](ascend910c-oracle-diag-r2/README.md)、[离线归档清单](ARCHIVE.md)或[样例索引](../cases/README.md)复验。这里记录监控诊断组件的功能级实测，供总组汇总。项目级多厂商、模型数量、精度和效率目标另行验收。
+从[功能与芯片矩阵](MATRIX.md)定位本期结论，再进入[第一批清单（F01）](ascend910c-profile-r1/README.md)、[第二批清单（F02/F03）](ascend910c-oracle-diag-r2/README.md)、[第三批清单（F04/F05/F06）](ascend910c-comm-telemetry-replay-r3/README.md)、[离线归档清单](ARCHIVE.md)或[样例索引](../cases/README.md)复验。这里记录监控诊断组件的功能级实测，供总组汇总。项目级多厂商、模型数量、精度和效率目标另行验收。
 
 ## 增加一批时怎么做
 

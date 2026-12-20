@@ -1,0 +1,42 @@
+schema_version: 1
+mode: compare
+name: components-flaggems-perf
+target:
+  type: builtin
+  task: embedding
+  model: /workspace/models/Qwen3-Embedding-0.6B
+  texts: ["FlagPerf inference quickstart sample."]
+hardware:
+  vendor: ascend
+  device: "npu:0"
+  nproc: 1
+profile:
+  preset: perf
+runner:
+  dtype: bfloat16
+  batch_size: 1
+  warmup: 1
+  forwards: 3
+  repeats: 1
+  attention: eager
+components:
+  flagtree: "on"
+compare:
+  ref:
+    label: flaggems-off
+    components:
+      flaggems:
+        enabled: false
+  cmp:
+    label: flaggems-on-pow-add
+    components:
+      flaggems:
+        enabled: true
+        include: [pow_tensor_scalar, add]
+  declare: auto
+  note: "910C 现行训练基座（v4/env/v0）同精度 BF16、同 FlagTree 3.5.1 下 FlagGems(pow_tensor_scalar, add) 性能组件对照。"
+output:
+  dir: /tmp/compreplay/job-perf
+  verify: true
+  report: true
+  attach_runner_results: true
