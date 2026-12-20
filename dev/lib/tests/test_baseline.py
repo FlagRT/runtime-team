@@ -164,7 +164,7 @@ RUN cd /root/FlagTree && ${PYTHON_BIN} -m pip install .
             "source": "file:///vllm-workspace/vllm", "commit": "c" * 40,
             "repo_url": "https://github.com/vllm-project/vllm.git"}}
         with mock.patch.object(baseline, "inspect_image", fake_inspect()), \
-             mock.patch.object(baseline, "image_python_report", return_value=report), \
+             mock.patch.object(baseline, "image_python_report", **report_by_ref(report)), \
              mock.patch.object(baseline, "repo_info", return_value={"branch": "main"}):
             self.assertEqual(baseline.export_image(d), 0)
         data = baseline.load_yaml(d / "image.baseline.yaml")
@@ -1456,7 +1456,7 @@ class TestBaseImageFacts(TempCase):
     def _export(self, report, labels=None, env=None, df=None):
         d = self.image_dir(df or DF_HEAD, tag="my/img:1")
         with mock.patch.object(baseline, "inspect_image", fake_inspect(labels or {}, env=env)), \
-             mock.patch.object(baseline, "image_python_report", return_value=report), \
+             mock.patch.object(baseline, "image_python_report", **report_by_ref(report)), \
              mock.patch.object(baseline, "repo_info", return_value=None):
             self.assertEqual(baseline.export_image(d), 0)
         return baseline.load_yaml(d / "image.baseline.yaml")
@@ -1578,6 +1578,18 @@ def base_report(versions=None, editables=None):
             "editables": dict(editables or {}), "base_files": {}}
 
 
+def report_by_ref(parent, built=None, parent_ref="ext/base:1"):
+    """把 image_python_report 的 mock 改成按 ref 分流，返回值直接展开进
+    mock.patch.object(baseline, "image_python_report", **…)。
+
+    父镜像（配方 FROM 的那个）读 parent，成品镜像读 built；built 缺省与 parent 是同一份 ——
+    父镜像的 editable 安装原样留到成品，即昇腾/昆仑芯既有基线的形态。固定返回值的 mock 无视
+    ref，表达不了「父镜像与成品镜像读数不同」，而继承来的 editable 结论恰恰要拿成品镜像复核。"""
+    def _report(ref, python_bin, probes=()):
+        return parent if ref == parent_ref or built is None else built
+    return {"side_effect": _report}
+
+
 class TestBakedReposGrouping(TempCase):
     """ENV-SPEC §3.1：baked_repos 按 provenance 分两组输出，组内保持原顺序（不重排）。"""
 
@@ -1585,7 +1597,7 @@ class TestBakedReposGrouping(TempCase):
         d = self.image_dir(df, tag="my/img:1")
         with mock.patch.object(baseline, "inspect_image",
                                fake_inspect(labels or {}, env=["PATH=/usr/bin"])), \
-             mock.patch.object(baseline, "image_python_report", return_value=report), \
+             mock.patch.object(baseline, "image_python_report", **report_by_ref(report)), \
              mock.patch.object(baseline, "repo_info", return_value=None):
             self.assertEqual(baseline.export_image(d), 0)
         return d, (d / "image.baseline.yaml").read_text(encoding="utf-8")
@@ -1689,7 +1701,7 @@ class TestInheritedCommitAssertion(TempCase):
         d = self.image_dir(df, tag="my/img:1")
         with mock.patch.object(baseline, "inspect_image",
                                fake_inspect(labels or {}, env=["PATH=/usr/bin"])), \
-             mock.patch.object(baseline, "image_python_report", return_value=report), \
+             mock.patch.object(baseline, "image_python_report", **report_by_ref(report)), \
              mock.patch.object(baseline, "repo_info", return_value=None), \
              mock.patch("sys.stdout", new_callable=io.StringIO) as out:
             self.assertEqual(baseline.export_image(d), 0)
@@ -1714,7 +1726,7 @@ class TestInheritedCommitAssertion(TempCase):
                                fake_inspect({"io.flagrt.flag_gems.commit": "4" * 40},
                                             env=["PATH=/usr/bin"])), \
              mock.patch.object(baseline, "image_python_report",
-                               return_value=self._gems("7" * 40)), \
+                               **report_by_ref(self._gems("7" * 40))), \
              mock.patch.object(baseline, "repo_info", return_value=None):
             with self.assertRaises(baseline.BaselineError) as cm:
                 baseline.export_image(d)
@@ -1745,12 +1757,163 @@ class TestInheritedCommitAssertion(TempCase):
                                fake_inspect({"io.flagrt.flag_gems.commit": "4" * 40},
                                             env=["PATH=/usr/bin"])), \
              mock.patch.object(baseline, "image_python_report",
-                               return_value=self._gems("7" * 40)), \
+                               **report_by_ref(self._gems("7" * 40))), \
              mock.patch.object(baseline, "repo_info", return_value=None):
             self.assertEqual(baseline.export_image(d), 0)
         entry = baseline.load_yaml(d / "image.baseline.yaml")["baked_repos"]["FlagGems"]
         self.assertEqual(entry["commit"], "4" * 40)
         self.assertIn("base_image", entry["supersedes"])
+
+
+class TestInheritedEditableVerifiedAgainstBuiltImage(TempCase):
+    """继承来的 editable 结论以成品镜像的 pip 元数据为准。
+
+    ENV-SPEC §3.1：install 讲的是 pip 的安装形态，即成品里实际装成什么样。本层配方可以把
+    基座的 editable 安装卸掉再非 editable 重装，而 _Recipe 只认受支持的固化模式、看不见
+    pip uninstall（平头哥 v3 即如此）—— 只读父镜像的 pip 元数据就会写出与事实相反的条目。"""
+
+    SRC = "/opt/vllm-plugin-FL"
+    BASE_COMMIT = "1" * 40      # 父镜像里 editable 安装的提交
+    OURS_COMMIT = "2" * 40      # 本层非 editable 固化的提交
+    LABELS = {"io.flagrt.vllm_plugin_fl.ref": OURS_COMMIT}
+    # 本层配方：卸掉基座的 editable 安装，再以非 editable 形态重装（卸载对 _Recipe 不可见）
+    PLUGIN_DF = (DF_HEAD + """ARG VLLM_PLUGIN_FL_REF=%s
+LABEL io.flagrt.vllm_plugin_fl.ref="${VLLM_PLUGIN_FL_REF}"
+COPY src/vllm-plugin-FL/ /opt/src/vllm-plugin-FL/
+RUN ${PYTHON_BIN} -m pip uninstall --yes vllm-plugin-fl \\
+    && ${PYTHON_BIN} -m pip install --no-deps /opt/src/vllm-plugin-FL
+""")
+
+    def _parent(self):
+        return base_report({"vllm_plugin_fl": "0.3.0rc2.post3"},
+                           {"vllm_plugin_fl": {"source": "file://" + self.SRC,
+                                               "commit": self.BASE_COMMIT}})
+
+    def _export(self, parent, built=None, df=None, labels=None):
+        """导出成功的路径；返回 (镜像目录, 导出过程打印的内容, image_python_report 的 mock)。"""
+        d = self.image_dir(df or DF_HEAD, tag="my/img:1")
+        with mock.patch.object(baseline, "inspect_image", fake_inspect(labels or {})), \
+             mock.patch.object(baseline, "image_python_report",
+                               **report_by_ref(parent, built)) as probe, \
+             mock.patch.object(baseline, "repo_info", return_value=None), \
+             mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(baseline.export_image(d), 0)
+        return d, out.getvalue(), probe
+
+    def _export_uninstalled(self):
+        """平头哥 v3 的形状：父镜像 editable、本层卸掉重装、成品里该包已是非 editable。"""
+        built = base_report({"vllm_plugin_fl": "0.3.0rc2.post3+g" + self.OURS_COMMIT})
+        return self._export(self._parent(), built, df=self.PLUGIN_DF % self.OURS_COMMIT,
+                            labels=self.LABELS)
+
+    def test_non_editable_in_built_image_is_not_recorded_and_is_named_in_warning(self):
+        """父镜像 editable + 成品镜像已非 editable：不写这条，告警点名发行包、父镜像源码路径与判读。"""
+        d, out, _probe = self._export_uninstalled()
+        repos = baseline.load_yaml(d / "image.baseline.yaml")["baked_repos"]
+        self.assertNotIn("vllm_plugin_fl", repos)
+        # 本层非 editable 固化的那条不受影响（键名口径是另一项，这里不并条）
+        self.assertEqual(list(repos), ["vllm-plugin-FL"])
+        self.assertEqual(repos["vllm-plugin-FL"]["install"], "pip (non-editable)")
+        self.assertEqual(repos["vllm-plugin-FL"]["commit"], self.OURS_COMMIT)
+        for needle in ("vllm_plugin_fl", self.SRC, "非 editable"):
+            self.assertIn(needle, out)
+        self.assertNotIn("记为固化资产", out)
+
+    def test_dropped_entry_gets_no_self_evident_pass_in_check(self):
+        """后果最重的一点：check 不比较 install 的值，_check_editable_git 是按
+        install == editable-in-image 挑条目去核对镜像内 .git HEAD 的。旧源码目录
+        /opt/vllm-plugin-FL/.git 在成品里仍残留，条目若还在，工具就会为一个已被卸掉的
+        安装发「镜像自证」的 PASS。"""
+        d, _out, _probe = self._export_uninstalled()
+        with mock.patch.object(baseline, "inspect_image", fake_inspect(self.LABELS)), \
+             mock.patch.object(baseline, "image_git_heads",
+                               return_value={self.SRC: self.BASE_COMMIT}) as heads, \
+             mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(baseline.check_image(d), 0)
+        out_text = out.getvalue()
+        self.assertIn("[PASS] vllm-plugin-FL: io.flagrt.vllm_plugin_fl.ref="
+                      + self.OURS_COMMIT[:12], out_text)
+        # 没有任何以 vllm_plugin_fl 为条目名的核对行（本层资产的标签名 …vllm_plugin_fl.ref 不算）
+        self.assertEqual([ln for ln in out_text.splitlines() if " vllm_plugin_fl: " in ln], [])
+        self.assertNotIn("镜像自证", out_text)
+        heads.assert_not_called()
+
+    def test_absent_from_built_image_is_not_recorded(self):
+        """成品镜像里该发行包已整个不存在（只卸不装）：同样不记，判读写「已不存在」。"""
+        d, out, _probe = self._export(self._parent(), base_report())
+        self.assertEqual(baseline.load_yaml(d / "image.baseline.yaml")["baked_repos"], {})
+        for needle in ("vllm_plugin_fl", self.SRC, "不存在"):
+            self.assertIn(needle, out)
+
+    def test_still_editable_in_built_image_keeps_entry_unchanged(self):
+        """回归保护（昇腾 v3 的 vllm、昆仑芯 v2 的 FlagGems 都是这形态）：成品里仍是 editable
+        -> 条目与原先逐字段相同，且没有「未经复核」的降级告警。"""
+        parent = base_report(
+            {"vllm": "0.20.2+empty", "flag_gems": "4.2.1rc0"},
+            {"vllm": {"source": "file:///vllm-workspace/vllm", "commit": "c" * 40},
+             "flag_gems": {"source": "file:///env/FlagGems", "commit": "7" * 40}})
+        d, out, probe = self._export(parent)          # built 缺省 = parent：原样留到成品
+        self.assertEqual(baseline.load_yaml(d / "image.baseline.yaml")["baked_repos"], {
+            "FlagGems": {"layer": "L2", "from": "base_image", "commit": "7" * 40,
+                         "version": "4.2.1rc0", "source_path": "/env/FlagGems",
+                         "install": "editable-in-image", "info": "unavailable"},
+            "vllm": {"layer": "L3", "from": "base_image", "commit": "c" * 40,
+                     "version": "0.20.2", "source_path": "/vllm-workspace/vllm",
+                     "install": "editable-in-image", "info": "unavailable"}})
+        # 确实拿成品镜像复核过（父镜像一次、成品镜像一次），不是没复核就沿用
+        self.assertEqual([c.args[0] for c in probe.call_args_list], ["ext/base:1", "my/img:1"])
+        self.assertNotIn("未经成品镜像复核", out)
+
+    def test_still_editable_takes_source_path_and_version_from_built_image(self):
+        """仍是 editable 时源码路径与版本以成品镜像为准：基线描述的是成品，不是父镜像。
+        commit 不变（仍取 pip 元数据）。"""
+        parent = base_report({"vllm": "0.20.2+empty"},
+                             {"vllm": {"source": "file:///vllm-workspace/vllm", "commit": "c" * 40}})
+        built = base_report({"vllm": "0.20.3+empty"},
+                            {"vllm": {"source": "file:///opt/vllm", "commit": "c" * 40}})
+        d, _out, _probe = self._export(parent, built)
+        vllm = baseline.load_yaml(d / "image.baseline.yaml")["baked_repos"]["vllm"]
+        self.assertEqual((vllm["source_path"], vllm["version"], vllm["commit"]),
+                         ("/opt/vllm", "0.20.3", "c" * 40))
+
+    def test_unreadable_built_image_keeps_parent_conclusion_and_warns(self):
+        """降级规则：取不到成品镜像的 report（镜像不在本机 / docker 调用失败 / 超时 / 输出不是 JSON）
+        不让 export 失败，沿用父镜像结论并告警「未经成品镜像复核」—— 离线建得出镜像就该导得出基线。"""
+        parent, inherited = self._parent(), {
+            "layer": "L3", "from": "base_image", "commit": self.BASE_COMMIT,
+            "version": "0.3.0rc2.post3", "source_path": self.SRC,
+            "install": "editable-in-image", "info": "unavailable"}
+        for err in (baseline.BaselineError("本机没有该镜像", code=1), OSError("docker 不可用"),
+                    subprocess.TimeoutExpired(["docker", "run"], 900), ValueError("输出不是 JSON")):
+            with self.subTest(err=type(err).__name__):
+                def _report(ref, python_bin, probes=(), _err=err):
+                    if ref != "ext/base:1":
+                        raise _err
+                    return parent
+
+                d = self.image_dir(DF_HEAD, tag="my/img:1")
+                with mock.patch.object(baseline, "inspect_image", fake_inspect()), \
+                     mock.patch.object(baseline, "image_python_report", side_effect=_report), \
+                     mock.patch.object(baseline, "repo_info", return_value=None), \
+                     mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+                    self.assertEqual(baseline.export_image(d), 0)
+                self.assertEqual(
+                    baseline.load_yaml(d / "image.baseline.yaml")["baked_repos"]["vllm_plugin_fl"],
+                    inherited)
+                self.assertIn("未经成品镜像复核", out.getvalue())
+
+    def test_no_inherited_editables_never_reads_built_image(self):
+        """父镜像没有 editable 安装时无可复核，不读成品镜像（每读一次都是起容器）。"""
+        _d, _out, probe = self._export(base_report())
+        self.assertEqual([c.args[0] for c in probe.call_args_list], ["ext/base:1"])
+
+    def test_editable_source_outside_image_is_still_not_recorded(self):
+        """既有口径不回归：editable 的源码不在镜像内（direct_url 不是 file:）的不记为固化资产。"""
+        parent = base_report({"weird": "0.1"},
+                             {"weird": {"source": "git+https://example/x.git", "commit": None}})
+        d, out, _probe = self._export(parent)
+        self.assertEqual(baseline.load_yaml(d / "image.baseline.yaml")["baked_repos"], {})
+        self.assertIn("源码不在镜像内", out)
 
 
 class TestPackagesField(TempCase):
@@ -2044,7 +2207,7 @@ class TestEditableInImageGitAnchor(TempCase):
         report["versions"] = dict(report["versions"], flag_gems="4.2.1rc0")
         heads = {self.SRC: git_head} if git_head else {}
         with mock.patch.object(baseline, "inspect_image", fake_inspect()), \
-             mock.patch.object(baseline, "image_python_report", return_value=report), \
+             mock.patch.object(baseline, "image_python_report", **report_by_ref(report)), \
              mock.patch.object(baseline, "image_git_heads", return_value=heads), \
              mock.patch.object(baseline, "repo_info", return_value=None), \
              mock.patch("sys.stdout", new_callable=io.StringIO) as out:
