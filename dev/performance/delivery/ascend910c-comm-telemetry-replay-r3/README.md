@@ -28,7 +28,7 @@ bash dev/performance/cases/components-replay-ascend910c/run.sh
 - **F05（设备资源遥测）**：9/9 项通过。采用宿主机 `flagprof watch start`（DCMI 驱动 `26.1.1`，17 项核心设备指标 + `card:0` 板级功率域 + 跨容器 `process.device_memory`）与团队锁定推理容器（`ascend-infer-vllm/v2/env/v0`）运行真实 `Qwen3-Embedding-0.6B` 推理并关联任务 Store（`resource` 面板 `ok`，1,081 行，覆盖 `measure` 阶段 `311.34 J` 梯形积分能耗估算），同时保留容器内 DSMI（5 项指标）降级能力对照、监控闭包归档恢复与离线 HTML 核验。
 - **F06（组件对照与算子重放）**：10/10 项通过。在现行训练基座（`ascend-train-comm/v4/env/v0`）单卡 die 0 上完成同精度 BF16 `FlagGems [pow_tensor_scalar, add]` 精度组件对照（129 blob、31 层边界、`<root>.layers.9` 82 算子与 13 个 `replay_ready`）、同轴性能组件对照（8,037 设备事件、22 项可比指标）、双组未声明差异负例阻断、双算子隔离重放（原生 `aten::softmax.int` 0 ULP 纯传播 + 路由 `aten::pow.Tensor_Scalar` 7 ULP 自身舍入差异，双侧自复现全等且关联性能 Store）、4-Store 联合归档恢复与 8 份离线 HTML 核验。
 
-完整原始日志保留在执行节点 `npu1-25:/tmp/`（F04 `comm-tp2-ascend910c-20261220-154547-feaoa02d`、F05 `telemetry-ascend910c-20261220-121116-cswhw8v3`、F06 `components-replay-ascend910c-20261220-130134-j3pe2lpi`）。审阅与移交离线压缩包 `ascend910c-comm-telemetry-replay-r3.tar.gz` 不入仓，完整大小、SHA-256、包内清单与获取方式见[离线归档清单](../ARCHIVE.md)（本机绝对路径登记于不追踪的 `BACKUP.local`）。
+完整原始日志保留在执行节点 `npu1-25:/tmp/`（F04 `comm-tp2-ascend910c-20261220-154547-feaoa02d`、F05 `telemetry-ascend910c-20261220-121116-cswhw8v3`、F06 `components-replay-ascend910c-20261220-130134-j3pe2lpi`）。审阅与移交离线压缩包 `ascend910c-comm-telemetry-replay-r3.tar.gz`（103,597,448 B / 98.80 MiB，701 文件，SHA-256 `e87a6b4eb9219ad021b01b10cd911201783448de4829731494e88f855a74b032`）不入仓，完整包内清单与获取方式见[离线归档清单](../ARCHIVE.md)（本机绝对路径登记于不追踪的 `BACKUP.local`）。
 
 ## fork 增量
 
