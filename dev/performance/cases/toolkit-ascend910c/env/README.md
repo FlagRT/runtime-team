@@ -1,6 +1,6 @@
 # 910C 厂商 Toolkit 验收环境
 
-按[昇腾训练基座发版说明（2026-12-18）](../../../../../docs/基座发版说明-20261218-昇腾训练.md)“诊断命令及其宿主配套文件留在宿主侧”原则（与第三批 F05 宿主 DCMI 拓扑同源）以及 [910C 单 die 门禁规则](../../../../stack.lock.910c.v4.yaml)，在[宿主机诊断环境](host.md)直接执行 `FlagPerf@039ed9a6` 的官方 Ascend Toolkit 采集与报告链路。完整版本与校验值见[第四批版本锁](../../../delivery/ascend910c-base-toolkit-op-r4/versions.json)。
+按[昇腾训练基座发版说明（2026-12-18）](../../../../../docs/基座发版说明-20261218-昇腾训练.md)“诊断命令及其宿主配套文件留在宿主侧”原则（与第三批 F05 宿主 DCMI 拓扑同源）以及 [910C 单 die 门禁规则](../../../../stack.lock.910c.v4.yaml)，在[宿主机诊断环境](host.md)直接执行 `FlagPerf@840971be`（`base/` 与 `039ed9a6` 零改动）的官方 Ascend Toolkit 采集与报告链路。完整版本与校验值见[第四批版本锁](../../../delivery/ascend910c-base-toolkit-op-r4/versions.json)。
 
 ## 为什么采用宿主机非特权直跑
 
@@ -21,4 +21,4 @@
 bash dev/performance/cases/toolkit-ascend910c/run.sh
 ```
 
-入口在节点 `/tmp` 导出固定 `FlagPerf@039ed9a6`（`base/`），校验 ToolBox 版本 `>= 26.1.0` 与官方 `base/run.py toolkit run --dry-run` 静态规划，经单 die 门禁与官方 `preflight.py` 锁定 2 枚空闲 die，执行覆盖全部 13 项 Ascend Toolkit Case（BF16/FP16/FP32/INT8 算力、D2D 带宽、HBM 容量、H2D/D2H 带宽与时延、P2P 带宽与时延、2-rank HCCL AllReduce `8K–64M`）的 `evidence_runner.py` 与官方 `generate_toolkit_report.py`，并核验退场后探针零残留、双 die 空闲且 HBM 回落。默认仅写入 `/tmp`，加 `--update-evidence`（或 `FLAGPERF_UPDATE_EVIDENCE=1`）回写仓内 `evidence/summary.json`。
+入口在节点 `/tmp` 导出固定 `FlagPerf@840971be`（`base/`），校验 ToolBox 版本 `>= 26.1.0` 与官方 `base/run.py toolkit run --dry-run` 静态规划，经单 die 门禁与官方 `preflight.py` 锁定 2 枚空闲 die，执行覆盖全部 13 项 Ascend Toolkit Case（BF16/FP16/FP32/INT8 算力、D2D 带宽、HBM 容量、H2D/D2H 带宽与时延、P2P 带宽与时延、2-rank HCCL AllReduce `8K–64M`）的 `evidence_runner.py` 与官方 `generate_toolkit_report.py`，并核验退场后探针零残留、双 die 空闲且 HBM 回落。默认仅写入 `/tmp`，加 `--update-evidence`（或 `FLAGPERF_UPDATE_EVIDENCE=1`）回写仓内 `evidence/summary.json`。

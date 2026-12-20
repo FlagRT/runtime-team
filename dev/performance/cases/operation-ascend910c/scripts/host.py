@@ -65,9 +65,8 @@ def sha256_file(path: Path) -> str:
 def prepare(work: Path) -> dict[str, str]:
     team = work / 'runtime-team'
     flagperf = work / 'FlagPerf'
-    shim = work / 'shim'
     runs_dir = work / 'runs'
-    for d in (flagperf, shim, runs_dir):
+    for d in (flagperf, runs_dir):
         d.mkdir()
     os.chmod(work, 0o755)
     os.chmod(runs_dir, 0o777)
@@ -97,18 +96,16 @@ def prepare(work: Path) -> dict[str, str]:
     run('git', '-C', str(ROOT / 'FlagPerf'), 'archive', '-o', str(archive),
         VERSIONS['flagperf'], 'operation', 'base', 'LICENSE.md')
     run('tar', '-xf', str(archive), '-C', str(flagperf))
-    shutil.copyfile(CASE / 'scripts/sitecustomize.py', shim / 'sitecustomize.py')
     shutil.copyfile(CASE / 'scripts/check_env.py', work / 'check_env.py')
 
-    # Verify static catalog list & dry-run on host (zero device)
-    env_shim = dict(os.environ, FLAGPERF_RESOLVE_OP_RUNTIME='1',
-                    FLAGPERF_OP_ROOT=str(flagperf / 'operation'), PYTHONPATH=str(shim))
-    cat_out = run(sys.executable, str(flagperf / 'operation/run.py'), 'list', cwd=flagperf, env=env_shim, timeout=60)
+    # Verify static catalog list & dry-run on host (zero device, zero shim, zero PYTHONPATH)
+    clean_env = {k: v for k, v in os.environ.items() if k != 'PYTHONPATH'}
+    cat_out = run(sys.executable, str(flagperf / 'operation/run.py'), 'list', cwd=flagperf, env=clean_env, timeout=60)
     save(work / 'catalog-list.json', json.loads(cat_out))
     dry_out = run(sys.executable, str(flagperf / 'operation/run.py'), 'run',
                   '--vendor', 'ascend', '--execution', 'local', '--device-ids', '0',
                   '--case', 'abs', '--dtype', 'FP32', '--oplib', 'both', '--workload', 'smoke', '--dry-run',
-                  cwd=flagperf, env=env_shim, timeout=60)
+                  cwd=flagperf, env=clean_env, timeout=60)
     save(work / 'dry-run.json', json.loads(dry_out))
 
     image = SPEC['image']
@@ -221,9 +218,6 @@ def exec_op(container: str, op_args: list[str], *, log_path: Path, expected_rcs=
         '-e', 'TORCH_DEVICE_BACKEND_AUTOLOAD=0',
         '-e', 'ASCEND_RT_VISIBLE_DEVICES=0',
         '-e', 'TRITON_CACHE_DIR=/tmp/flagrt-cache/triton',
-        '-e', 'FLAGPERF_RESOLVE_OP_RUNTIME=1',
-        '-e', 'FLAGPERF_OP_ROOT=/workspace/FlagPerf/operation',
-        '-e', 'PYTHONPATH=/opt/flagperf-shim:/workspace/FlagPerf/operation',
         '-e', 'PYTHONDONTWRITEBYTECODE=1',
         container, 'bash', '-c', inner,
     ]
@@ -251,7 +245,6 @@ def execute(work: Path, env: dict[str, str], before: dict, result: dict, *, full
         f"      io.flagrt.case-run: {work}\n"
         f"    volumes:\n"
         f"      - {work / 'FlagPerf'}:/workspace/FlagPerf:ro\n"
-        f"      - {work / 'shim'}:/opt/flagperf-shim:ro\n"
         f"      - {work / 'runs'}:/workspace/runs:rw\n",
         encoding='utf-8',
     )
@@ -272,13 +265,11 @@ def execute(work: Path, env: dict[str, str], before: dict, result: dict, *, full
         result['tests']['T02'] = 'pass'
         result['strict'] = 'pass'
 
-        # T03: environment & PEP-420 shim check
+        # T03: environment & native zero-shim package resolution check
         result['stage'] = 'T03'
         run('docker', 'cp', str(work / 'check_env.py'), container + ':/tmp/check_env.py')
         out = run('docker', 'exec',
                   '-e', 'TORCH_DEVICE_BACKEND_AUTOLOAD=0', '-e', 'ASCEND_RT_VISIBLE_DEVICES=0',
-                  '-e', 'FLAGPERF_RESOLVE_OP_RUNTIME=1', '-e', 'FLAGPERF_OP_ROOT=/workspace/FlagPerf/operation',
-                  '-e', 'PYTHONPATH=/opt/flagperf-shim:/workspace/FlagPerf/operation',
                   container, 'bash', '-c',
                   'source /usr/local/Ascend/ascend-toolkit/set_env.sh && python3 /tmp/check_env.py /workspace/runs/device.json',
                   timeout=180)
@@ -345,8 +336,7 @@ def execute(work: Path, env: dict[str, str], before: dict, result: dict, *, full
             'python3 /workspace/FlagPerf/operation/runtime/worker.py --root /workspace/runs/ref-replay --phase reference-check'
         )
         proc_rc = subprocess.run(
-            ['docker', 'exec', '-e', 'TORCH_DEVICE_BACKEND_AUTOLOAD=0', '-e', 'FLAGPERF_RESOLVE_OP_RUNTIME=1',
-             '-e', 'FLAGPERF_OP_ROOT=/workspace/FlagPerf/operation', '-e', 'PYTHONPATH=/opt/flagperf-shim:/workspace/FlagPerf/operation',
+            ['docker', 'exec', '-e', 'TORCH_DEVICE_BACKEND_AUTOLOAD=0',
              container, 'bash', '-c', ref_check_cmd],
             text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False, timeout=180,
         )

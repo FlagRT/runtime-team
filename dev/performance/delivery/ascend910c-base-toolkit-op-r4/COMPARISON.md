@@ -1,6 +1,6 @@
 # 第四批跨模块实测对照与口径解读（Base Benchmark · 厂商 Toolkit · Operation）
 
-本批在 `npu1-25` 上基于同一锁定产品代码 `FlagPerf dev-1.0@039ed9a6`，分别在团队锁定训练/通信基座（`ascend-train-comm/v4/env/v0`，B1 与 O1）与宿主机非 root 诊断环境（ToolBox `26.1.0` + CANN `hccl_test`，B2）完成了 910C 物理 die 0/1 的全量实测。由于三个模块的**物理粒度、计时边界、软件栈与公式口径各不相同**，下表将关键读数并列对照，明确“为什么数字不同”以及“哪些数值不能直接相减或求比”。
+本批在 `npu1-25` 上基于锁定产品代码 `FlagPerf dev-1.0@840971be`（PR #22 修复 `operation/runtime/__init__.py`，`base/` 相对 `039ed9a6` 零改动），分别在团队锁定训练/通信基座（`ascend-train-comm/v4/env/v0`，B1 与 O1）与宿主机非 root 诊断环境（ToolBox `26.1.0` + CANN `hccl_test`，B2）完成了 910C 物理 die 0/1 的全量实测。由于三个模块的**物理粒度、计时边界、软件栈与公式口径各不相同**，下表将关键读数并列对照，明确“为什么数字不同”以及“哪些数值不能直接相减或求比”。
 
 ## 1. Base Benchmark（Torch-FL 框架栈）vs 厂商 Toolkit（硬件微基准）
 
@@ -19,20 +19,20 @@
 
 ## 2. Operation（O1）：主机端耗时 vs NPU 设备核函数耗时（`nativetorch` vs `flaggems`）
 
-在 `v4/env/v0` 的 `smoke` 负载下，全部 **126 对双路径均通过**的算子组合中，`flaggems` 的同步主机中位耗时均长于 `nativetorch`（主机倍率 `0.04×–0.61×`）。通过官方 `--profiling timeline`（`msprof` + `MSTX`）将主机提交与 NPU 设备执行拆开观测，结论一目了然：
+在 `v4/env/v0` 的 `smoke` 负载下，全部 **126 对双路径均通过**的算子组合中，主机倍率范围 `0.07×–1.06×`，绝大多数小形状算子的同步主机中位耗时 `flaggems` 长于 `nativetorch`。通过官方 `--profiling timeline`（`msprof` + `MSTX`）将主机提交与 NPU 设备执行拆开观测，结论一目了然：
 
 | 算子（`smoke`） | 路径 | 同步主机中位 | 实测 NPU 核函数 | 设备核函数并集（中位） | 主机侧非设备占比 |
 |---|---|---:|---|---:|---:|
-| `abs` FP32 | `nativetorch` | 20.52 us | `aclnnAbs_AbsAiCore_Abs` | **1.46 us** | ~92.9% |
-| `abs` FP32 | `flaggems` | 166.58 us | `abs_func_kernel_rank_1` | **2.16 us** | ~98.7% |
-| `bmm` FP16 | `nativetorch` | 28.41 us | `aclnnBatchMatMul_BatchMatMulNd_BatchMatMulV2` | **3.86 us** | ~86.4% |
-| `bmm` FP16 | `flaggems` | 131.21 us | `bmm_kernel` | **2.00 us** | ~98.5% |
+| `abs` FP32 | `nativetorch` | 21.16 us | `aclnnAbs_AbsAiCore_Abs` | **1.52 us** | ~92.8% |
+| `abs` FP32 | `flaggems` | 166.29 us | `abs_func_kernel_rank_1` | **2.06 us** | ~98.8% |
+| `bmm` FP16 | `nativetorch` | 25.77 us | `aclnnBatchMatMul_BatchMatMulNd_BatchMatMulV2` | **3.98 us** | ~84.6% |
+| `bmm` FP16 | `flaggems` | 112.76 us | `bmm_kernel` | **2.00 us** | ~98.2% |
 
-- **工程判断**：在 `bmm` FP16 上，FlagTree 3.5.1 编译的 `bmm_kernel` 在 NPU 硬件上反而比原生 `aclnnBatchMatMul` **快 48.2%**（`2.00 us` vs `3.86 us`）。当前主机端 4.6× 差距并非算子核函数性能落后，而是 `FlagGems` + `Triton` Python 侧封装/调度开销在小张量 `smoke` 形状下占主导。这一单算子微观测与第三批 F06 整网推理性能对照（设备计算并集下降 5.3%、耗时增量落入 `blank_ns`）相互印证。
+- **工程判断**：在 `bmm` FP16 上，FlagTree 3.5.1 编译的 `bmm_kernel` 在 NPU 硬件上反而比原生 `aclnnBatchMatMul` **快 49.7%**（`2.00 us` vs `3.98 us`）。当前主机端 4.4× 差距并非算子核函数性能落后，而是 `FlagGems` + `Triton` Python 侧封装/调度开销在小张量 `smoke` 形状下占主导。这一单算子微观测与第三批 F06 整网推理性能对照（设备计算并集下降 5.3%、耗时增量落入 `blank_ns`）相互印证。
 
 ## 3. Operation 52 算子全矩阵演进对照（旧 `0.2.0` 镜像 vs 团队锁定 `v4/env/v0`）
 
-| 指标（52 算子 × 7 数据类型 × 双路径） | FlagPerf 历史 `0.2.0` 记录 | 本批锁定 `v4/env/v0` 实测（`57a4daa47f96`） | 变化定位 |
+| 指标（52 算子 × 7 数据类型 × 双路径） | FlagPerf 历史 `0.2.0` 记录 | 本批锁定 `v4/env/v0` 实测（`e5195c7927e6`） | 变化定位 |
 |---|---:|---:|---|
 | 适用组合总数 / 不适用组合 | 308 / 420 | 308 / 420 | 目录契约完全一致 |
 | `passed`（全部 / `nativetorch` / `flaggems`） | 277 / 141 / 136 | **280** / 141 / **139** | **`+3`**：`mm`（FP32/FP16/BF16 `flaggems`）全部转通 |

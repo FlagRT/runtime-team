@@ -1,6 +1,6 @@
 # 昇腾 910C 厂商 Toolkit（MindCluster ToolBox 26.1.0 + npu-smi + HCCL）验收记录
 
-**达标，9/9 项通过。** 遵循团队基座发版说明的“宿主诊断留宿”原则（不向非特权训练/推理容器开放 `--privileged` 或 `/dev/davinci_manager` 诊断权限）与 2026-12-19 单 die 门禁规则，在 `npu1-25` 宿主机（普通用户 `kzhang520`、非 root、零特权容器）使用固定产品提交 `FlagPerf dev-1.0@039ed9a6`（离线 `base/toolkits/_common/ascend/A3/tests` 80/80 全绿），对同卡 2 枚空闲 die（物理 die 0、1，对应逻辑 card 0 双 die）执行官方 `evidence_runner.py` 全部 **13 项厂商工具链用例**与官方 `generate_toolkit_report.py` 报告生成。全部 **13/13 项用例**均达到 `measurement_status = passed`、运行前后健康检查 `pre = passed` / `post = passed`、4 项 DMI 硬件专项诊断（`aiflops`、`bandwidth`、`hbm`、`signalQuality`）全部 `passed`、HCCL AllReduce 14 档消息尺寸（8 KiB–64 MiB）`14/14` 数值校验通过，产出官方主报告 `report.md`（17,048 B）、监控专报 `report_monitor.md`（153,266 B）与 18 张 SVG 图表。
+**达标，9/9 项通过。** 遵循团队基座发版说明的“宿主诊断留宿”原则（不向非特权训练/推理容器开放 `--privileged` 或 `/dev/davinci_manager` 诊断权限）与 2026-12-19 单 die 门禁规则，在 `npu1-25` 宿主机（普通用户 `kzhang520`、非 root、零特权容器）按第四批锁定提交 `FlagPerf dev-1.0@840971be`（PR #22 仅修改 `operation/`，`git diff 039ed9a6..840971be -- base` 为空，故本项真机实测沿用 `039ed9a6` 等价 `base/` 产物；`840971be` 离线 `base/toolkits/_common/ascend/A3/tests` 80/80 全绿），对同卡 2 枚空闲 die（物理 die 0、1，对应逻辑 card 0 双 die）执行官方 `evidence_runner.py` 全部 **13 项厂商工具链用例**与官方 `generate_toolkit_report.py` 报告生成。全部 **13/13 项用例**均达到 `measurement_status = passed`、运行前后健康检查 `pre = passed` / `post = passed`、4 项 DMI 硬件专项诊断（`aiflops`、`bandwidth`、`hbm`、`signalQuality`）全部 `passed`、HCCL AllReduce 14 档消息尺寸（8 KiB–64 MiB）`14/14` 数值校验通过，产出官方主报告 `report.md`（17,048 B）、监控专报 `report_monitor.md`（153,266 B）与 18 张 SVG 图表。
 
 **如实记录的平台观测边界**：`manifest.json` 汇总状态为 `partial`（非失败）。唯一原因是物理 die 0 与 die 1 为同卡双 die、经片间 **SIO** 链路互联，而 `interconnect-P2P_intraserver` 与 `interconnect-MPI_intraserver` 的运行时监控明确记录 `"selected topology contains SIO routes; locked CANN 9 stack exposes no dynamic SIO bandwidth counter"`，使两项机内互联用例的 `monitoring_status` 记为 `partial`（两项的测量值与 `signalQuality` 诊断均为 `passed`）。
 
@@ -30,7 +30,7 @@ bash dev/performance/cases/toolkit-ascend910c/run.sh
 | T08 | 官方 `generate_toolkit_report.py` 生成完整主报告 `report.md`、监控专报 `report_monitor.md` 与全部 SVG 资产，`report_generation.status = passed` | 通过 |
 | T09 | 退场后探针清理完毕，die 0/1 无残留进程、AI Core 归零且 HBM 回落至启动前基线 | 通过 |
 
-执行环境为 `npu1-25` 宿主机非 root 模式：`FLAGPERF_EXECUTION_CONTEXT=host`、MindCluster ToolBox `26.1.0`（`/home/kzhang520/Ascend/toolbox`）、宿主机 CANN `8.5.0` `hccl_test` + `mpich-3.2.1`、`npu-smi 26.1.1`；产品代码锁定为 `FlagPerf dev-1.0@039ed9a6`。
+执行环境为 `npu1-25` 宿主机非 root 模式：`FLAGPERF_EXECUTION_CONTEXT=host`、MindCluster ToolBox `26.1.0`（`/home/kzhang520/Ascend/toolbox`）、宿主机 CANN `8.5.0` `hccl_test` + `mpich-3.2.1`、`npu-smi 26.1.1`；第四批产品代码锁定为 `FlagPerf dev-1.0@840971be`（本项实测运行于 `039ed9a6`，`base/` 相对 `840971be` 零改动）。
 
 ## 执行架构与关键机制
 

@@ -1,7 +1,9 @@
 {
   "batch": "ascend910c-base-toolkit-op-r4",
   "platform": "910C",
-  "flagperf": "039ed9a6f1f1589715ea7d5df2b6ce94741f362f",
+  "flagperf": "840971be763158e983a42aba362050ddee97b40a",
+  "flagperf_pr22_fix_commit": "018e644b",
+  "flagperf_base_unchanged_from": "039ed9a6f1f1589715ea7d5df2b6ce94741f362f",
   "tag": null,
   "tag_base": "v0.3.0",
   "base_release_commit": "7ea7b03126e398c26c5f3a7f4f41f2e879ee0977",
@@ -12,7 +14,7 @@
     "operation"
   ],
   "offline_unittest": {
-    "environment": "dev/images/ascend-train-comm/v4 (sha256:9d3b597d60b6..., --network=none, no NPU devices, read-only git archive 039ed9a6)",
+    "environment": "dev/images/ascend-train-comm/v4 (sha256:9d3b597d60b6..., --network=none, no NPU devices, no shim, no PYTHONPATH, read-only 840971be)",
     "public_distribution": {
       "command": "python3 -m unittest discover -s tests -p test_public_distribution.py",
       "ran": 15,
@@ -41,24 +43,24 @@
       "status": "OK"
     },
     "operation": {
-      "command": "(cd operation && python3 -m unittest discover -s tests) [with external PEP-420 runtime namespace shim]",
-      "ran": 222,
-      "passed": 222,
+      "command": "(cd operation && python3 -m unittest discover -s tests) [zero shim, zero PYTHONPATH, with site-packages flagos-device-context 0.4.0 intact]",
+      "ran": 223,
+      "passed": 223,
       "skipped": 0,
       "failed": 0,
       "errors": 0,
       "status": "OK"
     },
     "total_r4_suites": {
-      "ran": 851,
-      "passed": 850,
+      "ran": 852,
+      "passed": 851,
       "skipped": 1,
       "failed": 0,
       "errors": 0,
       "status": "OK"
     }
   },
-  "delta_note": "与第三批完全共用同一锁定提交 039ed9a6f1f1589715ea7d5df2b6ce94741f362f（基于 Tag v0.3.0 / 7ea7b031 仅合入 PR #21 寒武纪 MLU590 适配），不修改 FlagPerf 产品代码、不新增产品功能、不另打新 Tag；锁定 v4 镜像零 NPU 离线单测 851 项全绿（850 通过、1 跳过、0 失败）。",
+  "delta_note": "基于第三批锁定提交 039ed9a6（Tag v0.3.0 / 7ea7b031 + PR #21 MLU590 适配），合入 PR #22（840971be / 018e644b）：为 operation/runtime 补建 __init__.py 常规包声明及回归测试，彻底消除 v4 镜像内 flagos-device-context 0.4.0 的 PEP-420 顶层 runtime 包遮蔽，不修改 base/ 代码（git diff 039ed9a6..840971be -- base 为空，B1/B2 实测沿用 039ed9a6 等价底座）；不另打新 Tag；锁定 v4 镜像零 NPU、零 shim、零 PYTHONPATH 离线单测 852 项全绿（851 通过、1 跳过、0 失败）。",
   "upstream_sync": "66eb17e4f4f1282c03f2f2ec17f61dba41cb3cee",
   "runtime_team_base": "086f510ae07c369b0ac571ac7ce625e982504776",
   "previous_batch_commit": "47a26c9b6552378d2d9b1c358c8c782127d17070",

@@ -1,8 +1,8 @@
 # 昇腾 910C Base Benchmark（10 项原生基准 + 5 项不支持项静态跳测）验收记录
 
-**达标，8/8 项通过。** 在团队锁定训练/通信基座环境（`ascend-train-comm/v4/env/v0`，镜像 ID `9d3b597d60b6`，挂载 `FlagCX@62fe6153`，内置 `Torch-FL 0.1.0@162582d6`、`FlagGems@f7ae8e6b`、`FlagTree 3.5.1@15ec1a6c`、`flagos-device-context 0.4.0`、`flagmemory 0.3.0`、`flagrt-framework-adapter 0.4.0`、`cann-shmem 1.6.0`）的 910C 双 die（物理 die 0、1）上，通过 `TORCH_DEVICE_BACKEND_AUTOLOAD=0` 启用 Torch-FL 后端（`PrivateUse1 = "flagos"`），按固定产品提交 `FlagPerf dev-1.0@039ed9a6`（离线零 NPU `base/tests` 534 项全绿）完成全部 **15 项 Base Benchmark 契约**的覆盖：10 项 910C 支持用例真机实测（4 项单 die 算力、3 项单 die 显存/主存传输、1 项高风险隔离 HBM 容量 OOM 探测、2 项双 die `flagos`/FlagCX 机内通信），以及 5 项 910C 不支持用例（`FP64`、`FP8`、`TF32`、`MPI_interserver`、`P2P_interserver`）的官方 `base/run.py --dry-run` 静态跳测与原因校验。全部 10 项真机用例均达到 `measurement_status = passed`、`fallback_count = 0`、`report_generation = passed`、`host_postflight = passed` 且产出完整官方 `report.md` 与宿主机 `npu-smi` 监控曲线 SVG。
+**达标（含 FlagCX 析构限制），8/8 项通过。** 在团队锁定训练/通信基座环境（`ascend-train-comm/v4/env/v0`，镜像 ID `9d3b597d60b6`，挂载 `FlagCX@62fe6153`，内置 `Torch-FL 0.1.0@162582d6`、`FlagGems@f7ae8e6b`、`FlagTree 3.5.1@15ec1a6c`、`flagos-device-context 0.4.0`、`flagmemory 0.3.0`、`flagrt-framework-adapter 0.4.0`、`cann-shmem 1.6.0`）的 910C 双 die（物理 die 0、1）上，通过 `TORCH_DEVICE_BACKEND_AUTOLOAD=0` 启用 Torch-FL 后端（`PrivateUse1 = "flagos"`），按第四批锁定提交 `FlagPerf dev-1.0@840971be`（PR #22 仅修改 `operation/`，`git diff 039ed9a6..840971be -- base` 为空，故本项真机实测沿用 `039ed9a6` 等价 `base/` 产物；`840971be` 离线零 NPU `base/tests` 534 项全绿）完成全部 **15 项 Base Benchmark 契约**的覆盖：10 项 910C 支持用例真机实测（4 项单 die 算力、3 项单 die 显存/主存传输、1 项高风险隔离 HBM 容量 OOM 探测、2 项双 die `flagos`/FlagCX 机内通信），以及 5 项 910C 不支持用例（`FP64`、`FP8`、`TF32`、`MPI_interserver`、`P2P_interserver`）的官方 `base/run.py --dry-run` 静态跳测与原因校验。全部 10 项真机用例均达到 `measurement_status = passed`、`fallback_count = 0`、`report_generation = passed`、`host_postflight = passed` 且产出完整官方 `report.md` 与宿主机 `npu-smi` 监控曲线 SVG。
 
-**实测暴露的跨组件真实缺陷（已定位到源码行号）**：在双 die `flagos` 通信用例（`interconnect-MPI_intraserver` 与 `interconnect-P2P_intraserver`）中，两卡均完整跑通预热、数值正确性校验（`AllReduce SUM expected=3`）、计时迭代并输出 `[FlagPerf Result]`，随后在 `dist.destroy_process_group()` 退出析构阶段稳定触发 `free(): invalid pointer` / `Signal 6 (SIGABRT)`。经核对挂载源码确认根因为 `FlagCX@62fe6153` 的 B 线析构缺陷（`plugin/torch/flagcx/src/backend_flagcx.cpp:412` 与 `:333`），FlagPerf 如实记录为 `execution_status = failed` + `measurement_status = passed`，本报告不做掩盖并给出解除条件。
+**实测暴露的跨组件真实缺陷（已定位到源码行号）**：在双 die `flagos` 通信用例（`interconnect-MPI_intraserver` 与 `interconnect-P2P_intraserver`）中，两卡均完整跑通预热、数值正确性校验（`AllReduce SUM expected=3`）、计时迭代并输出 `[FlagPerf Result]`，随后在 `dist.destroy_process_group()` 退出析构阶段稳定触发 `free(): invalid pointer` / `Signal 6 (SIGABRT)`。经核对挂载源码确认根因为 `FlagCX@62fe6153` 的 B 线析构缺陷（`plugin/torch/flagcx/src/backend_flagcx.cpp:413-414` 与 `:333`），FlagPerf 如实记录为 `execution_status = failed` + `measurement_status = passed`，本报告不做掩盖并给出解除条件。
 
 [机器摘要](evidence/summary.json) · [版本锁](../../delivery/ascend910c-base-toolkit-op-r4/versions.json) · [环境准备](env/README.md) · [跨模块对照](../../delivery/ascend910c-base-toolkit-op-r4/COMPARISON.md) · [已知限制](../../delivery/ascend910c-base-toolkit-op-r4/LIMITATIONS.md)
 
@@ -20,7 +20,7 @@ bash dev/performance/cases/base-benchmark-ascend910c/run.sh
 
 | 项 | 判据 | 结果 |
 |---|---|---|
-| T01 | 固定源码 `039ed9a6` 导出、团队基线文件校验值、干净 `FlagCX@62fe6153` 与镜像 ID 匹配；官方 `base/run.py --dry-run` 校验 10 项 `applicable` 与 5 项 `skipped`（含跳测原因） | 通过 |
+| T01 | 固定源码导出（`840971be`，`base/` 与 `039ed9a6` 逐字节一致）、团队基线文件校验值、干净 `FlagCX@62fe6153` 与镜像 ID 匹配；官方 `base/run.py --dry-run` 校验 10 项 `applicable` 与 5 项 `skipped`（含跳测原因） | 通过 |
 | T02 | `baseline.py check` 启动前后双核对通过、团队容器 `v4/env/v0` 达到 `running healthy` 且运行镜像一致 | 通过 |
 | T03 | 容器内 `TORCH_DEVICE_BACKEND_AUTOLOAD=0` 激活 Torch-FL（`PrivateUse1 = flagos`），核验 `torch_fl 0.1.0`、`flag_gems`（含 `scaled_mm`）、`flagtree 3.5.1`、`flagcx 0.13.0` 与 4 个固化组件版本并通过真实矩阵乘烟测 | 通过 |
 | T04 | 4 项单 die 算力用例（`FP16`、`BF16`、`FP32`、`INT8`）全部 `exec=passed`、`meas=passed`、`fallback=0`、`report=passed`、`host_postflight=passed` 且指标为正 | 通过 |
@@ -29,7 +29,7 @@ bash dev/performance/cases/base-benchmark-ascend910c/run.sh
 | T07 | 2 项双 die `flagos`/FlagCX 通信用例（`MPI_intraserver` 默认配置 + `P2P_intraserver` `case_config.smoke.yaml`）双 rank 全部 `meas=passed`、`fallback=0`、`report=passed`、`host_postflight=passed`，`MPI_intraserver` 双 rank `AllReduce SUM expected=3` 通过，退出阶段若出现非零返回则精确断言仅为 `FlagCX@62fe6153` 析构 `SIGABRT` | 通过 |
 | T08 | 容器移除，die 0/1 无残留进程，AI Core 归零且 HBM 回落至启动前基线 | 通过 |
 
-环境为 `ascend-train-comm/v4/env/v0`（镜像 ID `9d3b597d60b6`），Python 3.11.15、torch 2.10.0+cpu、torch_fl 0.1.0、flag_gems `f7ae8e6b`、flagtree `0.6.0+ascend.git15ec1a6c`、triton 3.5.1、`FlagCX@62fe6153`（源码路径 `/workspace/FlagCX/plugin/torch/flagcx`）；产品代码锁定为 `FlagPerf dev-1.0@039ed9a6`。
+环境为 `ascend-train-comm/v4/env/v0`（镜像 ID `9d3b597d60b6`），Python 3.11.15、torch 2.10.0+cpu、torch_fl 0.1.0、flag_gems `f7ae8e6b`、flagtree `0.6.0+ascend.git15ec1a6c`、triton 3.5.1、`FlagCX@62fe6153`（源码路径 `/workspace/FlagCX/plugin/torch/flagcx`）；第四批产品代码锁定为 `FlagPerf dev-1.0@840971be`（本项实测运行于 `039ed9a6`，`base/` 相对 `840971be` 零改动）。
 
 ## 执行架构与关键机制
 
@@ -65,7 +65,7 @@ bash dev/performance/cases/base-benchmark-ascend910c/run.sh
 两项双卡通信用例在 `torchrun` 进程退出时出现 `container_returncode = 1`（子进程 `exitcode: -6`），但**测量段与正确性校验均已完整结束**（`MPI_intraserver` 双 rank 均输出 `AllReduce SUM correctness passed; expected=3` 与 `[FlagPerf Result]`；`P2P_intraserver` 双 rank 均输出 `[FlagPerf Result]`）。
 
 经核查挂载源码 `/workspace/FlagCX/plugin/torch/flagcx/src/backend_flagcx.cpp`（提交 `62fe6153852658f17e729a06be4da1c766201ef7`）：
-- **代码事实**：在 `getStreamByIndex(0)`（第 395–412 行）中，A 线（已加载 `libtorch_npu.so`，如第三批 F04）会在第 395 行提前返回，不向 `flagcxStreams_` 插入成员地址；而在 B 线（`TORCH_DEVICE_BACKEND_AUTOLOAD=0` + `torch_fl`，未加载 `libtorch_npu.so`）下，函数落入第 412 行并将栈/成员地址 `&acl_stream` 写入 `flagcxStreams_[0]`。
+- **代码事实**：在 `getStreamByIndex(0)`（第 375–421 行）中，A 线（已加载 `libtorch_npu.so`，如第三批 F04）会在第 395 行提前返回，不向 `flagcxStreams_` 插入成员地址；而在 B 线（`TORCH_DEVICE_BACKEND_AUTOLOAD=0` + `torch_fl`，未加载 `libtorch_npu.so`）下，函数落入第 413–414 行并将成员地址 `&acl_stream` 写入 `flagcxStreams_[0]`。
 - **失效触发点**：当用例末尾执行 `dist.destroy_process_group()` 析构 `~flagcxBackend()`（第 333 行）时，循环调用 `devHandle_->streamDestroy(s.second)` 对非堆分配的 `&acl_stream` 执行 `free()`，从而触发 glibc `free(): invalid pointer` 并中止进程（`SIGABRT`）。
 - **结论边界**：该缺陷属于 `FlagCX@62fe6153` 与 B 线（Torch-FL）组合的退出析构问题，不影响 A 线 `torch_npu`（F04 零报错），也不污染本次计时窗口内的通信测量值；FlagPerf 保持原样将 `execution_status` 标为 `failed`、将 `measurement_status` 标为 `passed`。解除条件已登记于[已知限制](../../delivery/ascend910c-base-toolkit-op-r4/LIMITATIONS.md)。
 

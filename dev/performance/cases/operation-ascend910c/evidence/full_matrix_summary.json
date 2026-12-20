@@ -1,5 +1,5 @@
 {
-  "run_id": "57a4daa47f96",
+  "run_id": "e5195c7927e6",
   "workload": "smoke",
   "total_tasks": 728,
   "applicable_tasks": 308,
@@ -30,7 +30,7 @@
     "routing-evidence: inspect target dispatch and fallback evidence": 2,
     "dependency-blocked: FlagGems scalar mul redispatch selected the Tensor overload": 3
   },
-  "elapsed_s": 3003.23,
+  "elapsed_s": 3009.74,
   "comparisons_count": 364,
   "rows": [
     {
@@ -41,7 +41,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 20.072
+      "median_us": 23.194
     },
     {
       "case": "abs",
@@ -51,7 +51,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 172.351
+      "median_us": 167.9228
     },
     {
       "case": "abs",
@@ -61,7 +61,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 18.9562
+      "median_us": 16.548
     },
     {
       "case": "abs",
@@ -71,7 +71,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 161.02079999999998
+      "median_us": 159.0168
     },
     {
       "case": "abs",
@@ -81,7 +81,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 19.2982
+      "median_us": 24.982
     },
     {
       "case": "abs",
@@ -91,7 +91,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 167.98479999999998
+      "median_us": 147.55679999999998
     },
     {
       "case": "add",
@@ -101,7 +101,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 18.85
+      "median_us": 18.4162
     },
     {
       "case": "add",
@@ -111,7 +111,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 193.673
+      "median_us": 169.41279999999998
     },
     {
       "case": "add",
@@ -121,7 +121,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 18.6782
+      "median_us": 18.496
     },
     {
       "case": "add",
@@ -131,7 +131,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 170.81279999999998
+      "median_us": 169.33960000000002
     },
     {
       "case": "add",
@@ -141,7 +141,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 18.634
+      "median_us": 18.6282
     },
     {
       "case": "add",
@@ -151,7 +151,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 171.6788
+      "median_us": 158.80079999999998
     },
     {
       "case": "addmm",
@@ -161,7 +161,7 @@
       "routing": "passed",
       "correctness": "failed",
       "diagnosis": "numerical-mismatch: original tolerance exceeded",
-      "median_us": 27.008200000000002
+      "median_us": 28.9922
     },
     {
       "case": "addmm",
@@ -171,7 +171,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 168.80079999999998
+      "median_us": 180.92479999999998
     },
     {
       "case": "addmm",
@@ -181,7 +181,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 28.594
+      "median_us": 29.402
     },
     {
       "case": "addmm",
@@ -191,7 +191,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 160.68460000000002
+      "median_us": 170.939
     },
     {
       "case": "addmm",
@@ -201,7 +201,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 27.11
+      "median_us": 28.1062
     },
     {
       "case": "addmm",
@@ -211,7 +211,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 178.0386
+      "median_us": 160.491
     },
     {
       "case": "all",
@@ -221,7 +221,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 45.078199999999995
+      "median_us": 56.2902
     },
     {
       "case": "all",
@@ -231,7 +231,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 160.41060000000002
+      "median_us": 162.755
     },
     {
       "case": "amax",
@@ -241,7 +241,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 45.7202
+      "median_us": 44.8182
     },
     {
       "case": "amax",
@@ -261,7 +261,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 57.130199999999995
+      "median_us": 53.7622
     },
     {
       "case": "amax",
@@ -281,7 +281,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 44.328199999999995
+      "median_us": 46.004400000000004
     },
     {
       "case": "amax",
@@ -301,7 +301,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 44.9222
+      "median_us": 49.1682
     },
     {
       "case": "argmax",
@@ -311,7 +311,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 113.27239999999999
+      "median_us": 119.7566
     },
     {
       "case": "argmax",
@@ -321,7 +321,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 50.4242
+      "median_us": 48.5664
     },
     {
       "case": "argmax",
@@ -331,7 +331,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 108.1604
+      "median_us": 116.8546
     },
     {
       "case": "argmax",
@@ -341,7 +341,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 45.5122
+      "median_us": 45.9062
     },
     {
       "case": "argmax",
@@ -351,7 +351,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 108.6644
+      "median_us": 123.83460000000001
     },
     {
       "case": "bitwise_and",
@@ -361,7 +361,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 19.688
+      "median_us": 19.458
     },
     {
       "case": "bitwise_and",
@@ -371,7 +371,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 169.0288
+      "median_us": 174.84879999999998
     },
     {
       "case": "bitwise_and",
@@ -381,7 +381,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 19.5582
+      "median_us": 22.382
     },
     {
       "case": "bitwise_and",
@@ -391,7 +391,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 161.49079999999998
+      "median_us": 205.17579999999998
     },
     {
       "case": "bitwise_and",
@@ -401,7 +401,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 18.884
+      "median_us": 26.74
     },
     {
       "case": "bitwise_and",
@@ -411,7 +411,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 158.33679999999998
+      "median_us": 158.07979999999998
     },
     {
       "case": "bitwise_not",
@@ -421,7 +421,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 102.7946
+      "median_us": 95.98780000000001
     },
     {
       "case": "bitwise_not",
@@ -431,7 +431,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 167.9868
+      "median_us": 161.62879999999998
     },
     {
       "case": "bitwise_not",
@@ -441,7 +441,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 17.688
+      "median_us": 18.644
     },
     {
       "case": "bitwise_not",
@@ -451,7 +451,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 159.5874
+      "median_us": 151.8066
     },
     {
       "case": "bitwise_not",
@@ -461,7 +461,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 17.078
+      "median_us": 19.636
     },
     {
       "case": "bitwise_not",
@@ -471,7 +471,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 154.5214
+      "median_us": 160.8606
     },
     {
       "case": "bitwise_or",
@@ -481,7 +481,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 19.944200000000002
+      "median_us": 19.044
     },
     {
       "case": "bitwise_or",
@@ -491,7 +491,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 181.793
+      "median_us": 178.3346
     },
     {
       "case": "bitwise_or",
@@ -501,7 +501,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 19.328
+      "median_us": 20.46
     },
     {
       "case": "bitwise_or",
@@ -511,7 +511,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 170.36679999999998
+      "median_us": 162.3526
     },
     {
       "case": "bitwise_or",
@@ -521,7 +521,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 19.5422
+      "median_us": 21.846
     },
     {
       "case": "bitwise_or",
@@ -531,7 +531,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 168.687
+      "median_us": 160.6404
     },
     {
       "case": "bmm",
@@ -541,7 +541,7 @@
       "routing": "passed",
       "correctness": "failed",
       "diagnosis": "numerical-mismatch: original tolerance exceeded",
-      "median_us": 25.9922
+      "median_us": 24.098200000000002
     },
     {
       "case": "bmm",
@@ -551,7 +551,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 117.9666
+      "median_us": 111.1344
     },
     {
       "case": "bmm",
@@ -561,7 +561,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 23.7542
+      "median_us": 24.114
     },
     {
       "case": "bmm",
@@ -571,7 +571,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 107.2026
+      "median_us": 117.53439999999999
     },
     {
       "case": "bmm",
@@ -581,7 +581,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 23.4302
+      "median_us": 24.602
     },
     {
       "case": "bmm",
@@ -591,7 +591,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 115.9086
+      "median_us": 115.9904
     },
     {
       "case": "cos",
@@ -601,7 +601,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 17.766
+      "median_us": 18.56
     },
     {
       "case": "cos",
@@ -611,7 +611,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 165.50279999999998
+      "median_us": 170.8886
     },
     {
       "case": "cos",
@@ -621,7 +621,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 17.904
+      "median_us": 18.224
     },
     {
       "case": "cos",
@@ -631,7 +631,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 154.7248
+      "median_us": 160.6146
     },
     {
       "case": "cos",
@@ -641,7 +641,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 19.396
+      "median_us": 19.128
     },
     {
       "case": "cos",
@@ -651,7 +651,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 164.873
+      "median_us": 171.5346
     },
     {
       "case": "cross_entropy_loss",
@@ -661,7 +661,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 598.0712
+      "median_us": 565.1622
     },
     {
       "case": "cross_entropy_loss",
@@ -671,7 +671,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 1210.7122
+      "median_us": 1159.0903999999998
     },
     {
       "case": "cross_entropy_loss",
@@ -681,7 +681,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 625.6292
+      "median_us": 592.0161999999999
     },
     {
       "case": "cross_entropy_loss",
@@ -691,7 +691,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 1245.5084
+      "median_us": 1155.1446
     },
     {
       "case": "cross_entropy_loss",
@@ -701,7 +701,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 588.7546
+      "median_us": 556.6116
     },
     {
       "case": "cross_entropy_loss",
@@ -711,7 +711,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 1232.1082
+      "median_us": 1218.326
     },
     {
       "case": "div",
@@ -721,7 +721,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 22.582
+      "median_us": 23.4842
     },
     {
       "case": "div",
@@ -731,7 +731,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 179.147
+      "median_us": 176.779
     },
     {
       "case": "div",
@@ -741,7 +741,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 22.156
+      "median_us": 22.776
     },
     {
       "case": "div",
@@ -751,7 +751,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 223.25920000000002
+      "median_us": 228.51739999999998
     },
     {
       "case": "div",
@@ -761,7 +761,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 22.5442
+      "median_us": 22.8402
     },
     {
       "case": "div",
@@ -771,7 +771,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 173.15279999999998
+      "median_us": 174.043
     },
     {
       "case": "dropout",
@@ -781,7 +781,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 109.43660000000001
+      "median_us": 109.9928
     },
     {
       "case": "dropout",
@@ -801,7 +801,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 115.1586
+      "median_us": 103.2826
     },
     {
       "case": "dropout",
@@ -821,7 +821,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 111.2446
+      "median_us": 105.0146
     },
     {
       "case": "dropout",
@@ -841,7 +841,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 19.4322
+      "median_us": 18.622
     },
     {
       "case": "eq",
@@ -851,7 +851,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 174.5288
+      "median_us": 178.1372
     },
     {
       "case": "eq",
@@ -861,7 +861,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 18.426
+      "median_us": 19.176
     },
     {
       "case": "eq",
@@ -871,7 +871,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 479.0804
+      "median_us": 224.1694
     },
     {
       "case": "eq",
@@ -881,7 +881,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 19.1262
+      "median_us": 19.3022
     },
     {
       "case": "eq",
@@ -891,7 +891,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 159.2628
+      "median_us": 162.171
     },
     {
       "case": "exp",
@@ -901,7 +901,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 18.382
+      "median_us": 18.296200000000002
     },
     {
       "case": "exp",
@@ -911,7 +911,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 158.5608
+      "median_us": 158.8044
     },
     {
       "case": "exp",
@@ -921,7 +921,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 18.158
+      "median_us": 18.764200000000002
     },
     {
       "case": "exp",
@@ -931,7 +931,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 163.9746
+      "median_us": 163.2344
     },
     {
       "case": "exp",
@@ -941,7 +941,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 17.9462
+      "median_us": 18.218
     },
     {
       "case": "exp",
@@ -951,7 +951,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 150.48479999999998
+      "median_us": 179.8164
     },
     {
       "case": "ge",
@@ -961,7 +961,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 19.696
+      "median_us": 19.788
     },
     {
       "case": "ge",
@@ -971,7 +971,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 177.763
+      "median_us": 182.2862
     },
     {
       "case": "ge",
@@ -981,7 +981,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 18.1982
+      "median_us": 18.924
     },
     {
       "case": "ge",
@@ -991,7 +991,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 181.789
+      "median_us": 168.4748
     },
     {
       "case": "ge",
@@ -1001,7 +1001,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 18.35
+      "median_us": 19.102
     },
     {
       "case": "ge",
@@ -1011,7 +1011,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 179.81279999999998
+      "median_us": 169.74079999999998
     },
     {
       "case": "gelu",
@@ -1021,7 +1021,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 26.6702
+      "median_us": 26.386200000000002
     },
     {
       "case": "gelu",
@@ -1031,7 +1031,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 178.8328
+      "median_us": 185.5948
     },
     {
       "case": "gelu",
@@ -1041,7 +1041,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 25.664
+      "median_us": 25.4282
     },
     {
       "case": "gelu",
@@ -1051,7 +1051,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 164.6908
+      "median_us": 179.517
     },
     {
       "case": "gelu",
@@ -1061,7 +1061,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 26.0542
+      "median_us": 25.596
     },
     {
       "case": "gelu",
@@ -1071,7 +1071,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 175.431
+      "median_us": 164.072
     },
     {
       "case": "group_norm",
@@ -1081,7 +1081,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 94.0864
+      "median_us": 97.4142
     },
     {
       "case": "group_norm",
@@ -1091,7 +1091,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 211.9392
+      "median_us": 210.1626
     },
     {
       "case": "group_norm",
@@ -1101,7 +1101,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 91.5306
+      "median_us": 88.5562
     },
     {
       "case": "group_norm",
@@ -1111,7 +1111,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 198.597
+      "median_us": 193.3328
     },
     {
       "case": "group_norm",
@@ -1121,7 +1121,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 88.0504
+      "median_us": 89.50439999999999
     },
     {
       "case": "group_norm",
@@ -1131,7 +1131,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 185.111
+      "median_us": 201.72279999999998
     },
     {
       "case": "gt",
@@ -1141,7 +1141,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 18.984
+      "median_us": 18.406
     },
     {
       "case": "gt",
@@ -1151,7 +1151,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 168.5548
+      "median_us": 166.1026
     },
     {
       "case": "gt",
@@ -1161,7 +1161,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 19.33
+      "median_us": 17.666
     },
     {
       "case": "gt",
@@ -1171,7 +1171,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 157.05679999999998
+      "median_us": 166.1886
     },
     {
       "case": "gt",
@@ -1181,7 +1181,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 20.45
+      "median_us": 18.534200000000002
     },
     {
       "case": "gt",
@@ -1191,7 +1191,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 174.2068
+      "median_us": 157.7572
     },
     {
       "case": "isinf",
@@ -1201,7 +1201,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 51.6622
+      "median_us": 67.27860000000001
     },
     {
       "case": "isinf",
@@ -1211,7 +1211,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 179.9828
+      "median_us": 158.0394
     },
     {
       "case": "isinf",
@@ -1221,7 +1221,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 44.008199999999995
+      "median_us": 42.9224
     },
     {
       "case": "isinf",
@@ -1231,7 +1231,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 147.0908
+      "median_us": 153.2706
     },
     {
       "case": "isinf",
@@ -1241,7 +1241,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 45.822199999999995
+      "median_us": 88.30839999999999
     },
     {
       "case": "isinf",
@@ -1251,7 +1251,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 151.6106
+      "median_us": 146.3486
     },
     {
       "case": "isnan",
@@ -1271,7 +1271,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 151.90679999999998
+      "median_us": 153.49460000000002
     },
     {
       "case": "isnan",
@@ -1291,7 +1291,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 153.9828
+      "median_us": 159.19320000000002
     },
     {
       "case": "isnan",
@@ -1311,7 +1311,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 151.29479999999998
+      "median_us": 148.96079999999998
     },
     {
       "case": "layer_norm",
@@ -1321,7 +1321,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 82.7224
+      "median_us": 79.41839999999999
     },
     {
       "case": "layer_norm",
@@ -1331,7 +1331,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 191.987
+      "median_us": 193.789
     },
     {
       "case": "layer_norm",
@@ -1341,7 +1341,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 86.86460000000001
+      "median_us": 88.2404
     },
     {
       "case": "layer_norm",
@@ -1351,7 +1351,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 184.5968
+      "median_us": 185.9868
     },
     {
       "case": "layer_norm",
@@ -1361,7 +1361,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 100.9346
+      "median_us": 90.20660000000001
     },
     {
       "case": "layer_norm",
@@ -1371,7 +1371,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 178.173
+      "median_us": 181.727
     },
     {
       "case": "le",
@@ -1381,7 +1381,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 26.292
+      "median_us": 23.778200000000002
     },
     {
       "case": "le",
@@ -1391,7 +1391,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 186.43120000000002
+      "median_us": 203.3032
     },
     {
       "case": "le",
@@ -1401,7 +1401,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 25.7802
+      "median_us": 22.5842
     },
     {
       "case": "le",
@@ -1411,7 +1411,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 158.2328
+      "median_us": 163.28279999999998
     },
     {
       "case": "le",
@@ -1421,7 +1421,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 25.008
+      "median_us": 23.290200000000002
     },
     {
       "case": "le",
@@ -1431,7 +1431,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 157.5766
+      "median_us": 154.289
     },
     {
       "case": "linear",
@@ -1441,7 +1441,7 @@
       "routing": "partial",
       "correctness": "failed",
       "diagnosis": "numerical-mismatch: original tolerance exceeded",
-      "median_us": 38.1562
+      "median_us": 34.5982
     },
     {
       "case": "linear",
@@ -1451,7 +1451,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 176.15079999999998
+      "median_us": 185.35320000000002
     },
     {
       "case": "linear",
@@ -1461,7 +1461,7 @@
       "routing": "partial",
       "correctness": "passed",
       "diagnosis": "routing-evidence: inspect target dispatch and fallback evidence",
-      "median_us": 37.2102
+      "median_us": 35.008199999999995
     },
     {
       "case": "linear",
@@ -1471,7 +1471,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 188.267
+      "median_us": 177.9832
     },
     {
       "case": "linear",
@@ -1481,7 +1481,7 @@
       "routing": "partial",
       "correctness": "passed",
       "diagnosis": "routing-evidence: inspect target dispatch and fallback evidence",
-      "median_us": 37.048199999999994
+      "median_us": 34.630199999999995
     },
     {
       "case": "linear",
@@ -1491,7 +1491,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 179.05079999999998
+      "median_us": 179.227
     },
     {
       "case": "log_softmax",
@@ -1501,7 +1501,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 311.0214
+      "median_us": 307.30559999999997
     },
     {
       "case": "log_softmax",
@@ -1511,7 +1511,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 787.86
+      "median_us": 758.5498
     },
     {
       "case": "log_softmax",
@@ -1521,7 +1521,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 372.8532
+      "median_us": 754.4864
     },
     {
       "case": "log_softmax",
@@ -1531,7 +1531,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 722.7274
+      "median_us": 711.9338
     },
     {
       "case": "log_softmax",
@@ -1541,7 +1541,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 304.3236
+      "median_us": 306.6556
     },
     {
       "case": "log_softmax",
@@ -1551,7 +1551,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 711.0634
+      "median_us": 709.7574000000001
     },
     {
       "case": "lt",
@@ -1561,7 +1561,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 18.886200000000002
+      "median_us": 18.918200000000002
     },
     {
       "case": "lt",
@@ -1571,7 +1571,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 164.87079999999997
+      "median_us": 171.483
     },
     {
       "case": "lt",
@@ -1581,7 +1581,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 20.65
+      "median_us": 21.3082
     },
     {
       "case": "lt",
@@ -1591,7 +1591,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 165.8148
+      "median_us": 161.6308
     },
     {
       "case": "lt",
@@ -1601,7 +1601,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 21.5442
+      "median_us": 18.702
     },
     {
       "case": "lt",
@@ -1611,7 +1611,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 160.5248
+      "median_us": 163.8508
     },
     {
       "case": "max",
@@ -1621,7 +1621,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 44.1842
+      "median_us": 44.7422
     },
     {
       "case": "max",
@@ -1641,7 +1641,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 45.9602
+      "median_us": 41.786199999999994
     },
     {
       "case": "max",
@@ -1651,7 +1651,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 157.15879999999999
+      "median_us": 150.0728
     },
     {
       "case": "max",
@@ -1661,7 +1661,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 44.9642
+      "median_us": 44.4242
     },
     {
       "case": "max",
@@ -1671,7 +1671,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 144.1866
+      "median_us": 152.7988
     },
     {
       "case": "mean",
@@ -1681,7 +1681,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 47.496199999999995
+      "median_us": 44.158199999999994
     },
     {
       "case": "mean",
@@ -1691,7 +1691,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 636.8466
+      "median_us": 599.5752
     },
     {
       "case": "mean",
@@ -1701,7 +1701,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 50.9762
+      "median_us": 53.158199999999994
     },
     {
       "case": "mean",
@@ -1711,7 +1711,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 697.7308
+      "median_us": 611.1751999999999
     },
     {
       "case": "mean",
@@ -1721,7 +1721,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 49.3484
+      "median_us": 49.388400000000004
     },
     {
       "case": "mean",
@@ -1731,7 +1731,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 640.6791999999999
+      "median_us": 618.5251999999999
     },
     {
       "case": "min",
@@ -1741,7 +1741,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 45.530199999999994
+      "median_us": 42.326
     },
     {
       "case": "min",
@@ -1751,7 +1751,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 154.3228
+      "median_us": 154.2226
     },
     {
       "case": "min",
@@ -1761,7 +1761,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 48.2844
+      "median_us": 44.752199999999995
     },
     {
       "case": "min",
@@ -1771,7 +1771,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 167.463
+      "median_us": 152.36079999999998
     },
     {
       "case": "min",
@@ -1781,7 +1781,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 45.3344
+      "median_us": 48.022400000000005
     },
     {
       "case": "min",
@@ -1791,7 +1791,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 142.7148
+      "median_us": 193.685
     },
     {
       "case": "mm",
@@ -1801,7 +1801,7 @@
       "routing": "passed",
       "correctness": "failed",
       "diagnosis": "numerical-mismatch: original tolerance exceeded",
-      "median_us": 24.432
+      "median_us": 22.7082
     },
     {
       "case": "mm",
@@ -1811,7 +1811,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 116.41460000000001
+      "median_us": 122.7086
     },
     {
       "case": "mm",
@@ -1821,7 +1821,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 41.1742
+      "median_us": 23.3122
     },
     {
       "case": "mm",
@@ -1831,7 +1831,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 116.07260000000001
+      "median_us": 136.11679999999998
     },
     {
       "case": "mm",
@@ -1841,7 +1841,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 31.592200000000002
+      "median_us": 22.7982
     },
     {
       "case": "mm",
@@ -1851,7 +1851,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 114.25460000000001
+      "median_us": 113.95060000000001
     },
     {
       "case": "mul",
@@ -1861,7 +1861,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 23.656
+      "median_us": 21.332
     },
     {
       "case": "mul",
@@ -1881,7 +1881,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 36.898199999999996
+      "median_us": 21.3682
     },
     {
       "case": "mul",
@@ -1901,7 +1901,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 26.916
+      "median_us": 26.4662
     },
     {
       "case": "mul",
@@ -1921,7 +1921,7 @@
       "routing": "passed",
       "correctness": "failed",
       "diagnosis": "numerical-mismatch: original tolerance exceeded",
-      "median_us": 25.4262
+      "median_us": 22.444
     },
     {
       "case": "mv",
@@ -1931,7 +1931,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 129.2526
+      "median_us": 121.5608
     },
     {
       "case": "mv",
@@ -1941,7 +1941,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 24.502
+      "median_us": 22.2882
     },
     {
       "case": "mv",
@@ -1951,7 +1951,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 127.5366
+      "median_us": 119.9162
     },
     {
       "case": "mv",
@@ -1961,7 +1961,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 25.4262
+      "median_us": 22.390400000000003
     },
     {
       "case": "mv",
@@ -1971,7 +1971,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 116.7646
+      "median_us": 121.2506
     },
     {
       "case": "native_dropout",
@@ -1981,7 +1981,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 388.1798
+      "median_us": 421.4858
     },
     {
       "case": "native_dropout",
@@ -2001,7 +2001,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 456.7244
+      "median_us": 461.4782
     },
     {
       "case": "native_dropout",
@@ -2021,7 +2021,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 423.8482
+      "median_us": 428.202
     },
     {
       "case": "native_dropout",
@@ -2041,7 +2041,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 375.9898
+      "median_us": 452.5462
     },
     {
       "case": "native_group_norm",
@@ -2051,7 +2051,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 789.566
+      "median_us": 756.317
     },
     {
       "case": "native_group_norm",
@@ -2061,7 +2061,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 378.4478
+      "median_us": 408.60020000000003
     },
     {
       "case": "native_group_norm",
@@ -2071,7 +2071,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 780.5918
+      "median_us": 731.157
     },
     {
       "case": "native_group_norm",
@@ -2081,7 +2081,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 373.6798
+      "median_us": 376.17879999999997
     },
     {
       "case": "native_group_norm",
@@ -2091,7 +2091,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 786.6658
+      "median_us": 725.1532
     },
     {
       "case": "ne",
@@ -2101,7 +2101,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 20.008200000000002
+      "median_us": 17.9942
     },
     {
       "case": "ne",
@@ -2111,7 +2111,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 168.267
+      "median_us": 176.2512
     },
     {
       "case": "ne",
@@ -2121,7 +2121,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 19.53
+      "median_us": 17.7942
     },
     {
       "case": "ne",
@@ -2131,7 +2131,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 163.7428
+      "median_us": 165.9212
     },
     {
       "case": "ne",
@@ -2141,7 +2141,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 20.136
+      "median_us": 18.1422
     },
     {
       "case": "ne",
@@ -2151,7 +2151,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 155.2488
+      "median_us": 166.591
     },
     {
       "case": "neg",
@@ -2161,7 +2161,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 19.502
+      "median_us": 20.790200000000002
     },
     {
       "case": "neg",
@@ -2171,7 +2171,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 163.0968
+      "median_us": 149.90679999999998
     },
     {
       "case": "neg",
@@ -2181,7 +2181,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 17.7102
+      "median_us": 17.6762
     },
     {
       "case": "neg",
@@ -2191,7 +2191,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 156.72279999999998
+      "median_us": 144.869
     },
     {
       "case": "neg",
@@ -2201,7 +2201,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 18.72
+      "median_us": 17.2542
     },
     {
       "case": "neg",
@@ -2211,7 +2211,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 144.38279999999997
+      "median_us": 149.715
     },
     {
       "case": "outer",
@@ -2221,7 +2221,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 23.5262
+      "median_us": 20.958
     },
     {
       "case": "outer",
@@ -2241,7 +2241,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 21.2362
+      "median_us": 20.464
     },
     {
       "case": "outer",
@@ -2261,7 +2261,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 21.630200000000002
+      "median_us": 21.682
     },
     {
       "case": "outer",
@@ -2281,7 +2281,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 21.796200000000002
+      "median_us": 21.346
     },
     {
       "case": "pow",
@@ -2291,7 +2291,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 169.847
+      "median_us": 180.8042
     },
     {
       "case": "pow",
@@ -2301,7 +2301,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 22.894
+      "median_us": 26.5642
     },
     {
       "case": "pow",
@@ -2311,7 +2311,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 168.459
+      "median_us": 162.9568
     },
     {
       "case": "pow",
@@ -2321,7 +2321,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 22.088
+      "median_us": 20.7342
     },
     {
       "case": "pow",
@@ -2331,7 +2331,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 165.3088
+      "median_us": 169.3564
     },
     {
       "case": "prod",
@@ -2341,7 +2341,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 44.008199999999995
+      "median_us": 44.4242
     },
     {
       "case": "prod",
@@ -2351,7 +2351,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 557.8548000000001
+      "median_us": 152.15679999999998
     },
     {
       "case": "prod",
@@ -2361,7 +2361,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 53.0342
+      "median_us": 62.764199999999995
     },
     {
       "case": "prod",
@@ -2371,7 +2371,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 145.97660000000002
+      "median_us": 150.3328
     },
     {
       "case": "prod",
@@ -2381,7 +2381,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 43.932199999999995
+      "median_us": 41.404199999999996
     },
     {
       "case": "prod",
@@ -2391,7 +2391,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 146.03279999999998
+      "median_us": 152.14860000000002
     },
     {
       "case": "reciprocal",
@@ -2401,7 +2401,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 17.9402
+      "median_us": 29.75
     },
     {
       "case": "reciprocal",
@@ -2411,7 +2411,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 158.9388
+      "median_us": 171.2746
     },
     {
       "case": "reciprocal",
@@ -2421,7 +2421,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 17.586
+      "median_us": 52.9602
     },
     {
       "case": "reciprocal",
@@ -2431,7 +2431,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 153.4388
+      "median_us": 156.0706
     },
     {
       "case": "reciprocal",
@@ -2441,7 +2441,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 18.0582
+      "median_us": 17.53
     },
     {
       "case": "reciprocal",
@@ -2451,7 +2451,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 157.4666
+      "median_us": 149.30679999999998
     },
     {
       "case": "relu",
@@ -2461,7 +2461,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 274.0752
+      "median_us": 285.9374
     },
     {
       "case": "relu",
@@ -2471,7 +2471,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 786.0158
+      "median_us": 791.0884
     },
     {
       "case": "relu",
@@ -2481,7 +2481,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 273.0672
+      "median_us": 259.5476
     },
     {
       "case": "relu",
@@ -2491,7 +2491,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 800.1538
+      "median_us": 794.8784
     },
     {
       "case": "relu",
@@ -2501,7 +2501,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 288.6354
+      "median_us": 295.1916
     },
     {
       "case": "relu",
@@ -2511,7 +2511,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 785.8358000000001
+      "median_us": 812.25
     },
     {
       "case": "rsqrt",
@@ -2521,7 +2521,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 19.106
+      "median_us": 16.3722
     },
     {
       "case": "rsqrt",
@@ -2531,7 +2531,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 159.8846
+      "median_us": 163.5732
     },
     {
       "case": "rsqrt",
@@ -2541,7 +2541,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 17.718
+      "median_us": 16.888
     },
     {
       "case": "rsqrt",
@@ -2551,7 +2551,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 144.6026
+      "median_us": 148.2208
     },
     {
       "case": "rsqrt",
@@ -2561,7 +2561,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 17.6422
+      "median_us": 17.078
     },
     {
       "case": "rsqrt",
@@ -2571,7 +2571,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 151.9966
+      "median_us": 156.46679999999998
     },
     {
       "case": "rsub",
@@ -2591,7 +2591,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 165.9348
+      "median_us": 170.6248
     },
     {
       "case": "rsub",
@@ -2611,7 +2611,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 160.82479999999998
+      "median_us": 167.7928
     },
     {
       "case": "rsub",
@@ -2631,7 +2631,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 168.03879999999998
+      "median_us": 165.479
     },
     {
       "case": "sigmoid",
@@ -2641,7 +2641,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 319.7552
+      "median_us": 267.2956
     },
     {
       "case": "sigmoid",
@@ -2651,7 +2651,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 787.5486
+      "median_us": 849.6086
     },
     {
       "case": "sigmoid",
@@ -2661,7 +2661,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 275.869
+      "median_us": 274.73940000000005
     },
     {
       "case": "sigmoid",
@@ -2671,7 +2671,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 1063.9356
+      "median_us": 839.2724000000001
     },
     {
       "case": "sigmoid",
@@ -2681,7 +2681,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 285.17940000000004
+      "median_us": 257.87739999999997
     },
     {
       "case": "sigmoid",
@@ -2691,7 +2691,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 1022.6106
+      "median_us": 823.1524000000001
     },
     {
       "case": "silu",
@@ -2701,7 +2701,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 354.3438
+      "median_us": 327.2756
     },
     {
       "case": "silu",
@@ -2711,7 +2711,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 1112.0092
+      "median_us": 873.5528
     },
     {
       "case": "silu",
@@ -2721,7 +2721,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 280.4392
+      "median_us": 272.06559999999996
     },
     {
       "case": "silu",
@@ -2731,7 +2731,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 1036.7768
+      "median_us": 841.5626
     },
     {
       "case": "silu",
@@ -2741,7 +2741,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 272.09520000000003
+      "median_us": 306.80379999999997
     },
     {
       "case": "silu",
@@ -2751,7 +2751,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 1020.2966
+      "median_us": 825.5888
     },
     {
       "case": "sin",
@@ -2761,7 +2761,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 18.646
+      "median_us": 16.694200000000002
     },
     {
       "case": "sin",
@@ -2771,7 +2771,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 152.6466
+      "median_us": 170.277
     },
     {
       "case": "sin",
@@ -2781,7 +2781,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 18.4102
+      "median_us": 17.648
     },
     {
       "case": "sin",
@@ -2791,7 +2791,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 154.15079999999998
+      "median_us": 153.90879999999999
     },
     {
       "case": "sin",
@@ -2801,7 +2801,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 18.598
+      "median_us": 18.4682
     },
     {
       "case": "sin",
@@ -2811,7 +2811,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 162.1446
+      "median_us": 155.89479999999998
     },
     {
       "case": "softmax",
@@ -2821,7 +2821,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 293.46540000000005
+      "median_us": 290.7914
     },
     {
       "case": "softmax",
@@ -2831,7 +2831,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 787.2158000000001
+      "median_us": 807.2561999999999
     },
     {
       "case": "softmax",
@@ -2841,7 +2841,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 290.6234
+      "median_us": 271.7674
     },
     {
       "case": "softmax",
@@ -2851,7 +2851,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 756.2976
+      "median_us": 812.8924000000001
     },
     {
       "case": "softmax",
@@ -2861,7 +2861,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 282.5672
+      "median_us": 278.54740000000004
     },
     {
       "case": "softmax",
@@ -2871,7 +2871,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 746.8674
+      "median_us": 797.0362
     },
     {
       "case": "sub",
@@ -2881,7 +2881,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 19.842200000000002
+      "median_us": 21.772
     },
     {
       "case": "sub",
@@ -2891,7 +2891,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 175.44879999999998
+      "median_us": 175.125
     },
     {
       "case": "sub",
@@ -2901,7 +2901,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 22.072200000000002
+      "median_us": 19.9422
     },
     {
       "case": "sub",
@@ -2911,7 +2911,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 169.16879999999998
+      "median_us": 165.0408
     },
     {
       "case": "sub",
@@ -2921,7 +2921,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 18.592
+      "median_us": 18.324
     },
     {
       "case": "sub",
@@ -2931,7 +2931,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 184.023
+      "median_us": 165.13479999999998
     },
     {
       "case": "sum",
@@ -2941,7 +2941,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 43.0242
+      "median_us": 45.3722
     },
     {
       "case": "sum",
@@ -2951,7 +2951,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 145.3786
+      "median_us": 146.0728
     },
     {
       "case": "sum",
@@ -2961,7 +2961,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 41.520199999999996
+      "median_us": 43.9804
     },
     {
       "case": "sum",
@@ -2971,7 +2971,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 144.6308
+      "median_us": 148.93679999999998
     },
     {
       "case": "sum",
@@ -2981,7 +2981,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 46.676199999999994
+      "median_us": 45.728199999999994
     },
     {
       "case": "sum",
@@ -2991,7 +2991,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 149.12279999999998
+      "median_us": 150.84879999999998
     },
     {
       "case": "tanh",
@@ -3001,7 +3001,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 262.6994
+      "median_us": 262.0374
     },
     {
       "case": "tanh",
@@ -3011,7 +3011,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 807.0738
+      "median_us": 884.1926
     },
     {
       "case": "tanh",
@@ -3021,7 +3021,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 272.4452
+      "median_us": 326.3018
     },
     {
       "case": "tanh",
@@ -3031,7 +3031,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 822.038
+      "median_us": 815.7962
     },
     {
       "case": "tanh",
@@ -3041,7 +3041,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 302.1934
+      "median_us": 332.13559999999995
     },
     {
       "case": "tanh",
@@ -3051,7 +3051,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 811.834
+      "median_us": 817.2521999999999
     },
     {
       "case": "triu",
@@ -3061,7 +3061,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 24.2022
+      "median_us": 23.258200000000002
     },
     {
       "case": "triu",
@@ -3071,7 +3071,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 132.88060000000002
+      "median_us": 135.1728
     },
     {
       "case": "triu",
@@ -3081,7 +3081,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 24.1402
+      "median_us": 22.8722
     },
     {
       "case": "triu",
@@ -3091,7 +3091,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 129.3346
+      "median_us": 123.2206
     },
     {
       "case": "triu",
@@ -3101,7 +3101,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 23.5322
+      "median_us": 23.3002
     },
     {
       "case": "triu",
@@ -3111,7 +3111,7 @@
       "routing": "passed",
       "correctness": "passed",
       "diagnosis": null,
-      "median_us": 128.49460000000002
+      "median_us": 130.0262
     }
   ]
 }
