@@ -168,8 +168,10 @@ class CambriconBackend(RuntimeBackend):
         "device", "memory", "stream", "event", "bounded_sync", "sync_timeout",
         "error_map", "recovery_probe", "recovery_real",
         "device_state", "graph_capture", "stream_priority", "multidevice",
-        # 2026-09-29（工作包 B/C）新增键：本家**全部未声明**（未真机验证 ⇒ 不声明，
-        # 如实呈现为 False）。MLU590 上的原语探测与声明留待下一轮。
+        # 2026-09-29（工作包 B/C）新增键：MLU590 2026-12-16 真机复测后逐键定性 ——
+        #   `memory_alloc` / `memory_alloc_stat` / `record_stream` **已声明**（底座见 `_capabilities`）；
+        #   `context_lifecycle` / `context_query` **确认不具备**（cnrt.h 无 cnrt*Context* 函数、
+        #   `libcnrt.so.7.4.0` 导出无 Ctx/Context 符号、`torch.mlu` 无上下文查询入口）。
         "memory_alloc", "memory_alloc_stat", "record_stream", "context_lifecycle",
         # 2026-09-29（工作包 C·P800 专项）：**只读观测**能力键，与 context_lifecycle
         # 分开 —— 有的栈能管上下文生命周期，有的栈只允许观测（平台单上下文）。
@@ -200,6 +202,22 @@ class CambriconBackend(RuntimeBackend):
                              #   least=7 greatest=0 ⇒ 合法域 0..7，数值越小优先级越高）。
                              #   ⚠️ 旧注释记的是 torch 口径 (0,-3)；两者**非恒等映射**
                              #   （实测 torch 请求 0 ⇒ 设备 4），故不能混用（见下方 2026-10-08 更正块）。
+        # ── 2026-12-16（工作包 B/C 四键补测，MLU590 真机 · 卡 6 · `MLU_VISIBLE_DEVICES=6`）──
+        # 四项里三项**实测具备并已实现**（判据：真调 + 读数）：
+        "memory_alloc",      # 句柄底座 = `torch.mlu.caching_allocator_alloc(size, device=ordinal)`
+                             #   + `caching_allocator_delete(ptr)`（实测 8 MiB：memory_allocated
+                             #   0 → 8388608 → 0；**无** `caching_allocator_free`，hasattr=False）
+        "memory_alloc_stat", # `memory_stats()["allocated_mb"]` = `torch.mlu.memory_allocated(ordinal)`
+                             #   （实测：分配 8 MiB ⇒ 8；释放 ⇒ 0）
+        "record_stream",     # `Tensor.record_stream(torch.mlu.Stream())` 实测可调用（不抛错）；
+                             #   跨流复用语义见 `probes/probe_stream_semantics_full.py` S-8 = 10.0
+        # ⚠️ `context_lifecycle` / `context_query` **确认不具备**（三类证据，非"未验证"）：
+        #   ① `/usr/local/neuware/include/cnrt.h` 无任何 `cnrt*Context*` 函数（仅错误码
+        #      `cnrtErrorNoCnrtContext = 632019` 提到"Context"是内部概念）；
+        #   ② `nm -D libcnrt.so.7.4.0 | grep -iE "Ctx|Context|Primary"` 零命中；
+        #   ③ `torch.mlu` / `torch_mlu` 无上下文查询/生命周期入口（仅 `StreamContext` /
+        #      `MemPoolContext` 是「with 块管理器」，不是设备上下文）。
+        #   ⇒ 与 910C / P800 的「能管 / 只能观测」都不同：本家**连观测口都没有**（如实不声明）。
         # ── 2026-09-30（B2 v2 落地，(A) 方案）：优先级能力**拆两把钥匙** ──
         # **能读范围 ≠ 能设置**（同 `device_state` / `device_state_control` 的拆法）。
         # 本家是三家**唯一两家都能声明**的实例（另两家：910C 插件层丢参数且无 ExternalStream、
@@ -297,9 +315,11 @@ class CambriconBackend(RuntimeBackend):
 
     # ───────────── 内存（职责 D3）─────────────
     def memory_stats(self, ordinal: int) -> dict:
-        """归一化为 `{total_mb, used_mb, free_mb}`。
+        """归一化为 `{total_mb, used_mb, free_mb}`（+ 已声明 `memory_alloc_stat` 时的 `allocated_mb`）。
 
-        取值路径按优先级试三条（⚠️ 未实测：以下三条在寒武纪上哪条可用尚待容器内核对）：
+        取值路径按优先级试三条（**2026-12-16 实测**：`torch.mlu.mem_get_info(0)` 给出
+        `(101774786560, 101774786560)`（free/total，同 CUDA 口径）⇒ 路径 ① 命中，
+        路径 ③ 降级分支未被触发；docstring 此前写的"未实测"已由该次实测勾销）：
           ① `torch.mlu.mem_get_info(ordinal)` —— 设备级 free/total（本仓库 ascend/kunlun 同口径）
           ② `torch.mlu.mem_get_info()`        —— 部分实现不接受 ordinal 参数
           ③ `get_device_properties(ordinal).total_memory` − `memory_allocated(ordinal)`
@@ -334,11 +354,52 @@ class CambriconBackend(RuntimeBackend):
                     torch.mlu.set_device(prev)
                 except Exception:
                     pass
-        return {
+        out = {
             "total_mb": int(total / 1024 / 1024),
             "used_mb": int((total - free) / 1024 / 1024),
             "free_mb": int(free / 1024 / 1024),
         }
+        # 工作包 B-2（2026-12-16 补测后声明 memory_alloc_stat）：`allocated_mb`（分配器视角）。
+        # 取值 `torch.mlu.memory_allocated(ordinal)`（真机实测：分配 8 MiB ⇒ 8；释放 ⇒ 0）。
+        # 取不到时**省略**该键（不得填 0 冒充）。
+        try:
+            out["allocated_mb"] = int(torch.mlu.memory_allocated(ordinal) / 1024 / 1024)
+        except Exception:
+            pass
+        return out
+
+    # ─────────────── 内存句柄（职责 D3 · 工作包 B-1，2026-12-16 补测后实现）───────────────
+
+    def _alloc_raw(self, size_bytes: int, ordinal: int):
+        """用 `torch.mlu` 缓存分配器申请**原始设备内存**，返回厂商指针（不暴露给上层）。
+
+        真机实测（MLU590 / `torch_mlu 1.29.2`，卡 6，2026-12-16）：
+          · `torch.mlu.caching_allocator_alloc(8 MiB, device=0)` **可用**，返回整型指针；
+            `torch.mlu.memory_allocated(0)` 0 → 8388608 ⇒ 是真分配；
+          · 释放原语名 **`caching_allocator_delete`**（实测 `hasattr(torch.mlu,
+            "caching_allocator_free")` **为 False** —— 与 P800 同形，勿按 CUDA 习惯猜名）。
+        """
+        torch = self.torch
+        prev = int(torch.mlu.current_device())
+        changed = prev != int(ordinal)
+        if changed:
+            torch.mlu.set_device(int(ordinal))
+        try:
+            return torch.mlu.caching_allocator_alloc(int(size_bytes), device=int(ordinal))
+        finally:
+            if changed:
+                try:
+                    torch.mlu.set_device(prev)
+                except Exception:
+                    pass
+
+    def _free_raw(self, ptr, handle: dict) -> None:
+        """释放 `_alloc_raw` 拿到的指针（`caching_allocator_delete`）。
+
+        ⚠️ 契约边界由本层统一登记表保证（重复释放 / 非本层句柄 ⇒ `ValueError`）——
+        厂商侧行为不作判据（本家 delete 的重复释放行为未单独取证，不写进依赖）。
+        """
+        self.torch.mlu.caching_allocator_delete(ptr)
 
     def probe_device(self, ordinal: int) -> bool:
         """轻量探活：在目标卡上建小张量并求和（不干扰业务）。"""
@@ -818,6 +879,54 @@ class CambriconBackend(RuntimeBackend):
             "report_to": "torch_mlu 上游（可选：建议补参数区间校验并报错）",
             "evidence": "`MLU590/probes/A5_verify_20260922.log`；本层实现见 "
                         "`runtime/backends/base.py::create_stream`（三段校验）",
+        }, {
+            "id": "MLU-NO-CONTEXT-API",
+            "severity": "info",
+            "scope": "设备上下文（`context_lifecycle` / `context_query` 两个能力键）",
+            "condition": "上层调用 `context_create/context_set/context_destroy/context_count/context_query`",
+            "symptom": (
+                "统一层如实拒绝（`NotImplementedError`）或返回固定 6 键的 `queryable=False` + 原因"
+                "—— **不是**本层未实现，是厂商栈确无该原语"
+            ),
+            "repro_rate": "确定性（2026-12-16 三类扫描实测：见 evidence）",
+            "root_cause_layer": "厂商栈（neuware/CNRT + torch_mlu）：**无上下文管理/查询 API**",
+            "workaround": (
+                "无需工作绕过：本层按契约如实不声明这两个能力键（`supports()` 为 False），"
+                "上层据 `supports('context_query')` / `queryable=False` 走无上下文分支"
+            ),
+            "workaround_risk": "无（如实缺失；勿把『未声明』写成本层缺陷）",
+            "report_to": "无（结构性边界，非缺陷；若要支持需厂商新增上下文 API）",
+            "evidence": "**2026-12-16 三类证据**：① `/usr/local/neuware/include/cnrt.h` 无任何 "
+                        "`cnrt*Context*` 函数名（仅有错误码 `cnrtErrorNoCnrtContext = 632019`）；"
+                        "② `nm -D --defined-only /usr/local/neuware/lib64/libcnrt.so.7.4.0 | "
+                        "grep -iE 'Ctx|Context|Primary'` **零命中**；"
+                        "③ `torch.mlu` 无上下文查询/生命周期属性（只有 `StreamContext`/`MemPoolContext` "
+                        "两个 with 管理器）；`torch_mlu` 包内 python 面 `grep -rniE 'def .*context'` 零文件。"
+                        "三类扫描原文见 `MLU590/probes/capability_recheck_20261216_out/capability_matrix.json` "
+                        "的 `vendor_scan` 节（`cnrt_h_ctx_functions` 为空、`libcnrt_scan.ctx` 为空），"
+                        "台账 `c01_capability_matrix.log`。[C7]",
+        }, {
+            "id": "MLU-IPC-FORK-MEMPOOL-LIMITS",
+            "severity": "info",
+            "scope": "内存句柄使用面：跨进程 IPC / fork / 自建 mempool 分配接口",
+            "condition": "把本层内存句柄用于跨进程共享；或在已用 MLU 上下文后 fork 子进程；或改用自建 mempool 分配接口",
+            "symptom": (
+                "① IPC 只对**裸驱动分配**的内存有效（`cnrtMalloc` 级）；本层句柄来自 "
+                "`caching_allocator_alloc`，**不是**裸驱动分配 ⇒ 不得拿本层句柄跨进程；"
+                "② 跨进程不能用 fork，须 exec 新进程；③ 自建 mempool 分配接口在现行驱动档位实测**静默崩溃**"
+            ),
+            "repro_rate": "确定性（来源=memory 方向 2026-11-10 寒武纪真机取证；本层 2026-12-16 复测范围仅三能力键，**未复测此三条**）",
+            "root_cause_layer": "厂商栈语义边界（neuware 4.4.3 驱动档位 + torch_mlu 缓存分配器）",
+            "workaround": (
+                "按三条约束使用（本层已写进冻结文件 v1.1 追加）：跨进程只用裸驱动分配取得的缓冲；"
+                "需跨进程一律 exec 而非 fork；不接自建 mempool 分配接口（本层不提供）"
+            ),
+            "workaround_risk": "无（照约束用即安全；按 CUDA 语义外推会踩）",
+            "report_to": "无（结构性边界，非缺陷）",
+            "evidence": "memory 方向 2026-11-10 寒武纪真机取证（FlagMemory《分层存储概念与设计基础》"
+                        "第十节补记二；转述见 dev/memory/STATUS.md 矩阵寒武纪列与该方向 STATUS 关键阻塞段）；"
+                        "本仓转记为冻结文件 v1.1 追加 §八 与 docs/HANDLE_FIELDS_ENUM_REGISTRY_20261110.yaml "
+                        "的 `mlu590_usage_constraints` 节（2026-12-17）",
         },
     ]
 
@@ -855,6 +964,12 @@ class CambriconBackend(RuntimeBackend):
                 "图捕获入口 torch.mlu.MLUGraph + torch.mlu.graph ⇒ 实测 5/5 通过",
                 "无设备级重置原语（reset* 全为内存统计类）⇒ recovery_real 确认不具备",
                 "集合通信后端名 = cncl（2 进程 all_reduce 结果正确）",
+                "memory_alloc（2026-12-16 补测）：`torch.mlu.caching_allocator_alloc/delete` 可用"
+                "（8 MiB：`memory_allocated` 0 → 8388608 → 0；无 `caching_allocator_free`）",
+                "memory_alloc_stat（同上）：`torch.mlu.memory_allocated(ordinal)` 可读",
+                "record_stream（同上）：`Tensor.record_stream(torch.mlu.Stream())` 可调用（原生路径）",
+                "context_lifecycle / context_query **确认不具备**：cnrt.h 无 `cnrt*Context*` 函数、"
+                "`libcnrt.so.7.4.0` 导出无 Ctx/Context 符号、`torch.mlu` 无查询入口",
             ],
             "unverified": [
                 "推理腿 vLLM 形态（运行时镜像不含 vLLM；应用镜像内是厂商移植版还是社区版+插件未验证）",

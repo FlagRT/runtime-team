@@ -1,12 +1,14 @@
 # performance — 性能评测与诊断
 
-最近更新：2026-12-16。总组通过 [STATUS](STATUS.md) 查看验收进度和当前阻塞。本目录维护性能方向的使用入口、环境和实测记录，生产代码由独立仓库 [FlagRT/FlagPerf](https://github.com/FlagRT/FlagPerf) 维护。
+最近更新：2026-12-17。总组通过 [STATUS](STATUS.md) 查看验收进度和当前阻塞。本目录维护性能方向的使用入口、环境和实测记录，生产代码由独立仓库 [FlagRT/FlagPerf](https://github.com/FlagRT/FlagPerf) 维护。
 
 使用支持 `flagprof run` 的推理工作流，在一张昇腾芯片上验证正常请求、执行停滞、退出回执和诊断重放，可运行[单卡运行时诊断示例](docs/inference/runtime-diagnosis/README.md)。
 
 ## FlagPerf 生产进展
 
 **12 月 910C 阶段交付（第一批 + 第二批）**现行发版为 `FlagPerf` Tag [`v0.3.0`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.0)（`dev-1.0@7ea7b031`，推理包 `0.3.0`），累计 3 格达标（47/47 项检查通过）：[第一批（F01 单卡推理 Profiling，固定 `2a4d0197`）](delivery/ascend910c-profile-r1/README.md)、[第二批（F02 Oracle 精度差分与 F03 运行时监控停滞诊断，锁定 `7ea7b031` / 沿用 `2a4d0197` 实测）](delivery/ascend910c-oracle-diag-r2/README.md)。先看[交付矩阵](delivery/MATRIX.md)，再按[样例索引](cases/README.md)一键复验；详细实测见 [F01 报告](cases/profile-ascend910c/REPORT.md)、[F02 报告](cases/oracle-ascend910c/REPORT.md) 与 [F03 报告](cases/runtime-diagnosis-ascend910c/REPORT.md)。
+
+**跨厂商全模块适配（2026-12-17 同步）**：壁仞 BR166 全模块（Base/Toolkit/Operation/Training/Inference）已随 [PR #19](https://github.com/FlagRT/FlagPerf/pull/19) 合入 `dev-1.0`（合入提交 `2a4d01979`，分支 head `2d1a683d9`）；寒武纪 MLU590 全模块适配已提交 [PR #21](https://github.com/FlagRT/FlagPerf/pull/21)（head `56f8a6abf`，46 提交，CI 全绿、`mergeable=clean`），待评审合并。两家运行栈均为 candidate / `validated:false`，实测摘要见 [BR166 全模块实测结果](evidence/BR166-全模块实测结果-20261216.md)、[MLU590 全模块实测结果](evidence/MLU590-全模块实测结果-20261216.md)，使用入口见[适配说明](docs/BR166与MLU590全模块适配说明.md)。
 
 ### 11 月公共版快照
 
@@ -72,6 +74,8 @@ python3 -B -S inference/run.py record --help
 | Operation（平头哥 PPU） | Docker/local、原生/FlagGems 双路径已接通 | 各 299 项正确性通过、9 项失败；路由 290 passed / 9 partial；任务 299 partial / 9 failed | [PR #6](https://github.com/FlagRT/FlagPerf/pull/6) 已合并；失败未全部闭合，[实测报告](evidence/PPU-Operation实测结果-20261023.md) |
 | Inference v2（昆仑芯 P800） | Qwen/OneRec 运行、采集、分析与报告已测 | 整合软件及历史产物复核未见新增回归；klx2 代表性单卡通过；klx1 模型搬运异常、整合版新 TP2 待补 | [PR #12](https://github.com/FlagRT/FlagPerf/pull/12) 已合并；OneRec 单卡/TP2 分歧保留，[实测报告](evidence/P800-Inference-v2实测结果-20261105.md) |
 | Inference v2（平头哥 PPU） | Qwen 单卡/TP2、采集分析及归档恢复已测 | 两台同型主机核心链路可用；OneRec 未做设备端生成验证 | PR #12 已合并；性能未取得资格，[实测报告](evidence/PPU-Inference-v2实测结果-20261104.md) |
+| 全模块适配（壁仞 BR166） | 五模块适配完成，PR #19 已合入 | Base FP32 43.89 / BF16 72.15 TFLOPS；Toolkit 8 卡正式口径 1230 目标（6 单卡 Case passed，P2P 带宽 825/840、时延 261/280，34 失败为环境瞬态）；Operation 51 算子 × FP32/BF16 矩阵；Training 单卡 4 种 CTR 架构 + classification complete（其余厂商缺口）+ 2/8 rank DDP；Inference 三类 target e2e | [PR #19](https://github.com/FlagRT/FlagPerf/pull/19) 已合并（`2a4d01979`）；candidate / `validated:false`，[实测报告](evidence/BR166-全模块实测结果-20261216.md) |
+| 全模块适配（寒武纪 MLU590） | 五模块适配完成，PR #21 待评审 | Base FP32 62.12 / FP16 220.4 / BF16 228.13 TFLOPS；Toolkit 2 卡 150/150 + 8 卡 per-card 110/110 + P2P 1120/1120 全 passed；Operation smoke 96 partial + 8 n/a 零 failed、daily 1 条厂商精度边界、路由 kernel 级 passed；Training 五类零漂移；Inference 三类 within | [PR #21](https://github.com/FlagRT/FlagPerf/pull/21) 已提交（head `56f8a6abf`，CI 全绿）；candidate / `validated:false`，[实测报告](evidence/MLU590-全模块实测结果-20261216.md) |
 | Training（FlagPerf 训练部分） | 训练执行协议、观察态采集与多卡画像链路已形成 | 三家芯片（Ascend / THead / Kunlunxin）实测；Top5 模型除多模态外覆盖；单卡 / 多卡 DDP / FSDP 实测；模型层 §5.5 四条全部实现并有实测 | 11-17 报告基于 `zhiyu/perf-train@3d2f8adf`，后续训练交付已随 [PR #16](https://github.com/FlagRT/FlagPerf/pull/16) 合入；交付报告与最佳实践见本目录 [FlagPerf训练适配完成报告.md](docs/training/FlagPerf训练适配完成报告.md)、[FlagScale使用FlagPerf最佳实践.md](docs/training/FlagScale使用FlagPerf最佳实践.md) |
 | 两段 Demo 统一验收报告 | 未完成 | Operation/Base/Inference 是支撑能力；Inference 证据为 PyTorch/Transformers 路径与专用固定输入，不等于 vLLM 服务口径验收；训练吞吐与跨方向证据尚未统一收拢 | 对应战略文档 §3 第 5 条，仍为下一阶段交付 |
 
@@ -381,7 +385,7 @@ DeepFM）、`7386948f`（V3.1 DLRM 与 OneRec）、`376bf09c`（V3.2 A100 收口
 | 类型 | 锁定或验证身份 | 用途与边界 |
 | --- | --- | --- |
 | Operation 研发/验证 runtime | `flagrt/ascend-operator-runtime:0.2.0-cann9.0-py311-torch2.10-arm64`，本机 ID `sha256:d9484109...d397` | CANN 9、Python 3.11、PyTorch 2.10、Torch-FL、Triton Ascend、FlagGems；用于当前 Operation 证据，不是两段 Demo 的替代验收镜像 |
-| 910C 验收训练环境 | [ascend-train-comm/v3 基线](../images/ascend-train-comm/v3/image.baseline.yaml) | 按现行 [910C 锁文件](../stack.lock.910c.v4.yaml) 的 `lock.train` 取镜像标识和运行环境 |
+| 910C 验收训练环境 | [现行 910C 锁定声明](../stack.lock.910c.v4.yaml)的 `lock.train` | 按该条目定位镜像基线和运行环境 |
 | 910C 验收推理环境 | [ascend-infer-vllm/v1 基线](../images/ascend-infer-vllm/v1/image.baseline.yaml) | 同一锁文件的 `lock.infer`，用于单卡 vLLM 推理服务 |
 | Inference 单卡 runtime | `flagperf/inference-ascend:20260922`，本机 ID `sha256:b4a5b2c8...f003` | 由生效推理腿基镜像派生：git archive 固定 FlagGems `f7ae8e6b` 源码＋ONNX 导出依赖；用于单卡精度/性能证据；被测引擎为 PyTorch/Transformers，vLLM 仅作底座，不等于锁定镜像本身 |
 | Inference TP runtime | `flagperf/inference-ascend:20260923-tp`，本机 ID `sha256:16c26e9b...dc6d` | 在 20260922 基础上仅追加 `accelerate==1.13.0`（wheel SHA256＋逐包比对）；用于单机 TP=2 HCCL 性能/通信/精度证据 |
@@ -392,6 +396,8 @@ DeepFM）、`7386948f`（V3.1 DLRM 与 OneRec）、`376bf09c`（V3.2 A100 收口
 | P800 当前默认 FlagRT v2 | `flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-x86_64`，ID `cac5ddae5f62…` | 两台新机 Inference v2 实测与 Base/Operation 最小 smoke；不继承历史全矩阵资格 |
 | PPU Operation runtime | `flagperf-ppu-operation:654e2a3a`，ID `b3246f3fa617…` | 10-23 算子矩阵与代表性 profiling；candidate |
 | PPU Inference v2 runtime | 默认 ID `1ba7ead15378…`；coverage 变体 `087a234b7abe…` | 模型、镜像与已测范围见 [PPU 报告](evidence/PPU-Inference-v2实测结果-20261104.md)，不混用旧 Base 镜像 |
+| 壁仞 BR166 runtime | `biren-kernel-dev:torch-2.8.0-sdk-1.12.0.2-20261104`，`sha256:23f48926…` | 8× BR166（Biren166M），candidate / `validated:false`；BR166 全模块实测，[报告](evidence/BR166-全模块实测结果-20261216.md) |
+| 寒武纪 MLU590 runtime | `cambricon-base/pytorch:v26.04.0-torch2.10.0-torchmlu1.32.2-ubuntu24.04-py312-202611`，ID `aaf25d320559…` | 8× MLU590-M9，candidate / `validated:false`；MLU590 全模块实测，[报告](evidence/MLU590-全模块实测结果-20261216.md) |
 | 宿主工具 | MindCluster ToolBox 26.1.0 | 通过配置的宿主路径只读挂载；版本门禁与容器镜像身份相互独立 |
 
 Operation 历史实机验收限定为主机 `npu1-27`、逻辑 Device14、物理 NPU7 chip0；P2P 使用 NPU6/NPU7。
@@ -642,6 +648,8 @@ CV/尖峰筛查标记“需复查”时不改变执行状态、不剔除尖峰�
 | P800 | 整合版新设备验收 | klx1 模型搬运在纯 Transformers 中也阻塞；整合新 TP2 未运行 | klx2 代表性单卡通过，不外推两机全部通过 | 健康可用设备上接续，驱动/硬件细分因果未闭合 |
 | PPU | Inference v2 覆盖与资格 | Qwen 已测，OneRec 未设备验证；时钟一致性未验收 | 同栈 A/A 不代替独立参考；P800 整合复核不替代 PPU 实机 | [实测报告](evidence/PPU-Inference-v2实测结果-20261104.md)，保持性能 not_qualified |
 
+
+**壁仞 BR166 与寒武纪 MLU590 未解决边界（2026-12-17）**：BR166 的 FP16/FP64/TF32/INT8、SuBlas/SuDNN 缺陷、Scopy 排除、Training 任务缺口与无 kineto 设备事件见 [BR166 实测结果](evidence/BR166-全模块实测结果-20261216.md)；MLU590 的 `log_softmax BF16` 边界、FP64/INT8/TF32 不注册、FlagGems 主镜像缺包与 cnperf 格式后续见 [MLU590 实测结果](evidence/MLU590-全模块实测结果-20261216.md)。原始日志与失败样本原样保留，不放宽容差、不改写证据。
 
 <a id="inference-v2-progress"></a>
 

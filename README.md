@@ -31,7 +31,7 @@ dev/
 ```
 
 使用基准：
-- **启动运行环境（现行方式）**：`dev/lib/up.sh <env-dir> [--strict]`，而非裸 `docker compose up`——会先按基线核对镜像 id 与挂载 repo 再启动。入口文档 `docs/运行时基座-使用与维护指南.md`，机制规范 `dev/ENV-SPEC.md`；新建子方向按 `dev/_template/` 建运行环境目录；可直接用的实例是 v3 demo `dev/images/ascend-train-comm/v3/demo/`
+- **启动运行环境（现行方式）**：`dev/lib/up.sh <env-dir> [--strict]`，而非裸 `docker compose up`——会先按基线核对镜像 id 与挂载 repo 再启动。入口文档 `docs/运行时基座-使用与维护指南.md`，机制规范 `dev/ENV-SPEC.md`；新建子方向按 `dev/_template/` 建运行环境目录；昇腾训练可直接按[现行锁定声明](dev/stack.lock.910c.v4.yaml)的 `lock.train` 定位运行环境
 - 日常启动（**LEGACY**，仍沿用 `compose.base.yml` 且未迁移的子方向）：`cd dev/<子方向> && docker compose -f ../compose.base.yml -f docker-compose.yml up -d`
 - `compose.base.yml` 公共配置变更（镜像 tag/设备/公共环境变量）：改 `dev/compose.base.yml`，仍引用它的子方向自动生效 → 同步 `VERSIONS.md`
 - 子方向专属变更：改本子方向的 `docker-compose.yml` / `.env.example` / 看板

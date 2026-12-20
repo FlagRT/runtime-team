@@ -1,0 +1,12 @@
+/nano-prof-infra-all exited AutoRemove=false
+/adrec3-acc exited AutoRemove=false
+/adrec3-run exited AutoRemove=false
+/adrec3-new2 exited AutoRemove=false
+/adrec3-new exited AutoRemove=false
+/fs-acc exited AutoRemove=false
+/flagos-op-ascend-daizijian running AutoRemove=false
+probe containers /tmp/connector-ascend-stage6-round2 = 0
+probe containers /tmp/e2e-vllm-kv-offload-ascend-stage6-round2/gate = 0
+probe containers /tmp/e2e-vllm-kv-offload-ascend-stage6-round2/full = 0
+environment containers = 0
+die (Phy-ID AICore% HBM-MB procs): 2	0	3136	0	

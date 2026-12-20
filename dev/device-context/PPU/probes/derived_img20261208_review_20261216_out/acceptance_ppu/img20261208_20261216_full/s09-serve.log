@@ -1,0 +1,97 @@
+证据目录（本轮，宿主观角）: /tmp/ppu-review/probes_ppu/dc_t3_20261014/img20261208_20261216_full-t3
+证据目录（本轮，容器视角）: /workspace/probes_ppu/dc_t3_20261014/img20261208_20261216_full-t3
+===== [0] 容器与版本 =====
+[17:20:50]
+ppu1-dc-review|Up 24 minutes
+INFO 12-16 17:20:52 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-16 17:20:52 [__init__.py:46] - fl -> vllm_fl:register
+INFO 12-16 17:20:52 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-16 17:20:56 [__init__.py:237] Platform plugin fl is activated
+vllm 0.24.0 torch 2.10.0 triton 3.6.0
+cuda_cnt 2
+MODEL ✓ config.json 在
+
+===== [A] serve_standard.sh（SERVE_FORM=embed · DEV=0 · EAGER=1 · STOP_AFTER=1）=====
+[17:20:58] start
+form rc=0
+[17:22:39] end
+-- verdict 与关键行（宿主路径 /tmp/ppu-review/probes_ppu/dc_t3_20261014/img20261208_20261216_full-t3/form/serve_standard.log）--
+  ✅ 服务就绪 t=70s
+  （冒烟耗时 9s；超时上限 SMOKE_TIMEOUT=600s）
+  ❌ 冒烟失败（服务已就绪但功能不通，见服务日志与上方响应）
+[verdict] SERVE_STANDARD_FAIL (ready=1 smoke=0)
+---- vllm 实际启动参数 ----
+(APIServer pid=4673) INFO 12-16 17:21:16 [api_utils.py:273] non-default args: {'model_tag': '/workspace/models/Qwen3-Embedding-0.6B', 'host': '127.0.0.1', 'port': 8100, 'model': '/workspace/models/Qwen3-Embedding-0.6B', 'runner': 'pooling', 'convert': 'embed', 'max_model_len': 4096, 'enforce_eager': True, 'served_model_name': ['qwen3-embedding-0.6b'], 'gpu_memory_utilization': 0.4}
+---- [A] 未通过，取 vllm 日志的异常尾 ----
+(APIServer pid=4673) ERROR 12-16 17:22:22 [async_llm.py:704] Traceback (most recent call last):
+(APIServer pid=4673) ERROR 12-16 17:22:22 [async_llm.py:704]   File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/async_llm.py", line 660, in output_handler
+(APIServer pid=4673) ERROR 12-16 17:22:22 [async_llm.py:704]     outputs = await engine_core.get_output_async()
+(APIServer pid=4673) ERROR 12-16 17:22:22 [async_llm.py:704]               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=4673) ERROR 12-16 17:22:22 [async_llm.py:704]   File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 1061, in get_output_async
+(APIServer pid=4673) ERROR 12-16 17:22:22 [async_llm.py:704]     raise self._format_exception(outputs) from None
+(APIServer pid=4673) ERROR 12-16 17:22:22 [async_llm.py:704] vllm.v1.engine.exceptions.EngineDeadError: EngineCore encountered an issue. See stack trace (above) for the root cause.
+(APIServer pid=4673) INFO:     127.0.0.1:38408 - "POST /v1/embeddings HTTP/1.1" 500 Internal Server Error
+
+===== [B] proto_infer_serve.py（本层消费方）=====
+[17:22:39] start serve (detached)
+[i] 第 50 s 就绪（http 200）
+ready=1
+[17:23:29] run consumer
+[1] 设备上下文: 后端=ppu 设备数=2
+[1b] 同卡跨流计算: 3.0 ✅
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/urllib/request.py", line 1344, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "/usr/local/lib/python3.12/http/client.py", line 1336, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "/usr/local/lib/python3.12/http/client.py", line 1382, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "/usr/local/lib/python3.12/http/client.py", line 1331, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/usr/local/lib/python3.12/http/client.py", line 1091, in _send_output
+    self.send(msg)
+  File "/usr/local/lib/python3.12/http/client.py", line 1035, in send
+    self.connect()
+  File "/usr/local/lib/python3.12/http/client.py", line 1001, in connect
+    self.sock = self._create_connection(
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/socket.py", line 852, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.12/socket.py", line 837, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/runtime-team/dev/device-context/prototype/runtime/proto/proto_infer_serve.py", line 237, in <module>
+    main()
+  File "/workspace/runtime-team/dev/device-context/prototype/runtime/proto/proto_infer_serve.py", line 123, in main
+    st, models = http_get("/v1/models")
+                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/runtime-team/dev/device-context/prototype/runtime/proto/proto_infer_serve.py", line 56, in http_get
+    with urllib.request.urlopen(BASE + path, timeout=timeout) as r:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 1373, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 1347, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 111] Connection refused>
+consumer rc=1
+
+===== [C] 停服务（只停自己起的；判据由结果决定）=====
+残留进程数 = 0（0=已清）
+T3_DONE

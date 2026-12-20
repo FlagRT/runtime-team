@@ -107,9 +107,11 @@ step s06 invariants "$PY -u runtime/conformance/runner.py --backend ppu --cases 
 # @step s07 训练腿 2 卡 50 步
 if want s07; then
   echo "===== [s07] $(date '+%H:%M:%S') ====="
+  # ⚠️ USE_HUB_KERNELS=0：transformers 5.27 的 model.train() 会走 kernels.kernelize 拉 HF Hub
+  #    kernels（受限网络下 401 Unauthorized，hub_kernels.py:546）⇒ 训练腿失败；v2(4.57) 无此行为、不读该变量无害
   docker exec -e DC_BACKEND=ppu -e DC_ROOT="$P" -e DC_OUT_DIR="$O" \
       -e CUDA_VISIBLE_DEVICES="$DEVS" -e PYTHONDONTWRITEBYTECODE=1 \
-      -e MAX_STEPS=50 -e BATCH=4 -e SEQ=128 -e DC_MODEL="$MODEL" \
+      -e MAX_STEPS=50 -e BATCH=4 -e SEQ=128 -e DC_MODEL="$MODEL" -e USE_HUB_KERNELS=0 \
       "$C" bash -lc "cd $P && $PY -m torch.distributed.run --standalone --nproc_per_node=2 runtime/proto/proto_train_leg.py" \
       > "$HO/s07-trainleg.log" 2>&1
   rc=$?
@@ -133,7 +135,9 @@ if want s09; then
   rc=$?
   # ⚠️ 结论在委派脚本的**嵌套证据目录**里（10-26 实测：只读外层日志会得到 no-verdict）
   T3D=/bmcp_lvm_fs/hliu553/probes_ppu/dc_t3_20261014/$RUNID-t3
-  v=$(grep -aohE "SERVE_STANDARD_PASS|SERVE_LEG_PASS \| [0-9]+/[0-9]+|SERVE_LEG_FAIL" \
+  # ⚠️ 12-16 实测：grep 原先漏了 `SERVE_STANDARD_FAIL` ⇒ s09 真失败被记成 (no-verdict)
+  #    又因委派脚本 run_t3 恒 exit 0，overall 误报 PASS（见 PPU/docs/PPU_DERIVED_IMG_VLLM024_REVIEW_20261216.md §5）
+  v=$(grep -aohE "SERVE_STANDARD_PASS|SERVE_STANDARD_FAIL|SERVE_LEG_PASS \| [0-9]+/[0-9]+|SERVE_LEG_FAIL" \
         "$HO/s09-serve.log" "$T3D"/form/*.log "$T3D"/consumer/*.log 2>/dev/null | tr "\n" " " | tail -c 120)
   printf "s09\t%s\t%s\n" "$rc" "${v:-(no-verdict)}" >> "$SUMMARY"
   echo "  rc=$rc  verdict=${v:-(no-verdict)}"
@@ -171,7 +175,13 @@ step s13 duty "$PY -u scripts/duty_response_audit.py --backend ppu --out $O/s13_
 echo "=========== 汇总（$SUMMARY）==========="
 column -t -s $'\t' "$SUMMARY" 2>/dev/null || cat "$SUMMARY"
 echo
-n_fail=$(awk -F'\t' 'NR>1 && $2!=0' "$SUMMARY" | wc -l)
+# ⚠️ 失败判定必须**同时**看 rc 与 verdict：委派段（s09/s10）的委派脚本恒 exit 0，
+#    真失败只体现在 verdict 文本（12-16 实测：s09 verdict=SERVE_STANDARD_FAIL 而 rc=0 ⇒ 旧写法误报 PASS）
+# ⚠️ 2026-12-18 再加固（回应总组 12-17 问询 §二.4）：verdict 缺失/未出结论（`(no-verdict)`）
+#    或含 `PARTIAL`/`not-ready` 也一律算失败 —— 否则 grep 漏词仍会落成 PASS。
+#    另见 `prototype/scripts/replay_acceptance_history.py`（用本规则回放全部历史 summary.tsv）。
+sel_fail() { awk -F'\t' 'NR>1 && ($2!=0 || $3 ~ /FAIL|PARTIAL|no-verdict|not-ready/ || $3 !~ /PASS|通过/)' "$SUMMARY"; }
+n_fail=$(sel_fail | wc -l | tr -d ' ')
 n_all=$(( $(wc -l < "$SUMMARY") - 1 ))
-if [ "$n_fail" -eq 0 ]; then echo "overall: PASS（$n_all 段全部 rc=0）"; exit 0
-else echo "overall: FAIL（$n_fail/$n_all 段 rc≠0）"; cat "$SUMMARY" | awk -F'\t' 'NR>1 && $2!=0' | sed 's/^/  /'; exit 1; fi
+if [ "$n_fail" -eq 0 ]; then echo "overall: PASS（$n_all 段 rc=0 且 verdict 均为 PASS、无 FAIL/PARTIAL/no-verdict）"; exit 0
+else echo "overall: FAIL（$n_fail/$n_all 段 rc≠0 或 verdict 含 FAIL/PARTIAL/no-verdict 或缺 PASS）"; sel_fail | sed 's/^/  /'; exit 1; fi

@@ -10,10 +10,11 @@
 #   2. 缺省（未打标）按「未声明」处理；【显式给出但不在枚举内 ⇒ 报错】（与 FlagMemory
 #      接口文档 alloc_on_stream 错误条款一致，两者是两种情形，不得混写）；
 #   3. 谁申请谁打标；池解释；设备方向统一层只透传，不实现任何标签行为；
-#   4. 本文件为提案（Proposed），双方确认后改 Accepted 并随冻结文件同目录生效。
+#   4. 本文件已由 device-context 于 2026-12-16 写为 Accepted（memory 侧 2026-11-13
+#      回复对 v2 五处修订无异议，规范名定为 scratch）；Accepted 后随冻结文件同目录生效。
 # v1 → v2 修订清单（详见同目录 HANDLE_FIELDS_ENUM_REVIEW_20261110.md）：
 #   A. 修正 usage_label.policy 中「未知值按未声明处理」与「报错不静默」的自相矛盾——拆为两条；
-#   B. 补 workspace ↔ FlagMemory SCRATCH 的键名映射标注（同一物两键，Accepted 时定规范名）；
+#   B. 补 workspace ↔ FlagMemory SCRATCH 的键名映射标注（同一物两键；Accepted 已定规范名 scratch）；
 #   C. owning_stream：明确 v1 阶段标识由申请方（池）分配——池 register_stream() 已返回 int；
 #      设备方向【不建第二张流表、不校验对应关系】（删除 v1「登记表由设备方向维护」的待确认项）；
 #   D. 补厂商私有扩展区（64..127）的消费侧语义：池遇未识别标签 ⇒ 报错，不猜测；
@@ -23,8 +24,10 @@
 
 schema_version: 2
 proposed_by: memory（刘鑫）v1 ｜ device-context（刘鸿彬）v2 审核修订
-status: Proposed          # Proposed → Accepted（双方确认后，由 device-context 写）
+status: Accepted          # 2026-12-16：memory 侧 2026-11-13 回复无异议 ⇒ 由 device-context 写入 Accepted
 date: "2026-11-10"
+accepted_at: "2026-12-16"
+accepted_by: device-context（刘鸿彬）｜ 依据：memory 方向 2026-11-13 回复（v2 五处修订无异议、规范名定 SCRATCH）
 
 # ---------------------------------------------------------------- 字段一：用途标签
 usage_label:
@@ -64,12 +67,12 @@ usage_label:
       semantics: 集合通信收发缓冲（其他方向申请）
       pool_policy: 不得被池回收，仅记账——通信与显存生命周期协同的接口前提
     - id: 5
-      key: workspace
+      key: scratch
       name: 临时工作区
       semantics: 算子工作空间
       pool_policy: 最优先回收
-      aliases: ["SCRATCH"]   # v2-B：FlagMemory 池内枚举名（flagmemory/pool/types.Purpose.SCRATCH）
-                              # 与本 key 同义；Accepted 时定一处为规范名，另一侧做别名映射
+      aliases: ["workspace", "SCRATCH"]   # v2-B → Accepted：规范名 = scratch（memory 2026-11-13 裁定，
+                                          # 取 FlagMemory 代码已实现名 Purpose.SCRATCH）；原 key workspace 转别名
   # ---- 预留与扩展（已知但未启用；启用须走变更条款）----
   reserved:
     - range: "6..15"
@@ -141,3 +144,20 @@ device_answers:              # 对应 v1 文件 open_for_device_review 四项
     answer: >-
       归属：随冻结文件同目录（本文件所在 dev/device-context/docs/），作为其机读配套；
       Accepted 后本文件与冻结文件同版本演进（冻结文件 v1.1 引用本登记）。
+
+# ---------------------------------------------------------------- 寒武纪 MLU590 使用约束（v1.1 追加，2026-12-17）
+# 来源 = memory 方向 2026-11-10 寒武纪真机取证（FlagMemory《分层存储概念与设计基础》第十节补记二，外部依据）。
+# 本方向 2026-12-16 真机复测的是能力键三件（memory_alloc / memory_alloc_stat / record_stream），
+# **未复测**下列三条；按冻结文件 v1.1 追加转记，防止池侧按 CUDA 语义外推。
+mlu590_usage_constraints:
+  source: "memory 方向 2026-11-10 寒武纪真机取证（外部依据；本方向未复测）"
+  constraints:
+    - id: ipc_only_raw_driver_alloc
+      statement: "IPC 只对裸驱动分配（cnrtMalloc 级）的内存有效；本层内存句柄来自 caching_allocator_alloc，不得拿本层句柄跨进程共享"
+    - id: no_fork_use_exec
+      statement: "跨进程不能用 fork，须 exec 新进程"
+    - id: mempool_silent_crash
+      statement: "自建 mempool 分配接口在现行驱动档位实测静默崩溃（本层不提供、也不接该路径）"
+  carrier:
+    - "冻结文件 v1.1 追加 §八（docs/HANDLE_AND_POOL_INTERFACE_FREEZE_20261105.md）"
+    - "runtime/backends/cambricon/backend.py known_issues 条目 MLU-IPC-FORK-MEMPOOL-LIMITS"

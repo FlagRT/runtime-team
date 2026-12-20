@@ -9,14 +9,15 @@
 一个目录 = 一套完备运行环境 = `docker-compose.yml`（启动与装配）+ `env.baseline.yaml`（版本事实）。
 本方向的 910C 是**两腿分栈**（训练腿与推理腿各一个镜像），故两腿各一套：
 
-| 目录 | 腿 | 镜像（现行发布物） | 挂载资产 | 容器名 |
+| 目录 | 腿 | 本方向使用的镜像 | 挂载资产 | 容器名 |
 |---|---|---|---|---|
 | [`train/`](train/docker-compose.yml) | 训练腿 | `flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64` | **FlagCX**（pip-editable 覆盖固化版本） | `flagos-dc-train-910c-dev` |
 | [`infer/`](infer/docker-compose.yml) | 推理腿 | `quay.io/ascend/vllm-ascend:v0.20.2rc1-a3`（华为昇腾官方，digest 锁定） | 无（`{}`） | `flagos-dc-infer-910c-dev` |
 
 两腿镜像的事实依据：镜像基线 [`ascend-train-comm/v3`](../../../images/ascend-train-comm/v3/image.baseline.yaml) ·
 [`ascend-infer-vllm/v1`](../../../images/ascend-infer-vllm/v1/image.baseline.yaml)；
-发版口径与已知限制见 [`基座发版说明-20261014`](../../../../docs/基座发版说明-20261014.md)。
+训练环境沿用此前发布的镜像，相关发版口径与已知限制见[历史发版说明](../../../../docs/基座发版说明-20261014.md)。
+现行训练腿镜像及运行环境见[现行锁定声明](../../../stack.lock.910c.v4.yaml)的 `lock.train`。
 
 **分工**：本目录只管容器生命周期；**推理服务一律走组内唯一入口**
 [`prototype/scripts/serve_standard.sh`](../../prototype/scripts/serve_standard.sh)

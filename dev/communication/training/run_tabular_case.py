@@ -31,7 +31,11 @@ def run(args):
     torch.manual_seed(1203)
     routes = {"cpu": "gloo", "ascend": "hccl", "kunlun": "flagcx", "ppu": "nccl"}
     backend = args.collective or routes[args.platform]
-    if backend != routes[args.platform] and (args.platform, backend) != ("ascend", "flagcx"):
+    # The P800 image dispatches the nccl API to XCCL. Request this control
+    # explicitly: never silently retry a failed FlagCX run on another backend.
+    if backend != routes[args.platform] and (args.platform, backend) not in {
+        ("ascend", "flagcx"), ("kunlun", "nccl")
+    }:
         raise ValueError("unsupported platform / collective pair")
     if args.platform == "cpu":
         device, chip = torch.device("cpu"), "CPU"
@@ -43,6 +47,9 @@ def run(args):
             raise ValueError("isolate the selected pair before launching")
         vendor = getattr(torch, device.type)
         chip = vendor.get_device_name(rank)
+        if args.platform == "kunlun" and backend == "nccl":
+            from p800_pair import checked_chip
+            chip = checked_chip(vendor)
         if args.platform == "ascend":
             torch.npu.matmul.allow_hf32 = False
             if backend == "flagcx":

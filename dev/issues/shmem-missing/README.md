@@ -13,11 +13,11 @@
     torch / torch_npu / transformers / datasets / DDP）；推理腿走华为昇腾官方 `vllm-ascend`
     （见 [`dev/stack.lock.910c.v4.yaml`](../../stack.lock.910c.v4.yaml) `lock.infer`），其 triton 为华为
     `triton-ascend`，不含本缺陷路径。
-  - **残留影响**：该缺陷路径仍在 **现行训练腿发布物镜像**内（其 triton 为 FlagTree triton）——
+  - **残留影响**：该缺陷路径存在于 **历史训练镜像 `ascend-train-comm v3` 的镜像内固化形态**（其 triton 为 FlagTree triton）——
     凡在该镜像内编译含 for 循环的 Triton kernel（例如启用 FlagGems 接管算子）仍会命中。
-    现行推荐运行环境 `env/v2` 以层包 `cann-shmem 1.6.0` 补齐 `shmem` 模块后该路径不再命中
+    该镜像的 `env/v2` 以层包 `cann-shmem 1.6.0` 补齐 `shmem` 模块后该路径不再命中
     （分版表态见下方「版本集合」）；`demo/`（第 0 版）与 `env/v1`（第 1 版）不含该层包，仍命中。
-  - **现行运行环境里没有针对本缺陷的规避装配**：训练腿发布物的第 0 版运行环境
+  - **历史训练镜像的第 0、1 版运行环境未装配占位规避**：第 0 版运行环境
     [`demo/docker-compose.yml`](../../images/ascend-train-comm/v3/demo/docker-compose.yml) 不挂载占位模块、
     不前置 `PYTHONPATH`、不设 `VLLM_FL_FLAGOS_BLACKLIST`（训练腿标准路径不编译 Triton kernel，
     这三项对训练腿无作用）；第 1 版 [`env/v1/`](../../images/ascend-train-comm/v3/env/v1/docker-compose.yml)
@@ -57,11 +57,13 @@
 
 ## 复现
 
+现行训练腿发布物及运行环境见[现行锁定声明](../../stack.lock.910c.v4.yaml)的 `lock.train`。以下命令保留复现所需的镜像与环境。
+
 ### 前置条件
 
 | 项 | 要求 | 获取方式 |
 |---|---|---|
-| 镜像 | **现行训练腿发布物**：`flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64`（npu1-11 image id `e13a15d0d02b`）—— [`dev/stack.lock.910c.v4.yaml`](../../stack.lock.910c.v4.yaml) `lock.train`，血统目录 [`dev/images/ascend-train-comm/v3`](../../images/ascend-train-comm/v3/README.md) | 按 [`ascend-train-comm/v3/REBUILD.md`](../../images/ascend-train-comm/v3/REBUILD.md) 构建，或从其 `ARCHIVE.md` 所列离线包 `docker load`；image id 由 `up.sh --strict` 按镜像基线核对 |
+| 镜像 | **本缺陷复现用的历史训练镜像**：`flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64`（npu1-11 image id `e13a15d0d02b`），镜像目录 [`dev/images/ascend-train-comm/v3`](../../images/ascend-train-comm/v3/README.md) | 按 [`ascend-train-comm/v3/REBUILD.md`](../../images/ascend-train-comm/v3/REBUILD.md) 构建，或从其 `ARCHIVE.md` 所列离线包 `docker load`；image id 由 `up.sh --strict` 按镜像基线核对 |
 | 运行环境 | **训练腿** demo 运行环境 [`dev/images/ascend-train-comm/v3/demo/`](../../images/ascend-train-comm/v3/demo/docker-compose.yml) | 随仓。该镜像全部 repo 为固化资产，宿主检出不影响运行 |
 | 卡 | 1 × 910C | 启动前 `docker ps` 确认本机无其他带卡容器（昇腾驱动对带卡容器独占） |
 | 模型与数据 | **不需要**（最小复现不加载模型、不联网） | — |

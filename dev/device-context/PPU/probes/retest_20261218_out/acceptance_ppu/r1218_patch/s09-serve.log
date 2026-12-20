@@ -1,0 +1,49 @@
+证据目录（本轮，宿主观角）: /tmp/ppu-retest-20261218/probes_ppu/dc_t3_20261014/r1218_patch-t3
+证据目录（本轮，容器视角）: /workspace/probes_ppu/dc_t3_20261014/r1218_patch-t3
+===== [0] 容器与版本 =====
+[09:49:55]
+ppu1-dc-retest1218|Up 17 minutes
+INFO 12-18 09:49:57 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-18 09:49:57 [__init__.py:46] - fl -> vllm_fl:register
+INFO 12-18 09:49:57 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-18 09:50:01 [__init__.py:237] Platform plugin fl is activated
+vllm 0.24.0 torch 2.10.0 triton 3.6.0
+cuda_cnt 2
+MODEL ✓ config.json 在
+
+===== [A] serve_standard.sh（SERVE_FORM=embed · DEV=0 · EAGER=1 · STOP_AFTER=1）=====
+[09:50:03] start
+form rc=0
+[09:51:06] end
+-- verdict 与关键行（宿主路径 /tmp/ppu-retest-20261218/probes_ppu/dc_t3_20261014/r1218_patch-t3/form/serve_standard.log）--
+  ✅ 服务就绪 t=40s
+  维度=1024 范数=1.000000
+  （冒烟耗时 0s；超时上限 SMOKE_TIMEOUT=600s）
+[verdict] SERVE_STANDARD_PASS (ready=1 smoke=1)
+---- vllm 实际启动参数 ----
+(APIServer pid=7493) INFO 12-18 09:50:21 [api_utils.py:273] non-default args: {'model_tag': '/workspace/models/Qwen3-Embedding-0.6B', 'host': '127.0.0.1', 'port': 8100, 'model': '/workspace/models/Qwen3-Embedding-0.6B', 'runner': 'pooling', 'convert': 'embed', 'max_model_len': 4096, 'enforce_eager': True, 'served_model_name': ['qwen3-embedding-0.6b'], 'gpu_memory_utilization': 0.4}
+
+===== [B] proto_infer_serve.py（本层消费方）=====
+[09:51:06] start serve (detached)
+[i] 第 50 s 就绪（http 200）
+ready=1
+[09:51:56] run consumer
+[1] 设备上下文: 后端=ppu 设备数=2
+[1b] 同卡跨流计算: 3.0 ✅
+[2] 服务就绪: /v1/models 200, model=qwen3-embedding-0.6b
+[3] 向量: 维度=1024 有限=True 范数=1.000000
+[4] 语义: 同主题 0.6572 / 异主题 0.2809 / 区分度 0.3763
+[5] 吞吐: 3.54 句/s | p50 146.1ms | max 2037.8ms
+[6] 错误注入: HTTP 400 | This model's maximum context length is 4096 tokens. However, you requested 0 output tokens and your prompt contains at l → L2_PARAM / raise
+[7] 业务继续: ✅
+
+=== SERVE_LEG_PASS | 10/10 ===
+结果已写入 /workspace/probes_ppu/dc_t3_20261014/r1218_patch-t3/consumer/proto_infer_serve_result.json
+consumer rc=0
+  "passed": 10,
+  "total": 10,
+  "verdict": "SERVE_LEG_PASS"
+
+===== [C] 停服务（只停自己起的；判据由结果决定）=====
+残留进程数 = 0（0=已清）
+T3_DONE

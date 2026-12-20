@@ -35,6 +35,16 @@ DEVICE_STATE_TOKENS = ("available", "degraded", "isolated", "destroyed")
 #: 会把"换芯片不改代码"的主张悄悄破坏掉。指针只留在本层的内部登记表里。
 MEMORY_HANDLE_KEYS = ("handle_id", "kind", "backend", "ordinal", "size_bytes")
 
+#: 内存句柄的**扩展字段**（联合冻结文件新增的两个申请参数，2026-11-05 冻结；
+#: 枚举登记 `docs/HANDLE_FIELDS_ENUM_REGISTRY_20261110.yaml` v2 → Accepted 2026-12-16）。
+#: ⚠️ **不并入** `MEMORY_HANDLE_KEYS`（五公共字段「一字不改」是冻结条款，base.py 此处）；
+#: 句柄 dict 在五公共字段之外**携带**这两个键：`ALL_HANDLE_KEYS = 两者并集`。
+#:   - `usage_label` : 用途标签（int，枚举 id 见登记文件；缺省 0 = 未声明）
+#:   - `owning_stream` : 所属流标识（int；缺省 0 = 默认流，-1 = 显式未指定旧值）
+#: 语义：**纯透传、不解释、不校验语义**——谁申请谁打标、池解释；统一层只做
+#: 「int 类型 + 登记文件给出的值域」这一层校验（用法/含义一概不看）。
+HANDLE_EXT_KEYS = ("usage_label", "owning_stream")
+
 #: 上下文句柄的**公共字段**（与内存句柄**同一套 `handle_id` 命名**）。
 #: ⚠️ 2026-09-29：初版曾把上下文句柄的 id 字段写成 `context_id`，而取句柄的公共口只认
 #: `handle_id` ⇒ **上下文永远销毁不掉**（判据当场抓到）。这正是台账 ⑫b 家族的坑：
@@ -99,11 +109,17 @@ class RuntimeBackend(ABC):
     #: 句柄登记表：`handle_id -> {"handle": 公共句柄, "ptr": 厂商指针}`（**每实例独立**）
     _alloc_handles: Optional[dict] = None
 
-    def allocate(self, size_bytes: int, ordinal: int = 0) -> dict:
-        """申请一段设备内存，返回**统一内存句柄**（公共字段见 `MEMORY_HANDLE_KEYS`）。
+    def allocate(self, size_bytes: int, ordinal: int = 0, *,
+                 usage_label: int = 0, owning_stream: int = 0) -> dict:
+        """申请一段设备内存，返回**统一内存句柄**（公共字段见 `MEMORY_HANDLE_KEYS`，
+        另携 `HANDLE_EXT_KEYS` 的 `usage_label` / `owning_stream` 两个扩展键）。
 
         - 未声明能力 `memory_alloc` 的后端 ⇒ **如实报错**（不静默退化为空操作）；
         - `size_bytes` 必须为正整数，否则 `ValueError`（参数类问题不该走到厂商层）；
+        - `usage_label` / `owning_stream` 缺省均为 0；**只校验 int 类型与值域**
+          （`usage_label ∈ [0,127]`、`owning_stream ∈ {-1} ∪ [0,+∞)`，见枚举登记
+          `docs/HANDLE_FIELDS_ENUM_REGISTRY_20261110.yaml`）——**不校验枚举语义**：
+          未识别的枚举 id 由消费方（池）按登记文件 usage_label.policy 报错，本层不解释；
         - 释放必须走 `free()`；**重复释放会报错**（见 `free`）。
         """
         if not self.supports("memory_alloc"):
@@ -113,12 +129,21 @@ class RuntimeBackend(ABC):
                 "调用前请先 `supports('memory_alloc')` 判定。")
         if not isinstance(size_bytes, int) or isinstance(size_bytes, bool) or size_bytes <= 0:
             raise ValueError(f"size_bytes 必须为正整数，收到 {size_bytes!r}")
+        if not isinstance(usage_label, int) or isinstance(usage_label, bool) \
+                or not (0 <= usage_label <= 127):
+            raise ValueError(
+                f"usage_label 必须为 [0,127] 的 int（枚举登记值域），收到 {usage_label!r}")
+        if not isinstance(owning_stream, int) or isinstance(owning_stream, bool) \
+                or owning_stream < -1:
+            raise ValueError(
+                f"owning_stream 必须为 int 且 ∈ {{-1}} ∪ [0,+∞)（枚举登记值域），收到 {owning_stream!r}")
 
         ptr = self._alloc_raw(int(size_bytes), int(ordinal))
         seq = int(self.__dict__.get("_handle_seq", 0)) + 1
         self.__dict__["_handle_seq"] = seq
         handle = {"handle_id": seq, "kind": "memory", "backend": self.name,
-                  "ordinal": int(ordinal), "size_bytes": int(size_bytes)}
+                  "ordinal": int(ordinal), "size_bytes": int(size_bytes),
+                  "usage_label": int(usage_label), "owning_stream": int(owning_stream)}
         self._reg("_alloc_handles")[seq] = {"handle": handle, "ptr": ptr}
         return handle
 

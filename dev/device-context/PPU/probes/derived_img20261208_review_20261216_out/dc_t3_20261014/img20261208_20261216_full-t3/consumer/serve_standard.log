@@ -1,0 +1,25 @@
+=========== 统一推理服务启动 开始 Wed Dec 16 17:22:39 CST 2026 ===========
+backend=ppu dev=0 port=8100 tp=1 max_model_len=4096 eager=1
+stop_after=0（1=验证后停机；0=保持运行）
+  vllm = /usr/local/bin/vllm ｜ python3 = /usr/local/bin/python3（Python 3.12.3）
+--- 用卡前 ---
+  [torch.cuda:0] free=96.02GiB / total=96.00GiB
+  [SERVE_FORM] 强制 embedding 形态（--runner pooling --convert embed）
+  [gmu] embed 形态未显式给 GPU_MEM_UTIL ⇒ ppu 默认 0.4（可 GPU_MEM_UTIL=<x> 覆盖）
+  [max_num_seqs] embed 形态未显式给 ⇒ **不传**（vLLM 默认 256）；限显存请用 GPU_MEM_UTIL，限并发用 MAX_NUM_SEQS=<n>
+
+############ 启动 vllm serve ############
+  pid=10361  日志: /workspace/probes_ppu/dc_t3_20261014/img20261208_20261216_full-t3/consumer/vllm_serve.log
+  ✅ 服务就绪 t=45s
+--- 冒烟（embedding 形态）：/v1/embeddings ---
+  （冒烟耗时 0s；超时上限 SMOKE_TIMEOUT=600s）
+  ❌ 冒烟失败（服务已就绪但功能不通，见服务日志与上方响应）
+  raw: {"error":{"message":"EngineCore encountered an issue. See stack trace (above) for the root cause.","type":"InternalServerError","param":null,"code":500}}
+
+############ 服务保持运行 ############
+  base_url   = http://127.0.0.1:8100/v1
+  model      = qwen3-embedding-0.6b
+  停止服务   : STOP 时请用 cleanup 逻辑（kill -9 主进程 **与 EngineCore 子进程**），
+               或重跑本脚本并设 STOP_AFTER=1 以触发清理
+  pid        = 10361（/workspace/probes_ppu/dc_t3_20261014/img20261208_20261216_full-t3/consumer/serve_standard.pid）
+=========== 结束 Wed Dec 16 17:23:30 CST 2026 ===========

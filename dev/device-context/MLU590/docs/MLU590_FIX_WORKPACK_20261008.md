@@ -7,6 +7,11 @@
 > `CAMBRICON_MLU_M1_RERUN_20261008.md`。
 > ⚠️ 本文件正文保留为**计划与历史口径的记录**；其中 §0.1 关于 **L5 的一处预测已被实机证伪**，
 > 已在原位更正（见该行）。**未更新的地方一律以本轮报告为准。**
+> ✅ **后续更新（2026-12-16，第三十六轮）**：本文件 §3 第 2 组那「5 个能力键全部未声明」的
+> 计划期判断**已由真机复测结清** —— `memory_alloc` / `memory_alloc_stat` / `record_stream`
+> **具备并已声明**，`context_lifecycle` / `context_query` **确认不具备**（三类扫描证据）。
+> 正文不改写，结论见 `MLU590_CAPABILITY_FIX_20261216.md` §0–§5、证据
+> `../probes/capability_recheck_20261216_out/MANIFEST.md`。
 
 ---
 

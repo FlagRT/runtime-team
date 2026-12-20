@@ -9,6 +9,9 @@
 docker 调用（image inspect / docker run 读 pip 元数据）在单测里全部 mock，
 不需要本机有镜像；git 操作用临时仓库真跑。
 """
+import __future__
+import ast
+import hashlib
 import io
 import json
 import os
@@ -456,14 +459,14 @@ x-flagrt:
         self.assertEqual(self._export(require_clean=True), 1)
 
     def test_export_separator_and_unpushed(self):
-        # 本地新建的 repo 没有远端：pushed=false，--require-clean 拒绝
+        # 本地新建的 repo 没有远端：pushed=unknown（没查出来 ≠ 已推送），--require-clean 拒绝
         self.assertEqual(self._export(), 0)
         text = (self.env / "env.baseline.yaml").read_text(encoding="utf-8")
         self.assertIn("环境挂载（env）", text)
         self.assertNotIn("baked_repos:", text)  # ADR-0030-P1b：不再抄录
         self.assertLess(text.index("环境挂载（env）"), text.index("mounted_repos:"))
         data = baseline.load_yaml(self.env / "env.baseline.yaml")
-        self.assertFalse(data["mounted_repos"]["vllm-plugin-FL"]["pushed"])
+        self.assertEqual(data["mounted_repos"]["vllm-plugin-FL"]["pushed"], "unknown")
         self.assertEqual(self._export(require_clean=True), 1)
 
     def test_pushed_commit_passes_require_clean(self):
@@ -475,7 +478,43 @@ x-flagrt:
         git("fetch", "-q", "origin", cwd=repo)
         self.assertEqual(self._export(require_clean=True), 0)
         data = baseline.load_yaml(self.env / "env.baseline.yaml")
-        self.assertTrue(data["mounted_repos"]["vllm-plugin-FL"]["pushed"])
+        self.assertEqual(data["mounted_repos"]["vllm-plugin-FL"]["pushed"], "remote",
+                         "fetch 核实远端包含后记 remote，不再只凭本机跟踪引用记已推送")
+
+    def test_require_clean_allows_tracking_level_but_records_it(self):
+        repo = self.ws / "vllm-plugin-FL"
+        remote = self.tmp / "remote.git"
+        git("init", "-q", "--bare", str(remote), cwd=self.tmp)
+        git("remote", "add", "origin", str(remote), cwd=repo)
+        git("push", "-q", "origin", "HEAD:refs/heads/dev", cwd=repo)
+        git("fetch", "-q", "origin", cwd=repo)
+        git("remote", "set-url", "origin", str(self.tmp / "gone.git"), cwd=repo)
+        with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(self._export(require_clean=True), 0)
+        data = baseline.load_yaml(self.env / "env.baseline.yaml")
+        self.assertEqual(data["mounted_repos"]["vllm-plugin-FL"]["pushed"], "tracking")
+        self.assertIn("未能确认已推送", out.getvalue())
+
+    def test_export_refuses_when_worktree_status_could_not_be_determined(self):
+        real = baseline.run_git
+
+        def failing_status(*args, cwd, timeout=60):
+            if args[0] == "status":  # git status 失败：旧实现 bool(None)==False 被读成「干净」
+                return None, "boom: status 不可用"
+            return real(*args, cwd=cwd, timeout=timeout)
+
+        with mock.patch.object(baseline, "run_git", side_effect=failing_status):
+            with self.assertRaises(baseline.BaselineError):
+                self._export()
+        self.assertFalse((self.env / "env.baseline.yaml").exists(),
+                         "工作区状态没查出来时不得写出基线文件")
+
+    def test_check_reports_unknown_remote_level_as_warning(self):
+        self._export()
+        with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(self._check(), 0)
+        self.assertIn("未见于本机跟踪引用", out.getvalue())
+
 
     def test_check_env_commit_mismatch_and_last_check(self):
         self._export()
@@ -694,6 +733,84 @@ x-flagrt:
         with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
             self.assertEqual(self._check(), 0)
         self.assertIn("origin 远端与基线不一致", out.getvalue())
+
+
+# --------------------------------------------------------------------------
+# 工作区状态三态与远端在册四级证据：不得把「没查出来」折叠成「干净」或「已推送」
+# --------------------------------------------------------------------------
+
+class TestHostHeadTriState(TempCase):
+    def test_confirmed_clean_and_confirmed_dirty(self):
+        repo = self.tmp / "repo"
+        head = make_repo(repo)
+        self.assertEqual(baseline._host_head(repo), (head, False, None))
+        (repo / "a.txt").write_text("dirty\n", encoding="utf-8")
+        self.assertEqual(baseline._host_head(repo), (head, True, None))
+
+    def test_could_not_determine_is_not_clean(self):
+        head, dirty, err = baseline._host_head(self.tmp / "no-such-repo")
+        self.assertIsNone(head)
+        self.assertIsNone(dirty, "没查出来不得折叠成「干净」")
+        self.assertTrue(err)
+
+    def test_status_probe_failure_is_reported_not_swallowed(self):
+        repo = self.tmp / "repo"
+        head = make_repo(repo)
+        real = baseline.run_git
+
+        def failing_status(*args, cwd, timeout=60):
+            if args[0] == "status":  # git status 失败：旧实现 bool(None)==False 被读成「干净」
+                return None, "boom: status 不可用"
+            return real(*args, cwd=cwd, timeout=timeout)
+
+        with mock.patch.object(baseline, "run_git", side_effect=failing_status):
+            got, dirty, err = baseline._host_head(repo)
+        self.assertEqual(got, head)
+        self.assertIsNone(dirty)
+        self.assertIn("boom", err)
+
+
+class TestOnRemoteLevels(TempCase):
+    """四级证据 remote / tracking / absent / unknown（ENV-SPEC §3.2/§4.3）。"""
+
+    def _repo_with_bare_origin(self, tag, push=True):
+        repo = self.tmp / f"repo-{tag}"
+        head = make_repo(repo)
+        remote = self.tmp / f"remote-{tag}.git"
+        git("init", "-q", "--bare", str(remote), cwd=self.tmp)
+        git("remote", "add", "origin", str(remote), cwd=repo)
+        if push:
+            git("push", "-q", "origin", "HEAD:refs/heads/dev", cwd=repo)
+            git("fetch", "-q", "origin", cwd=repo)
+        return repo, head
+
+    def test_verify_confirmed_remote(self):
+        repo, head = self._repo_with_bare_origin("a", push=True)
+        self.assertEqual(baseline._on_remote(repo, head, verify=True), "remote")
+
+    def test_verify_confirmed_absent(self):
+        repo, head = self._repo_with_bare_origin("b", push=False)
+        self.assertEqual(baseline._on_remote(repo, head, verify=True), "absent")
+
+    def test_verify_falls_back_to_tracking_when_remote_unreachable(self):
+        repo, head = self._repo_with_bare_origin("c", push=True)
+        git("remote", "set-url", "origin", str(self.tmp / "gone-c.git"), cwd=repo)
+        self.assertEqual(baseline._on_remote(repo, head, verify=True), "tracking")
+
+    def test_unreachable_and_untracked_is_unknown_not_pushed(self):
+        repo, head = self._repo_with_bare_origin("d", push=False)
+        git("remote", "set-url", "origin", str(self.tmp / "gone-d.git"), cwd=repo)
+        self.assertEqual(baseline._on_remote(repo, head, verify=True), "unknown")
+
+    def test_offline_reports_tracking_or_unknown_and_never_networks(self):
+        # check 的离线路径：origin 指向不存在的地址也不联网，只看本机跟踪引用
+        repo, head = self._repo_with_bare_origin("e", push=True)
+        git("remote", "set-url", "origin", str(self.tmp / "gone-e.git"), cwd=repo)
+        self.assertEqual(baseline._on_remote(repo, head), "tracking")
+        repo2, head2 = self._repo_with_bare_origin("f", push=False)
+        git("remote", "set-url", "origin", str(self.tmp / "gone-f.git"), cwd=repo2)
+        self.assertEqual(baseline._on_remote(repo2, head2), "unknown")
+
 
 
 # --------------------------------------------------------------------------
@@ -1961,6 +2078,91 @@ class TestEditableInImageGitAnchor(TempCase):
              mock.patch("sys.stdout", new_callable=io.StringIO) as out:
             self.assertEqual(baseline.check_image(d), 0)
         self.assertIn("跳过该项", out.getvalue())
+
+
+class TestLocalWheelBaseline(TempCase):
+    WHEEL = "smoke_pkg-1.2.3+local-py3-none-any.whl"
+    CONTENT = "local wheel fixture\n"
+    VERSION = "1.2.3+local"
+    DIST = "smoke-pkg"
+
+    def _export(self, copy, install, source):
+        d = self.image_dir(DF_HEAD + copy + "\n" + install + "\n",
+                           assets={source: self.CONTENT}, tag="flagrt/wheel:1")
+        with mock.patch.object(baseline, "inspect_image", fake_inspect()), \
+             mock.patch.object(baseline, "image_python_report", return_value=BASE_REPORT), \
+             mock.patch.object(baseline, "resolve_index_wheel") as resolve:
+            self.assertEqual(baseline.main(["export", "--image", str(d)]), 0)
+            resolve.assert_not_called()
+        data = baseline.load_yaml(d / "image.baseline.yaml")
+        self.assertEqual(data["baked_repos"], {})
+        pkg, = data["baked_packages"]
+        self.assertEqual(pkg["name"], self.DIST)
+        self.assertEqual(pkg["version"], self.VERSION)
+        self.assertEqual(pkg["wheel"], {
+            "filename": self.WHEEL,
+            "sha256": hashlib.sha256(self.CONTENT.encode("utf-8")).hexdigest(),
+            "source": baseline.rel_to_repo(d / source),
+        })
+        return d
+
+    def test_export_copied_wheel_file(self):
+        source = f"assets/dist/{self.WHEEL}"
+        self._export(f"COPY {source} /opt/wheels/{self.WHEEL}",
+                     f"RUN pip install --no-deps /opt/wheels/{self.WHEEL}", source)
+
+    def test_export_copied_wheel_glob(self):
+        self._export("COPY src/dist/*.whl /opt/wheels/",
+                     "RUN cd /opt/wheels && pip install --no-deps ./*.whl",
+                     f"src/dist/{self.WHEEL}")
+
+    def test_export_copied_wheel_directory(self):
+        self._export("COPY src/wheelhouse/ /opt/wheels\nWORKDIR /opt",
+                     "RUN pip install --no-deps ./wheels/", f"src/wheelhouse/{self.WHEEL}")
+
+    def test_export_unrecognized_wheel_reports_instruction_start_line(self):
+        d = self.image_dir(
+            DF_HEAD + "COPY assets/present.txt /opt/wheels/\n"
+            "# No COPY for the requested wheel.\n"
+            "RUN pip install --no-deps \\\n"
+            f"    /opt/wheels/{self.WHEEL}\n",
+            assets={"assets/present.txt": "present"}, tag="flagrt/wheel:1")
+        with mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            self.assertEqual(baseline.main(["export", "--image", str(d)]), 2)
+        self.assertIn("Dockerfile 第 6 行", err.getvalue())
+        self.assertIn(self.WHEEL, err.getvalue())
+
+    def test_check_copied_wheel_verifies_both_anchors_offline(self):
+        source = f"dist/{self.WHEEL}"
+        d = self._export(f"WORKDIR /opt/wheels\nCOPY {source} /opt/wheels",
+                         f"RUN pip install --no-deps ./{self.WHEEL}", source)
+        with mock.patch.object(baseline, "inspect_image", fake_inspect()), \
+             mock.patch.object(baseline, "resolve_index_wheel") as resolve, \
+             mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(baseline.main(["check", "--image", str(d)]), 0)
+            self.assertIn("wheel sha256 与构建上下文一致", out.getvalue())
+            self.assertIn(f"version={self.VERSION}", out.getvalue())
+
+            (d / source).write_bytes(b"changed")
+            self.assertEqual(baseline.main(["check", "--image", str(d)]), 1)
+            self.assertIn("wheel sha256 与构建上下文不一致", out.getvalue())
+
+            path = d / "image.baseline.yaml"
+            data = baseline.load_yaml(path)
+            del data["baked_packages"][0]["wheel"]["source"]
+            path.write_text(baseline.y(data) + "\n", encoding="utf-8")
+            self.assertEqual(baseline.main(["check", "--image", str(d)]), 1)
+            self.assertIn("缺少构建上下文文件来源", out.getvalue())
+            resolve.assert_not_called()
+
+
+class TestPythonCompatibility(unittest.TestCase):
+    def test_baseline_compiles_with_python38_grammar_and_postponed_annotations(self):
+        source = Path(baseline.__file__)
+        tree = ast.parse(source.read_text(encoding="utf-8"), filename=str(source),
+                         feature_version=(3, 8))
+        code = compile(tree, str(source), "exec")
+        self.assertTrue(code.co_flags & __future__.annotations.compiler_flag)
 
 
 _REAL_RESOLVE = baseline.resolve_index_wheel

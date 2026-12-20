@@ -1,0 +1,10 @@
+services:
+  runtime-dev:
+    container_name: ${CASE_RUN_CONTAINER:?}
+    environment:
+      PYTHONSAFEPATH: '1'
+    labels:
+      io.flagrt.case-run: ${CASE_RUN_TOKEN:?}
+    volumes:
+      - ${CASE_TEST_REPO:?}:/workspace/FlagMemory:ro
+      - ${CASE_PYTEST_RUNNER:?}:/opt/flagrt-case/pytest_baked.py:ro

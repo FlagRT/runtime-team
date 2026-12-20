@@ -1,0 +1,149 @@
+== pool-ascend910c 2026-12-18T22:00:22+08:00 die=2/7 log=/tmp/pool-ascend910c-20261218-220022-P3nNfy
+[PASS] FlagMemory 检出 HEAD 与发布提交 v0.3.0 一致: 58e60a94929e8920166fe634b1709290fef1bf4f
+[INFO] 只读挂载组件仓测试文件 FlagRT/FlagMemory@58e60a94929e8920166fe634b1709290fef1bf4f
+[PASS] image: flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64 -> sha256:9d3b597d60b684714de00a848f65c880ab4ba823d7efa19ef5eead6bb83b12cc
+[PASS] FlagCX: commit=62fe61538526
+[INFO] FlagCX: 覆盖镜像内固化版本 4e0e0cbcbf72，生效方式 pip-editable
+check 结果 -> dev/images/ascend-train-comm/v4/env/v0/.last-check.json
+[INFO] die 2: NPU 1, HBM 3136 MiB, processes=0
+[INFO] die 7: NPU 3, HBM 2889 MiB, processes=0
+[INFO] container=nano-prof-baseline privileged=false shares_selected_dies=false npu_pids=[]
+[INFO] container=nano-kv-quality-pair privileged=false shares_selected_dies=false npu_pids=[]
+[INFO] container=nano-prof-infra-all privileged=false shares_selected_dies=true npu_pids=[]
+[INFO] container=nano-prof-infra-pair privileged=false shares_selected_dies=false npu_pids=[]
+[INFO] container=nano-prof-infra privileged=false shares_selected_dies=false npu_pids=[]
+[INFO] container=adrec3-acc privileged=true shares_selected_dies=true npu_pids=[]
+[INFO] container=adrec3-run privileged=true shares_selected_dies=true npu_pids=[]
+[INFO] container=adrec3-new2 privileged=true shares_selected_dies=true npu_pids=[]
+[INFO] container=adrec3-new privileged=true shares_selected_dies=true npu_pids=[]
+[INFO] container=fs-acc privileged=true shares_selected_dies=true npu_pids=[]
+[INFO] container=flagos-op-ascend-daizijian privileged=false shares_selected_dies=false npu_pids=[1658285]
+[INFO] die 2 device probe rc=0
+open /dev/davinci2: OK (O_RDWR)
+can not use command: npu-smi info
+device_count=1
+[INFO] die 7 device probe rc=0
+open /dev/davinci7: OK (O_RDWR)
+can not use command: npu-smi info
+device_count=1
+ Container pool-ascend910c-20261218-220022-p3nnfy-910c  Creating
+ Container pool-ascend910c-20261218-220022-p3nnfy-910c  Created
+ Container pool-ascend910c-20261218-220022-p3nnfy-910c  Starting
+ Container pool-ascend910c-20261218-220022-p3nnfy-910c  Started
+ Container pool-ascend910c-20261218-220022-p3nnfy-910c  Waiting
+ Container pool-ascend910c-20261218-220022-p3nnfy-910c  Healthy
+[PASS] 容器实际镜像 id=sha256:9d3b597d60b684714de00a848f65c880ab4ba823d7efa19ef5eead6bb83b12cc
+/usr/local/Ascend/driver false
+/workspace/FlagMemory false
+/opt/flagrt-case/pytest_baked.py false
+/workspace/FlagCX true
+
+[PASS] image: flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64 -> sha256:9d3b597d60b684714de00a848f65c880ab4ba823d7efa19ef5eead6bb83b12cc
+[PASS] FlagCX: commit=62fe61538526
+[INFO] FlagCX: 覆盖镜像内固化版本 4e0e0cbcbf72，生效方式 pip-editable
+check 结果 -> dev/images/ascend-train-comm/v4/env/v0/.last-check.json
+can not use command: npu-smi info
+/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/contrib/transfer_to_npu.py:362: ImportWarning: 
+    *************************************************************************************************************
+    The torch.Tensor.cuda and torch.nn.Module.cuda are replaced with torch.Tensor.npu and torch.nn.Module.npu now..
+    The torch.cuda.DoubleTensor is replaced with torch.npu.FloatTensor cause the double type is not supported now..
+    The backend in torch.distributed.init_process_group set to hccl now..
+    The torch.cuda.* and torch.cuda.amp.* are replaced with torch.npu.* and torch.npu.amp.* now..
+    The device parameters have been replaced with npu in the function below:
+    torch.logspace, torch.randint, torch.hann_window, torch.rand, torch.full_like, torch.ones_like, torch.rand_like, torch.randperm, torch.arange, torch.frombuffer, torch.normal, torch._empty_per_channel_affine_quantized, torch.empty_strided, torch.empty_like, torch.scalar_tensor, torch.tril_indices, torch.bartlett_window, torch.ones, torch.sparse_coo_tensor, torch.randn, torch.kaiser_window, torch.tensor, torch.triu_indices, torch.as_tensor, torch.zeros, torch.randint_like, torch.full, torch.eye, torch._sparse_csr_tensor_unsafe, torch.empty, torch._sparse_coo_tensor_unsafe, torch.blackman_window, torch.zeros_like, torch.range, torch.sparse_csr_tensor, torch.randn_like, torch.from_file, torch._cudnn_init_dropout_state, torch._empty_affine_quantized, torch.linspace, torch.hamming_window, torch.empty_quantized, torch._pin_memory, torch.load, torch.set_default_device, torch.get_device_module, torch.sparse_compressed_tensor, torch.Tensor.new_empty, torch.Tensor.new_empty_strided, torch.Tensor.new_full, torch.Tensor.new_ones, torch.Tensor.new_tensor, torch.Tensor.new_zeros, torch.Tensor.to, torch.Tensor.pin_memory, torch.nn.Module.to, torch.nn.Module.to_empty
+    *************************************************************************************************************
+    
+  warnings.warn(msg, ImportWarning)
+/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/contrib/transfer_to_npu.py:291: RuntimeWarning: torch.jit.script and torch.jit.script_method will be disabled by transfer_to_npu, which currently does not support them, if you need to enable them, please do not use transfer_to_npu.
+  warnings.warn(msg, RuntimeWarning)
+[PASS] before_collection flagmemory: /usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/__init__.py version=0.3.0
+[PASS] before_collection flagos-device-context: /usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py version=0.4.0
+[PASS] before_collection flagrt-framework-adapter: /usr/local/python3.11.15/lib/python3.11/site-packages/flagrt_adapter/__init__.py version=0.4.0
+[PASS] before_collection cann-shmem: /usr/local/python3.11.15/lib/python3.11/site-packages/shmem/__init__.py version=1.6.0 RECORD files verified=103
+[PASS] before_tests flagmemory: /usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/__init__.py version=0.3.0
+[PASS] before_tests flagos-device-context: /usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py version=0.4.0
+[PASS] before_tests flagrt-framework-adapter: /usr/local/python3.11.15/lib/python3.11/site-packages/flagrt_adapter/__init__.py version=0.4.0
+[PASS] before_tests cann-shmem: /usr/local/python3.11.15/lib/python3.11/site-packages/shmem/__init__.py version=1.6.0 RECORD files verified=103
+...........                                                              [100%]======================================================================
+  SHMEM 安装前环境检测
+  开始时间：2026-12-18 14:01:29
+======================================================================
+
+[34m============================================================[0m
+[34m  第一步：确定芯片平台[0m
+[34m============================================================[0m
+[31m[ERROR][0m npu-smi 命令不可用，无法检测芯片平台
+
+[34m============================================================[0m
+[34m  第二步：检查版本基线[0m
+[34m============================================================[0m
+[32m[INFO][0m HDK 版本：UNKNOWN
+[32m[INFO][0m CANN 版本：9.0.0
+[32m[INFO][0m CANN 版本基线判定：OK (>= 8.2.0)
+[32m[INFO][0m HDK 版本基线判定：UNKNOWN（无法获取版本）
+
+[34m============================================================[0m
+[34m  第三步：检测拓扑链路[0m
+[34m============================================================[0m
+[31m[ERROR][0m npu-smi 命令不可用，无法检测拓扑
+
+[34m============================================================[0m
+[34m  第四步：检测 SDMA（适用平台：910B/C）[0m
+[34m============================================================[0m
+[32m[INFO][0m SDMA 支持：N/A（当前平台为 UNKNOWN，SDMA 仅适用于 910B/C）
+
+[34m============================================================[0m
+[34m  第五步：检测 UDMA（适用平台：Ascend950）[0m
+[34m============================================================[0m
+[32m[INFO][0m UDMA 支持：N/A（当前平台为 UNKNOWN，UDMA 仅适用于 Ascend950）
+
+[34m============================================================[0m
+[34m  第六步：检测 RDMA（适用平台：所有平台）[0m
+[34m============================================================[0m
+[32m[INFO][0m 芯片型号未知，尝试通用 RDMA 检测...
+[32m[INFO][0m 910B/C 平台 RDMA 检测
+[33m[WARN][0m RDMA 检测：未检测到 IP 配置
+[32m[INFO][0m 请手动执行以下命令设置 RDMA QoS 环境变量：
+  export HCCL_RDMA_TC=132
+  export HCCL_RDMA_SL=4
+
+[34m============================================================[0m
+[34m  第七步：包级别检查[0m
+[34m============================================================[0m
+[32m[INFO][0m 包 CANN 版本：9.0.0
+[32m[INFO][0m 包 UDMA 支持：是
+[32m[INFO][0m 目标 backend：910（检测芯片：UNKNOWN）
+[32m[INFO][0m 找到 libshmem.so（910 backend）：/usr/local/python3.11.15/lib/python3.11/site-packages/shmem/backends/910/libshmem.so
+[32m[INFO][0m SdmaTransportManager 符号：已找到 ✓
+[32m[INFO][0m RdmaTransportManager 符号：已找到 ✓
+[32m[INFO][0m UdmaTransportManager 符号：N/A（UDMA 仅 Ascend950 支持）
+[32m[INFO][0m 包 910 RDMA 后端：默认
+[32m[INFO][0m root_info_generate 工具：已包含 ✓
+
+[34m============================================================[0m
+[34m  环境检测总结[0m
+[34m============================================================[0m
+  芯片：UNKNOWN，0 卡
+  MTE  ：UNKNOWN
+  SDMA ：N/A（非 910B/C 平台）
+  UDMA ：N/A（非 Ascend950 平台）
+  RDMA ：否（未检测到 IP 配置）
+  RDMA 后端：DEFAULT
+  包 RDMA 后端：默认
+[34m============================================================[0m
+[INFO] cann-shmem after tests: {"__file__": "/usr/local/python3.11.15/lib/python3.11/site-packages/shmem/__init__.py", "native_loaded": false, "matches_record": true}
+
+=============================== warnings summary ===============================
+../../usr/local/python3.11.15/lib/python3.11/site-packages/_pytest/config/__init__.py:1273
+  /usr/local/python3.11.15/lib/python3.11/site-packages/_pytest/config/__init__.py:1273: PytestAssertRewriteWarning: Module already imported so cannot be rewritten: anyio
+    self._mark_plugins_for_rewrite(hook)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----------- generated xml file: /tmp/flagrt-case-evidence/junit.xml ------------
+11 passed, 1 warning in 2.03s
+summary -> /tmp/flagrt-ascend-source-gate-DlfRyN/tree/dev/memory/cases/pool-ascend910c/evidence/summary.json result=PASS counts=11/11 passed failed=0 errors=0 skipped=0
+[PASS] 本样例容器已清理: pool-ascend910c-20261218-220022-p3nnfy-910c (4d262ab661dca0799644552b946a5517acdf2bd58649c1a8719fa5748d544b6a)
+[INFO] 收尾 die: | 0     2                   | 0000:99:00.0  | 0                    0    / 0                3136 / 65536            |
+[INFO] 收尾 die: | 1     7                   | 0000:93:00.0  | 0                    0    / 0                2889 / 65536            |
+overall: PASS
+完整日志: /tmp/pool-ascend910c-20261218-220022-P3nNfy

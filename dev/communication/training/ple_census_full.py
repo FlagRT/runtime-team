@@ -116,29 +116,47 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("archive", type=Path)
     p.add_argument("out", type=Path)
-    p.add_argument("--device", choices=["ppu", "cpu"], default="ppu")
+    p.add_argument("--device", choices=["ppu", "ascend", "kunlun", "cpu"], default="ppu")
     a = p.parse_args()
     rank = int(os.environ["LOCAL_RANK"])
     if int(os.environ["WORLD_SIZE"]) != 2 or int(os.environ["RANK"]) != rank:
         raise ValueError("two local ranks required")
     torch.set_num_threads(1)
     torch.manual_seed(42)
-    if a.device == "ppu":
+    if a.device in ("ppu", "kunlun"):
+        if torch.cuda.device_count() != 2:
+            raise ValueError("expected two assigned accelerator devices")
         torch.cuda.set_device(rank)
         dev = torch.device("cuda", rank)
         chip = torch.cuda.get_device_name(rank)
-        if torch.cuda.device_count() != 2 or "PPU" not in chip.upper():
-            raise ValueError("expected two PPU devices")
+        if a.device == "kunlun":
+            from p800_pair import checked_chip
+
+            chip = checked_chip(torch.cuda)
+        elif "PPU" not in chip.upper():
+            raise ValueError(f"expected two PPU devices, got {chip}")
+    elif a.device == "ascend":
+        import torch_npu  # noqa: F401 -- register NPU devices and HCCL
+
+        if torch.npu.device_count() != 2:
+            raise ValueError("expected two assigned Ascend devices")
+        torch.npu.set_device(rank)
+        dev = torch.device("npu", rank)
+        chip = torch.npu.get_device_name(rank)
+        if "910" not in chip:
+            raise ValueError("expected an Ascend 910-series pair")
     else:
         dev = torch.device("cpu")
         chip = "CPU control"
     (x, y), (xe, ye) = dataset(a.archive)
     held = torch.randperm(len(ye), generator=torch.Generator().manual_seed(42))
     val, test = held.chunk(2)
-    dist.init_process_group("nccl" if a.device == "ppu" else "gloo")
+    # The locked P800 PyTorch build registers native XCCL under the nccl name.
+    backend = {"ppu": "nccl", "kunlun": "nccl", "ascend": "hccl", "cpu": "gloo"}[a.device]
+    dist.init_process_group(backend)
     try:
         model = nn.parallel.DistributedDataParallel(
-            Model(x.shape[1]).to(dev), device_ids=[rank] if a.device == "ppu" else None
+            Model(x.shape[1]).to(dev), device_ids=[rank] if a.device != "cpu" else None
         )
         initial = sha(model.module)
         opt = torch.optim.Adam(model.parameters(), lr=0.001, foreach=False)
@@ -190,6 +208,8 @@ def main():
         result = {
             "rank": rank,
             "chip": chip,
+            "backend": dist.get_backend(),
+            "platform": a.device,
             "rank_examples": seen,
             "global_train_rows": len(y),
             "validation_rows": len(val),

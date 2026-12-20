@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "repository": "https://github.com/FlagRT/framework-adapter",
+  "commit": "99902b5112f87bec6a44ae4157bd8001bf4ddcfe",
+  "source_subdirectory": "v0.4",
+  "tag": "framework-adapter-v0.4.0",
+  "release_url": "https://github.com/FlagRT/framework-adapter/releases/tag/framework-adapter-v0.4.0",
+  "published_at": "2026-12-16T17:13:58Z",
+  "distribution": "flagrt-framework-adapter",
+  "version": "0.4.0",
+  "release_kind": "stable GitHub Release",
+  "requires_python": ">=3.10",
+  "requires_preinstalled": [
+    "torch"
+  ],
+  "wheel": {
+    "filename": "flagrt_framework_adapter-0.4.0-py3-none-any.whl",
+    "url": "https://github.com/FlagRT/framework-adapter/releases/download/framework-adapter-v0.4.0/flagrt_framework_adapter-0.4.0-py3-none-any.whl",
+    "sha256": "11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166"
+  },
+  "sdist": {
+    "filename": "flagrt_framework_adapter-0.4.0.tar.gz",
+    "url": "https://github.com/FlagRT/framework-adapter/releases/download/framework-adapter-v0.4.0/flagrt_framework_adapter-0.4.0.tar.gz",
+    "sha256": "e5787084be63efac09c5d85c8c598e1a72545656fd865f31af5392bf04985a3a"
+  },
+  "build": {
+    "source": "Release sdist or v0.4/ at the pinned commit; the root at this tag is 0.3.0.dev4",
+    "python": "3.10.20",
+    "pip": "26.1.1",
+    "setuptools": "81.0.0",
+    "wheel": "0.47.0",
+    "SOURCE_DATE_EPOCH": 1797441067,
+    "command": "SOURCE_DATE_EPOCH=1797441067 python -m pip wheel --no-index --no-deps --no-build-isolation --no-cache-dir --wheel-dir rebuilt ./flagrt_framework_adapter-0.4.0.tar.gz"
+  },
+  "verification": {
+    "import_name": "flagrt_adapter",
+    "required_api": "attach",
+    "rebuild_matches_wheel": true,
+    "scope": "CPU only, including local Gloo DDP. No target image or hardware certification. No legacy vLLM dispatch patch required."
+  },
+  "historical_locks": {
+    "0.3.0.dev4": "https://github.com/FlagRT/runtime-team/blob/eb2e8b470e0c1a1c29524567132443ccf9aa235f/dev/framework-adapter/package.lock.json",
+    "0.3.0.dev3": "https://github.com/FlagRT/runtime-team/blob/695cc3231446ffd73439ae0b279e0539b228430f/dev/framework-adapter/package.lock.json"
+  }
+}

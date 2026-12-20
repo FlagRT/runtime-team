@@ -69,7 +69,7 @@
 |---|---|---|---|
 | `ascend-train-comm v3` · 第 0 版（[`demo/`](../../images/ascend-train-comm/v3/demo/docker-compose.yml)） | **在该版仍命中** | 镜像内固化 FlagCX `4e0e0cb` | 2026-10-16 npu1-27 镜像固化臂：`flagcx_sync_test.py` `overall: FAIL`（八行与下文「预期结果」逐行一致）、`ddp_native_test.py` 四项全 FAIL |
 | `ascend-train-comm v3` · 第 1 版（[`env/v1/`](../../images/ascend-train-comm/v3/env/v1/docker-compose.yml)） | **在该版已修**，调用方不再需要手动同步与避开列表形式 | **挂载覆盖**：启动时以 `pip-editable` 把宿主 FlagCX 装入、覆盖镜像内副本。成立条件 = 宿主 FlagCX 处于含修复的提交（`62fe615`；仓 `https://github.com/FlagRT/FlagCX.git`），停在 `4e0e0cb` 则仍命中 | ① 2026-10-16 设备方向挂载覆盖臂 `overall: PASS`（八组全 PASS）+ 原生 `DistributedDataParallel` 四项全 PASS；② 2026-10-21 通信方向独立复验：DeepFM 逐张量 / 合并梯度各三轮、梯度参考 17/17、跨 Rank 最终参数差 0、启动器退出 6/6 为 0、通信组 CLOSED（[报告](../../communication/docs/FLAGCX_FIX_AND_BOUNDED_BUCKETS_20261021.md)） |
-| 镜像内固化形态（任一版本） | **未交付** | — | 训练腿发布物镜像固化的仍是 `4e0e0cb`；该形态未经验收，不得按「已修」引用 |
+| `ascend-train-comm v3` · 镜像内固化形态 | **修复未固化交付** | 镜像内固化 FlagCX `4e0e0cb` | 本镜像内未固化修复，不得按「已修」引用 |
 
 ⚠️ 第 1 版读数的来源：两轮验收是在**与 `env/v1` 同形态**（同一镜像 + `pip-editable` 覆盖 FlagCX）的
 两个方向自建运行环境内完成的——[`device-context/910C/env/train/`](../../device-context/910C/env/train/docker-compose.yml)
@@ -79,11 +79,13 @@
 
 ## 复现
 
+现行训练腿发布物及运行环境见[现行锁定声明](../../stack.lock.910c.v4.yaml)的 `lock.train`。以下命令保留复现所需的镜像与环境。
+
 ### 前置条件
 
 | 项 | 要求 | 获取方式 |
 |---|---|---|
-| 镜像 | **现行训练腿发布物**：`flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64`（镜像基线记的 FlagCX = 公开主干 `4e0e0cbcbf721169ca82348080f8353aebfe2c31`）—— [`dev/stack.lock.910c.v4.yaml`](../../stack.lock.910c.v4.yaml) `lock.train`，血统目录 [`dev/images/ascend-train-comm/v3`](../../images/ascend-train-comm/v3/README.md) | 按 [`ascend-train-comm/v3/REBUILD.md`](../../images/ascend-train-comm/v3/REBUILD.md) 构建，或从其 `ARCHIVE.md` 所列离线包 `docker load`；image id 由 `up.sh --strict` 按镜像基线核对 |
+| 镜像 | **本缺陷复现用的历史训练镜像**：`flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64`（镜像基线记的 FlagCX = 公开主干 `4e0e0cbcbf721169ca82348080f8353aebfe2c31`），镜像目录 [`dev/images/ascend-train-comm/v3`](../../images/ascend-train-comm/v3/README.md) | 按 [`ascend-train-comm/v3/REBUILD.md`](../../images/ascend-train-comm/v3/REBUILD.md) 构建，或从其 `ARCHIVE.md` 所列离线包 `docker load`；image id 由 `up.sh --strict` 按镜像基线核对 |
 | 运行环境 | **复现臂**用镜像 demo [`dev/images/ascend-train-comm/v3/demo/`](../../images/ascend-train-comm/v3/demo/docker-compose.yml)；**修复验收臂**用 device-context 方向的运行环境目录 [`dev/device-context/910C/env/train/`](../../device-context/910C/env/train/docker-compose.yml)（它在同一镜像上把 FlagCX 以 `pip-editable` 挂载覆盖） | 随仓。两臂用的是同一个镜像；全部 repo 为固化资产，宿主检出不影响复现臂 |
 | 卡 | **2 × 910C** | 启动前 `docker ps` 确认本机无其他带卡容器（昇腾驱动对带卡容器独占）。⚠️ 在共享机上另有一条更细的选卡口径：**「空闲卡」的依据是容器映射表而不是 `npu-smi` 进程表**（已 init 但空闲的容器在进程表里是隐形的），判据 = 逐 die 建容器试 ACL INIT。脚本 [`device-context/910C/probes/probe_all_dies_910c_20261016.sh`](../../device-context/910C/probes/probe_all_dies_910c_20261016.sh)，口径与实测 [`device-context/910C/docs/ASCEND_HOST_NAMESLOT_RULE_20260929.md`](../../device-context/910C/docs/ASCEND_HOST_NAMESLOT_RULE_20260929.md) §6 |
 | 模型与数据 | **不需要**（脚本只跑 collective，不加载模型、不联网） | — |

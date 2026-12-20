@@ -1,0 +1,120 @@
+######## PPU compat collect ########
+runid=ppu-compat-20261216-os mode=host out=/tmp/ppu_compat_out/ppu-compat-20261216-os/host
+timestamp=2026-12-16T16:09:40+08:00 host=ai-server user=hliu553
+--- L0 宿主（视角：HOST，/tmp/ppu_compat_out/ppu-compat-20261216-os/host）---
+=== L0-1 宿主 os-release（P0 唯一缺口） ===
+$ grep -E "^(PRETTY_NAME|NAME|VERSION|ID|VERSION_ID)=" /etc/os-release
+NAME="Alibaba Cloud Linux"
+VERSION="3 (Soaring Falcon)"
+ID="alinux"
+VERSION_ID="3"
+PRETTY_NAME="Alibaba Cloud Linux 3 (Soaring Falcon)"
+[rc=0]
+=== L0-2 宿主内核 ===
+$ uname -a
+Linux ai-server 5.10.134-17.2.al8.x86_64 #1 SMP Fri Aug 9 15:49:42 CST 2024 x86_64 x86_64 x86_64 GNU/Linux
+[rc=0]
+=== L0-3 厂商工具首段（ppu-smi） ===
+$ ppu-smi 2>&1 | head -30
+Wed Dec 16 16:09:40 2026
++-------------------------------------------------------------------------------+
+| PPU-SMI 1.17          Driver Version: 1.5.1-1d747a  HGGC Version: N/A         |
++---------------------------------+----------------------+----------------------+
+| PPU  Name        Persistence M. | Bus-Id               | Volatile Uncorr. ECC |
+| Fan  Temp  Perf   Pwr:Usage/Cap | Memory-Usage         | PPU-Util  Compute M. |
+|                                 |                      |               MIG M. |
++=================================+======================+======================+
+| 0  PPU-ZW810E        N/A        | 00000001:C9:00.0     |                    0 |
+| N/A  33C   N/A       81W / 400W | 53673MiB / 98304MiB  |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 1  PPU-ZW810E        N/A        | 00000001:C8:00.0     |                    0 |
+| N/A  43C   N/A      135W / 400W | 347MiB / 98304MiB    |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 2  PPU-ZW810E        N/A        | 00000001:80:00.0     |                    0 |
+| N/A  33C   N/A       82W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 3  PPU-ZW810E        N/A        | 00000001:81:00.0     |                    0 |
+| N/A  31C   N/A       81W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 4  PPU-ZW810E        N/A        | 00000000:7E:00.0     |                    0 |
+| N/A  31C   N/A       81W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 5  PPU-ZW810E        N/A        | 00000000:7F:00.0     |                    0 |
+| N/A  35C   N/A       82W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+[rc=0]
+=== L0-4 厂商工具首段（nvidia-smi 符号链接） ===
+$ nvidia-smi 2>&1 | head -30
+bash: nvidia-smi: command not found
+[rc=0]
+=== L0-5 驱动模块 / 设备节点 ===
+$ ls -l /dev/alixpu* 2>&1 | head -25
+crw-rw-rw- 1 root root 236,  0 Dec 12 16:16 /dev/alixpu
+crw-rw-rw- 1 root root 234,  0 Dec 12 16:16 /dev/alixpu_ctl
+crw-rw-rw- 1 root root 236,  1 Dec 12 16:16 /dev/alixpu_ppu0
+crw-rw-rw- 1 root root 236,  2 Dec 12 16:16 /dev/alixpu_ppu1
+crw-rw-rw- 1 root root 236, 11 Dec 12 16:16 /dev/alixpu_ppu10
+crw-rw-rw- 1 root root 236, 12 Dec 12 16:16 /dev/alixpu_ppu11
+crw-rw-rw- 1 root root 236, 13 Dec 12 16:16 /dev/alixpu_ppu12
+crw-rw-rw- 1 root root 236, 14 Dec 12 16:16 /dev/alixpu_ppu13
+crw-rw-rw- 1 root root 236, 15 Dec 12 16:16 /dev/alixpu_ppu14
+crw-rw-rw- 1 root root 236, 16 Dec 12 16:16 /dev/alixpu_ppu15
+crw-rw-rw- 1 root root 236,  3 Dec 12 16:16 /dev/alixpu_ppu2
+crw-rw-rw- 1 root root 236,  4 Dec 12 16:16 /dev/alixpu_ppu3
+crw-rw-rw- 1 root root 236,  5 Dec 12 16:16 /dev/alixpu_ppu4
+crw-rw-rw- 1 root root 236,  6 Dec 12 16:16 /dev/alixpu_ppu5
+crw-rw-rw- 1 root root 236,  7 Dec 12 16:16 /dev/alixpu_ppu6
+crw-rw-rw- 1 root root 236,  8 Dec 12 16:16 /dev/alixpu_ppu7
+crw-rw-rw- 1 root root 236,  9 Dec 12 16:16 /dev/alixpu_ppu8
+crw-rw-rw- 1 root root 236, 10 Dec 12 16:16 /dev/alixpu_ppu9
+crw-rw-rw- 1 root root 511,  0 Dec 12 16:16 /dev/alixpu_sep
+
+/dev/alixpu-caps:
+total 0
+cr-------- 1 root root 236, 1 Dec 12 16:17 alixpu-cap1
+cr--r--r-- 1 root root 236, 2 Dec 12 16:17 alixpu-cap2
+
+[rc=0]
+=== L0-6 共享盘水位（11-03 曾 100% 满） ===
+$ df -h /bmcp_lvm_fs / /data 2>&1
+Filesystem                     Size  Used Avail Use% Mounted on
+/dev/mapper/cache_vg-cache_lv   11T  9.7T  202G  99% /bmcp_lvm_fs
+/dev/sda2                      196G  177G  9.2G  96% /
+/dev/nvme0n1p1                 3.5T  3.5T  803M 100% /data
+[rc=0]
+=== L0-7 容器清单（确认哪个是自己的） ===
+$ docker ps -a --format "{{.Names}}|{{.Image}}|{{.Status}}" 2>&1 | head -20
+rag-ljy-es-ppu112|docker.elastic.co/elasticsearch/elasticsearch:9.5.2|Up 2 days
+rag-ljy-milvus-ppu112|milvusdb/milvus:v3.0.0|Up 2 days
+rag-ljy-ppu112|harbor.baai.ac.cn/flagrelease-public/flagrelease_ppu_vllm024_gems_540:1012|Up 2 days
+minilm-thead-cnb-script-check|zhujian/minilm-thead:20261209-slim|Exited (137) 2 days ago
+minilm-thead-cnb-verify|zhujian/minilm-thead:20261209-slim|Exited (137) 2 days ago
+cgu135-six-1208-p-6-public6lu1|1ba7ead15378|Exited (137) 4 days ago
+cgu135-six-1208-p-6-public6ln1|1ba7ead15378|Exited (137) 4 days ago
+cgu135-six-1208-p-6-public6gu2|1ba7ead15378|Exited (137) 4 days ago
+cgu135-six-1208-p-6-public6gn2|1ba7ead15378|Exited (137) 4 days ago
+cgu135-six-1208-p-6-public6gn1|1ba7ead15378|Exited (137) 4 days ago
+audf-ppu-validation|flagtree-ppu-3.6-dev:20261031|Up 2 days
+cgu135-six-1208-p-6-public6wu1|1ba7ead15378|Exited (137) 6 days ago
+cgu135-six-1208-p-6-public6wn1|1ba7ead15378|Exited (137) 6 days ago
+cgu135-six-1208-p-6-public6mu1|1ba7ead15378|Exited (137) 6 days ago
+cgu135-six-1208-p-6-public6mn1|1ba7ead15378|Exited (137) 6 days ago
+cgu135-fw-1210-scalar01|1ba7ead15378|Exited (137) 6 days ago
+cgu135-six-1208-p-6-public6u2|1ba7ead15378|Exited (137) 6 days ago
+cgu135-fw-1210-ple02|1ba7ead15378|Exited (137) 6 days ago
+cgu135-fw-1210-unknown01|1ba7ead15378|Exited (137) 6 days ago
+cgu135-fw-1210-passthrough01|1ba7ead15378|Exited (137) 6 days ago
+[rc=0]
+=== L0-8 v2 镜像 id（应与 image.baseline L12 对齐） ===
+$ docker images --digests 2>&1 | grep -E "thead-ppu-runtime|REPOSITORY" | head -10
+REPOSITORY                                                                                                                                                                                                                                      TAG                                                                                DIGEST                                                                    IMAGE ID       CREATED          SIZE
+flagperf/thead-ppu-runtime-gems                                                                                                                                                                                                                 1.0.0                                                                              <none>                                                                    087a234b7abe   6 weeks ago      48.2GB
+flagperf/thead-ppu-runtime-nr                                                                                                                                                                                                                   1.0.0-ppu3.6                                                                       <none>                                                                    9d6a8ddc2eaa   6 weeks ago      48.1GB
+flagrt/thead-ppu-runtime                                                                                                                                                                                                                        1.0.0-ppu3.6-py312-torch2.10.0-flagtree0.7.0-triton3.6.0-x86_64                    <none>                                                                    1ba7ead15378   7 weeks ago      41.7GB
+[rc=0]
+######## DONE ########
+证据目录：/tmp/ppu_compat_out/ppu-compat-20261216-os/host （只追加，未覆盖任何既有文件）

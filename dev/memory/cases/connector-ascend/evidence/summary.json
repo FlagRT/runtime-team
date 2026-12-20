@@ -1,4 +1,9 @@
 {
+  "schema": "flagrt.case-summary/v1",
+  "case": "connector-ascend",
+  "executed_at": "2026-12-19T02:20:17+0000",
+  "result": "PASS",
+  "aborted_at_stage": null,
   "criteria": {
     "D2H_byte_exact": true,
     "H2D_byte_exact": true,
@@ -6,11 +11,172 @@
     "destroy_inflight_drain": true,
     "destroy_idempotent": true
   },
-  "result": "PASS",
-  "executed_at": "2026-11-24T07:51:44+0000",
   "image": {
-    "ref": "quay.io/ascend/vllm-ascend:v0.20.2rc1-a3",
-    "id": "sha256:2e56022ae5b39930e6df12cbd69cece9156adf2a2a1136952f87c1ef0960315f"
+    "ref": "flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64",
+    "id": "sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581",
+    "baseline": "../../image.baseline.yaml"
   },
-  "die": "8"
+  "image_packages": {
+    "flagos-device-context": "0.4.0",
+    "flagmemory": "0.3.0",
+    "flagrt-framework-adapter": "0.4.0"
+  },
+  "env": {
+    "dir": "dev/images/ascend-infer-vllm/v2/env/v0"
+  },
+  "die": 2,
+  "die_open_probe": {
+    "log": "device-probe-die-2.log",
+    "open_ok": true,
+    "device_count": 1
+  },
+  "import_location_pass": true,
+  "import_provenance": {
+    "before_collection": {
+      "cwd": "/workspace",
+      "interpreter": "/usr/local/python3.11.15/bin/python3",
+      "safe_path": true,
+      "sys_path": [
+        "/tmp/flagrt-case",
+        "/usr/local/Ascend/ascend-toolkit/latest/python/site-packages",
+        "/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe",
+        "/usr/local/Ascend/cann-9.0.0/python/site-packages",
+        "/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe",
+        "/workspace",
+        "/usr/local/python3.11.15/lib/python311.zip",
+        "/usr/local/python3.11.15/lib/python3.11",
+        "/usr/local/python3.11.15/lib/python3.11/lib-dynload",
+        "/usr/local/python3.11.15/lib/python3.11/site-packages",
+        "__editable__.vllm-0.20.2+empty.finder.__path_hook__"
+      ],
+      "resolved_sys_path": [
+        "/tmp/flagrt-case",
+        "/usr/local/Ascend/cann-9.0.0/python/site-packages",
+        "/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe",
+        "/usr/local/Ascend/cann-9.0.0/python/site-packages",
+        "/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe",
+        "/workspace",
+        "/usr/local/python3.11.15/lib/python311.zip",
+        "/usr/local/python3.11.15/lib/python3.11",
+        "/usr/local/python3.11.15/lib/python3.11/lib-dynload",
+        "/usr/local/python3.11.15/lib/python3.11/site-packages",
+        "/workspace/__editable__.vllm-0.20.2+empty.finder.__path_hook__"
+      ],
+      "shadow_paths": [],
+      "packages": {
+        "flagos-device-context": {
+          "expected_version": "0.4.0",
+          "module": "runtime",
+          "version": "0.4.0",
+          "distribution_location": "/usr/local/python3.11.15/lib/python3.11/site-packages",
+          "__file__": "/usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py",
+          "owned_by_distribution": true,
+          "module_version": "0.4.0",
+          "in_site_packages": true,
+          "version_match": true,
+          "pass": true
+        },
+        "flagmemory": {
+          "expected_version": "0.3.0",
+          "module": "flagmemory",
+          "version": "0.3.0",
+          "distribution_location": "/usr/local/python3.11.15/lib/python3.11/site-packages",
+          "__file__": "/usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/__init__.py",
+          "owned_by_distribution": true,
+          "module_version": "0.3.0",
+          "in_site_packages": true,
+          "version_match": true,
+          "pass": true
+        },
+        "flagrt-framework-adapter": {
+          "expected_version": "0.4.0",
+          "module": "flagrt_adapter",
+          "version": "0.4.0",
+          "distribution_location": "/usr/local/python3.11.15/lib/python3.11/site-packages",
+          "__file__": "/usr/local/python3.11.15/lib/python3.11/site-packages/flagrt_adapter/__init__.py",
+          "owned_by_distribution": true,
+          "in_site_packages": true,
+          "version_match": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "before_tests": {
+      "cwd": "/workspace",
+      "interpreter": "/usr/local/python3.11.15/bin/python3",
+      "safe_path": true,
+      "sys_path": [
+        "/tmp/flagrt-case",
+        "/usr/local/Ascend/ascend-toolkit/latest/python/site-packages",
+        "/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe",
+        "/usr/local/Ascend/cann-9.0.0/python/site-packages",
+        "/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe",
+        "/workspace",
+        "/usr/local/python3.11.15/lib/python311.zip",
+        "/usr/local/python3.11.15/lib/python3.11",
+        "/usr/local/python3.11.15/lib/python3.11/lib-dynload",
+        "/usr/local/python3.11.15/lib/python3.11/site-packages",
+        "__editable__.vllm-0.20.2+empty.finder.__path_hook__",
+        "/usr/local/python3.11.15/lib/python3.11/site-packages/setuptools/_vendor"
+      ],
+      "resolved_sys_path": [
+        "/tmp/flagrt-case",
+        "/usr/local/Ascend/cann-9.0.0/python/site-packages",
+        "/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe",
+        "/usr/local/Ascend/cann-9.0.0/python/site-packages",
+        "/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe",
+        "/workspace",
+        "/usr/local/python3.11.15/lib/python311.zip",
+        "/usr/local/python3.11.15/lib/python3.11",
+        "/usr/local/python3.11.15/lib/python3.11/lib-dynload",
+        "/usr/local/python3.11.15/lib/python3.11/site-packages",
+        "/workspace/__editable__.vllm-0.20.2+empty.finder.__path_hook__",
+        "/usr/local/python3.11.15/lib/python3.11/site-packages/setuptools/_vendor"
+      ],
+      "shadow_paths": [],
+      "packages": {
+        "flagos-device-context": {
+          "expected_version": "0.4.0",
+          "module": "runtime",
+          "version": "0.4.0",
+          "distribution_location": "/usr/local/python3.11.15/lib/python3.11/site-packages",
+          "__file__": "/usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py",
+          "owned_by_distribution": true,
+          "module_version": "0.4.0",
+          "in_site_packages": true,
+          "version_match": true,
+          "pass": true
+        },
+        "flagmemory": {
+          "expected_version": "0.3.0",
+          "module": "flagmemory",
+          "version": "0.3.0",
+          "distribution_location": "/usr/local/python3.11.15/lib/python3.11/site-packages",
+          "__file__": "/usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/__init__.py",
+          "owned_by_distribution": true,
+          "module_version": "0.3.0",
+          "in_site_packages": true,
+          "version_match": true,
+          "pass": true
+        },
+        "flagrt-framework-adapter": {
+          "expected_version": "0.4.0",
+          "module": "flagrt_adapter",
+          "version": "0.4.0",
+          "distribution_location": "/usr/local/python3.11.15/lib/python3.11/site-packages",
+          "__file__": "/usr/local/python3.11.15/lib/python3.11/site-packages/flagrt_adapter/__init__.py",
+          "owned_by_distribution": true,
+          "in_site_packages": true,
+          "version_match": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    }
+  },
+  "logs": {
+    "host": "npu1-11",
+    "dir": "/tmp/connector-ascend-stage6-round2"
+  }
 }
