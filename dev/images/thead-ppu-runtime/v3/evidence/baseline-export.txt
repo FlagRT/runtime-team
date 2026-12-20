@@ -1,15 +1,6 @@
 # cmd: /usr/bin/python3.11 dev/lib/baseline.py export --image dev/images/thead-ppu-runtime/v3
 # cwd: <repo root>
-# started: 2026-12-20 10:46:56 +0800
-[INFO] 本机未检出 vllm，从 https://github.com/vllm-project/vllm.git 浅取 ee0da84ab9e0 以读取提交元数据
-[WARN] 浅取失败，vllm 的 info 标为 unavailable: error: RPC failed; curl 56 OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 104
-error: 43 bytes of body are still expected
-fatal: expected flush after ref listing
-[INFO] 本机未检出 vllm_plugin_fl，从 https://github.com/flagos-ai/vllm-plugin-FL 浅取 f1052770d3ff 以读取提交元数据
-[WARN] 浅取失败，vllm_plugin_fl 的 info 标为 unavailable: error: RPC failed; curl 52 Empty reply from server
-fatal: expected flush after ref listing
+# started: 2026-12-20 16:24:02 +0800
+[WARN] vllm_plugin_fl: 父镜像以 editable 装着发行包 vllm_plugin_fl（源码 file:///opt/vllm-plugin-FL），但成品镜像 flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64 实测已是非 editable 安装（版本 0.3.0rc2.post3+gb15ff43d94dbe7a8ae5e8d63cf04c5daf336e977） —— 不按父镜像的结论记入 baked_repos（install: editable-in-image 只描述成品里实际仍是 editable 的安装，ENV-SPEC §3.1）
 [WARN] vllm: 继承自父镜像的 editable 安装，源码位于镜像内 file:///opt/vllm，记为固化资产（install: editable-in-image，ENV-SPEC §2.1）
-[WARN] vllm_plugin_fl: 继承自父镜像的 editable 安装，源码位于镜像内 file:///opt/vllm-plugin-FL，记为固化资产（install: editable-in-image，ENV-SPEC §2.1）
 [OK] 镜像基线已生成 -> dev/images/thead-ppu-runtime/v3/image.baseline.yaml
-# exit_code: 0
-# ended: 2026-12-20 11:01:20 +0800

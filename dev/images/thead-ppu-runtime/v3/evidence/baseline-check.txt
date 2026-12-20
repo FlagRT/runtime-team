@@ -1,10 +1,9 @@
 # cmd: /usr/bin/python3.11 dev/lib/baseline.py check --image dev/images/thead-ppu-runtime/v3
 # cwd: <repo root>
-# started: 2026-12-20 11:01:20 +0800
+# started: 2026-12-20 16:24:14 +0800
 [PASS] image: flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64 -> sha256:7586f6d74ab087c3aad4643689994b941f0c61fd2e4de7b072be5f1832fc2836
 [INFO] env_current: 基线未记现行推荐运行环境目录（旧基线或尚未声明），现行是哪一版以镜像索引与锁定声明为准
 [INFO] vllm: commit=ee0da84ab9e0 取自基座 pip 元数据，未登记 commit 标签（COMMIT_LABEL），由 image id 兜底
-[INFO] vllm_plugin_fl: commit=f1052770d3ff 取自基座 pip 元数据，未登记 commit 标签（COMMIT_LABEL），由 image id 兜底
 [PASS] vllm-plugin-FL: io.flagrt.vllm_plugin_fl.ref=b15ff43d94db
 [PASS] flagos-device-context: wheel version=0.4.0（flagos_device_context-0.4.0-py3-none-any.whl）
 [PASS] flagos-device-context: wheel sha256 与构建上下文一致: flagos_device_context-0.4.0-py3-none-any.whl e4db97023388…
@@ -13,6 +12,3 @@
 [PASS] flagrt-framework-adapter: wheel version=0.4.0（flagrt_framework_adapter-0.4.0-py3-none-any.whl）
 [PASS] flagrt-framework-adapter: wheel sha256 与构建上下文一致: flagrt_framework_adapter-0.4.0-py3-none-any.whl 11bf3699d9c1…
 [PASS] vllm: /opt/vllm/.git HEAD=ee0da84ab9e0（镜像自证，不依赖标签）
-[PASS] vllm_plugin_fl: /opt/vllm-plugin-FL/.git HEAD=f1052770d3ff（镜像自证，不依赖标签）
-# exit_code: 0
-# ended: 2026-12-20 11:01:20 +0800
