@@ -1,7 +1,7 @@
 schema: flagrt.baseline/v1
 kind: image
 generated_by: dev/lib/baseline.py export --image dev/images/thead-ppu-runtime/v3
-generated_at: 2026-12-20T11:01:20+08:00
+generated_at: 2026-12-20T15:30:59+08:00
 
 image:
   ref: flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64
@@ -24,15 +24,7 @@ baked_repos:
     version: 0.24.0
     source_path: /opt/vllm
     install: editable-in-image
-    info: unavailable
-  vllm_plugin_fl:
-    layer: L3
-    from: base_image
-    commit: f1052770d3ff2666d86f46d1779648dba62b2cbc
-    version: 0.3.0rc2.post3
-    source_path: /opt/vllm-plugin-FL
-    install: editable-in-image
-    info: unavailable
+    info: {committed_at: '2026-06-28 00:04:08 -0700'}
   # ──────────────── 本组配方带入（可控，重建即可变更） ────────────────
   # 由 image.recipe 列出的 Dockerfile.repro 声明并固化（含父层配方继承来的）。
   vllm-plugin-FL:
