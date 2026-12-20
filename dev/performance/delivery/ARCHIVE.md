@@ -2,15 +2,16 @@
 
 > 机器无关清单（规范参照 [`dev/images/README.md`](../../images/README.md) §4.2 与 [`CASE-TEMPLATE.md`](../../images/CASE-TEMPLATE.md) §2 规则 4）。离线压缩包与完整运行日志不入 Git 仓；各机器上的实体绝对路径登记于同目录不追踪的 `BACKUP.local`。
 
-## 1. 阶段交付离线压缩包（三批覆盖 F01 – F06 六项样例）
+## 1. 阶段交付离线压缩包（四批覆盖 F01 – F06 + B1/B2/O1 全部 9 格）
 
-> 第一批 F01 独立成包；第二批 F02（Oracle 精度差分）与 F03（运行时监控与停滞诊断）合打为同一批次包；第三批 F04（双卡 TP2 通信分析）、F05（设备资源遥测）与 F06（组件对照与算子重放）合打为同一批次包（内含四份可搬运归档与九份离线 HTML 报告）。
+> 第一批 F01 独立成包；第二批 F02（Oracle 精度差分）与 F03（运行时监控与停滞诊断）合打为同一批次包；第三批 F04（双卡 TP2 通信分析）、F05（设备资源遥测）与 F06（组件对照与算子重放）合打为同一批次包；第四批 B1（Base Benchmark）、B2（厂商 Toolkit）与 O1（Operation 代表算子 + 52 算子全矩阵）合打为同一批次包（至此昇腾 910C 阶段矩阵全部 9/9 格完成）。
 
 | 批次与覆盖范围 | 文件名 | 大小 | SHA-256（压缩包） | 对应产品版本 | 内容与获取方式 |
 |---|---|---|---|---|---|
 | 第一批：F01 单卡推理 Profiling（原生 + 组件） | `ascend910c-profile-r1.tar.gz` | 22,733,410 B（21.68 MiB） | `8a061b546feb07f4ecb077d996e8e5def6aa4f75e8cb3c188eae0f98fa16202f` | `FlagPerf dev-1.0@2a4d0197`（`flagperf-inference 0.3.0`） | 201 文件：导览页 `index.html`、2 份离线 HTML 报告、2 份可搬运 Store 归档、源码包 `FlagPerf-2a4d0197-inference.tar.gz`、审阅补丁、工作表与 `SHA256SUMS`。获取：由方向负责人线下/共享存储移交；验收机本机路径见 `BACKUP.local`（工作区 `personal/deliveries/ascend910c-profile-r1.tar.gz`）。 |
 | 第二批：F02 Oracle 精度差分 + F03 运行时监控停滞诊断（2026-12-16 刷新重打） | `ascend910c-oracle-diag-r2.tar.gz` | 117,167,168 B（111.74 MiB） | `461a6853958558826fad287692f5b610980d9ec0ebdb2d73d0acdffefeeef4fe` | `FlagPerf` Tag `v0.3.0` / `dev-1.0@7ea7b031`（910C 全量实测沿用 `2a4d0197`） | 241 文件：导览页 `index.html`、5 份离线 HTML 报告、3 份可搬运 Store/监控闭包归档、源码包 `FlagPerf-7ea7b031-inference.tar.gz`、最新审阅补丁、累计工作表与 `SHA256SUMS`。获取：由方向负责人线下/共享存储移交；验收机本机路径见 `BACKUP.local`（工作区 `personal/deliveries/ascend910c-oracle-diag-r2.tar.gz`）。 |
 | 第三批：F04 双卡通信 + F05 设备遥测 + F06 组件对照与算子重放（2026-12-20） | `ascend910c-comm-telemetry-replay-r3.tar.gz` | 103,597,448 B（98.80 MiB） | `e87a6b4eb9219ad021b01b10cd911201783448de4829731494e88f855a74b032` | `FlagPerf dev-1.0@039ed9a6`（基于 `v0.3.0`，`flagperf-inference 0.3.0`） | 701 文件：导览页 `index.html`、9 份离线 HTML 报告、4 份可搬运组/监控闭包/重放归档、源码包 `FlagPerf-039ed9a6-inference.tar.gz`、与主交付提交 1:1 对齐的审阅补丁、累计 6 格工作表与 `SHA256SUMS`。获取：由方向负责人线下/共享存储移交；验收机本机路径见 `BACKUP.local`（工作区 `personal/deliveries/ascend910c-comm-telemetry-replay-r3.tar.gz`）。 |
+| 第四批：B1 Base Benchmark + B2 厂商 Toolkit + O1 Operation 全矩阵（2026-12-20） | `ascend910c-base-toolkit-op-r4.tar.gz` | 3,039,180 B（2.90 MiB） | `78c95f6441238923b62b91432a5cf3b220070e49cd137d92880060e2e21f1468` | `FlagPerf dev-1.0@039ed9a6`（与第三批同一提交，零改动，`v4` 离线单测 851 项全绿） | 195 文件：导览页 `index.html`、B1 10 份官方报告与监控 SVG、B2 主/监控报告与 18 张 SVG 图表、O1 代表算子/msprof 时间线/离线诊断及 52 算子 308 适用组合全矩阵报告与 JSON、源码包 `FlagPerf-039ed9a6-base-operation.tar.gz`、与主交付提交 `59bcac5` 1:1 对齐的审阅补丁、累计 9/9 格工作表与 `SHA256SUMS`。获取：由方向负责人线下/共享存储移交；验收机本机路径见 `BACKUP.local`（工作区 `personal/deliveries/ascend910c-base-toolkit-op-r4.tar.gz`）。 |
 
 ## 2. 包内可搬运 FlagPerf 归档明细（按 F01 – F06 索引）
 
@@ -38,13 +39,16 @@
 | F04 · 双卡 TP2 通信分析（HCCL + FlagCX） | `npu1-25:/tmp/comm-tp2-ascend910c-20261220-154547-feaoa02d` | [`comm-tp2-ascend910c/evidence/summary.json`](../cases/comm-tp2-ascend910c/evidence/summary.json) |
 | F05 · 宿主机 DCMI 设备资源遥测 | `npu1-25:/tmp/telemetry-ascend910c-20261220-121116-cswhw8v3` | [`telemetry-ascend910c/evidence/summary.json`](../cases/telemetry-ascend910c/evidence/summary.json) |
 | F06 · 组件对照与算子重放 | `npu1-25:/tmp/components-replay-ascend910c-20261220-130134-j3pe2lpi` | [`components-replay-ascend910c/evidence/summary.json`](../cases/components-replay-ascend910c/evidence/summary.json) |
+| B1 · Base Benchmark（10 实测 + 5 跳测） | `npu1-25:/tmp/base-benchmark-ascend910c-20261220-165604-8mu02i4r` | [`base-benchmark-ascend910c/evidence/summary.json`](../cases/base-benchmark-ascend910c/evidence/summary.json) |
+| B2 · 厂商 Toolkit（宿主机非 root 13 项） | `npu1-25:/tmp/toolkit-ascend910c-20261220-170523-ee8r8moh` | [`toolkit-ascend910c/evidence/summary.json`](../cases/toolkit-ascend910c/evidence/summary.json) |
+| O1 · Operation（代表算子 + 52 算子全矩阵） | `npu1-25:/tmp/operation-ascend910c-20261220-175850-kkqrtz_w` | [`operation-ascend910c/evidence/summary.json`](../cases/operation-ascend910c/evidence/summary.json) · [`full_matrix_summary.json`](../cases/operation-ascend910c/evidence/full_matrix_summary.json) |
 
 ## 4. 依赖的团队基础镜像归档指针
 
 - **华为昇腾官方推理镜像（第一、二批）**（`ascend-infer-vllm/v1`）：公开 registry 按 digest 拉取，详见 [`dev/images/ascend-infer-vllm/v1/image.baseline.yaml`](../../images/ascend-infer-vllm/v1/image.baseline.yaml)。
 - **团队训练基座镜像（第一、二批）**（`ascend-train-comm/v3`）：离线包 `train-comm-v3-round4-npu11-e13a15d0d02b.tar.gz`（10.5 GiB，SHA-256 `c1890db494de27de9671c06fe0129f012bbdcac43cfce4c53dd065f739703c22`），权威归档说明见 [`dev/images/ascend-train-comm/v3/ARCHIVE.md`](../../images/ascend-train-comm/v3/ARCHIVE.md)。
 - **现行昇腾推理固化镜像（第三批 F05）**（`ascend-infer-vllm/v2`）：镜像 ID `sha256:69db39d9e82f...`，离线包 SHA-256 `7e1e2f5ca9088d9444adde85c372d700b36d06e5fd42edea619dbff8a2ee2e30`，权威归档说明见 [`dev/images/ascend-infer-vllm/v2/ARCHIVE.md`](../../images/ascend-infer-vllm/v2/ARCHIVE.md)。
-- **现行昇腾训练/通信固化镜像（第三批 F04 / F06）**（`ascend-train-comm/v4`）：镜像 ID `sha256:9d3b597d60b6...`，离线包 SHA-256 `23f3e09e4ed76f302d062cffd67397523a7cf86a33dc33986e8182cb91b541c9`，权威归档说明见 [`dev/images/ascend-train-comm/v4/ARCHIVE.md`](../../images/ascend-train-comm/v4/ARCHIVE.md)。
+- **现行昇腾训练/通信固化镜像（第三批 F04 / F06 与第四批 B1 / O1）**（`ascend-train-comm/v4`）：镜像 ID `sha256:9d3b597d60b6...`，离线包 SHA-256 `23f3e09e4ed76f302d062cffd67397523a7cf86a33dc33986e8182cb91b541c9`，权威归档说明见 [`dev/images/ascend-train-comm/v4/ARCHIVE.md`](../../images/ascend-train-comm/v4/ARCHIVE.md)。
 
 ## 5. 校验与离线解包命令
 
@@ -54,10 +58,13 @@
 sha256sum -c ascend910c-profile-r1.tar.gz.sha256
 sha256sum -c ascend910c-oracle-diag-r2.tar.gz.sha256
 sha256sum -c ascend910c-comm-telemetry-replay-r3.tar.gz.sha256
+sha256sum -c ascend910c-base-toolkit-op-r4.tar.gz.sha256
 tar -xzf ascend910c-profile-r1.tar.gz
 tar -xzf ascend910c-oracle-diag-r2.tar.gz
 tar -xzf ascend910c-comm-telemetry-replay-r3.tar.gz
+tar -xzf ascend910c-base-toolkit-op-r4.tar.gz
 (cd ascend910c-profile-r1 && sha256sum -c SHA256SUMS)
 (cd ascend910c-oracle-diag-r2 && sha256sum -c SHA256SUMS)
 (cd ascend910c-comm-telemetry-replay-r3 && sha256sum -c SHA256SUMS)
+(cd ascend910c-base-toolkit-op-r4 && sha256sum -c SHA256SUMS)
 ```
