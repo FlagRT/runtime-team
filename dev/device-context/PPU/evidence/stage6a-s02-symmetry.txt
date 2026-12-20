@@ -1,0 +1,55 @@
+# cmd: C=xliu969-ppu-stage6a-20261220-1797768953807 P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6a-20261220-1797768953807 HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes RUNID=s02 bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s02
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20 20:21:41 +0800
+# 截选规则：首 12 行、末 36 行及关键字命中的首 12／末 30 行，按原行序去重并标行号，去除行尾空白，隐藏内网连接地址。
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6a-20261220-1797768953807/s02/s02-symmetry.log
+# 原件 SHA-256：0cde9188b89e2030075b7f96cd27e15683accae9af1489096d2047bd7408da31
+# 退出码：0
+1: baked package isolation verified at before_import: /acceptance-out/s02/s02-imports.json
+2: /usr/local/lib/python3.12/site-packages/flag_gems/utils/device_info.py:34: UserWarning: [device_info] Failed to get current device, fallback to device_id=0.
+3:   warnings.warn(
+4: /usr/local/lib/python3.12/site-packages/flag_gems/utils/device_info.py:46: UserWarning: [device_info] Failed to get device properties for device_id=0, fallback to None.
+5:   warnings.warn(
+6: /usr/local/lib/python3.12/site-packages/flag_gems/utils/device_info.py:65: UserWarning: [device_info] Failed to get device capability for device_id=0 using torch_device_fn, fallback to (0, 0).
+7:   warnings.warn(
+8: /usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:180: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 4: driver shutting down (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:119.)
+9:   return torch._C._cuda_getDeviceCount() > 0
+10: baked package isolation verified at before_checks: /acceptance-out/s02/s02-imports.json
+11: 环境变量 XPU_EVENT_KL3_ENABLE 未设置；官方手册要求测试前 export XPU_EVENT_KL3_ENABLE=1，否则部分路径行为未定义
+12: ==========================================================================
+14: 参与后端：['ascend', 'cambricon', 'kunlun', 'ppu']
+15: ==========================================================================
+16:
+17: [表] 各家可观测形态
+18:   后端         device_type 能力数    info 键   supports 键 known_issues 码样例
+19:   ascend     npu         19     14       21         2            有
+20:   cambricon  mlu         13     17       21         5            -
+21:   kunlun     cuda        17     15       21         2            -
+22:   ppu        cuda        18     16       21         3            -
+23:
+24: [硬判据] 所有后端都必须成立
+25:   [PASS] 三家全部可加载（无异常） {}
+26:   [PASS] 对外必需方法齐备（info/supports/known_issues/device_state/recover/translate） {}
+27:   [PASS] info() 均提供 supports 映射 []
+28:   [PASS] 声明能力 ⊆ 能力全集（防键名拼错） {}
+29:   [PASS] 声明 error_map ⇒ 必须提供 SAMPLE_CODED_ERROR []
+30:   [PASS] info() 含契约最小键集 name/device_type/capabilities（真实后端也守） {}
+31:   [PASS] info() 均含公共字段 capabilities/native_accesses/degradations {}
+32:
+33: [差异清单] 允许存在，但每处都应有理由（不计失败）
+34:   · 能力 context_lifecycle  仅 ['ascend', 'ppu'] 声明
+35:   · 能力 context_query      仅 ['ascend', 'kunlun', 'ppu'] 声明
+36:   · 能力 error_map          仅 ['ascend'] 声明
+37:   · 能力 memory_alloc       仅 ['ascend', 'kunlun', 'ppu'] 声明
+38:   · 能力 memory_alloc_stat  仅 ['ascend', 'kunlun', 'ppu'] 声明
+39:   · 能力 record_stream      仅 ['ascend', 'kunlun', 'ppu'] 声明
+40:   · 能力 recovery_real      仅 ['ascend'] 声明
+41:   · 能力 stream_priority_control 仅 ['cambricon', 'kunlun', 'ppu'] 声明
+42:   · device_type 不同：['cuda', 'mlu', 'npu'] —— **这是设计而非缺陷**（设备串按命名空间，不按厂商；见接口约定修订建议第 1 条）
+43:
+44: ==========================================================================
+45: 对称性自检结果: 7 通过 / 0 失败
+46: ⚠️ 结论边界：同上 —— 仅证明可观测形态的一致性，不证明真机可用。
+47: ==========================================================================
+48: baked package isolation verified at after_checks: /acceptance-out/s02/s02-imports.json
+49: [0;33m[WARN][0m 2026-12-20 20:21:43.326 [UKI][PID 291][TID 291] [ppu_interface.cpp:648] Failed to open /dev/alixpu

@@ -1,0 +1,34 @@
+# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121 HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0\,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t456 RUNID=stage6b bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03\,s04\,s05\,s06\,s07\,s08\,s09\,s10\,s11\,s12\,s13
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:53+08:00
+# 入口段：s08，顶层汇总 rc=1⚠️rc=1，verdict=(no-verdict)
+# 截选规则：首 12 行、末 36 行及关键字命中的首 12／末 30 行，按原行序去重并标行号，去除行尾空白，隐藏内网连接地址。
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/stage6b/s08-inferleg.log
+# 原件 SHA-256：549fa11ec325c9c534c5034efae8455abac4be5bb8c96db1843289414247a6db
+1: Traceback (most recent call last):
+2:   File "/usr/local/lib/python3.12/site-packages/runtime/proto/proto_infer_leg.py", line 53, in <module>
+3:     import runtime  # noqa: E402  —— 我们的统一运行时原型
+4:     ^^^^^^^^^^^^^^
+5:   File "/usr/local/lib/python3.12/site-packages/runtime/__init__.py", line 29, in <module>
+6:     from .api.errors import (
+7:   File "/usr/local/lib/python3.12/site-packages/runtime/api/__init__.py", line 4, in <module>
+8:     from .errors import DISPOSITION, ErrorCategory, FlagosError, translate_via_backend
+9:   File "/usr/local/lib/python3.12/site-packages/runtime/api/errors.py", line 69, in <module>
+10:     @dataclass
+11:      ^^^^^^^^^
+12:   File "/usr/local/lib/python3.12/site-packages/dataclasses.py", line 958, in dataclass
+13:     return wrap(_cls)
+14:            ^^^^^^^^^^
+15:   File "/usr/local/lib/python3.12/site-packages/dataclasses.py", line 950, in wrap
+16:     return _process_class(cls, init, repr, eq, order, unsafe_hash, frozen)
+17:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+18:   File "/usr/local/lib/python3.12/site-packages/dataclasses.py", line 800, in _process_class
+19:     cls_fields = [_get_field(cls, name, type)
+20:                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+21:   File "/usr/local/lib/python3.12/site-packages/dataclasses.py", line 659, in _get_field
+22:     if (_is_classvar(a_type, typing)
+23:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+24:   File "/usr/local/lib/python3.12/site-packages/dataclasses.py", line 550, in _is_classvar
+25:     return type(a_type) is typing._ClassVar
+26:                            ^^^^^^^^^^^^^^^^
+27: AttributeError: module 'typing' has no attribute '_ClassVar'. Did you mean: 'ClassVar'?

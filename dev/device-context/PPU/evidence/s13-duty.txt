@@ -1,0 +1,80 @@
+# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121 HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0\,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t456 RUNID=stage6b bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03\,s04\,s05\,s06\,s07\,s08\,s09\,s10\,s11\,s12\,s13
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:53+08:00
+# 入口段：s13，顶层汇总 rc=1⚠️rc=1，verdict=FAIL
+# 截选规则：首 12 行、末 36 行及关键字命中的首 12／末 30 行，按原行序去重并标行号，去除行尾空白，隐藏内网连接地址。
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/stage6b/s13-duty.log
+# 原件 SHA-256：5f00328d8caf486084749187ac7b9d702d19b158aeae225feb20ce85409e7252
+1: ==============================================================================
+2: 职责响应审计：backend=ppu（口径：接口约定 §1.1–§1.10 + §2 三支撑 + §3 两纪律）
+3: ==============================================================================
+4: ℹ️ 设备类型=cuda  device_count=1
+5: ℹ️ 后端已声明能力：['bounded_sync', 'context_lifecycle', 'context_query', 'device', 'device_state', 'device_state_control', 'error_map', 'event', 'graph_capture', 'memory', 'memory_alloc', 'memory_alloc_stat', 'multidevice', 'record_stream', 'recovery_probe', 'recovery_real', 'stream', 'stream_priority', 'stream_priority_control', 'stream_priority_readback', 'sync_timeout']
+6:
+7:
+8: [A 后端选择]
+9:   [OK] A1 discover() 能发现本后端
+10:          discover → ['ascend', 'cambricon', 'kunlun', 'ppu']
+11:   [OK] A2 available() 含本后端
+12:          available → ['ascend', 'cambricon', 'kunlun', 'ppu']
+19:   [OK] B1 device_count() > 0
+23:   [OK] B3 memory_stats(0) 结构含 total/used/free
+24:          keys=['allocated_mb', 'free_mb', 'total_mb', 'used_mb']
+25:   [OK] B4 memory_stats 值自洽（total≈used+free 且 total>0）
+26:          total=98304 used=-7 free=98311 gap=0.00%
+61:   [OK] D1 translate_error 返回统一 FlagosError
+62:          FlagosError
+64:          category=ErrorCategory.L1_RESOURCE
+70:          本后端未声明 error_map（无厂商码样例）⇒ 交由 conformance F1 覆盖
+72:          category=ErrorCategory.L2_PARAM disposition=raise
+90:          本后端无数字错误码（未声明 error_map）⇒ 交由错误闭环与 conformance F1 覆盖
+103:   [OK] H2 allocate(size_bytes) 非正整数 ⇒ ValueError（0 / -1 / bool / 非 int）
+104:          4 例（0 / -1 / bool / 字符串）全部 ValueError
+105:   [OK] H3 free() 二次释放 ⇒ ValueError（不得静默）
+106:          二次释放 → ValueError
+107:   [OK] H4 free(非本层句柄 / 裸指针) ⇒ ValueError（不接受厂商原始句柄）
+108:          4 类陌生句柄全部 ValueError
+109:   [OK] H5 memory_handle_count() 与分配/释放联动（+1 ⇒ 释放后回落）
+122:          3 类陌生句柄全部 ValueError
+124:          3 类陌生句柄全部 ValueError（默认上下文受保护）
+125:   [OK] I4 context_count() **不含**进程默认上下文（初始 0；新建 +1；销毁回落）
+128:          双向误用均 ValueError（子进程隔离）
+146:          [委托 contract_invariants] A 二次释放 → ValueError ✓；A 跨种类误用 → ValueError ✓；B 二次销毁 → ValueError ✓；B 销毁后使用其流 → RuntimeError ✓；B 未登记句柄 → ValueError ✓（子进程隔离）
+155:   [SKIP] K3 未声明 stream_priority_control ⇒ create_stream(priority=int) ⇒ **契约级 NotImplementedError**
+157:   [OK] K4 取值域：越界 / 非 int / bool ⇒ ValueError
+158:          越界 -4/1 与 非 int/ bool 共 4 例全部 ValueError
+159:   [OK] K5 耦合：声明 stream_priority_control ⇒ **必须**同时声明 stream_priority_readback
+160:          声明了 control 但**没声明** readback ⇒ 设置无法校验（离线 `[8b]` 段同源判据）
+161:   [OK] K6 声明 control ⇒ 区间端点请求必须**回读 == 请求**（不得静默丢弃 —— 910C 的 torch 路径正是如此）
+162:          端点 -3/0 请求与回读一致
+163:   [OK] K7 stream_priority_readback() 返回值域**严格** `int` 或 `None`（不得用 0/字符串伪装「读不出」）
+164:          回读 = 0（类型合规）
+165:   [SKIP] K8 单点区间：请求**唯一档位**成功且回读一致（等价放行）；非单点 ⇒ 如实 SKIP
+166:          本机区间 (-3, 0) 非单点 ⇒ 「等价放行」分支不适用（由 K6 覆盖）
+167:
+168: [L 流所有权与释放]
+169:   [OK] L1 默认路径的流由**厂商拥有** ⇒ release_stream 必须 **no-op 返回 False**（不得越权销毁）
+170:          release_stream 返回 False，且该流仍可正常使用（确实没被动过）
+171:   [OK] L2 release_stream **幂等**：重复调用返回 False、不报错
+172:          第一次=False 第二次=False（均应为 False）
+173:   [OK] L3 `Stream.release()` 与 `release_stream(stream)` 语义一致（都不越权销毁）
+174:          Stream.release() → False（与 release_stream 一致）
+175:   [OK] L4 **所有权判据**：owns_stream(native) 与 release_stream(native) 必须一致（owns=False ⇒ 不得返回 True；owns=True ⇒ 不得返回 False）
+176:          原生路径 owns=False release=False；优先级路径 owns=True release=True
+177:   [OK] L5 **使用已释放对象必须明确**：本层拥有的流 release 后再使用 ⇒ `RuntimeError`（文案含「释放」线索）
+178:          经**A 统一面 create_stream(priority=…)**行使，验证方式 = 包装的 synchronize()（内部先走使用点拦截）；RuntimeError: 该流已被 `release_stream()` 释放（厂商句柄 0x55a3e933ded0）⇒ 不可继
+179:   [OK] L6 release_stream 的返回值必须是**严格 bool**（不得返回 truthy 的非 bool）
+180:          返回 False（bool）—— 契约：bool
+181:
+182: [M 统一 API 面]
+183:   [OK] M1 契约 §1.1–§1.10 列出的统一 API 名字，在 `runtime` 上**真的可调用**
+184:          31 个承诺名全部可调用
+185:   [FAIL] M2 公开常量存在且非空（句柄字段 / 状态取值域的对外声明）
+186:          缺或为空：['HANDLE_EXT_KEYS']
+187:   [OK] M3 `runtime.__all__` 里的名字都真的存在（防幽灵导出 / 拼错）
+188:          46 个名字均可取到
+189:
+190: ------------------------------------------------------------------------------
+191: DUTY_RESPONSE_AUDIT ppu: OK 72 / FAIL 1 / SKIP 5（共 78 项）
+192: verdict: DUTY_RESPONSE_FAIL
+193: 结果已写入 /acceptance-out/stage6b/s13_duty.json

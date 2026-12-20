@@ -1,0 +1,90 @@
+# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121 HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0\,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t456 RUNID=stage6b bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03\,s04\,s05\,s06\,s07\,s08\,s09\,s10\,s11\,s12\,s13
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:53+08:00
+# 入口段：s09，顶层汇总 rc=0，verdict=SERVE_STANDARD_FAIL SERVE_STANDARD_FAIL
+# 截选规则：首 12 行、末 36 行及关键字命中的首 12／末 30 行，按原行序去重并标行号，去除行尾空白，隐藏内网连接地址。
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t3/stage6b-t3/form/vllm_serve.log
+# 原件 SHA-256：bb3144aec20a65f4e0362a7fff9288ace7cb3d1774f90bdef4da4e74d02181cc
+1: INFO 12-20 22:22:17 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+2: INFO 12-20 22:22:17 [__init__.py:46] - fl -> vllm_fl:register
+3: INFO 12-20 22:22:17 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+4: INFO 12-20 22:22:24 [__init__.py:237] Platform plugin fl is activated
+5: WARNING 12-20 22:22:27 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+6: WARNING 12-20 22:22:28 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+7: WARNING 12-20 22:22:28 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+8: WARNING 12-20 22:22:28 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+9: (APIServer pid=745) INFO 12-20 22:22:28 [api_utils.py:339]
+10: (APIServer pid=745) INFO 12-20 22:22:28 [api_utils.py:339]        █     █     █▄   ▄█
+11: (APIServer pid=745) INFO 12-20 22:22:28 [api_utils.py:339]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.24.0
+12: (APIServer pid=745) INFO 12-20 22:22:28 [api_utils.py:339]   █▄█▀ █     █     █     █  model   /workspace/models/Qwen3-Embedding-0.6B
+15: (APIServer pid=745) INFO 12-20 22:22:28 [api_utils.py:273] non-default args: {'model_tag': '/workspace/models/Qwen3-Embedding-0.6B', 'host': '127.0.0.1', 'port': 8100, 'model': '/workspace/models/Qwen3-Embedding-0.6B', 'runner': 'pooling', 'convert': 'embed', 'max_model_len': 4096, 'enforce_eager': True, 'served_model_name': ['qwen3-embedding-0.6b'], 'gpu_memory_utilization': 0.4}
+20: (APIServer pid=745) INFO 12-20 22:22:40 [scheduler.py:252] Chunked prefill is enabled with max_num_batched_tokens=8192.
+21: (APIServer pid=745) INFO 12-20 22:22:40 [vllm.py:1006] Asynchronous scheduling is disabled.
+31: (EngineCore pid=1408) WARNING 12-20 22:22:54 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+32: (EngineCore pid=1408) WARNING 12-20 22:22:55 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+33: (EngineCore pid=1408) WARNING 12-20 22:22:55 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+34: (EngineCore pid=1408) WARNING 12-20 22:22:55 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+94: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]     ^^^^^^^^^^^^^^^^^^^^^^^^^
+95: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]   File "/usr/local/lib/python3.12/site-packages/vllm_fl/worker/worker.py", line 444, in init_device
+96: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]     init_worker_distributed_environment(
+97: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]   File "/usr/local/lib/python3.12/site-packages/vllm_fl/worker/worker.py", line 1381, in init_worker_distributed_environment
+98: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]     init_distributed_environment(
+99: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]   File "/opt/vllm/vllm/distributed/parallel_state.py", line 1629, in init_distributed_environment
+100: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]     torch.distributed.init_process_group(
+101: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]   File "/usr/local/lib/python3.12/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+102: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]     return func(*args, **kwargs)
+103: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]            ^^^^^^^^^^^^^^^^^^^^^
+104: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]   File "/usr/local/lib/python3.12/site-packages/torch/distributed/c10d_logger.py", line 97, in wrapper
+105: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]     func_return = func(*args, **kwargs)
+106: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]                   ^^^^^^^^^^^^^^^^^^^^^
+107: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]   File "/usr/local/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py", line 1831, in init_process_group
+108: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]     store, rank, world_size = next(rendezvous_iterator)
+109: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+110: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]   File "/usr/local/lib/python3.12/site-packages/torch/distributed/rendezvous.py", line 232, in _tcp_rendezvous_handler
+111: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]     store = _create_c10d_store(
+112: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]             ^^^^^^^^^^^^^^^^^^^
+113: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]   File "/usr/local/lib/python3.12/site-packages/torch/distributed/rendezvous.py", line 199, in _create_c10d_store
+114: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]     return TCPStore(
+115: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]            ^^^^^^^^^
+116: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231] torch.distributed.DistNetworkError: The client socket has timed out after 600000ms while trying to connect to ([internal-host], 40029).
+118: (EngineCore pid=1408) Traceback (most recent call last):
+126: (EngineCore pid=1408)     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+159: (EngineCore pid=1408)     store, rank, world_size = next(rendezvous_iterator)
+167: (EngineCore pid=1408) torch.distributed.DistNetworkError: The client socket has timed out after 600000ms while trying to connect to ([internal-host], 40029).
+168: (APIServer pid=745) Traceback (most recent call last):
+194: (APIServer pid=745)     return await anext(self.gen)
+195: (APIServer pid=745)            ^^^^^^^^^^^^^^^^^^^^^
+196: (APIServer pid=745)   File "/opt/vllm/vllm/entrypoints/openai/api_server.py", line 99, in build_async_engine_client
+197: (APIServer pid=745)     async with build_async_engine_client_from_engine_args(
+198: (APIServer pid=745)   File "/usr/local/lib/python3.12/contextlib.py", line 210, in __aenter__
+199: (APIServer pid=745)     return await anext(self.gen)
+200: (APIServer pid=745)            ^^^^^^^^^^^^^^^^^^^^^
+201: (APIServer pid=745)   File "/opt/vllm/vllm/entrypoints/openai/api_server.py", line 135, in build_async_engine_client_from_engine_args
+202: (APIServer pid=745)     async_llm = AsyncLLM.from_vllm_config(
+203: (APIServer pid=745)                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+204: (APIServer pid=745)   File "/opt/vllm/vllm/v1/engine/async_llm.py", line 217, in from_vllm_config
+205: (APIServer pid=745)     return cls(
+206: (APIServer pid=745)            ^^^^
+207: (APIServer pid=745)   File "/opt/vllm/vllm/v1/engine/async_llm.py", line 146, in __init__
+208: (APIServer pid=745)     self.engine_core = EngineCoreClient.make_async_mp_client(
+209: (APIServer pid=745)                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+210: (APIServer pid=745)   File "/opt/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
+211: (APIServer pid=745)     return func(*args, **kwargs)
+212: (APIServer pid=745)            ^^^^^^^^^^^^^^^^^^^^^
+213: (APIServer pid=745)   File "/opt/vllm/vllm/v1/engine/core_client.py", line 132, in make_async_mp_client
+214: (APIServer pid=745)     return AsyncMPClient(*client_args)
+215: (APIServer pid=745)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+216: (APIServer pid=745)   File "/opt/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
+217: (APIServer pid=745)     return func(*args, **kwargs)
+218: (APIServer pid=745)            ^^^^^^^^^^^^^^^^^^^^^
+219: (APIServer pid=745)   File "/opt/vllm/vllm/v1/engine/core_client.py", line 963, in __init__
+220: (APIServer pid=745)     super().__init__(
+221: (APIServer pid=745)   File "/opt/vllm/vllm/v1/engine/core_client.py", line 573, in __init__
+222: (APIServer pid=745)     with launch_core_engines(
+223: (APIServer pid=745)   File "/usr/local/lib/python3.12/contextlib.py", line 144, in __exit__
+224: (APIServer pid=745)     next(self.gen)
+225: (APIServer pid=745)   File "/opt/vllm/vllm/v1/engine/utils.py", line 1213, in launch_core_engines
+226: (APIServer pid=745)     wait_for_engine_startup(
+227: (APIServer pid=745)   File "/opt/vllm/vllm/v1/engine/utils.py", line 1272, in wait_for_engine_startup
+228: (APIServer pid=745)     raise RuntimeError(
+229: (APIServer pid=745) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}

@@ -1,0 +1,63 @@
+# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121 HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0\,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t456 RUNID=stage6b bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03\,s04\,s05\,s06\,s07\,s08\,s09\,s10\,s11\,s12\,s13
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:53+08:00
+# 截选规则：首 12 行、末 36 行及关键字命中的首 12／末 30 行，按原行序去重并标行号，去除行尾空白，隐藏内网连接地址。
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/acceptance.log
+# 原件 SHA-256：145e0efc2907c9a93b3b87c82302db442dc9f9dab1a7840664d8b5ea34d0ae82
+# 退出码：1
+1: run-id: stage6b
+2: 证据目录（宿主侧）: /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/stage6b
+3:
+4: ===== [s03] 22:21:53 =====
+5:   rc=1⚠️rc=1  verdict=(no-verdict)  （日志 s03-smoke.log）
+6:
+7: ===== [s04] 22:21:53 =====
+8:   rc=1⚠️rc=1  verdict=(no-verdict)  （日志 s04-conf13.log）
+9:     CONFORMANCE_ABORT: 后端 'ppu' 初始化失败: module 'typing' has no attribute '_ClassVar'
+10:
+11: ===== [s05] 22:21:54 =====
+12:   rc=1⚠️rc=1  verdict=(no-verdict)  （日志 s05-confinfer6.log）
+13:     CONFORMANCE_ABORT: 后端 'ppu' 初始化失败: module 'typing' has no attribute '_ClassVar'
+16:   rc=1⚠️rc=1  verdict=(no-verdict)  （日志 s06-invariants.log）
+17:     CONFORMANCE_ABORT: 后端 'ppu' 初始化失败: module 'typing' has no attribute '_ClassVar'
+20:   rc=1⚠️rc=1  verdict=(no-verdict)
+23:   rc=1⚠️rc=1  verdict=(no-verdict)  （日志 s08-inferleg.log）
+26:   rc=0  verdict=SERVE_STANDARD_FAIL SERVE_STANDARD_FAIL
+28:     [verdict] SERVE_STANDARD_FAIL (ready=0 smoke=0)
+32:   rc=0  verdict=STREAM_SEMANTICS_PASS: 8/8 子项通过 STREAM_PRIORITY_SCHED_EFFECT_PASS（applicable=True · i STREAM_SEMANTICS_PASS: 8/8 子项通过 STREAM_PRIORITY_SCHED_EFFECT_PASS（applicable=True · i
+40:   rc=0  verdict=GRAPH_CAPTURE_PASS  （日志 s11-graphcapture.log）
+41:     GRAPH_CAPTURE_PASS: graph capture 流语义（契约内）4/4 通过（capture / replay 确定性 / 输入更新 / 显式 stream）；另附宽容度观察项 1 项（契约外用法，不计入判定）
+42:
+43: ===== [s12] 22:35:08 =====
+44:   rc=0  verdict=STREAM_QUOTA_PASS  （日志 s12-quota.log）
+45:     STREAM_QUOTA_PASS: 3/3 子项通过
+46:
+47: ===== [s13] 22:35:10 =====
+48:   rc=1⚠️rc=1  verdict=FAIL  （日志 s13-duty.log）
+49:       [FAIL] M2 公开常量存在且非空（句柄字段 / 状态取值域的对外声明）
+50:     DUTY_RESPONSE_AUDIT ppu: OK 72 / FAIL 1 / SKIP 5（共 78 项）
+51:     verdict: DUTY_RESPONSE_FAIL
+52:
+53: =========== 汇总（/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/stage6b/summary.tsv）===========
+54: step  rc      verdict
+55: s03   1⚠️rc=1  (no-verdict)
+56: s04   1⚠️rc=1  (no-verdict)
+57: s05   1⚠️rc=1  (no-verdict)
+58: s06   1⚠️rc=1  (no-verdict)
+59: s07   1⚠️rc=1  (no-verdict)
+60: s08   1⚠️rc=1  (no-verdict)
+61: s09   0       SERVE_STANDARD_FAIL SERVE_STANDARD_FAIL
+62: s10   0       STREAM_SEMANTICS_PASS: 8/8 子项通过 STREAM_PRIORITY_SCHED_EFFECT_PASS（applicable=True · i STREAM_SEMANTICS_PASS: 8/8 子项通过 STREAM_PRIORITY_SCHED_EFFECT_PASS（applicable=True · i
+63: s11   0       GRAPH_CAPTURE_PASS
+64: s12   0       STREAM_QUOTA_PASS
+65: s13   1⚠️rc=1  FAIL
+66:
+67: overall: FAIL（8/11 段 rc≠0 或 verdict 含 FAIL/PARTIAL/no-verdict 或缺 PASS）
+68:   s03	1⚠️rc=1	(no-verdict)
+69:   s04	1⚠️rc=1	(no-verdict)
+70:   s05	1⚠️rc=1	(no-verdict)
+71:   s06	1⚠️rc=1	(no-verdict)
+72:   s07	1⚠️rc=1	(no-verdict)
+73:   s08	1⚠️rc=1	(no-verdict)
+74:   s09	0	SERVE_STANDARD_FAIL SERVE_STANDARD_FAIL
+75:   s13	1⚠️rc=1	FAIL

@@ -1,0 +1,43 @@
+# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121 HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0\,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t456 RUNID=stage6b bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03\,s04\,s05\,s06\,s07\,s08\,s09\,s10\,s11\,s12\,s13
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:53+08:00
+# 入口段：s10，顶层汇总 rc=0，verdict=STREAM_SEMANTICS_PASS: 8/8 子项通过 STREAM_PRIORITY_SCHED_EFFECT_PASS（applicable=True · i STREAM_SEMANTICS_PASS: 8/8 子项通过 STREAM_PRIORITY_SCHED_EFFECT_PASS（applicable=True · i
+# 截选规则：首 12 行、末 36 行及关键字命中的首 12／末 30 行，按原行序去重并标行号，去除行尾空白，隐藏内网连接地址。
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/stage6b/s10-t456.log
+# 原件 SHA-256：4e6d036e7b5f7a8e79011f208ede28f97a3be44fc0b7085f1b57e1a98c7ec6b2
+1: 证据目录（本轮，宿主观角）: /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t456/stage6b-t456
+2: 证据目录（本轮，容器视角）: /acceptance-out/dc_t456/stage6b-t456
+3: ===== 前置：确认无服务残留并显示用卡 =====
+4: 1
+5: dev free=96.0 GiB / total 96.0
+6:
+7: ===== T4 错误闭环四类注入 =====
+8: [22:34:46] start
+9: rc=1
+10: [22:34:47] end
+11:
+12: ===== T5 多流语义探针（8 项）=====
+13: [22:34:47] start
+14: rc=0
+15: [22:34:50] end
+16: STREAM_SEMANTICS_PASS: 8/8 子项通过
+17:
+18: ===== T6 D2 流优先级「调度效果」（含正对照 + 分辨力判据）=====
+19: [22:34:50] start
+20: rc=0
+21: [22:35:02] end
+22: STREAM_PRIORITY_SCHED_EFFECT_PASS（applicable=True · instrument_valid=True · effect_observed=False）
+23:   [PASS] D1_measurement_resolution: 一趟扫描 1.15 µs = 工作量级（34.646 ms）的 0.003%（阈值 ≤ 5.0%）⇒ 分辨力足够
+24:   [PASS] G10_ungated_effect_summary: 未 gated 场景汇总：G4（取值 0 先提交）= -1.0261 ms / 0/8；G8（取值 -3 先提交）= 1.0193 ms / 8/8；同序同取值对照 G7 = -1.0338 ms ⇒ 未达到「两向一致 ∧ 幅度阈值 ∧ 与对照可区分」⇒ 如实标 False
+25:
+26: ===== 产物清单 =====
+27: total 60
+28: drwxrwxr-x 2 xliu969 xliu969  4096 Dec 20 22:34 .
+29: drwxrwxr-x 3 xliu969 xliu969  4096 Dec 20 22:34 ..
+30: -rw-r--r-- 1 root    root     2237 Dec 20 22:34 stream_semantics_full_result_ppu.json
+31: -rw-rw-r-- 1 xliu969 xliu969  1606 Dec 20 22:34 t4_errorloop_ppu.log
+32: -rw-r--r-- 1 xliu969 xliu969  2237 Dec 20 22:34 t5_stream_semantics_full_result.json
+33: -rw-rw-r-- 1 xliu969 xliu969  2171 Dec 20 22:34 t5_stream_semantics_ppu.log
+34: -rw-r--r-- 1 root    root    29477 Dec 20 22:34 t6_sched_effect_ppu.json
+35: -rw-rw-r-- 1 xliu969 xliu969  3884 Dec 20 22:34 t6_sched_effect_ppu.log
+36: T456_DONE

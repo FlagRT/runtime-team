@@ -1,0 +1,64 @@
+# cmd: C=xliu969-ppu-stage6a-20261220-1797768953807 P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6a-20261220-1797768953807 HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes RUNID=s01 bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s01
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20 20:21:36 +0800
+# 截选规则：首 12 行、末 36 行及关键字命中的首 12／末 30 行，按原行序去重并标行号，去除行尾空白，隐藏内网连接地址。
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6a-20261220-1797768953807/s01/s01-offline.log
+# 原件 SHA-256：aeb0829d45eae5d90ece633c802abb290f4014993bf718ea2d575ba43744736b
+# 退出码：0
+1: baked package isolation verified at before_import: /acceptance-out/s01/s01-imports.json
+2: /usr/local/lib/python3.12/site-packages/flag_gems/utils/device_info.py:34: UserWarning: [device_info] Failed to get current device, fallback to device_id=0.
+3:   warnings.warn(
+4: /usr/local/lib/python3.12/site-packages/flag_gems/utils/device_info.py:46: UserWarning: [device_info] Failed to get device properties for device_id=0, fallback to None.
+5:   warnings.warn(
+6: /usr/local/lib/python3.12/site-packages/flag_gems/utils/device_info.py:65: UserWarning: [device_info] Failed to get device capability for device_id=0 using torch_device_fn, fallback to (0, 0).
+7:   warnings.warn(
+8: /usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:180: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 4: driver shutting down (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:119.)
+9:   return torch._C._cuda_getDeviceCount() > 0
+10: baked package isolation verified at before_checks: /acceptance-out/s01/s01-imports.json
+11: ==========================================================================
+12: 后端离线契约自检：backend=ppu（device_type 期望=cuda）
+18:   [PASS] 未以真实文件形式加载任何厂商运行时 []
+22:   [PASS] registry.discover 能发现该后端 ['ppu']
+23:   [PASS] build() 可实例化（ABC 已强制 13 个抽象方法全部实现）
+24:   [PASS] device_type == 'cuda' cuda
+26: [2] 设备域：count / set_device / memory_stats / probe_device
+27:   [PASS] device_count > 0 8
+28:   [PASS] set_device 生效
+136:   [PASS] allocate(0) 必须报 ValueError（参数类不落到厂商层） ValueError
+137:   [PASS] allocate(-1) 必须报 ValueError（参数类不落到厂商层） ValueError
+138:   [PASS] allocate('1024') 必须报 ValueError（参数类不落到厂商层） ValueError
+139:   [PASS] record_stream 不可用时 ⇒ 走保守同步且**不抛错**（慢，但不发生数据竞争） degradations={'total': 1, 'by_kind': {'record_stream_conservative': 1}} warnings=1
+140:   [PASS] 声明 record_stream ⇒ 能力位为真（上层可提前预判） True
+141:   [PASS] .native 取用 ⇒ 审计计数 +1 {'total': 1, 'by_kind': {'Stream': 1}}
+142:   [PASS] 层内部路径（wait_event 等）⇒ **不得**计入 .native 审计 {'total': 0, 'by_kind': {}}
+143:   [PASS] context_query 返回固定 6 键（跨后端可比） ['flags', 'managed_by', 'ordinal', 'present', 'queryable', 'reason']
+144:   [PASS] 声明 context_query ⇒ queryable 为 True {'queryable': True, 'present': False, 'ordinal': None, 'flags': None, 'managed_by': None, 'reason': '此刻无生效上下文（厂商侧尚未建立，或本进程尚未触碰设备）'}
+145:   [PASS] context_query 的 present 为 bool 或 None（不得用 0/1 冒充） False
+146:   [PASS] context_query 的 managed_by ∈ {unified, external, None} None
+147:   [PASS] 有上下文时 ⇒ present=True 且 ordinal/flags 原样透传（不臆造） {'queryable': True, 'present': True, 'ordinal': 3, 'flags': 8, 'managed_by': 'external', 'reason': ''}
+148:   [PASS] 有上下文时 ⇒ managed_by ∈ {unified, external}（差异写进字段，不给上层留分支） {'queryable': True, 'present': True, 'ordinal': 3, 'flags': 8, 'managed_by': 'external', 'reason': ''}
+149:   [PASS] context_create ⇒ 计数 +1，句柄含公共字段且**不含厂商上下文对象** ['backend', 'handle_id', 'kind', 'ordinal']
+150:   [PASS] context_set ⇒ 可切换到本层创建的上下文 ok
+151:   [PASS] context_destroy ⇒ 计数回落 0
+152:   [PASS] 销毁上下文后使用其流必须如实报错（不得静默成功） RuntimeError: 该流创建于已销毁的设备上下文（context_id=1）⇒ 不可继续使用。厂商栈在此处**不会立刻报错**（实测：直到进程退出清理阶段才暴露 107003），本
+153:   [PASS] 销毁后重复销毁必须报错 ValueError: 上下文句柄 1 不属于本后端或**已被释放**（重复释放/跨后端误用）—— 如实报错，不静默接受。
+154:   [PASS] 非本层句柄必须报错（不得误毁他人/默认上下文） ValueError: 上下文句柄 1000000000 不属于本后端或**已被释放**（重复释放/跨后端误用）—— 如实报错，不静默接受。
+155:   [PASS] 跨种类误用（内存句柄当上下文）必须报错 ValueError: 上下文句柄种类不匹配：拿到 kind='memory'，期望 'context'—— **内存句柄与上下文句柄不得互相误用**（如实报错，不静默接受）。
+156:   [PASS] 跨种类误用（上下文句柄当内存）必须报错 ValueError: 内存句柄种类不匹配：拿到 kind='context'，期望 'memory'—— **内存句柄与上下文句柄不得互相误用**（如实报错，不静默接受）。
+157:   [PASS] recover_device 增补 context 三键（契约五键保持不变） ['context_count', 'context_recreated', 'context_supported', 'detail', 'mode', 'ordinal', 'recovered', 'state']
+158:
+159: [10] 契约不变式 I1–I4（定义见《接口约定》§1.8；与真机 conformance 同一套核心函数）
+160:   [PASS] [10] 契约不变式模块可加载 CHECKS=4 条
+161:   [PASS] [10] I1_honest_declaration（诚实声明） ④ 入口存在性覆盖 15/17 项能力
+162:   [PASS] [10] I2_no_fabrication（禁止伪造） 陌生消息 → L3_EXECUTION/replay（mapped=False, graded_by='default'）
+163:   [PASS] [10] I3_invalidated_governed（失效受管） A 二次释放 → ValueError ✓；A 跨种类误用 → ValueError ✓；B 二次销毁 → ValueError ✓；B 销毁后使用其流 → RuntimeError ✓；B 未登记句柄 → ValueError ✓
+164:   [PASS] [10] I4_degradation_observable（降级可观测） ② .native 计数 0→1、退化保持 1 ✓；④ 声明 record_stream ⇒ 原生路径、零退化 ✓；④ 无原生 record_stream ⇒ 保守路径 + 退化 +1 ✓
+165:
+166: ==========================================================================
+167: 离线自检结果: 118 通过 / 0 失败 / 1 跳过（stub 能力边界，非失败）
+168: ⚠️ 结论边界：本结果只证明实现逻辑与契约形态。
+169:    厂商 API 真实形态 / 错误码 / 集合通信后端名 / conformance 通过与否，
+170:    一律必须在真机容器内实测（见《新芯片接入手册》第 5 步）。
+171: ==========================================================================
+172: baked package isolation verified at after_checks: /acceptance-out/s01/s01-imports.json
+173: [0;33m[WARN][0m 2026-12-20 20:21:38.506 [UKI][PID 219][TID 219] [ppu_interface.cpp:648] Failed to open /dev/alixpu
