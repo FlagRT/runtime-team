@@ -1189,7 +1189,7 @@ class TestUpSh(TempCase):
     """up.sh 给 compose 的 WORKSPACE_ROOT 与 baseline.py 用的 FLAGRT_WORKSPACE_ROOT 同源；
     起容器后追加 baseline.py install（env_packages，ENV-SPEC §3.3），--strict 装完再 check。"""
 
-    def _run_up(self, extra_env, *args):
+    def _run_up(self, extra_env, *args, old_python=False):
         lib = self.tmp / "dev" / "lib"  # up.sh 以 lib/../.. 为仓根
         lib.mkdir(parents=True)
         (lib / "up.sh").write_text((LIB / "up.sh").read_text(encoding="utf-8"), encoding="utf-8")
@@ -1205,41 +1205,85 @@ class TestUpSh(TempCase):
         (bindir / "docker").write_text('#!/bin/sh\necho "DOCKER $WORKSPACE_ROOT"\n',
                                        encoding="utf-8")
         (bindir / "docker").chmod(0o755)
+        default_python = bindir / "python3"
+        if old_python:
+            default_python.write_text(
+                "#!/bin/sh\n"
+                'if [ "$1" = -c ]; then\n'
+                """  exec "$UPSH_TEST_PYTHON" -c 'import sys; """
+                """sys.version_info = (3, 6, 8); sys.version = "3.6.8"; exec(sys.argv[1])' "$2"\n"""
+                "fi\n"
+                'echo "SyntaxError: future feature annotations is not defined" >&2\n'
+                "exit 1\n",
+                encoding="utf-8")
+            default_python.chmod(0o755)
+        else:
+            default_python.symlink_to(sys.executable)
         envdir = self.tmp / "envdir"
         envdir.mkdir()
-        env = dict(os.environ, PATH=f"{bindir}:{os.environ['PATH']}", **extra_env)
+        env = dict(os.environ, PATH=f"{bindir}:{os.environ['PATH']}",
+                   UPSH_TEST_PYTHON=sys.executable)
+        env.pop("FLAGRT_PYTHON", None)
         env.pop("WORKSPACE_ROOT", None)
+        env.update(extra_env)
         if "FLAGRT_WORKSPACE_ROOT" not in extra_env:
             env.pop("FLAGRT_WORKSPACE_ROOT", None)
         proc = subprocess.run(["bash", str(lib / "up.sh"), str(envdir), *args], env=env,
                               capture_output=True, text=True)
         calls = (stub_log.read_text(encoding="utf-8").splitlines()
                  if stub_log.is_file() else [])
-        return proc.stdout + proc.stderr, calls
+        return proc, calls
 
     def test_flagrt_workspace_root_drives_compose(self):
-        out, _ = self._run_up({"FLAGRT_WORKSPACE_ROOT": "/srv/other"})
-        self.assertIn("CHECK /srv/other /srv/other", out)
-        self.assertIn("DOCKER /srv/other", out)
+        proc, _ = self._run_up({"FLAGRT_WORKSPACE_ROOT": "/srv/other"})
+        self.assertIn("CHECK /srv/other /srv/other", proc.stdout)
+        self.assertIn("DOCKER /srv/other", proc.stdout)
 
     def test_default_is_repo_root(self):
-        out, _ = self._run_up({})
+        proc, _ = self._run_up({})
         root = str(self.tmp.resolve())
-        self.assertIn(f"CHECK {root} {root}", out)
-        self.assertIn(f"DOCKER {root}", out)
+        self.assertIn(f"CHECK {root} {root}", proc.stdout)
+        self.assertIn(f"DOCKER {root}", proc.stdout)
 
     def test_install_phase_runs_after_compose_up(self):
         """起容器后调 baseline.py install（env_packages）；无 --strict 时不再复核。"""
-        out, calls = self._run_up({})
+        proc, calls = self._run_up({})
         envdir = str(self.tmp / "envdir")
         self.assertEqual(calls, [f"check {envdir}", f"install {envdir}"])
-        self.assertLess(out.index("DOCKER"), out.index("CHECK", out.index("DOCKER")),
+        self.assertLess(proc.stdout.index("DOCKER"), proc.stdout.index("CHECK", proc.stdout.index("DOCKER")),
                         "install 须发生在 compose up 之后")
 
     def test_strict_rechecks_after_install(self):
-        out, calls = self._run_up({}, "--strict")
+        _, calls = self._run_up({}, "--strict")
         envdir = str(self.tmp / "envdir")
         self.assertEqual(calls, [f"check {envdir}", f"install {envdir}", f"check {envdir}"])
+
+
+    def test_old_default_python_fails_before_baseline_or_compose(self):
+        proc, calls = self._run_up({}, "--strict", old_python=True)
+        self.assertEqual(proc.returncode, 1)
+        self.assertEqual(proc.stdout, "")
+        self.assertEqual(calls, [])
+        self.assertNotIn("SyntaxError", proc.stderr)
+        for detail in ("3.8", str(self.tmp / "bin" / "python3"), "3.6.8", "FLAGRT_PYTHON="):
+            self.assertIn(detail, proc.stderr)
+
+    def test_python_override_reaches_all_three_baseline_calls(self):
+        override = self.tmp / "override python"
+        override.symlink_to(sys.executable)
+        proc, calls = self._run_up({"FLAGRT_PYTHON": str(override)}, "--strict", old_python=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(proc.stderr, "")
+        envdir = self.tmp / "envdir"
+        self.assertEqual(calls, [f"check {envdir}", f"install {envdir}", f"check {envdir}"])
+
+    def test_supported_default_python_keeps_strict_output_and_exit_status(self):
+        proc, _ = self._run_up({}, "--strict")
+        root = self.tmp.resolve()
+        check_line = f"CHECK {root} {root}\n"
+        self.assertEqual(proc.returncode, 0)
+        self.assertEqual(proc.stdout, check_line + f"DOCKER {root}\n" + check_line * 2)
+        self.assertEqual(proc.stderr, "")
 
 
 class TestInfoBlock(TempCase):
