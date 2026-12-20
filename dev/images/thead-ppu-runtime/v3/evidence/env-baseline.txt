@@ -1,0 +1,11 @@
+# cmd: /usr/bin/python3.11 dev/lib/baseline.py export dev/images/thead-ppu-runtime/v3/env/v0 --require-clean
+# cwd: <repo root>
+# started: 2026-12-20 21:57:19 +0800
+[OK] 运行环境基线已生成 -> dev/images/thead-ppu-runtime/v3/env/v0/env.baseline.yaml
+# exit: 0
+# cmd: /usr/bin/python3.11 dev/lib/baseline.py check dev/images/thead-ppu-runtime/v3/env/v0
+# cwd: <repo root>
+# started: 2026-12-20 21:57:19 +0800
+[PASS] image: flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64 -> sha256:7586f6d74ab087c3aad4643689994b941f0c61fd2e4de7b072be5f1832fc2836
+check 结果 -> dev/images/thead-ppu-runtime/v3/env/v0/.last-check.json
+# exit: 0

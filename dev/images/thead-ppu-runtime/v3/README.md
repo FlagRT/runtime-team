@@ -42,10 +42,13 @@ vllm-plugin-fl 按同一[锁定清单](assets/wheels.lock)登记的提交 `b15ff
 
 ### 启动运行环境
 
-首发运行环境目录为 [`env/v0`](env/v0/docker-compose.yml)，装配由 `docker-compose.yml` 声明，镜像引用由工具生成的 `env.baseline.yaml` 登记。环境使用 `runc`，以容器内 `root`（UID/GID `0:0`）运行 `sleep infinity` 管理容器生命周期。镜像默认入口会调用设备探针，本环境直接启动生命周期进程。此配置用于无卡装配核对，关闭容器网络，无宿主目录、卷和设备映射。真卡验收按对应样例声明设备和测试素材。
+首发运行环境目录为 [`env/v0`](env/v0/docker-compose.yml)，装配由 `docker-compose.yml` 声明，镜像引用由工具生成的 `env.baseline.yaml` 登记。该目录记录首发推荐环境与真卡验收使用的同一套配置。环境使用 `runc`，以容器内 `root`（UID/GID `0:0`）运行 `sleep infinity` 管理容器生命周期。镜像默认入口会调用设备探针，本环境直接启动生命周期进程。容器使用宿主网络与宿主 IPC 命名空间，映射两张选定卡的设备节点与两个共享节点，并只读挂载宿主模型目录。测试文件由验收样例临时提供，环境声明不含组件仓挂载。
 
 | 保留项 | 用途 |
 |---|---|
+| 设备节点 `/dev/alixpu`、`/dev/alixpu_ctl` 与两张选定卡的 `/dev/alixpu_ppuN` | 由 `PPU_CARD0` 和 `PPU_CARD1` 指定，无默认值。容器内设备序号按映射次序为 0 和 1：单卡样例用序号 0，两卡样例用 0 和 1。 |
+| 宿主网络、宿主 IPC、`shm_size: 512g`、`memlock` 无上限与 `SYS_PTRACE` | 服务化样例在容器内监听本机端口并由同机消费方按 `127.0.0.1` 访问；推理与训练样例按进程间共享内存和锁页内存运行；`SYS_PTRACE` 供样例的进程级诊断使用。 |
+| `FLAGRT_MODELS_DIR` 指定的宿主模型目录 | 只读挂载到容器内 `/workspace/models`，提供样例引用的模型素材。须为现有宿主绝对路径，容器不向其写入。 |
 | 镜像内的设备执行上下文、显存池管理器、框架接入和 vllm-plugin-fl | 由目标解释器的镜像内安装提供。环境声明中的 `mounted_repos` 与 `env_packages` 均为空，避免同名覆盖。 |
 | 容器内 `/tmp/flagrt-cache` | 固定 XDG、vLLM、Triton、TorchInductor 和 Hugging Face 的缓存位置，写入容器可写层。 |
 | `/workspace` 与进程健康检查 | 工作目录在容器内，健康检查核对 PID 1 为 `sleep`。 |
@@ -53,10 +56,13 @@ vllm-plugin-fl 按同一[锁定清单](assets/wheels.lock)登记的提交 `b15ff
 从协作仓根运行。启动脚本按宿主 `PATH` 查找 `python3`，本工具链要求宿主解释器为 3.8 或更高（见 [环境规范](../../../ENV-SPEC.md) §4）；默认 `python3` 低于该下限的宿主，用 `FLAGRT_PYTHON` 指定达标解释器，不达标时启动脚本在调用基线工具前即报错退出。
 
 ```bash
-bash dev/lib/up.sh dev/images/thead-ppu-runtime/v3/env/v0 --strict
+PPU_CARD0=<已核验的空闲卡> PPU_CARD1=<已核验的空闲卡> FLAGRT_MODELS_DIR=<宿主模型目录> \
+  bash dev/lib/up.sh dev/images/thead-ppu-runtime/v3/env/v0 --strict
 # 宿主默认 python3 低于下限时（实例：平头哥两台机器为 3.6.8）
-FLAGRT_PYTHON=/usr/bin/python3.11 bash dev/lib/up.sh dev/images/thead-ppu-runtime/v3/env/v0 --strict
-WORKSPACE_ROOT=$PWD docker compose -f dev/images/thead-ppu-runtime/v3/env/v0/docker-compose.yml down
+PPU_CARD0=<已核验的空闲卡> PPU_CARD1=<已核验的空闲卡> FLAGRT_MODELS_DIR=<宿主模型目录> \
+  FLAGRT_PYTHON=/usr/bin/python3.11 bash dev/lib/up.sh dev/images/thead-ppu-runtime/v3/env/v0 --strict
+PPU_CARD0=<同上> PPU_CARD1=<同上> FLAGRT_MODELS_DIR=<同上> WORKSPACE_ROOT=$PWD \
+  docker compose -f dev/images/thead-ppu-runtime/v3/env/v0/docker-compose.yml down
 ```
 
 ## 验证
@@ -67,6 +73,7 @@ WORKSPACE_ROOT=$PWD docker compose -f dev/images/thead-ppu-runtime/v3/env/v0/doc
 | `./build.sh` 的父镜像核对 | 输入校验 | 父镜像 image ID 与登记值逐字一致；不一致或镜像缺失时在开建前退出 | 构建机上的父镜像 image ID 与登记值逐字一致 |
 | [配方内的构建期自检](Dockerfile.repro) | 验证 | 已装 vllm-plugin-fl 的版本串等于登记值，`vllm_fl` 自镜像内 `site-packages` 加载，`worker.py` 该行含 `AsyncModelRunnerOutput`，`site-packages` 内无基座 editable 安装的残留；任一不满足即构建失败 | 待构建后登记 |
 | [无卡验证命令](REBUILD.md#构建后验证和基线导出) | 验证 | 版本匹配、镜像内记录的 wheel SHA-256 与基线一致、模块可导入并从镜像内 `site-packages` 加载、包归属和安装记录匹配、搜索路径上无同名模块、父镜像查不到三个包；vllm-plugin-fl 的版本串含登记的提交号、非 editable 安装、`worker.py` 含 `AsyncModelRunnerOutput` 那一行，父镜像对照为 editable 安装 | `PASS`，见[固化形态冒烟结果](evidence/summary.json) |
+| [运行环境严格启动](env/v0/docker-compose.yml) | 运行环境核对 | 装前与装后两次 `[PASS] image` 指向同一 image ID，退出码为 0；容器健康检查为 `healthy`，容器内枚举到两张选定卡并各自完成一次设备上计算；模型目录在容器内为只读；宿主被挂载路径与工作副本在装配前后无 root 属主产物 | `PASS`，见[严格启动与属主对照](evidence/env-strict-start.txt) |
 | `python3 dev/lib/baseline.py check --image dev/images/thead-ppu-runtime/v3`（仓根） | 版本核对 | 退出码为 0，镜像 ID、wheel 版本及 SHA-256、vllm-plugin-fl 的提交标签核对通过 | 待镜像基线导出后核对并登记 |
 | [平头哥验收入口](../../../device-context/PPU/probes/run_acceptance_ppu.sh) | 真卡验收 | 沿用该入口各段的原有判据 | 待执行并登记 |
 | [显存池 wheel 安装样例](../../../memory/cases/fm-wheel-install-ppu/REPORT.md) | 功能 | 沿用样例原有判据，按镜像内已装的形态运行 | 待执行并登记 |
