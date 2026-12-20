@@ -1,0 +1,462 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "case": "base-benchmark-ascend910c",
+  "mode": "train-base-benchmark",
+  "executed_at": "2026-12-20T16:56:04+08:00",
+  "flagperf": "039ed9a6f1f1589715ea7d5df2b6ce94741f362f",
+  "result": "PASS",
+  "criteria": "REPORT.md#criteria",
+  "image": {
+    "ref": "flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64",
+    "id": "sha256:9d3b597d60b684714de00a848f65c880ab4ba823d7efa19ef5eead6bb83b12cc",
+    "archive_sha256": "23f3e09e4ed76f302d062cffd67397523a7cf86a33dc33986e8182cb91b541c9"
+  },
+  "env": {
+    "dir": "dev/images/ascend-train-comm/v4/env/v0",
+    "mounted_repos": {
+      "FlagCX": "62fe6153852658f17e729a06be4da1c766201ef7"
+    },
+    "baked_packages": {
+      "flagos-device-context": "0.4.0",
+      "flagmemory": "0.3.0",
+      "flagrt-framework-adapter": "0.4.0",
+      "cann-shmem": "1.6.0"
+    }
+  },
+  "tests": {
+    "T01": "pass",
+    "T02": "pass",
+    "T03": "pass",
+    "T04": "pass",
+    "T05": "pass",
+    "T06": "pass",
+    "T07": "pass",
+    "T08": "pass"
+  },
+  "log_directory": "base-benchmark-ascend910c-20261220-165604-8mu02i4r",
+  "before": {
+    "0": {
+      "npu": 0,
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 3151,
+      "processes": 0
+    },
+    "1": {
+      "npu": 0,
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 2889,
+      "processes": 0
+    }
+  },
+  "strict": "pass",
+  "metrics": {
+    "dry_run_applicable": [
+      "computation-FP16",
+      "computation-BF16",
+      "computation-FP32",
+      "computation-INT8",
+      "main_memory-bandwidth",
+      "interconnect-h2d",
+      "interconnect-d2h",
+      "main_memory-capacity",
+      "interconnect-MPI_intraserver",
+      "interconnect-P2P_intraserver"
+    ],
+    "dry_run_skipped": {
+      "computation-FP64": "当前 Ascend 910C/A3 不支持本 Case 所需的原生 FP64 GEMM；Torch-FL 的 FP64 转 FP32 路径不能作为 FP64 算力结果",
+      "computation-FP8": "当前 Ascend 910C/A3 不支持本 Case 所需的原生 FP8 GEMM；转为 FP16/BF16 计算不能作为原生 FP8 算力结果",
+      "computation-TF32": "TF32 Case 未原生适配 Ascend，暂时跳过；Ascend HF32 不在本 Case 的当前适配范围内",
+      "interconnect-MPI_interserver": "跨机 AllReduce 不在当前 Ascend 单宿主统一入口的适配范围内；该入口固定 nnodes=1",
+      "interconnect-P2P_interserver": "跨机 P2P 不在当前 Ascend 单宿主统一入口的适配范围内；该入口固定 nnodes=1"
+    },
+    "device": {
+      "baked_packages": {
+        "cann-shmem": "1.6.0",
+        "flagmemory": "0.3.0",
+        "flagos-device-context": "0.4.0",
+        "flagrt-framework-adapter": "0.4.0"
+      },
+      "flag_gems": "0.0.0+f7ae8e6b934a",
+      "flagcx": "0.13.0",
+      "flagcx_file": "/workspace/FlagCX/plugin/torch/flagcx/__init__.py",
+      "flagos_mm_smoke_mean": 64.0,
+      "flagtree": "0.6.0+ascend.git15ec1a6c",
+      "privateuse1_backend": "flagos",
+      "python": "3.11.15",
+      "scaled_mm_callable": true,
+      "torch": "2.10.0+cpu",
+      "torch_fl": "0.1.0",
+      "torch_npu_installed": "2.10.0",
+      "triton": "3.5.1",
+      "visible_devices": "0"
+    },
+    "cases": {
+      "computation-FP16": {
+        "case": "computation-FP16",
+        "flagperf_status": "passed",
+        "execution_status": "passed",
+        "measurement_status": "passed",
+        "monitoring_status": "passed",
+        "container_returncode": 0,
+        "fallback_count": 0,
+        "expected_ranks": [
+          0
+        ],
+        "observed_ranks": [
+          0
+        ],
+        "metrics": [
+          {
+            "rank": 0,
+            "metric": "computation-FP16",
+            "value": 297.1,
+            "unit": "TFLOPS"
+          }
+        ],
+        "wall_clock_duration_s": 42.1627,
+        "monitor_samples": null,
+        "report_md": "computation-FP16/report.md",
+        "teardown_diagnosis": null
+      },
+      "computation-BF16": {
+        "case": "computation-BF16",
+        "flagperf_status": "passed",
+        "execution_status": "passed",
+        "measurement_status": "passed",
+        "monitoring_status": "passed",
+        "container_returncode": 0,
+        "fallback_count": 0,
+        "expected_ranks": [
+          0
+        ],
+        "observed_ranks": [
+          0
+        ],
+        "metrics": [
+          {
+            "rank": 0,
+            "metric": "computation-BF16",
+            "value": 298.59,
+            "unit": "TFLOPS"
+          }
+        ],
+        "wall_clock_duration_s": 43.0902,
+        "monitor_samples": null,
+        "report_md": "computation-BF16/report.md",
+        "teardown_diagnosis": null
+      },
+      "computation-FP32": {
+        "case": "computation-FP32",
+        "flagperf_status": "partial",
+        "execution_status": "passed",
+        "measurement_status": "passed",
+        "monitoring_status": "partial",
+        "container_returncode": 0,
+        "fallback_count": 0,
+        "expected_ranks": [
+          0
+        ],
+        "observed_ranks": [
+          0
+        ],
+        "metrics": [
+          {
+            "rank": 0,
+            "metric": "computation-FP32",
+            "value": 134.13,
+            "unit": "TFLOPS"
+          }
+        ],
+        "wall_clock_duration_s": 33.2523,
+        "monitor_samples": null,
+        "report_md": "computation-FP32/report.md",
+        "teardown_diagnosis": null
+      },
+      "computation-INT8": {
+        "case": "computation-INT8",
+        "flagperf_status": "partial",
+        "execution_status": "passed",
+        "measurement_status": "passed",
+        "monitoring_status": "partial",
+        "container_returncode": 0,
+        "fallback_count": 0,
+        "expected_ranks": [
+          0
+        ],
+        "observed_ranks": [
+          0
+        ],
+        "metrics": [
+          {
+            "rank": 0,
+            "metric": "computation-INT8",
+            "value": 194.17,
+            "unit": "TOPS"
+          }
+        ],
+        "wall_clock_duration_s": 41.1047,
+        "monitor_samples": null,
+        "report_md": "computation-INT8/report.md",
+        "teardown_diagnosis": null
+      },
+      "main_memory-bandwidth": {
+        "case": "main_memory-bandwidth",
+        "flagperf_status": "partial",
+        "execution_status": "passed",
+        "measurement_status": "passed",
+        "monitoring_status": "partial",
+        "container_returncode": 0,
+        "fallback_count": 0,
+        "expected_ranks": [
+          0
+        ],
+        "observed_ranks": [
+          0
+        ],
+        "metrics": [
+          {
+            "rank": 0,
+            "metric": "main_memory-bindwidth",
+            "value": 7.02,
+            "unit": "GB/s"
+          },
+          {
+            "rank": 0,
+            "metric": "main_memory-bindwidth",
+            "value": 6.54,
+            "unit": "GiB/s"
+          }
+        ],
+        "wall_clock_duration_s": 41.0156,
+        "monitor_samples": null,
+        "report_md": "main_memory-bandwidth/report.md",
+        "teardown_diagnosis": null
+      },
+      "interconnect-h2d": {
+        "case": "interconnect-h2d",
+        "flagperf_status": "partial",
+        "execution_status": "passed",
+        "measurement_status": "passed",
+        "monitoring_status": "partial",
+        "container_returncode": 0,
+        "fallback_count": 0,
+        "expected_ranks": [
+          0
+        ],
+        "observed_ranks": [
+          0
+        ],
+        "metrics": [
+          {
+            "rank": 0,
+            "metric": "transfer-bandwidth",
+            "value": 59.69,
+            "unit": "GB/s"
+          },
+          {
+            "rank": 0,
+            "metric": "transfer-bandwidth",
+            "value": 55.59,
+            "unit": "GiB/s"
+          }
+        ],
+        "wall_clock_duration_s": 35.8351,
+        "monitor_samples": null,
+        "report_md": "interconnect-h2d/report.md",
+        "teardown_diagnosis": null
+      },
+      "interconnect-d2h": {
+        "case": "interconnect-d2h",
+        "flagperf_status": "passed",
+        "execution_status": "passed",
+        "measurement_status": "passed",
+        "monitoring_status": "passed",
+        "container_returncode": 0,
+        "fallback_count": 0,
+        "expected_ranks": [
+          0
+        ],
+        "observed_ranks": [
+          0
+        ],
+        "metrics": [
+          {
+            "rank": 0,
+            "metric": "d2h-bandwidth",
+            "value": 40.74,
+            "unit": "GB/s"
+          },
+          {
+            "rank": 0,
+            "metric": "d2h-bandwidth",
+            "value": 37.94,
+            "unit": "GiB/s"
+          }
+        ],
+        "wall_clock_duration_s": 38.1918,
+        "monitor_samples": null,
+        "report_md": "interconnect-d2h/report.md",
+        "teardown_diagnosis": null
+      },
+      "main_memory-capacity": {
+        "case": "main_memory-capacity",
+        "flagperf_status": "partial",
+        "execution_status": "passed",
+        "measurement_status": "passed",
+        "monitoring_status": "partial",
+        "container_returncode": 0,
+        "fallback_count": 0,
+        "expected_ranks": [
+          0
+        ],
+        "observed_ranks": [
+          0
+        ],
+        "metrics": [
+          {
+            "rank": 0,
+            "metric": "main_memory-capacity",
+            "value": 65.31,
+            "unit": "GB"
+          },
+          {
+            "rank": 0,
+            "metric": "main_memory-capacity",
+            "value": 60.83,
+            "unit": "GiB"
+          }
+        ],
+        "wall_clock_duration_s": 29.5206,
+        "monitor_samples": null,
+        "report_md": "main_memory-capacity/report.md",
+        "teardown_diagnosis": null
+      },
+      "interconnect-MPI_intraserver": {
+        "case": "interconnect-MPI_intraserver",
+        "flagperf_status": "failed",
+        "execution_status": "failed",
+        "measurement_status": "passed",
+        "monitoring_status": "partial",
+        "container_returncode": 1,
+        "fallback_count": 0,
+        "expected_ranks": [
+          0,
+          1
+        ],
+        "observed_ranks": [
+          0,
+          1
+        ],
+        "metrics": [
+          {
+            "rank": 0,
+            "metric": "interconnect-MPI_intraserver-bandwidth",
+            "value": 20.91,
+            "unit": "GB/s"
+          },
+          {
+            "rank": 0,
+            "metric": "interconnect-MPI_intraserver-bandwidth",
+            "value": 19.47,
+            "unit": "GiB/s"
+          },
+          {
+            "rank": 1,
+            "metric": "interconnect-MPI_intraserver-bandwidth",
+            "value": 20.92,
+            "unit": "GB/s"
+          },
+          {
+            "rank": 1,
+            "metric": "interconnect-MPI_intraserver-bandwidth",
+            "value": 19.48,
+            "unit": "GiB/s"
+          }
+        ],
+        "wall_clock_duration_s": 24.3882,
+        "monitor_samples": null,
+        "report_md": "interconnect-MPI_intraserver/report.md",
+        "teardown_diagnosis": "flagcx_62fe6153_bline_stream_destroy_sigabrt"
+      },
+      "interconnect-P2P_intraserver": {
+        "case": "interconnect-P2P_intraserver",
+        "flagperf_status": "failed",
+        "execution_status": "failed",
+        "measurement_status": "passed",
+        "monitoring_status": "partial",
+        "container_returncode": 1,
+        "fallback_count": 0,
+        "expected_ranks": [
+          0,
+          1
+        ],
+        "observed_ranks": [
+          0,
+          1
+        ],
+        "metrics": [
+          {
+            "rank": 0,
+            "metric": "inferconnect-P2P_intraserver-bandwidth",
+            "value": 15.78,
+            "unit": "GB/s"
+          },
+          {
+            "rank": 0,
+            "metric": "inferconnect-P2P_intraserver-bandwidth",
+            "value": 14.7,
+            "unit": "GiB/s"
+          },
+          {
+            "rank": 1,
+            "metric": "inferconnect-P2P_intraserver-bandwidth",
+            "value": 15.81,
+            "unit": "GB/s"
+          },
+          {
+            "rank": 1,
+            "metric": "inferconnect-P2P_intraserver-bandwidth",
+            "value": 14.72,
+            "unit": "GiB/s"
+          }
+        ],
+        "wall_clock_duration_s": 25.1094,
+        "monitor_samples": null,
+        "report_md": "interconnect-P2P_intraserver/report.md",
+        "teardown_diagnosis": "flagcx_62fe6153_bline_stream_destroy_sigabrt"
+      }
+    },
+    "dies": [
+      0,
+      1
+    ]
+  },
+  "container_removed": true,
+  "after": {
+    "0": {
+      "npu": 0,
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 3150,
+      "processes": 0
+    },
+    "1": {
+      "npu": 0,
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 2888,
+      "processes": 0
+    }
+  },
+  "exit_code": 0,
+  "state": "completed",
+  "counts": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

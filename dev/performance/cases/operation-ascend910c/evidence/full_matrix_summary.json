@@ -1,0 +1,3117 @@
+{
+  "run_id": "57a4daa47f96",
+  "workload": "smoke",
+  "total_tasks": 728,
+  "applicable_tasks": 308,
+  "not_applicable_tasks": 420,
+  "counts": {
+    "passed": 280,
+    "not-applicable": 420,
+    "failed": 5,
+    "blocked": 21,
+    "partial": 2
+  },
+  "by_oplib": {
+    "nativetorch": {
+      "passed": 141,
+      "failed": 5,
+      "blocked": 6,
+      "partial": 2
+    },
+    "flaggems": {
+      "passed": 139,
+      "blocked": 15
+    }
+  },
+  "non_passed_diagnoses": {
+    "numerical-mismatch: original tolerance exceeded": 5,
+    "dependency-blocked: selected Torch-FL dispatch has no registered backend; no library patch applied": 12,
+    "dependency-blocked: FlagGems Philox RNG-state layout does not match this runtime": 6,
+    "routing-evidence: inspect target dispatch and fallback evidence": 2,
+    "dependency-blocked: FlagGems scalar mul redispatch selected the Tensor overload": 3
+  },
+  "elapsed_s": 3003.23,
+  "comparisons_count": 364,
+  "rows": [
+    {
+      "case": "abs",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 20.072
+    },
+    {
+      "case": "abs",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 172.351
+    },
+    {
+      "case": "abs",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 18.9562
+    },
+    {
+      "case": "abs",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 161.02079999999998
+    },
+    {
+      "case": "abs",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 19.2982
+    },
+    {
+      "case": "abs",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 167.98479999999998
+    },
+    {
+      "case": "add",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 18.85
+    },
+    {
+      "case": "add",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 193.673
+    },
+    {
+      "case": "add",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 18.6782
+    },
+    {
+      "case": "add",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 170.81279999999998
+    },
+    {
+      "case": "add",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 18.634
+    },
+    {
+      "case": "add",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 171.6788
+    },
+    {
+      "case": "addmm",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "failed",
+      "routing": "passed",
+      "correctness": "failed",
+      "diagnosis": "numerical-mismatch: original tolerance exceeded",
+      "median_us": 27.008200000000002
+    },
+    {
+      "case": "addmm",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 168.80079999999998
+    },
+    {
+      "case": "addmm",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 28.594
+    },
+    {
+      "case": "addmm",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 160.68460000000002
+    },
+    {
+      "case": "addmm",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 27.11
+    },
+    {
+      "case": "addmm",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 178.0386
+    },
+    {
+      "case": "all",
+      "dtype": "INT64",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 45.078199999999995
+    },
+    {
+      "case": "all",
+      "dtype": "INT64",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 160.41060000000002
+    },
+    {
+      "case": "amax",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 45.7202
+    },
+    {
+      "case": "amax",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "blocked",
+      "routing": null,
+      "correctness": null,
+      "diagnosis": "dependency-blocked: selected Torch-FL dispatch has no registered backend; no library patch applied",
+      "median_us": null
+    },
+    {
+      "case": "amax",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 57.130199999999995
+    },
+    {
+      "case": "amax",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "blocked",
+      "routing": null,
+      "correctness": null,
+      "diagnosis": "dependency-blocked: selected Torch-FL dispatch has no registered backend; no library patch applied",
+      "median_us": null
+    },
+    {
+      "case": "amax",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 44.328199999999995
+    },
+    {
+      "case": "amax",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "blocked",
+      "routing": null,
+      "correctness": null,
+      "diagnosis": "dependency-blocked: selected Torch-FL dispatch has no registered backend; no library patch applied",
+      "median_us": null
+    },
+    {
+      "case": "argmax",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 44.9222
+    },
+    {
+      "case": "argmax",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 113.27239999999999
+    },
+    {
+      "case": "argmax",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 50.4242
+    },
+    {
+      "case": "argmax",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 108.1604
+    },
+    {
+      "case": "argmax",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 45.5122
+    },
+    {
+      "case": "argmax",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 108.6644
+    },
+    {
+      "case": "bitwise_and",
+      "dtype": "INT32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 19.688
+    },
+    {
+      "case": "bitwise_and",
+      "dtype": "INT32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 169.0288
+    },
+    {
+      "case": "bitwise_and",
+      "dtype": "INT16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 19.5582
+    },
+    {
+      "case": "bitwise_and",
+      "dtype": "INT16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 161.49079999999998
+    },
+    {
+      "case": "bitwise_and",
+      "dtype": "BOOL",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 18.884
+    },
+    {
+      "case": "bitwise_and",
+      "dtype": "BOOL",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 158.33679999999998
+    },
+    {
+      "case": "bitwise_not",
+      "dtype": "INT32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 102.7946
+    },
+    {
+      "case": "bitwise_not",
+      "dtype": "INT32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 167.9868
+    },
+    {
+      "case": "bitwise_not",
+      "dtype": "INT16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 17.688
+    },
+    {
+      "case": "bitwise_not",
+      "dtype": "INT16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 159.5874
+    },
+    {
+      "case": "bitwise_not",
+      "dtype": "BOOL",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 17.078
+    },
+    {
+      "case": "bitwise_not",
+      "dtype": "BOOL",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 154.5214
+    },
+    {
+      "case": "bitwise_or",
+      "dtype": "INT32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 19.944200000000002
+    },
+    {
+      "case": "bitwise_or",
+      "dtype": "INT32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 181.793
+    },
+    {
+      "case": "bitwise_or",
+      "dtype": "INT16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 19.328
+    },
+    {
+      "case": "bitwise_or",
+      "dtype": "INT16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 170.36679999999998
+    },
+    {
+      "case": "bitwise_or",
+      "dtype": "BOOL",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 19.5422
+    },
+    {
+      "case": "bitwise_or",
+      "dtype": "BOOL",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 168.687
+    },
+    {
+      "case": "bmm",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "failed",
+      "routing": "passed",
+      "correctness": "failed",
+      "diagnosis": "numerical-mismatch: original tolerance exceeded",
+      "median_us": 25.9922
+    },
+    {
+      "case": "bmm",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 117.9666
+    },
+    {
+      "case": "bmm",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 23.7542
+    },
+    {
+      "case": "bmm",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 107.2026
+    },
+    {
+      "case": "bmm",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 23.4302
+    },
+    {
+      "case": "bmm",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 115.9086
+    },
+    {
+      "case": "cos",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 17.766
+    },
+    {
+      "case": "cos",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 165.50279999999998
+    },
+    {
+      "case": "cos",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 17.904
+    },
+    {
+      "case": "cos",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 154.7248
+    },
+    {
+      "case": "cos",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 19.396
+    },
+    {
+      "case": "cos",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 164.873
+    },
+    {
+      "case": "cross_entropy_loss",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 598.0712
+    },
+    {
+      "case": "cross_entropy_loss",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 1210.7122
+    },
+    {
+      "case": "cross_entropy_loss",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 625.6292
+    },
+    {
+      "case": "cross_entropy_loss",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 1245.5084
+    },
+    {
+      "case": "cross_entropy_loss",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 588.7546
+    },
+    {
+      "case": "cross_entropy_loss",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 1232.1082
+    },
+    {
+      "case": "div",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 22.582
+    },
+    {
+      "case": "div",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 179.147
+    },
+    {
+      "case": "div",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 22.156
+    },
+    {
+      "case": "div",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 223.25920000000002
+    },
+    {
+      "case": "div",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 22.5442
+    },
+    {
+      "case": "div",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 173.15279999999998
+    },
+    {
+      "case": "dropout",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 109.43660000000001
+    },
+    {
+      "case": "dropout",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "blocked",
+      "routing": null,
+      "correctness": null,
+      "diagnosis": "dependency-blocked: FlagGems Philox RNG-state layout does not match this runtime",
+      "median_us": null
+    },
+    {
+      "case": "dropout",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 115.1586
+    },
+    {
+      "case": "dropout",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "blocked",
+      "routing": null,
+      "correctness": null,
+      "diagnosis": "dependency-blocked: FlagGems Philox RNG-state layout does not match this runtime",
+      "median_us": null
+    },
+    {
+      "case": "dropout",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 111.2446
+    },
+    {
+      "case": "dropout",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "blocked",
+      "routing": null,
+      "correctness": null,
+      "diagnosis": "dependency-blocked: FlagGems Philox RNG-state layout does not match this runtime",
+      "median_us": null
+    },
+    {
+      "case": "eq",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 19.4322
+    },
+    {
+      "case": "eq",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 174.5288
+    },
+    {
+      "case": "eq",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 18.426
+    },
+    {
+      "case": "eq",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 479.0804
+    },
+    {
+      "case": "eq",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 19.1262
+    },
+    {
+      "case": "eq",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 159.2628
+    },
+    {
+      "case": "exp",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 18.382
+    },
+    {
+      "case": "exp",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 158.5608
+    },
+    {
+      "case": "exp",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 18.158
+    },
+    {
+      "case": "exp",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 163.9746
+    },
+    {
+      "case": "exp",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 17.9462
+    },
+    {
+      "case": "exp",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 150.48479999999998
+    },
+    {
+      "case": "ge",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 19.696
+    },
+    {
+      "case": "ge",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 177.763
+    },
+    {
+      "case": "ge",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 18.1982
+    },
+    {
+      "case": "ge",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 181.789
+    },
+    {
+      "case": "ge",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 18.35
+    },
+    {
+      "case": "ge",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 179.81279999999998
+    },
+    {
+      "case": "gelu",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 26.6702
+    },
+    {
+      "case": "gelu",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 178.8328
+    },
+    {
+      "case": "gelu",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 25.664
+    },
+    {
+      "case": "gelu",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 164.6908
+    },
+    {
+      "case": "gelu",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 26.0542
+    },
+    {
+      "case": "gelu",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 175.431
+    },
+    {
+      "case": "group_norm",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 94.0864
+    },
+    {
+      "case": "group_norm",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 211.9392
+    },
+    {
+      "case": "group_norm",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 91.5306
+    },
+    {
+      "case": "group_norm",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 198.597
+    },
+    {
+      "case": "group_norm",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 88.0504
+    },
+    {
+      "case": "group_norm",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 185.111
+    },
+    {
+      "case": "gt",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 18.984
+    },
+    {
+      "case": "gt",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 168.5548
+    },
+    {
+      "case": "gt",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 19.33
+    },
+    {
+      "case": "gt",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 157.05679999999998
+    },
+    {
+      "case": "gt",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 20.45
+    },
+    {
+      "case": "gt",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 174.2068
+    },
+    {
+      "case": "isinf",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 51.6622
+    },
+    {
+      "case": "isinf",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 179.9828
+    },
+    {
+      "case": "isinf",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 44.008199999999995
+    },
+    {
+      "case": "isinf",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 147.0908
+    },
+    {
+      "case": "isinf",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 45.822199999999995
+    },
+    {
+      "case": "isinf",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 151.6106
+    },
+    {
+      "case": "isnan",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "blocked",
+      "routing": null,
+      "correctness": null,
+      "diagnosis": "dependency-blocked: selected Torch-FL dispatch has no registered backend; no library patch applied",
+      "median_us": null
+    },
+    {
+      "case": "isnan",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 151.90679999999998
+    },
+    {
+      "case": "isnan",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "blocked",
+      "routing": null,
+      "correctness": null,
+      "diagnosis": "dependency-blocked: selected Torch-FL dispatch has no registered backend; no library patch applied",
+      "median_us": null
+    },
+    {
+      "case": "isnan",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 153.9828
+    },
+    {
+      "case": "isnan",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "blocked",
+      "routing": null,
+      "correctness": null,
+      "diagnosis": "dependency-blocked: selected Torch-FL dispatch has no registered backend; no library patch applied",
+      "median_us": null
+    },
+    {
+      "case": "isnan",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 151.29479999999998
+    },
+    {
+      "case": "layer_norm",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 82.7224
+    },
+    {
+      "case": "layer_norm",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 191.987
+    },
+    {
+      "case": "layer_norm",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 86.86460000000001
+    },
+    {
+      "case": "layer_norm",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 184.5968
+    },
+    {
+      "case": "layer_norm",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 100.9346
+    },
+    {
+      "case": "layer_norm",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 178.173
+    },
+    {
+      "case": "le",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 26.292
+    },
+    {
+      "case": "le",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 186.43120000000002
+    },
+    {
+      "case": "le",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 25.7802
+    },
+    {
+      "case": "le",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 158.2328
+    },
+    {
+      "case": "le",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 25.008
+    },
+    {
+      "case": "le",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 157.5766
+    },
+    {
+      "case": "linear",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "failed",
+      "routing": "partial",
+      "correctness": "failed",
+      "diagnosis": "numerical-mismatch: original tolerance exceeded",
+      "median_us": 38.1562
+    },
+    {
+      "case": "linear",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 176.15079999999998
+    },
+    {
+      "case": "linear",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "partial",
+      "routing": "partial",
+      "correctness": "passed",
+      "diagnosis": "routing-evidence: inspect target dispatch and fallback evidence",
+      "median_us": 37.2102
+    },
+    {
+      "case": "linear",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 188.267
+    },
+    {
+      "case": "linear",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "partial",
+      "routing": "partial",
+      "correctness": "passed",
+      "diagnosis": "routing-evidence: inspect target dispatch and fallback evidence",
+      "median_us": 37.048199999999994
+    },
+    {
+      "case": "linear",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 179.05079999999998
+    },
+    {
+      "case": "log_softmax",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 311.0214
+    },
+    {
+      "case": "log_softmax",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 787.86
+    },
+    {
+      "case": "log_softmax",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 372.8532
+    },
+    {
+      "case": "log_softmax",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 722.7274
+    },
+    {
+      "case": "log_softmax",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 304.3236
+    },
+    {
+      "case": "log_softmax",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 711.0634
+    },
+    {
+      "case": "lt",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 18.886200000000002
+    },
+    {
+      "case": "lt",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 164.87079999999997
+    },
+    {
+      "case": "lt",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 20.65
+    },
+    {
+      "case": "lt",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 165.8148
+    },
+    {
+      "case": "lt",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 21.5442
+    },
+    {
+      "case": "lt",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 160.5248
+    },
+    {
+      "case": "max",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 44.1842
+    },
+    {
+      "case": "max",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 150.9868
+    },
+    {
+      "case": "max",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 45.9602
+    },
+    {
+      "case": "max",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 157.15879999999999
+    },
+    {
+      "case": "max",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 44.9642
+    },
+    {
+      "case": "max",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 144.1866
+    },
+    {
+      "case": "mean",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 47.496199999999995
+    },
+    {
+      "case": "mean",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 636.8466
+    },
+    {
+      "case": "mean",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 50.9762
+    },
+    {
+      "case": "mean",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 697.7308
+    },
+    {
+      "case": "mean",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 49.3484
+    },
+    {
+      "case": "mean",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 640.6791999999999
+    },
+    {
+      "case": "min",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 45.530199999999994
+    },
+    {
+      "case": "min",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 154.3228
+    },
+    {
+      "case": "min",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 48.2844
+    },
+    {
+      "case": "min",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 167.463
+    },
+    {
+      "case": "min",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 45.3344
+    },
+    {
+      "case": "min",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 142.7148
+    },
+    {
+      "case": "mm",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "failed",
+      "routing": "passed",
+      "correctness": "failed",
+      "diagnosis": "numerical-mismatch: original tolerance exceeded",
+      "median_us": 24.432
+    },
+    {
+      "case": "mm",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 116.41460000000001
+    },
+    {
+      "case": "mm",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 41.1742
+    },
+    {
+      "case": "mm",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 116.07260000000001
+    },
+    {
+      "case": "mm",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 31.592200000000002
+    },
+    {
+      "case": "mm",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 114.25460000000001
+    },
+    {
+      "case": "mul",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 23.656
+    },
+    {
+      "case": "mul",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "blocked",
+      "routing": null,
+      "correctness": null,
+      "diagnosis": "dependency-blocked: FlagGems scalar mul redispatch selected the Tensor overload",
+      "median_us": null
+    },
+    {
+      "case": "mul",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 36.898199999999996
+    },
+    {
+      "case": "mul",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "blocked",
+      "routing": null,
+      "correctness": null,
+      "diagnosis": "dependency-blocked: FlagGems scalar mul redispatch selected the Tensor overload",
+      "median_us": null
+    },
+    {
+      "case": "mul",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 26.916
+    },
+    {
+      "case": "mul",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "blocked",
+      "routing": null,
+      "correctness": null,
+      "diagnosis": "dependency-blocked: FlagGems scalar mul redispatch selected the Tensor overload",
+      "median_us": null
+    },
+    {
+      "case": "mv",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "failed",
+      "routing": "passed",
+      "correctness": "failed",
+      "diagnosis": "numerical-mismatch: original tolerance exceeded",
+      "median_us": 25.4262
+    },
+    {
+      "case": "mv",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 129.2526
+    },
+    {
+      "case": "mv",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 24.502
+    },
+    {
+      "case": "mv",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 127.5366
+    },
+    {
+      "case": "mv",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 25.4262
+    },
+    {
+      "case": "mv",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 116.7646
+    },
+    {
+      "case": "native_dropout",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 388.1798
+    },
+    {
+      "case": "native_dropout",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "blocked",
+      "routing": null,
+      "correctness": null,
+      "diagnosis": "dependency-blocked: FlagGems Philox RNG-state layout does not match this runtime",
+      "median_us": null
+    },
+    {
+      "case": "native_dropout",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 456.7244
+    },
+    {
+      "case": "native_dropout",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "blocked",
+      "routing": null,
+      "correctness": null,
+      "diagnosis": "dependency-blocked: FlagGems Philox RNG-state layout does not match this runtime",
+      "median_us": null
+    },
+    {
+      "case": "native_dropout",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 423.8482
+    },
+    {
+      "case": "native_dropout",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "blocked",
+      "routing": null,
+      "correctness": null,
+      "diagnosis": "dependency-blocked: FlagGems Philox RNG-state layout does not match this runtime",
+      "median_us": null
+    },
+    {
+      "case": "native_group_norm",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 375.9898
+    },
+    {
+      "case": "native_group_norm",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 789.566
+    },
+    {
+      "case": "native_group_norm",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 378.4478
+    },
+    {
+      "case": "native_group_norm",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 780.5918
+    },
+    {
+      "case": "native_group_norm",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 373.6798
+    },
+    {
+      "case": "native_group_norm",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 786.6658
+    },
+    {
+      "case": "ne",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 20.008200000000002
+    },
+    {
+      "case": "ne",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 168.267
+    },
+    {
+      "case": "ne",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 19.53
+    },
+    {
+      "case": "ne",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 163.7428
+    },
+    {
+      "case": "ne",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 20.136
+    },
+    {
+      "case": "ne",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 155.2488
+    },
+    {
+      "case": "neg",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 19.502
+    },
+    {
+      "case": "neg",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 163.0968
+    },
+    {
+      "case": "neg",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 17.7102
+    },
+    {
+      "case": "neg",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 156.72279999999998
+    },
+    {
+      "case": "neg",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 18.72
+    },
+    {
+      "case": "neg",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 144.38279999999997
+    },
+    {
+      "case": "outer",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 23.5262
+    },
+    {
+      "case": "outer",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "blocked",
+      "routing": null,
+      "correctness": null,
+      "diagnosis": "dependency-blocked: selected Torch-FL dispatch has no registered backend; no library patch applied",
+      "median_us": null
+    },
+    {
+      "case": "outer",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 21.2362
+    },
+    {
+      "case": "outer",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "blocked",
+      "routing": null,
+      "correctness": null,
+      "diagnosis": "dependency-blocked: selected Torch-FL dispatch has no registered backend; no library patch applied",
+      "median_us": null
+    },
+    {
+      "case": "outer",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 21.630200000000002
+    },
+    {
+      "case": "outer",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "blocked",
+      "routing": null,
+      "correctness": null,
+      "diagnosis": "dependency-blocked: selected Torch-FL dispatch has no registered backend; no library patch applied",
+      "median_us": null
+    },
+    {
+      "case": "pow",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 21.796200000000002
+    },
+    {
+      "case": "pow",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 169.847
+    },
+    {
+      "case": "pow",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 22.894
+    },
+    {
+      "case": "pow",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 168.459
+    },
+    {
+      "case": "pow",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 22.088
+    },
+    {
+      "case": "pow",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 165.3088
+    },
+    {
+      "case": "prod",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 44.008199999999995
+    },
+    {
+      "case": "prod",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 557.8548000000001
+    },
+    {
+      "case": "prod",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 53.0342
+    },
+    {
+      "case": "prod",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 145.97660000000002
+    },
+    {
+      "case": "prod",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 43.932199999999995
+    },
+    {
+      "case": "prod",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 146.03279999999998
+    },
+    {
+      "case": "reciprocal",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 17.9402
+    },
+    {
+      "case": "reciprocal",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 158.9388
+    },
+    {
+      "case": "reciprocal",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 17.586
+    },
+    {
+      "case": "reciprocal",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 153.4388
+    },
+    {
+      "case": "reciprocal",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 18.0582
+    },
+    {
+      "case": "reciprocal",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 157.4666
+    },
+    {
+      "case": "relu",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 274.0752
+    },
+    {
+      "case": "relu",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 786.0158
+    },
+    {
+      "case": "relu",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 273.0672
+    },
+    {
+      "case": "relu",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 800.1538
+    },
+    {
+      "case": "relu",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 288.6354
+    },
+    {
+      "case": "relu",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 785.8358000000001
+    },
+    {
+      "case": "rsqrt",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 19.106
+    },
+    {
+      "case": "rsqrt",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 159.8846
+    },
+    {
+      "case": "rsqrt",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 17.718
+    },
+    {
+      "case": "rsqrt",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 144.6026
+    },
+    {
+      "case": "rsqrt",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 17.6422
+    },
+    {
+      "case": "rsqrt",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 151.9966
+    },
+    {
+      "case": "rsub",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "blocked",
+      "routing": null,
+      "correctness": null,
+      "diagnosis": "dependency-blocked: selected Torch-FL dispatch has no registered backend; no library patch applied",
+      "median_us": null
+    },
+    {
+      "case": "rsub",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 165.9348
+    },
+    {
+      "case": "rsub",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "blocked",
+      "routing": null,
+      "correctness": null,
+      "diagnosis": "dependency-blocked: selected Torch-FL dispatch has no registered backend; no library patch applied",
+      "median_us": null
+    },
+    {
+      "case": "rsub",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 160.82479999999998
+    },
+    {
+      "case": "rsub",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "blocked",
+      "routing": null,
+      "correctness": null,
+      "diagnosis": "dependency-blocked: selected Torch-FL dispatch has no registered backend; no library patch applied",
+      "median_us": null
+    },
+    {
+      "case": "rsub",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 168.03879999999998
+    },
+    {
+      "case": "sigmoid",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 319.7552
+    },
+    {
+      "case": "sigmoid",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 787.5486
+    },
+    {
+      "case": "sigmoid",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 275.869
+    },
+    {
+      "case": "sigmoid",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 1063.9356
+    },
+    {
+      "case": "sigmoid",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 285.17940000000004
+    },
+    {
+      "case": "sigmoid",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 1022.6106
+    },
+    {
+      "case": "silu",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 354.3438
+    },
+    {
+      "case": "silu",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 1112.0092
+    },
+    {
+      "case": "silu",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 280.4392
+    },
+    {
+      "case": "silu",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 1036.7768
+    },
+    {
+      "case": "silu",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 272.09520000000003
+    },
+    {
+      "case": "silu",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 1020.2966
+    },
+    {
+      "case": "sin",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 18.646
+    },
+    {
+      "case": "sin",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 152.6466
+    },
+    {
+      "case": "sin",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 18.4102
+    },
+    {
+      "case": "sin",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 154.15079999999998
+    },
+    {
+      "case": "sin",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 18.598
+    },
+    {
+      "case": "sin",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 162.1446
+    },
+    {
+      "case": "softmax",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 293.46540000000005
+    },
+    {
+      "case": "softmax",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 787.2158000000001
+    },
+    {
+      "case": "softmax",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 290.6234
+    },
+    {
+      "case": "softmax",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 756.2976
+    },
+    {
+      "case": "softmax",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 282.5672
+    },
+    {
+      "case": "softmax",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 746.8674
+    },
+    {
+      "case": "sub",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 19.842200000000002
+    },
+    {
+      "case": "sub",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 175.44879999999998
+    },
+    {
+      "case": "sub",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 22.072200000000002
+    },
+    {
+      "case": "sub",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 169.16879999999998
+    },
+    {
+      "case": "sub",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 18.592
+    },
+    {
+      "case": "sub",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 184.023
+    },
+    {
+      "case": "sum",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 43.0242
+    },
+    {
+      "case": "sum",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 145.3786
+    },
+    {
+      "case": "sum",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 41.520199999999996
+    },
+    {
+      "case": "sum",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 144.6308
+    },
+    {
+      "case": "sum",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 46.676199999999994
+    },
+    {
+      "case": "sum",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 149.12279999999998
+    },
+    {
+      "case": "tanh",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 262.6994
+    },
+    {
+      "case": "tanh",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 807.0738
+    },
+    {
+      "case": "tanh",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 272.4452
+    },
+    {
+      "case": "tanh",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 822.038
+    },
+    {
+      "case": "tanh",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 302.1934
+    },
+    {
+      "case": "tanh",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 811.834
+    },
+    {
+      "case": "triu",
+      "dtype": "FP32",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 24.2022
+    },
+    {
+      "case": "triu",
+      "dtype": "FP32",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 132.88060000000002
+    },
+    {
+      "case": "triu",
+      "dtype": "FP16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 24.1402
+    },
+    {
+      "case": "triu",
+      "dtype": "FP16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 129.3346
+    },
+    {
+      "case": "triu",
+      "dtype": "BF16",
+      "oplib": "nativetorch",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 23.5322
+    },
+    {
+      "case": "triu",
+      "dtype": "BF16",
+      "oplib": "flaggems",
+      "status": "passed",
+      "routing": "passed",
+      "correctness": "passed",
+      "diagnosis": null,
+      "median_us": 128.49460000000002
+    }
+  ]
+}
