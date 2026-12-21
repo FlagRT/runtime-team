@@ -74,5 +74,5 @@ flagprof --version
 
 | 现行基座镜像 | 父镜像原无此包 | 安装包差集 | `site-packages` + `RECORD` 校验 | 既有三组件共存 | 6 厂商契约 + `ObservationSession` 无 `torch` 导入 | `cpu-demo` 端到端 HTML 报告 | 结果 |
 |---|---|---|---|---|---|---|---|
-| `ascend-infer-vllm/v2` (`69db39d9…`) | 是 | 仅新增 `flagperf-inference==0.3.1` | 通过（`safe_path=true`，`shadow_paths=[]`） | 通过（`0.4.0` / `0.3.0` / `0.4.0`） | 通过（6/6 契约，`torch_imported=false`） | 通过（`122,245 B`） | **PASS** |
+| `ascend-infer-vllm/v2` (`69db39d9…`) | 是 | 仅新增 `flagperf-inference==0.3.1` | 通过（`safe_path=true`，`shadow_paths=[]`） | 通过（`0.4.0` / `0.3.0` / `0.4.0`） | 通过（6/6 契约，`torch_imported=false`） | 通过（`122,220 B`） | **PASS** |
 | `ascend-train-comm/v4` (`9d3b597d…`) | 是 | 仅新增 `flagperf-inference==0.3.1` | 通过（`safe_path=true`，`shadow_paths=[]`） | 通过（`0.4.0` / `0.3.0` / `0.4.0`） | 通过（6/6 契约，`torch_imported=false`） | 通过（`122,245 B`） | **PASS** |
