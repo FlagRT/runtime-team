@@ -80,7 +80,7 @@ repos:
     owner: 总组
     visibility: public
     purge_primaries: [main]
-    note: 协作分支 dev-1.0（main 只同步上游）；运行依赖按仓库自身文档管理，不固化进基座镜像
+    note: 协作分支 dev-1.0（main 只同步上游）；核心监控诊断包 flagperf-inference 以纯 Python wheel 供基座镜像固化（见 dev/performance/package.lock.json），base/operation 基准套件不烤入基座镜像
 
   - url: git@github.com:FlagRT/framework-adapter.git
     dir: framework-adapter

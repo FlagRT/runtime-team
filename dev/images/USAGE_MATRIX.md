@@ -33,8 +33,8 @@
 ## 备注
 
 - **壁仞 BR_0 未入锁定声明**（接入中，镜像 `birensupa-smartinfer-vllm:26.07.09` 走厂商官方线定档；入锁待总组收拢）。
-- **昇腾 910C 训练腿的固化 wheel**见上表。其他环境按各列登记的来源使用对应组件。FlagPerf 是独立的 benchmark 工具。
-- **自建仓发版约定（2026-11-14 总组）**：自建仓后续交付应发布版本号。现状锚：device-context **v0.4.0**（已 pip 化，[Release](https://github.com/FlagRT/flagos-device-context/releases/tag/runtime-v0.4.0)）、FlagMemory **v0.3.0**（[Release](https://github.com/FlagRT/FlagMemory/releases/tag/v0.3.0)）、FlagPerf **v0.3.0**（fork 仓 `dev-1.0@7ea7b031`，推理包 `0.3.0`，[Tag/Release](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.0)）、FlagScheduler **v0.2.0**（private 仓）、framework-adapter **v0.4.0**（[Release](https://github.com/FlagRT/framework-adapter/releases/tag/framework-adapter-v0.4.0)、[制品锁](../framework-adapter/package.lock.json)、[验证范围](../framework-adapter/STATUS.md)）。
+- **昇腾 910C 训练腿的固化 wheel**见上表。其他环境按各列登记的来源使用对应组件。`FlagPerf` 的核心监控诊断包 `flagperf-inference`（`0.3.1`）已发布纯 Python 发行 wheel 与制品锁（见[制品锁](../performance/package.lock.json)、[固化接入清单](../performance/BAKE-REQUEST.md)，拟随下一版基座镜像固化），`base/` 与 `operation/` 基准套件保持独立运行、不烤入基座镜像。
+- **自建仓发版约定（2026-11-14 总组）**：自建仓后续交付应发布版本号。现状锚：device-context **v0.4.0**（已 pip 化，[Release](https://github.com/FlagRT/flagos-device-context/releases/tag/runtime-v0.4.0)）、FlagMemory **v0.3.0**（[Release](https://github.com/FlagRT/FlagMemory/releases/tag/v0.3.0)）、FlagPerf **v0.3.1**（已发版 Tag `dev-1.0@a35bc331`，[Release](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.1)、[制品锁](../performance/package.lock.json)、[镜像固化接入清单](../performance/BAKE-REQUEST.md)，`flagperf-inference` **0.3.1** 可复现纯 Python wheel 已过 `infer-v2`/`train-v4` 固化形态冒烟）、FlagScheduler **v0.2.0**（private 仓）、framework-adapter **v0.4.0**（[Release](https://github.com/FlagRT/framework-adapter/releases/tag/framework-adapter-v0.4.0)、[制品锁](../framework-adapter/package.lock.json)、[验证范围](../framework-adapter/STATUS.md)）。
 - **"固化 → 覆盖"仅两处**（①FlagCX `4e0e0cb`→`62fe615`、③FlagGems `73c5aff1`→`4a00b845`）——即镜像＋环境双版本方案（ADR-0008）的现行全部落点；其余环境生效版本=镜像字节。
 - **910C 训练腿的 FlagOS 系包 pip 无版本号**（源码路径安装：flagtree/FlagGems/Torch-FL/vllm-plugin-FL/FlagCX）——版本锚=commit＋branch 线；这是 pipfreeze 的如实事实，非登记缺口。
 - **无 commit 锚的格子**均为上游官方产物（镜像内无 .git，版本锚=Harbor digest）或索引/离线 wheel（锚=版本号＋sha256）——ENV-SPEC 登记式基线既定口径，不是缺口。
@@ -42,6 +42,7 @@
 
 <!--
 changelog:
+- 2026-12-21: 备注段更新 FlagPerf 发版与固化口径——同步 Tag v0.3.1（dev-1.0@a35bc331，flagperf-inference 0.3.1 稳定版 Release 已发布，制品锁 dev/performance/package.lock.json published=true，基座镜像固化接入清单 dev/performance/BAKE-REQUEST.md 就绪），现行 7 环境锚点不变。
 - 2026-12-19: ② 910C·推理列换锁 ascend-infer-vllm v2：锚点镜像格 v1→v2（id `69db39d9…`、基座 digest `5cf8a2b6…`）、锚点环境格 env/v2→env/v0（零仓挂载、单 die 映射）、「自建仓与固化 wheel」格方式由「验证时挂载」改「配方带入」（三组件以发行 wheel 固化入镜像）；厂商 SDK 格 ID 注明基座 digest。
 - 2026-12-19: 训练列「活跃库 · 自建仓与固化 wheel」格：设备执行上下文发布标签错名 `untime-v0.4.0`（起始反引号缺失）订正为 `runtime-v0.4.0`，反引号补全成对。
 - 2026-12-16: 备注「发版约定」行同步 FlagPerf 发版锚点：**v0.3.0**（`dev-1.0@7ea7b031`，PR #20 合入并推送 Tag `v0.3.0`）。

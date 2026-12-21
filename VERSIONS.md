@@ -30,7 +30,7 @@
 | FlagGems | github.com/flagos-ai/FlagGems | master@c22f8eb | flag_gems 0.0.0（editable） | 多芯片 triton 算子库 | packaging≥26.0、PyYAML==6.0.1、sqlalchemy==2.0.48、numpy；昇腾组合 torch==2.10.0+cpu + torch_npu（厂商设备插件） |
 | vllm-plugin-FL | github.com/flagos-ai/vllm-plugin-FL | main@db9afd6 | vllm-plugin-fl 0.0.0（editable） | 推理插件（KV Cache 挂载点、Platform 层） | 运行时 pyyaml；配套 vllm==0.20.2；Python 3.10~3.13；构建需 torch≥2.7.1 |
 | FlagTree | github.com/flagos-ai/FlagTree | 分支 triton_v3.2.x | triton_ascend 3.2.1（import 报 3.2.0，已知差异） | 编译层（triton kernel 编译） | 构建 setuptools/wheel/cmake≥3.18/ninja≥1.11.1；triton_ascend 3.2.1 wheel 无 PyPI 发行，**从 vllm-ascend 镜像拷出**（cp311）。**原型口径与手册链接见上方 FlagTree 版本线注**及 `dev/images/image_list.md` |
-| FlagPerf | github.com/flagos-ai/FlagPerf | main（上游同步）+ dev-1.0（团队开发，Tag v0.3.0） | flagperf-inference 0.3.0 | AI 硬件评测与监控诊断 | 依赖以 FlagPerf 仓库自身 README/requirements 为准；不自动并入 §3 运行组合；性能评测的宿主入口、运行环境和验证边界见 `dev/performance/README.md` |
+| FlagPerf | github.com/flagos-ai/FlagPerf | main（上游同步）+ dev-1.0（团队开发，已发 Tag v0.3.1 / dev-1.0@a35bc331） | flagperf-inference 0.3.1 | AI 硬件评测与监控诊断 | 核心监控诊断包 `flagperf-inference`（`flagprof`）为纯 Python 零强依赖发行 wheel（已随 Release `v0.3.1` 发布，制品锁 `dev/performance/package.lock.json`，固化接入清单 `dev/performance/BAKE-REQUEST.md`）；`base/`、`operation/` 等基准套件不烤入基座镜像，使用边界见 `dev/performance/README.md` |
 
 ### 1.1 协同开发链接（FlagRT 组织主干）
 
@@ -74,7 +74,7 @@
 - python 3.10 + 厂商 CUDA 兼容 torch 2.9 + vllm 0.13 + **vllm-plugin-FL** + FlagGems + FlagCX + triton 3.0.0；口径见 `dev/memory/README.md`
 - **候选血统（flagtree xpu3.6 统一底座，v2）**：版本事实见 `dev/images/kunlun-operator-runtime/v2/image.baseline.yaml`；运行环境 `dev/images/kunlun-operator-runtime/v2/demo/`，用 `dev/lib/up.sh <env-dir> [--strict]` 启动（启动前核对基线）；机制见 `dev/ENV-SPEC.md`。v1 的归档镜像仍可用，但其 `repro_status` 2026-10-11 由 🟢 降为 🟡（归档镜像是 `docker commit` 产物，其 `Dockerfile.repro` 从未验证能重建它，见 `dev/images/kunlun-operator-runtime/v1/lock.yaml`）；**从零重建用 v2**。索引与状态见 `dev/images/image_list.md`
 
-> `clone_all.sh` 会将 FlagPerf 源码收拢到 `/workspace/FlagPerf`；FlagPerf 的运行环境和依赖不自动安装到上述任一组合，使用时按其仓库说明单独准备。
+> `clone_all.sh` 会将 FlagPerf 源码收拢到 `/workspace/FlagPerf`；核心监控诊断包 `flagperf-inference`（`flagprof`）已提供纯 Python 零强依赖发行 wheel（`dev/performance/package.lock.json`）供后续基座镜像固化与宿主机离线安装，`base/`、`operation/` 基准套件不并入上述镜像组合。
 
 ## 4. 公共环境变量（昇腾 910C，由 `dev/compose.base.yml` 注入）
 
@@ -88,6 +88,7 @@
 
 ## 5. 变更记录
 
+- 2026-12-21：§1 / §3 更新 `FlagPerf` 发版与固化口径——同步 Tag `v0.3.1`（`dev-1.0@a35bc331`，`flagperf-inference 0.3.1` 稳定版 Release 已附可复现纯 Python wheel 与 sdist，制品锁 `dev/performance/package.lock.json` `published: true`，拟随下一版基座镜像固化），独立基准套件（`base/`、`operation/`）不入基座镜像
 - 2026-12-16：§1 / §1.1 将 `FlagPerf` 协作分支由 `main` 对齐为 `main + dev-1.0`（同步 `dev/repos.yaml`），版本标识更新为 Tag `v0.3.0`（`dev-1.0@7ea7b031`，`flagperf-inference 0.3.0`）
 - 2026-11-15：§3 昇腾 910C 候选血统 v3 运行环境指针改指 `env/v2/`（`env/v1/` 为第 1 版），与现行锁定声明同步；推理腿现行运行环境同步为 `dev/images/ascend-infer-vllm/v1/env/v2/`
 - 2026-10-11：§3 昆仑芯 P800 增加候选血统指针（`dev/images/kunlun-operator-runtime/v2/` 的 `image.baseline.yaml` + `demo/`）；同步 v1 状态变化（`repro_status` 🟢 → 🟡，归档镜像为 `docker commit` 产物）。版本号与索引不在本文件重复，仍以 `dev/images/image_list.md` 和各 `image.baseline.yaml` 为准
