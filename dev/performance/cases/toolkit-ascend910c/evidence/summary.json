@@ -1,0 +1,419 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "case": "toolkit-ascend910c",
+  "mode": "host-ascend-toolkit",
+  "executed_at": "2026-12-20T17:05:23+08:00",
+  "flagperf": "039ed9a6f1f1589715ea7d5df2b6ce94741f362f",
+  "result": "PASS",
+  "criteria": "REPORT.md#criteria",
+  "image": {
+    "ref": "flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64",
+    "id": "sha256:9d3b597d60b684714de00a848f65c880ab4ba823d7efa19ef5eead6bb83b12cc",
+    "archive_sha256": "23f3e09e4ed76f302d062cffd67397523a7cf86a33dc33986e8182cb91b541c9"
+  },
+  "env": {
+    "execution_mode": "host-non-root (遵循基座发版说明宿主诊断留宿原则，配合单 die 门禁仅使用 2 枚空闲 die)",
+    "toolbox_minimum_version": "26.1.0",
+    "toolbox_default_path": "/home/kzhang520/Ascend/toolbox",
+    "cann_host_path": "/usr/local/Ascend/ascend-toolkit",
+    "mpich_host_path": "/usr/local/mpich-3.2.1",
+    "driver_tool": "/usr/local/bin/npu-smi",
+    "hccl_test_bin": "/usr/local/Ascend/ascend-toolkit/latest/tools/hccl_test/bin/all_reduce_test"
+  },
+  "tests": {
+    "T01": "pass",
+    "T02": "pass",
+    "T03": "pass",
+    "T04": "pass",
+    "T05": "pass",
+    "T06": "pass",
+    "T07": "pass",
+    "T08": "pass",
+    "T09": "pass"
+  },
+  "log_directory": "toolkit-ascend910c-20261220-170523-ee8r8moh",
+  "before": {
+    "0": {
+      "npu": 0,
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 3149,
+      "processes": 0
+    },
+    "1": {
+      "npu": 0,
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 2888,
+      "processes": 0
+    }
+  },
+  "metrics": {
+    "toolbox_version": "26.1.0",
+    "execution_context": "host",
+    "selected_device_ids": [
+      0,
+      1
+    ],
+    "manifest_status": "partial",
+    "health": {
+      "pre": "passed",
+      "post": "passed"
+    },
+    "diagnostics": {
+      "aiflops": "passed",
+      "bandwidth": "passed",
+      "hbm": "passed",
+      "signalQuality": "passed"
+    },
+    "cases": {
+      "computation-BF16": {
+        "status": "passed",
+        "measurement_status": "passed",
+        "monitoring_status": "passed",
+        "diagnosis": "aiflops",
+        "diagnosis_status": "passed",
+        "metric_count": 1,
+        "units": [
+          "TFLOPS"
+        ],
+        "duration_s": 19.3366,
+        "error": null,
+        "min": 729.8568115234375,
+        "max": 729.8568115234375
+      },
+      "computation-FP16": {
+        "status": "passed",
+        "measurement_status": "passed",
+        "monitoring_status": "passed",
+        "diagnosis": "aiflops",
+        "diagnosis_status": "passed",
+        "metric_count": 1,
+        "units": [
+          "TFLOPS"
+        ],
+        "duration_s": 11.975,
+        "error": null,
+        "min": 752.0630493164062,
+        "max": 752.0630493164062
+      },
+      "computation-FP32": {
+        "status": "passed",
+        "measurement_status": "passed",
+        "monitoring_status": "passed",
+        "diagnosis": "aiflops",
+        "diagnosis_status": "passed",
+        "metric_count": 1,
+        "units": [
+          "TFLOPS"
+        ],
+        "duration_s": 12.6096,
+        "error": null,
+        "min": 199.118896484375,
+        "max": 199.118896484375
+      },
+      "computation-INT8": {
+        "status": "passed",
+        "measurement_status": "passed",
+        "monitoring_status": "passed",
+        "diagnosis": "aiflops",
+        "diagnosis_status": "passed",
+        "metric_count": 1,
+        "units": [
+          "TOPS"
+        ],
+        "duration_s": 11.6363,
+        "error": null,
+        "min": 1459.713623046875,
+        "max": 1459.713623046875
+      },
+      "main_memory-bandwidth": {
+        "status": "passed",
+        "measurement_status": "passed",
+        "monitoring_status": "passed",
+        "diagnosis": "bandwidth",
+        "diagnosis_status": "passed",
+        "metric_count": 50,
+        "units": [
+          "GB/s"
+        ],
+        "duration_s": 216.4685,
+        "error": null,
+        "min": 1519.440674,
+        "max": 1539.301514
+      },
+      "main_memory-capacity": {
+        "status": "passed",
+        "measurement_status": "passed",
+        "monitoring_status": "passed",
+        "diagnosis": "hbm",
+        "diagnosis_status": "passed",
+        "metric_count": 2,
+        "units": [
+          "MB"
+        ],
+        "duration_s": 2.9699,
+        "error": null,
+        "min": 65536.0,
+        "max": 65536.0
+      },
+      "interconnect-h2d": {
+        "status": "passed",
+        "measurement_status": "passed",
+        "monitoring_status": "passed",
+        "diagnosis": "bandwidth",
+        "diagnosis_status": "passed",
+        "metric_count": 2,
+        "units": [
+          "GB/s"
+        ],
+        "duration_s": 54.7389,
+        "error": null,
+        "min": 59.727273,
+        "max": 59.981395
+      },
+      "interconnect-d2h": {
+        "status": "passed",
+        "measurement_status": "passed",
+        "monitoring_status": "passed",
+        "diagnosis": "bandwidth",
+        "diagnosis_status": "passed",
+        "metric_count": 2,
+        "units": [
+          "GB/s"
+        ],
+        "duration_s": 53.7737,
+        "error": null,
+        "min": 42.188849,
+        "max": 42.391716
+      },
+      "interconnect-h2d-latency": {
+        "status": "passed",
+        "measurement_status": "passed",
+        "monitoring_status": "not-run",
+        "diagnosis": null,
+        "diagnosis_status": "not-run",
+        "metric_count": 8,
+        "units": [
+          "ns"
+        ],
+        "duration_s": 46.9503,
+        "error": null,
+        "min": 728.72998,
+        "max": 831.630066
+      },
+      "interconnect-d2h-latency": {
+        "status": "passed",
+        "measurement_status": "passed",
+        "monitoring_status": "not-run",
+        "diagnosis": null,
+        "diagnosis_status": "not-run",
+        "metric_count": 8,
+        "units": [
+          "ns"
+        ],
+        "duration_s": 46.4914,
+        "error": null,
+        "min": 754.453979,
+        "max": 821.376038
+      },
+      "interconnect-P2P_intraserver": {
+        "status": "partial",
+        "measurement_status": "passed",
+        "monitoring_status": "partial",
+        "diagnosis": "signalQuality",
+        "diagnosis_status": "passed",
+        "metric_count": 2,
+        "units": [
+          "GB/s"
+        ],
+        "duration_s": 20.3393,
+        "error": "selected topology contains SIO routes; locked CANN 9 stack exposes no dynamic SIO bandwidth counter",
+        "min": 198.617458,
+        "max": 372.992822,
+        "unidirectional_range": [
+          198.617458,
+          198.617458
+        ],
+        "bidirectional_range": [
+          372.992822,
+          372.992822
+        ]
+      },
+      "interconnect-P2P_intraserver-latency": {
+        "status": "passed",
+        "measurement_status": "passed",
+        "monitoring_status": "not-run",
+        "diagnosis": "signalQuality",
+        "diagnosis_status": "passed",
+        "metric_count": 1,
+        "units": [
+          "ns"
+        ],
+        "duration_s": 7.9901,
+        "error": null,
+        "min": 510.124023,
+        "max": 510.124023
+      },
+      "interconnect-MPI_intraserver": {
+        "status": "partial",
+        "measurement_status": "passed",
+        "monitoring_status": "partial",
+        "diagnosis": null,
+        "diagnosis_status": "not-run",
+        "metric_count": 14,
+        "units": [
+          "GB/s"
+        ],
+        "duration_s": 20.0224,
+        "error": "selected topology contains SIO routes; locked CANN 9 stack exposes no dynamic SIO bandwidth counter",
+        "min": 0.12333,
+        "max": 117.33919,
+        "verified_sizes": "14/14"
+      }
+    },
+    "report_generation": {
+      "assets": [
+        {
+          "bytes": 2195,
+          "path": "report-assets/compute-overview.svg",
+          "sha256": "fa47ab9856b55bb38b163df8e9746965013d4da2fa5eb288f2ae14d456024281"
+        },
+        {
+          "bytes": 2038,
+          "path": "report-assets/d2d-device-distribution.svg",
+          "sha256": "d7d1c9ffffb4fcfa1f8aa9c4e9b3d7a06480cdd301e0bfd6923fcb20e08beda7"
+        },
+        {
+          "bytes": 2099,
+          "path": "report-assets/p2p-unidirectional-heatmap.svg",
+          "sha256": "cdd7f03a94a4137be3767f89152cdac46c8914a93d68538da743ec1594e73c77"
+        },
+        {
+          "bytes": 2098,
+          "path": "report-assets/p2p-bidirectional-heatmap.svg",
+          "sha256": "6cc0a91a81d9e139c9c8f128b74e75e44dd3de68dc0ee8c6e7b22286f58b22d6"
+        },
+        {
+          "bytes": 3658,
+          "path": "report-assets/transfer-latency.svg",
+          "sha256": "5e62867388fd64c4447c4e053743547c847cfcef04f486b7c6c570c4bf6ef459"
+        },
+        {
+          "bytes": 2652,
+          "path": "report-assets/hccl-allreduce.svg",
+          "sha256": "8689b12cf782254cf4dfd04dd8f84a9b392eb9c5a2db75f0915092735f15dc07"
+        },
+        {
+          "bytes": 47927,
+          "path": "report-assets/monitor-bf16-unit-1.svg",
+          "sha256": "57d929cdb07abd3ed94a46b10746bc0ad0f33920451d5c6e6a245560dba71743"
+        },
+        {
+          "bytes": 31380,
+          "path": "report-assets/monitor-fp16-unit-1.svg",
+          "sha256": "f658626306292a333521ec630810f2f11120a3c126e3098d823ccee5a96cf1c9"
+        },
+        {
+          "bytes": 33741,
+          "path": "report-assets/monitor-fp32-unit-1.svg",
+          "sha256": "18ea3538f520cba708b5fdbb527ce2c12ac013abfeda130d80bf14d905a9c209"
+        },
+        {
+          "bytes": 31380,
+          "path": "report-assets/monitor-int8-unit-1.svg",
+          "sha256": "20437d8698669e6a4eff44372c2a26ad1b597d63ed1112b7f4d0aac123e3625b"
+        },
+        {
+          "bytes": 89215,
+          "path": "report-assets/monitor-main_memory-bandwidth-unit-1.svg",
+          "sha256": "3ed40f72160c2e2662fba166713d83acfd18e9acd2eb46273c5f6637fee83492"
+        },
+        {
+          "bytes": 70033,
+          "path": "report-assets/monitor-main_memory-bandwidth-unit-2.svg",
+          "sha256": "bc71f67d0472e7d9c13ccfcb467d15a8773e91469f40be34c8820d6513df8fa2"
+        },
+        {
+          "bytes": 51508,
+          "path": "report-assets/monitor-interconnect-h2d-unit-1.svg",
+          "sha256": "b171d6791342b09974a245879ad0a5f441a50d05c20f773cb7affe30c76b4d72"
+        },
+        {
+          "bytes": 54595,
+          "path": "report-assets/monitor-interconnect-h2d-unit-2.svg",
+          "sha256": "ad1b19bfd1063b6322fa68e67886df4df24751bfe865d3724c9769d04a1ebc04"
+        },
+        {
+          "bytes": 39161,
+          "path": "report-assets/monitor-interconnect-d2h-unit-1.svg",
+          "sha256": "f907275fed9136513cde3499b16eb92d8d6e249d8aba622b14cdb9c6f7492099"
+        },
+        {
+          "bytes": 66890,
+          "path": "report-assets/monitor-interconnect-d2h-unit-2.svg",
+          "sha256": "e3fb0042521dc0054844ff732060237e460d1709f56382a393e33a46bb623655"
+        },
+        {
+          "bytes": 76314,
+          "path": "report-assets/monitor-interconnect-p2p_intraserver-unit-1.svg",
+          "sha256": "c2bdd203142988f3e91d1746b2a5531453e7bfbaab6a21222bf8a2ea81bdd2bd"
+        },
+        {
+          "bytes": 76330,
+          "path": "report-assets/monitor-interconnect-mpi_intraserver-unit-1.svg",
+          "sha256": "91fdf28ff0e186af3ae5a3aefb8acd0edcb028d591889159a9cbee9f6cfe5a60"
+        }
+      ],
+      "bytes": 17048,
+      "monitor_bytes": 153266,
+      "monitor_path": "report_monitor.md",
+      "monitor_sha256": "998c940837542556ddb7abaf201faac33ecbd0ceeb22eaf50d12a117ffb10132",
+      "outputs": {
+        "main": {
+          "bytes": 17048,
+          "path": "report.md",
+          "sha256": "69e17440f67d69dc21f53c422ec14d9f9878921fabe200aef0be31fb9422ba0a"
+        },
+        "monitor": {
+          "bytes": 153266,
+          "path": "report_monitor.md",
+          "sha256": "998c940837542556ddb7abaf201faac33ecbd0ceeb22eaf50d12a117ffb10132"
+        }
+      },
+      "path": "report.md",
+      "schema_version": 6,
+      "sha256": "69e17440f67d69dc21f53c422ec14d9f9878921fabe200aef0be31fb9422ba0a",
+      "status": "passed"
+    },
+    "dies": [
+      0,
+      1
+    ]
+  },
+  "after": {
+    "0": {
+      "npu": 0,
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 3146,
+      "processes": 0
+    },
+    "1": {
+      "npu": 0,
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 2890,
+      "processes": 0
+    }
+  },
+  "exit_code": 0,
+  "state": "completed",
+  "counts": {
+    "total": 9,
+    "passed": 9,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}
