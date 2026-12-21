@@ -1,0 +1,91 @@
+{
+  "schema": 2,
+  "repository": "https://github.com/FlagRT/FlagPerf",
+  "commit": "ec0b427fde2b6dc0f11f651c1c4ea54aeeb6a7dd",
+  "branch": "dev-zkm (pending PR merge into dev-1.0)",
+  "source_subdirectory": "inference",
+  "tag": "v0.3.1",
+  "release_url": "https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.1",
+  "published": false,
+  "published_at": null,
+  "distribution": "flagperf-inference",
+  "version": "0.3.1",
+  "release_kind": "release-candidate (built locally on dev-zkm; upload wheel and sdist to GitHub Release v0.3.1 after merging PR into dev-1.0)",
+  "requires_python": ">=3.9",
+  "dependencies": [],
+  "optional_runtime_packages": [
+    "PyYAML>=5.4 (workflow YAML & batch; already present in locked team images)",
+    "torch (device profiling / runner / training; provided by base image)",
+    "transformers (builtin HuggingFace runner; provided by base image)",
+    "accelerate (required by transformers==5.5.3 tp_plan='auto' for TP2 builtin runner; see BAKE-REQUEST.md)"
+  ],
+  "wheel": {
+    "filename": "flagperf_inference-0.3.1-py3-none-any.whl",
+    "size_bytes": 803665,
+    "url": "https://github.com/FlagRT/FlagPerf/releases/download/v0.3.1/flagperf_inference-0.3.1-py3-none-any.whl",
+    "sha256": "976125978d0c114c210b18537b46d14c3dad5dd92d30fffbdb2c85827286918c"
+  },
+  "sdist": {
+    "filename": "flagperf_inference-0.3.1.tar.gz",
+    "size_bytes": 694752,
+    "url": "https://github.com/FlagRT/FlagPerf/releases/download/v0.3.1/flagperf_inference-0.3.1.tar.gz",
+    "sha256": "e23df323366563cbcb2c560e8e210caa818f1921465ed48ada3d9b3dc09af160"
+  },
+  "build": {
+    "source": "git archive inference/ at commit ec0b427fde2b6dc0f11f651c1c4ea54aeeb6a7dd (or Release sdist)",
+    "builder_script": "dev/performance/tools/build_wheel.sh",
+    "builder_image": "flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64",
+    "python": "3.11.15",
+    "pip": "26.1.1",
+    "setuptools": "79.0.1",
+    "wheel": "0.47.0",
+    "SOURCE_DATE_EPOCH": 1797819969,
+    "command": "SOURCE_DATE_EPOCH=1797819969 python3 -m pip wheel --no-index --no-deps --no-build-isolation --no-cache-dir --wheel-dir rebuilt ./flagperf_inference-0.3.1.tar.gz"
+  },
+  "verification": {
+    "import_name": "flagprof",
+    "version_attribute": "__version__",
+    "required_apis": [
+      "flagprof.attach",
+      "flagprof.current_attachment",
+      "flagprof.declare_execution_mode",
+      "flagprof.scope",
+      "flagprof.training.ObservationSession",
+      "flagprof.training.phase"
+    ],
+    "cli_entrypoints": [
+      "flagprof",
+      "flagprof-batch",
+      "flagprof-make-ctr",
+      "flagprof-make-rerank",
+      "flagprof-make-corpus",
+      "flagprof-op-micro"
+    ],
+    "rebuild_matches_wheel": true,
+    "direct_source_matches_wheel": true,
+    "stdlib_unittest": "477 ran, 367 passed, 110 skipped (optional deps), 0 failed (Python 3.9.9 -B -S)",
+    "public_distribution_unittest": "15 ran, 15 passed, 0 failed (Python 3.11.15 in infer-v2 container)",
+    "baked_form_smoke_script": "dev/performance/tools/smoke_wheel.py",
+    "baked_form_smoke_evidence": "dev/performance/evidence/wheel-smoke-0.3.1.json",
+    "baked_form_smoke_images": [
+      {
+        "ref": "flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64",
+        "id": "sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581",
+        "result": "PASS"
+      },
+      {
+        "ref": "flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64",
+        "id": "sha256:9d3b597d60b684714de00a848f65c880ab4ba823d7efa19ef5eead6bb83b12cc",
+        "result": "PASS"
+      }
+    ],
+    "scope": "Device-free offline wheel installation (--no-index --no-deps), zero parent package drift, PYTHONSAFEPATH=1 site-packages/RECORD provenance, coexistence with flagos-device-context/flagmemory/flagrt-framework-adapter, 6 vendor contract locks, ObservationSession no-op without torch import, and end-to-end cpu-demo HTML report generation. Real-card NPU behavior remains anchored by 910C r1-r4 evidence."
+  },
+  "historical_releases": {
+    "v0.3.0": {
+      "commit": "7ea7b03126e398c26c5f3a7f4f41f2e879ee0977",
+      "release_url": "https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.0",
+      "note": "Initial dev-1.0 tag without release wheel lock or packaged ObservationSession"
+    }
+  }
+}
