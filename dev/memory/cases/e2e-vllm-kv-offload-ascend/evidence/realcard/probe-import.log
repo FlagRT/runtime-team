@@ -1,0 +1,19 @@
+can not use command: npu-smi info
+[PASS] before_collection flagos-device-context: /usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py version=0.4.0
+[PASS] before_collection flagmemory: /usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/__init__.py version=0.3.0
+[PASS] before_collection flagrt-framework-adapter: /usr/local/python3.11.15/lib/python3.11/site-packages/flagrt_adapter/__init__.py version=0.4.0
+[PASS] before_collection: interpreter=/usr/local/python3.11.15/bin/python3 safe_path=True shadow_paths=[]
+INFO 12-19 02:21:26 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-19 02:21:26 [__init__.py:46] - ascend -> vllm_ascend:register
+INFO 12-19 02:21:26 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-19 02:21:26 [__init__.py:238] Platform plugin ascend is activated
+module_file=/usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/tiering/offload/npu/__init__.py
+connector_class=flagmemory.tiering.offload.npu.connector.NpuSimpleCPUOffloadConnector
+factory_signature=kv_cache_config
+worker_class=flagmemory.tiering.offload.npu.npu_worker.NpuSimpleCPUOffloadWorker bases=['SimpleCPUOffloadWorker']
+copy_backend_class=flagmemory.tiering.offload.npu.npu_copy_backend.NpuDmaCopyBackend
+[PASS] before_tests flagos-device-context: /usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py version=0.4.0
+[PASS] before_tests flagmemory: /usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/__init__.py version=0.3.0
+[PASS] before_tests flagrt-framework-adapter: /usr/local/python3.11.15/lib/python3.11/site-packages/flagrt_adapter/__init__.py version=0.4.0
+[PASS] before_tests: interpreter=/usr/local/python3.11.15/bin/python3 safe_path=True shadow_paths=[]
+PROBE_IMPORT_OK

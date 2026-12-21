@@ -1,0 +1,19 @@
+can not use command: npu-smi info
+[PASS] before_collection flagos-device-context: /usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py version=0.4.0
+[PASS] before_collection flagmemory: /usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/__init__.py version=0.3.0
+[PASS] before_collection flagrt-framework-adapter: /usr/local/python3.11.15/lib/python3.11/site-packages/flagrt_adapter/__init__.py version=0.4.0
+[PASS] before_collection: interpreter=/usr/local/python3.11.15/bin/python3 safe_path=True shadow_paths=[]
+INFO 12-19 02:20:12 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-19 02:20:12 [__init__.py:46] - ascend -> vllm_ascend:register
+INFO 12-19 02:20:12 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-19 02:20:12 [__init__.py:238] Platform plugin ascend is activated
+[PASS] before_tests flagos-device-context: /usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py version=0.4.0
+[PASS] before_tests flagmemory: /usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/__init__.py version=0.3.0
+[PASS] before_tests flagrt-framework-adapter: /usr/local/python3.11.15/lib/python3.11/site-packages/flagrt_adapter/__init__.py version=0.4.0
+[PASS] before_tests: interpreter=/usr/local/python3.11.15/bin/python3 safe_path=True shadow_paths=[]
+[PASS] D2H_byte_exact
+[PASS] H2D_byte_exact
+[PASS] old_new_block_coexist
+[PASS] destroy_inflight_drain
+[PASS] destroy_idempotent
+SUMMARY_JSON::{"criteria": {"D2H_byte_exact": true, "H2D_byte_exact": true, "old_new_block_coexist": true, "destroy_inflight_drain": true, "destroy_idempotent": true}, "import_location_pass": true, "result": "PASS", "executed_at": "2026-12-19T02:20:17+0000"}

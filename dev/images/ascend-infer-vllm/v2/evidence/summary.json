@@ -1,0 +1,133 @@
+{
+  "overall": "PASS",
+  "recorded_at": "2026-12-18T08:16:45.775360+00:00",
+  "image": {
+    "ref": "flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64",
+    "id": "sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581"
+  },
+  "parent_image": {
+    "ref": "quay.io/ascend/vllm-ascend:v0.20.2rc1-a3",
+    "id": "sha256:2e56022ae5b39930e6df12cbd69cece9156adf2a2a1136952f87c1ef0960315f"
+  },
+  "parent": {
+    "overall": "PASS",
+    "checks": [
+      {
+        "distribution": "flagos-device-context",
+        "module": "runtime",
+        "expected_version": "0.4.0",
+        "pip_show": {
+          "rc": 1,
+          "stdout": "",
+          "stderr": "WARNING: Package(s) not found: flagos-device-context"
+        },
+        "parent_distribution_absent": true
+      },
+      {
+        "distribution": "flagmemory",
+        "module": "flagmemory",
+        "expected_version": "0.3.0",
+        "pip_show": {
+          "rc": 1,
+          "stdout": "",
+          "stderr": "WARNING: Package(s) not found: flagmemory"
+        },
+        "parent_distribution_absent": true
+      },
+      {
+        "distribution": "flagrt-framework-adapter",
+        "module": "flagrt_adapter",
+        "expected_version": "0.4.0",
+        "pip_show": {
+          "rc": 1,
+          "stdout": "",
+          "stderr": "WARNING: Package(s) not found: flagrt-framework-adapter"
+        },
+        "parent_distribution_absent": true
+      }
+    ],
+    "command": [
+      "docker",
+      "run",
+      "--rm",
+      "--network=none",
+      "--pull=never",
+      "--runtime=runc",
+      "--env",
+      "TORCH_DEVICE_BACKEND_AUTOLOAD=0",
+      "-i",
+      "--entrypoint",
+      "/usr/local/python3.11.15/bin/python3",
+      "sha256:2e56022ae5b39930e6df12cbd69cece9156adf2a2a1136952f87c1ef0960315f",
+      "-",
+      "parent"
+    ],
+    "rc": 0
+  },
+  "installed": {
+    "overall": "PASS",
+    "checks": [
+      {
+        "distribution": "flagos-device-context",
+        "module": "runtime",
+        "expected_version": "0.4.0",
+        "imported": true,
+        "distribution_count": 1,
+        "installed_version": "0.4.0",
+        "version_match": true,
+        "module_path": "/usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py",
+        "interface_version": "0.1.0",
+        "module_version_field": "__component_version__",
+        "module_version": "0.4.0",
+        "in_site_packages": true,
+        "owned_by_distribution": true,
+        "record_hash_match": true
+      },
+      {
+        "distribution": "flagmemory",
+        "module": "flagmemory",
+        "expected_version": "0.3.0",
+        "imported": true,
+        "distribution_count": 1,
+        "installed_version": "0.3.0",
+        "version_match": true,
+        "module_path": "/usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/__init__.py",
+        "module_version_field": "__version__",
+        "module_version": "0.3.0",
+        "in_site_packages": true,
+        "owned_by_distribution": true,
+        "record_hash_match": true
+      },
+      {
+        "distribution": "flagrt-framework-adapter",
+        "module": "flagrt_adapter",
+        "expected_version": "0.4.0",
+        "imported": true,
+        "distribution_count": 1,
+        "installed_version": "0.4.0",
+        "version_match": true,
+        "module_path": "/usr/local/python3.11.15/lib/python3.11/site-packages/flagrt_adapter/__init__.py",
+        "in_site_packages": true,
+        "owned_by_distribution": true,
+        "record_hash_match": true
+      }
+    ],
+    "command": [
+      "docker",
+      "run",
+      "--rm",
+      "--network=none",
+      "--pull=never",
+      "--runtime=runc",
+      "--env",
+      "TORCH_DEVICE_BACKEND_AUTOLOAD=0",
+      "-i",
+      "--entrypoint",
+      "/usr/local/python3.11.15/bin/python3",
+      "sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581",
+      "-",
+      "installed"
+    ],
+    "rc": 0
+  }
+}

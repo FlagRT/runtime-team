@@ -1,0 +1,24 @@
+-- C1 无冲突、开卡实测通过、起环境失败（垫片下 compose 必败）⇒ 期望收尾干净、退出码 2
+         rc=2  [INFO] 门禁第 1 条通过：die=3 未被别的在跑容器映射|[PASS] 镜像 id 与 env 基线一致|[PASS] 门禁第 2 条通过：die=3 设备节点可打开、设备枚举数为 1|[FAIL] up.sh --strict 未通过|[INFO] 容器 flagrt-infer-v2-env-v0-910c 已不存在（docker ps -a）|[INFO] 本次运行的探针容器无残留|overall: FAIL|
+         rc=0
+  [OK]   C1 门禁两条与镜像自证都通过
+  [OK]   C1 起环境失败后收尾干净
+  [OK]   C1 判定行 overall: FAIL
+-- C2 所选 die 被别人的非特权容器映射 ⇒ 期望门禁第 1 条未通过
+         rc=2  [FAIL] 门禁第 1 条未通过：所选 die=3 与别的在跑容器冲突（按单 die 判）：|[INFO] 容器 flagrt-infer-v2-env-v0-910c 已不存在（docker ps -a）|[INFO] 本次运行的探针容器无残留|overall: FAIL|
+  [OK]   C2 报出冲突容器与其设备映射
+  [OK]   C2 门禁第 1 条未过即停，未起探针容器
+-- C3 别人有特权容器 ⇒ 期望门禁第 1 条未通过并单列
+         rc=2  [FAIL] 门禁第 1 条未通过：所选 die=3 与别的在跑容器冲突（按单 die 判）：|[INFO] 容器 flagrt-infer-v2-env-v0-910c 已不存在（docker ps -a）|[INFO] 本次运行的探针容器无残留|overall: FAIL|
+  [OK]   C3 特权容器被单列
+-- C4 开卡实测失败 ⇒ 期望门禁第 2 条未通过
+         rc=2  [INFO] 门禁第 1 条通过：die=3 未被别的在跑容器映射|[PASS] 镜像 id 与 env 基线一致|[FAIL] 门禁第 2 条未通过：die=3 开卡实测 rc=52（探针输出原文见上）|[INFO] 容器 flagrt-infer-v2-env-v0-910c 已不存在（docker ps -a）|[INFO] 本次运行的探针容器无残留|overall: FAIL|
+  [OK]   C4 报出并原样打印探针输出
+  [OK]   C4 门禁第 2 条未过即停，未起环境
+-- C5 摘要合成脚本（正例 / 反例）
+  [OK]   C5 五判据全 true 且取证通过 ⇒ RESULT PASS、imports.json 原样落盘
+  [OK]   C5 summary.json 的判据键、取证、die、环境、镜像与固化包版本正确
+  [OK]   C5 一个判据为 false ⇒ RESULT FAIL、退出码 1
+  [OK]   C5 缺加载证据 ⇒ RESULT FAIL（判据全 true 也不算通过）
+  [OK]   C5 取证在收集前未过 ⇒ 五判据记为 null（未执行）、结果 FAIL、记下中止阶段
+dry-run connector: PASS=13 FAIL=0

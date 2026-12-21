@@ -1,0 +1,200 @@
+== A 门禁（E2E_GATE_ONLY=1 / 2，npu-smi 与 docker 为垫片）
+  [OK]   A/临时仓根里没有宿主侧辅助脚本（预检路径只跑 run.sh 自己的核对）
+  -- A1 自动挑 die（期望 PASS：die 0 零进程但被别人的容器映射，跳过；选 die 3）
+         [INFO] 机器上在跑的容器（整机清单，供现场核对）：
+         [INFO] 机器上在跑的带卡容器（整机清单，只记录、不单独作判据）：
+         [INFO] 选用 die=3（未被别的在跑容器映射；门禁第 1 条通过）
+         gate: PASS（E2E_GATE_ONLY=1：未起环境，未写 evidence/；未做门禁第 2 条开卡实测，正式运行时在起环境前做）  完整日志: /tmp/e2e-selftest.8kM79E/logA-a1
+  [OK]   A/a1（0）
+  [OK]   A/a1 选了 die 3
+  -- A2 指定 die 有进程记录（记录现场，继续核对映射；正式运行还须通过开卡探针）
+         [INFO] 机器上在跑的容器（整机清单，供现场核对）：
+         [INFO] 选用 die=2（未被别的在跑容器映射；门禁第 1 条通过）
+         gate: PASS（E2E_GATE_ONLY=1：未起环境，未写 evidence/；未做门禁第 2 条开卡实测，正式运行时在起环境前做）  完整日志: /tmp/e2e-selftest.8kM79E/logA-a2
+  [OK]   A/a2（0）
+  [OK]   A/a2 保留 die 2 的进程记录
+  [OK]   A/a2 通过映射核对（2）
+  -- A3 指定空闲且未被映射的 die（期望 PASS、选 die 3）
+         [INFO] 机器上在跑的容器（整机清单，供现场核对）：
+         [INFO] 机器上在跑的带卡容器（整机清单，只记录、不单独作判据）：
+         [INFO] 选用 die=3（未被别的在跑容器映射；门禁第 1 条通过）
+         gate: PASS（E2E_GATE_ONLY=1：未起环境，未写 evidence/；未做门禁第 2 条开卡实测，正式运行时在起环境前做）  完整日志: /tmp/e2e-selftest.8kM79E/logA-a3
+  [OK]   A/a3（0）
+  [OK]   A/a3 选了 die 3
+  [OK]   A/a3 所选 die 没有被映射（）
+  -- A4 指定的 die 不存在（期望 FAIL）
+         [INFO] 机器上在跑的容器（整机清单，供现场核对）：
+         [ERROR] INFER_DIE=99 不在 npu-smi 的 die 列表里
+         gate: FAIL（E2E_GATE_ONLY=1：未起环境，未写 evidence/；未做门禁第 2 条开卡实测，正式运行时在起环境前做）  完整日志: /tmp/e2e-selftest.8kM79E/logA-a4
+  [OK]   A/a4（2）
+  [OK]   A/a4 报出 die 不在列表
+  -- A5 指定的 die 零进程但被别人的非特权容器映射（期望 FAIL：门禁第 1 条）
+         [INFO] 机器上在跑的容器（整机清单，供现场核对）：
+         [INFO] 机器上在跑的带卡容器（整机清单，只记录、不单独作判据）：
+         [ERROR] 门禁第 1 条未通过：所选 die=0 与别的在跑容器冲突（按单 die 判）：
+         gate: FAIL（E2E_GATE_ONLY=1：未起环境，未写 evidence/；未做门禁第 2 条开卡实测，正式运行时在起环境前做）  完整日志: /tmp/e2e-selftest.8kM79E/logA-a5
+  [OK]   A/a5（2）
+  [OK]   A/a5 报出 die 0 与别的容器冲突
+  [OK]   A/a5 提示语说明了 [privileged] 的含义
+  [OK]   A/a5 记下映射所选 die 的容器（someone-else）
+  [OK]   A/a5 打印了冲突容器的设备映射
+  -- A6 别人有特权容器（视为可能触及全部设备；期望 FAIL，单列并判定）
+         [INFO] 机器上在跑的容器（整机清单，供现场核对）：
+         [INFO] 机器上在跑的带卡容器（整机清单，只记录、不单独作判据）：
+         [ERROR] 门禁第 1 条未通过：所选 die=3 与别的在跑容器冲突（按单 die 判）：
+         gate: FAIL（E2E_GATE_ONLY=1：未起环境，未写 evidence/；未做门禁第 2 条开卡实测，正式运行时在起环境前做）  完整日志: /tmp/e2e-selftest.8kM79E/logA-a6
+  [OK]   A/a6（2）
+  [OK]   A/a6 把特权容器单列
+  [OK]   A/a6 记下特权容器（someone-else）
+  [OK]   A/a6 特权容器不算作「映射了该 die」（）
+  -- A7 别人的非特权带卡容器在跑但不映射所选 die（期望 PASS；整机清单与各 die 占用照常打印）
+         [INFO] 机器上在跑的容器（整机清单，供现场核对）：
+         [INFO] 机器上在跑的带卡容器（整机清单，只记录、不单独作判据）：
+         [INFO] 选用 die=3（未被别的在跑容器映射；门禁第 1 条通过）
+         gate: PASS（E2E_GATE_ONLY=1：未起环境，未写 evidence/；未做门禁第 2 条开卡实测，正式运行时在起环境前做）  完整日志: /tmp/e2e-selftest.8kM79E/logA-a7
+  [OK]   A/a7（0）
+  [OK]   A/a7 打印了整机清单（只记录）
+  [OK]   A/a7 打印了各 die 占用
+  [OK]   A/a7 整机清单计数照记（1）
+  -- A8 所选 die 同时有进程记录和运行容器映射（映射冲突导致拒绝）
+         [INFO] 机器上在跑的容器（整机清单，供现场核对）：
+         [INFO] 机器上在跑的带卡容器（整机清单，只记录、不单独作判据）：
+         [ERROR] 门禁第 1 条未通过：所选 die=1 与别的在跑容器冲突（按单 die 判）：
+         gate: FAIL（E2E_GATE_ONLY=1：未起环境，未写 evidence/；未做门禁第 2 条开卡实测，正式运行时在起环境前做）  完整日志: /tmp/e2e-selftest.8kM79E/logA-a8
+  [OK]   A/a8（2）
+  [OK]   A/a8 保留进程记录
+  [OK]   A/a8 映射冲突被记录（someone-else）
+  -- A9 所有 die 都有进程记录，但没有运行容器映射（仅检查映射可过）
+         [INFO] 机器上在跑的容器（整机清单，供现场核对）：
+         [INFO] 选用 die=0（未被别的在跑容器映射；门禁第 1 条通过）
+         gate: PASS（E2E_GATE_ONLY=1：未起环境，未写 evidence/；未做门禁第 2 条开卡实测，正式运行时在起环境前做）  完整日志: /tmp/e2e-selftest.8kM79E/logA-a9
+  [OK]   A/a9（0）
+  [OK]   A/a9 记录四张 die 的进程占用（4）
+  -- A10 自动选卡时全部 die 均与特权容器冲突
+         [INFO] 机器上在跑的容器（整机清单，供现场核对）：
+         [INFO] 机器上在跑的带卡容器（整机清单，只记录、不单独作判据）：
+         [ERROR] 没有可选 die：全部 die 均与运行容器的设备映射或特权模式冲突
+         gate: FAIL（E2E_GATE_ONLY=1：未起环境，未写 evidence/；未做门禁第 2 条开卡实测，正式运行时在起环境前做）  完整日志: /tmp/e2e-selftest.8kM79E/logA-a10
+  [OK]   A/a10（2）
+  [OK]   A/a10 报出无可选 die 的原因
+  -- A11 端口上已有服务（期望 FAIL）
+  [OK]   A/a11（2）
+  [OK]   A/a11 报出端口被占
+  [OK]   A/a11 中止阶段（port_in_use）
+  -- A12 镜像 id 与基线不一致（期望 FAIL）
+         [INFO] 机器上在跑的容器（整机清单，供现场核对）：
+         [INFO] 选用 die=0（未被别的在跑容器映射；门禁第 1 条通过）
+         [ERROR] 镜像 id 与 env 基线不一致
+         gate: FAIL（E2E_GATE_ONLY=1：未起环境，未写 evidence/；未做门禁第 2 条开卡实测，正式运行时在起环境前做）  完整日志: /tmp/e2e-selftest.8kM79E/logA-a12
+  [OK]   A/a12（2）
+  [OK]   A/a12 中止阶段（image_id）
+  [OK]   A/a12 报出镜像 id 不一致
+  [OK]   A/E2E_GATE_ONLY=1 的全部场景都没有起探针容器（docker run 一次都没发生）
+  -- A13 预检 + 开卡实测：探针通过（期望 gate: PASS）
+         [INFO] 机器上在跑的容器（整机清单，供现场核对）：
+         [INFO] 机器上在跑的带卡容器（整机清单，只记录、不单独作判据）：
+         [INFO] 选用 die=3（未被别的在跑容器映射；门禁第 1 条通过）
+         [PASS] 门禁第 2 条通过：die=3 设备节点可打开、设备枚举数为 1
+         gate: PASS（E2E_GATE_ONLY=2：未起环境，未写 evidence/；已做门禁第 2 条开卡实测）  完整日志: /tmp/e2e-selftest.8kM79E/logA-a13
+  [OK]   A/a13（0）
+  [OK]   A/a13 报出门禁第 2 条通过
+  [OK]   A/a13 记下开卡实测通过（true）
+  [OK]   A/a13 记下探针退出码（0）
+  [OK]   A/a13 判定行注明已做开卡实测
+  [OK]   A/a13 只起了一个探针容器
+  [OK]   A/a13 探针容器只映射所选 die 与三个控制节点
+  [OK]   A/a13 探针容器的驱动目录只读挂载
+  -- A14 开卡实测：设备枚举数不是 1（期望 gate: FAIL）
+         [INFO] 机器上在跑的容器（整机清单，供现场核对）：
+         [INFO] 选用 die=0（未被别的在跑容器映射；门禁第 1 条通过）
+         [ERROR] 门禁第 2 条未通过：die=0 开卡实测 rc=1（探针输出原文见上）
+         gate: FAIL（E2E_GATE_ONLY=2：未起环境，未写 evidence/；已做门禁第 2 条开卡实测）  完整日志: /tmp/e2e-selftest.8kM79E/logA-a14
+  [OK]   A/a14（2）
+  [OK]   A/a14 中止阶段（die_open_probe）
+  [OK]   A/a14 记下开卡实测未通过（false）
+  -- A15 开卡实测：设备节点打不开（期望 gate: FAIL）
+         [INFO] 机器上在跑的容器（整机清单，供现场核对）：
+         [INFO] 选用 die=0（未被别的在跑容器映射；门禁第 1 条通过）
+         [ERROR] 门禁第 2 条未通过：die=0 开卡实测 rc=52（探针输出原文见上）
+         gate: FAIL（E2E_GATE_ONLY=2：未起环境，未写 evidence/；已做门禁第 2 条开卡实测）  完整日志: /tmp/e2e-selftest.8kM79E/logA-a15
+  [OK]   A/a15（2）
+  [OK]   A/a15 中止阶段（die_open_probe）
+  [OK]   A/a15 原样打印探针输出
+  -- A16 开卡实测被杀且留下探针容器（期望 gate: FAIL；收尾清掉残留并复核）
+         [INFO] 机器上在跑的容器（整机清单，供现场核对）：
+         [INFO] 选用 die=0（未被别的在跑容器映射；门禁第 1 条通过）
+         [ERROR] 门禁第 2 条未通过：die=0 开卡实测 rc=124（探针输出原文见上）
+         gate: FAIL（E2E_GATE_ONLY=2：未起环境，未写 evidence/；已做门禁第 2 条开卡实测）  完整日志: /tmp/e2e-selftest.8kM79E/logA-a16
+  [OK]   A/a16（2）
+  [OK]   A/a16 中止阶段（die_open_probe）
+  [OK]   A/a16 收尾清掉了残留的探针容器
+  [OK]   A/a16 复核探针容器无残留（0）
+  [OK]   A/a16 没起过环境，环境容器不存在（true）
+  [OK]   A/守卫：预检路径没有发出未预期的 docker 调用
+  [OK]   A 预检模式没有改动 evidence/
+== B 起服务参数链（launch_in_container.sh → 真实 serve_standard.sh，vllm 为垫片）
+  [OK]   B/run.sh 内置的「原文」「下发串」关系正确（下发串 = 原文 + kv_role=kv_both，原文无 kv_role）
+  [OK]   B/launch 退出码（0）
+  [OK]   B/vllm serve 收到的 --kv-transfer-config 与 run.sh 下发串（RUNBOOK §3 原文 + kv_role）的 JSON 逐字相等（单个 argv 元素）
+  [OK]   B/PYTHONPATH 里没有宿主组件目录（唯一新增项是取证钩子目录）
+  [OK]   B/取证钩子目录追加在 PYTHONPATH 末尾
+  [OK]   B/取证钩子默认 on
+  [OK]   B/取证钩子 off 时 launch 退出码（0）
+  [OK]   B/E2E_CONNECTOR_LOG_HOOK=0 时取证钩子 off
+  [OK]   B/钩子 off 且调用环境没有 PYTHONPATH 时 launch 不设 PYTHONPATH（没有前置任何目录）（（未设））
+  [OK]   B/run.sh 把 E2E_CONNECTOR_LOG_HOOK 显式传给容器内的 launch
+  [OK]   B/run.sh、launch_in_container.sh、sitecustomize.py 里都不再出现宿主组件仓路径 /workspace/FlagMemory
+  [OK]   B/sitecustomize 只给 flagmemory logger 挂 handler（vllm.*、根 logger、其他第三方 logger 都不动）
+  [OK]   B/JSON 含空白时拒绝启动（2）
+  [OK]   B/参数个数不对时拒绝启动（2）
+  [OK]   B/零仓挂载环境通过 docker cp 送入标准服务启动入口
+== C 固化形态取证模块（临时 venv 里放假的三个固化包；不起容器、不占卡）
+  [OK]   C/临时 venv 就绪（site-packages 在临时目录里）
+  [OK]   C/通过路径：三个包都在 site-packages、版本与基线一致、无遮蔽、安全路径打开（STAGES True True True）
+C-FORMAT-OK
+  [OK]   C/阶段记录的字段与训练腿样例的加载证据逐键一致（只多一个 interpreter），键顺序也一致
+  -- 不通过路径
+  [OK]   C/版本与镜像基线不一致（flagmemory 预期 9.9.9）⇒ 两阶段都不通过（STAGES False False False）
+  [OK]   C/版本不符时记下 version_match=false
+  [OK]   C/搜索路径上有一个能遮蔽 flagmemory 的目录 ⇒ 两阶段都不通过（STAGES False False False）
+C-SHADOW-OK
+  [OK]   C/遮蔽目录被如实列进 shadow_paths
+  [OK]   C/安全路径标志没打开（不设 PYTHONSAFEPATH）⇒ 两阶段都不通过（STAGES False False False）
+  [OK]   C/安全路径标志如实记为 false
+  [OK]   C/PYTHONSAFEPATH 写成 0 仍然是打开（该变量非空即开；正式脚本写的是 1）（STAGES True True True）
+  [OK]   C/三个包都没装（宿主 python）⇒ 记下 PackageNotFoundError、整体不通过（[FAIL] before_collection: interpreter=/home/xliu969/.hermes/.venv/bin/python3 safe_path=True shadow_paths=[]）
+== D 请求腿 + 汇总（mock OpenAI 接口；响应是假的）
+  [OK]   D/e2e_requests.sh 对 mock 全部 200（0）
+  [OK]   D/7 份原始响应落盘
+  [OK]   D/mock 实际被调用的路径（chat 必须是 /v1/chat/completions，不能是 /v1/chat）（/v1/chat/completions
+/v1/chat/completions
+/v1/completions
+/v1/completions
+/v1/completions
+/v1/completions
+/v1/completions）
+  [OK]   D/响应文件名 = 请求体文件名.response.json（chat-chat1.json.response.json
+chat-chat2.json.response.json
+completions-c1b.json.response.json
+completions-c1.json.response.json
+completions-c2.json.response.json
+completions-long-a.json.response.json
+completions-long-b.json.response.json）
+  [OK]   D/make_summary.py 退出码（0）
+  [OK]   D/合成的全通过日志目录 ⇒ RESULT PASS
+  [OK]   D/加载证据被原样放到 summary.json 旁边（evidence/imports.json）
+D-SUMMARY-OK
+  [OK]   D/summary.json 判据九项全 true、固化形态取证并入、检查点与请求解析正确
+  [OK]   D/checkpoint-excerpt.txt 含检查点 1 原文、下发串、固化形态取证、收尾状态
+  [OK]   D/excerpt 不再输出 RUNBOOK 形态
+  [OK]   D/缺加载证据 ⇒ RESULT FAIL（九项判据仍全 true，import_location_pass=false）
+  [OK]   D/加载证据有用例执行前那一阶段不通过 ⇒ RESULT FAIL
+  [OK]   D/content-miss：7 条 content_ok 全为 false ⇒ RESULT 仍 PASS，两条请求判据都 true，content_ok 照实记 false
+  [OK]   D/content-miss 的截选在请求摘要里逐条照实写 content_ok=False（7 条）
+  [OK]   D/finish-abort：1 条 finish_reason=abort ⇒ request_content_sane=false、RESULT FAIL（request_completed 仍 true）
+  [OK]   D/http-500：1 条 HTTP 500（ok=false、error 非空）⇒ 两条请求判据都 false、RESULT FAIL
+  [OK]   D/tokens-zero：1 条 completion_tokens=0（ok=false）⇒ 两条请求判据都 false、RESULT FAIL
+  [OK]   D/日志里没有检查点 1 那一行 ⇒ RESULT FAIL
+  [OK]   D/缺日志行而 marker 显示注册完成时，截选里给出原因说明
+  [OK]   自测全程没有改动 evidence/
+selftest: PASS（符合预期 105 项）

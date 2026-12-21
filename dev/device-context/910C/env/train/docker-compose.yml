@@ -3,8 +3,9 @@
 # 本目录 = 一套完备运行环境：本文件（启动与装配）+ env.baseline.yaml（版本事实，
 # 由 dev/lib/baseline.py export 生成，不手工编辑）。
 #
-# 【镜像】现行训练腿发布物 ascend-train-comm v3（= 基座镜像 ascend-operator-runtime v3
-# 全部组件 + FlagCX）。镜像基线 ../../../../images/ascend-train-comm/v3/image.baseline.yaml。
+# 【镜像】本方向环境沿用历史训练镜像 ascend-train-comm v3（基座组件 + FlagCX）。
+# 镜像基线 ../../../../images/ascend-train-comm/v3/image.baseline.yaml。
+# 现行发布物见 dev/stack.lock.910c.v4.yaml 的 lock.train。
 #
 # 【为什么挂载 FlagCX】镜像里固化的 FlagCX 是公开主干 4e0e0cb，不含本组的 c10d 完成语义
 # 与跨厂商（cross-vendor）修复（见 dev/issues/flagcx-c10d-collectives/）。本方向在镜像内需要那份修复，

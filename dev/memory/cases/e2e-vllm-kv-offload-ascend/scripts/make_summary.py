@@ -5,13 +5,14 @@
 stdout 末行 `RESULT<TAB>PASS|FAIL|ERROR`，run.sh 据此定退出码与判定行。
 
 职责边界：run.sh 把各阶段的原始事实记在 LOG_DIR/facts.tsv（KEY<TAB>VALUE）。本脚本不执行任何
-测试，只做两件事：①从日志里摘出 RUNBOOK §4 检查点 1/2 的原文、工厂加载旁证、请求结果；
-②合成判定。没执行到的阶段对应判据为 null（不是 false）。
+测试，只做三件事：①从日志里摘出 RUNBOOK §4 检查点 1/2 的原文、工厂加载旁证、请求结果；
+②读入同一次运行的固化形态取证（container/imports.json，容器内 connector import 探针进程写出）；
+③合成判定。没执行到的阶段对应判据为 null（不是 false）。
 
 判定：
   ERROR —— run.sh 在环境阶段就中止（facts 里有 result=ERROR），或判据里没有 false 但也没凑齐全 true；
-  FAIL  —— 任一判据为 false；
-  PASS  —— 判据全部为 true。
+  FAIL  —— 任一判据为 false，或固化形态取证不通过（import_location_pass 为 false）；
+  PASS  —— 判据全部为 true，且固化形态取证通过。
 """
 import hashlib
 import json
@@ -34,6 +35,8 @@ PREFIX_DISABLED = "prefix caching disabled, disabling CPU offload"
 # 检查点 4 里 finish_reason 的合法取值：请求正常走完的两种（到停止条件 / 到长度上限）。与 PTG_1 已通过的
 # e2e-vllm-kv-offload-ppu-ptg1（scripts/request.py）同一集合。
 LEGAL_FINISH_REASONS = ("stop", "length")
+# 固化形态取证的两个阶段（与训练腿样例的加载证据 imports.json 同名）
+PROVENANCE_STAGES = ("before_collection", "before_tests")
 
 
 def server_kv_args(line):
@@ -107,6 +110,19 @@ def load_requests(path):
             except json.JSONDecodeError:
                 return []
     return []
+
+
+def load_provenance(log_dir):
+    """同一次运行的固化形态取证（container/imports.json）。没有或读不出时返回空字典。"""
+    path = os.path.join(log_dir, "container", "imports.json")
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            stages = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return stages if isinstance(stages, dict) else {}
 
 
 def to_int(value):
@@ -198,6 +214,12 @@ def main():
     std_log = read_lines(os.path.join(log_dir, "container", "serve_standard.log"))
     requests = load_requests(os.path.join(log_dir, "requests.log"))
     markers = marker_stats(log_dir)
+    # 同一次运行的固化形态取证（容器内 connector import 探针进程写出）；两个阶段都通过才算通过
+    provenance = load_provenance(log_dir)
+    location_pass = all(
+        isinstance(provenance.get(stage), dict) and provenance[stage].get("pass", False)
+        for stage in PROVENANCE_STAGES)
+    fm_check = (((provenance.get("before_tests") or {}).get("packages") or {}).get("flagmemory") or {})
 
     attempted = facts.get("service_launch") == "true"   # 起服务的命令已发出
     ready = flag(facts, "service_ready")
@@ -233,7 +255,7 @@ def main():
     values = list(criteria.values())
     if facts.get("result") == "ERROR":
         result = "ERROR"
-    elif any(v is False for v in values):
+    elif any(v is False for v in values) or not location_pass:
         result = "FAIL"
     elif all(v is True for v in values):
         result = "PASS"
@@ -295,6 +317,13 @@ def main():
             "dies_busy": to_int(facts.get("dies_busy")),
             "card_containers": to_int(facts.get("card_containers")),
             "card_container_names": [n for n in facts.get("card_container_names", "").split(",") if n],
+            # 门禁第 1 条：所选 die 被哪些在跑容器映射（通过时为空）；特权容器单列
+            "die_mapped_by": [n for n in facts.get("die_mapped_by", "").split(",") if n],
+            "privileged_card_container_names": [
+                n for n in facts.get("privileged_card_container_names", "").split(",") if n],
+            # 门禁第 2 条：所选 die 的开卡实测（单 die 探针容器）
+            "die_open_probe": flag(facts, "die_open_probe"),
+            "die_open_probe_rc": to_int(facts.get("die_open_probe_rc")),
         },
         "checkpoints": checkpoints if attempted else None,
         "requests": requests,
@@ -307,7 +336,10 @@ def main():
             "检查点 3 的「与关 connector 基线一致」需要开关对照腿，本样例只记录池数字、不下判定；"
             "observational_connector_markers 只记录 scheduler↔worker 是否真走过 store/load，不计入判定。"),
         "image": {"ref": facts.get("image_ref"), "id": facts.get("image_id")},
-        "env": {"dir": "dev/images/ascend-infer-vllm/v1/env/v1", "container": facts.get("container")},
+        "image_packages": json.loads(facts["image_packages"]) if facts.get("image_packages") else None,
+        "import_location_pass": location_pass,
+        "import_provenance": provenance,
+        "env": {"dir": facts.get("env_dir"), "container": facts.get("container")},
         "die": to_int(facts.get("die")),
         "model": {
             "name": facts.get("model_name"),
@@ -315,14 +347,12 @@ def main():
             "num_hidden_layers": to_int(facts.get("model_num_hidden_layers")),
         },
         "flagmemory": {
-            "commit": facts.get("flagmemory_commit"),
-            "dirty_tracked_files": to_int(facts.get("flagmemory_dirty_tracked_files")),
             "connector_module": "flagmemory.tiering.offload.npu",
+            # 实际加载到的发行包版本与模块文件，取自用例执行前那次固化形态取证
+            "distribution_version": fm_check.get("version"),
+            "module_file": fm_check.get("__file__"),
         },
         "kv_transfer_config": facts.get("kv_transfer_config"),
-        # 下发串与 RUNBOOK §3 原文的关系（run.sh 0d 记）：原文无 kv_role 时 form=verbatim，由 run.sh 补 kv_both
-        "kv_transfer_config_runbook": facts.get("kv_transfer_config_runbook"),
-        "runbook_kv_transfer_config_form": facts.get("runbook_kv_transfer_config_form"),
         # connector 自身 logger 的 INFO 在 vllm serve 下默认不可见；取证钩子 on 时检查点 1/2 的行才进服务日志
         "connector_log_sink": (
             "harness-sitecustomize-hook" if facts.get("connector_log_hook") == "true"
@@ -337,6 +367,7 @@ def main():
         "teardown": {
             "container_removed": removed,
             "leftover_pids": leftovers,
+            "leftover_probe_containers": to_int(facts.get("leftover_probe_containers")),
             "die_procs_after": to_int(facts.get("die_procs_after")),
         },
         "logs": {
@@ -348,6 +379,12 @@ def main():
     with open(summary_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
         f.write("\n")
+    # 加载证据原样放到 summary.json 旁边（与训练腿样例的 evidence/imports.json 同名）
+    imports_src = os.path.join(log_dir, "container", "imports.json")
+    if provenance and os.path.exists(imports_src):
+        with open(imports_src, "rb") as src, \
+                open(os.path.join(os.path.dirname(os.path.abspath(summary_path)), "imports.json"), "wb") as dst:
+            dst.write(src.read())
 
     # ---------------- 证据截选 ----------------
     ex = [
@@ -363,6 +400,7 @@ def main():
         ex.append(f"中止于阶段: {facts['error_stage']}")
     for key, val in criteria.items():
         ex.append(f"- {key}: {'未执行' if val is None else ('true' if val else 'false')}")
+    ex.append(f"- import_location_pass: {'true' if location_pass else 'false'}（固化形态取证：收集前与用例执行前两阶段）")
     if facts.get("connector_log_hook") is not None:
         ex.append(f"- connector_log_sink: {summary['connector_log_sink']}"
                   "（connector 自身 logger 的 INFO 在 vllm serve 下默认不可见；钩子 on 时检查点 1/2 的行才进服务日志）")
@@ -374,17 +412,23 @@ def main():
         if lines:
             ex.extend(["", f"## {title}", f"来源：{source}", "```"] + lines + ["```"])
 
+    prov_lines = []
+    for stage in PROVENANCE_STAGES:
+        record = provenance.get(stage)
+        if not isinstance(record, dict):
+            prov_lines.append(f"{stage}: 未执行")
+            continue
+        prov_lines.append(f"{stage}: pass={record.get('pass')} interpreter={record.get('interpreter')} "
+                          f"safe_path={record.get('safe_path')} shadow_paths={record.get('shadow_paths')}")
+        for name, check in (record.get("packages") or {}).items():
+            prov_lines.append(f"  {name}: {'PASS' if check.get('pass') else 'FAIL'} "
+                              f"{check.get('__file__') or check.get('error')} version={check.get('version')}")
+    section("固化形态取证（收集前与用例执行前各一次；三个固化包须来自镜像内 site-packages）",
+            "container/imports.json（容器内 connector import 探针进程写出）", prov_lines)
     if facts.get("kv_transfer_config"):
-        form = facts.get("runbook_kv_transfer_config_form")
-        form_note = {
-            "verbatim": "（RUNBOOK §3 原文无 kv_role：run.sh 补 \"kv_role\":\"kv_both\" 后下发）",
-            "with_kv_role": "（RUNBOOK §3 已含带 kv_role 的下发串，逐字一致）",
-        }.get(form, "")
-        section("下发的 kv-transfer-config 与 RUNBOOK §3 原文",
-                "run.log 第 0 步 0d（facts：kv_transfer_config_runbook / runbook_kv_transfer_config_form / kv_transfer_config）",
-                [f"RUNBOOK §3 原文: {facts.get('kv_transfer_config_runbook')}",
-                 f"RUNBOOK 形态    : {form}{form_note}",
-                 f"实际下发        : {facts.get('kv_transfer_config')}"])
+        section("下发的 kv-transfer-config", "run.log 第 0 步 0d（facts：kv_transfer_config）",
+                [f"实际下发: {facts.get('kv_transfer_config')}",
+                 "来源    : RUNBOOK §3 原文（样例编写时照抄的常量）+ kv_role=kv_both；运行时不读组件仓核对"])
 
     if attempted and ready:
         section("检查点 1 原文（RUNBOOK §4）",

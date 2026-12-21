@@ -20,23 +20,26 @@
   整理回收、全生命周期、粒度、屏障恢复、三类误用拦截）。`dev/memory/STATUS.md` 矩阵昇腾池格
   的「已验收」锚 = `ascend-pool-lifecycle-3de6d5a` 等证据（正式入口产物）；矩阵中链接
   `test_pool_realcard.py` 的是寒武纪 MLU 格。
-- **运行环境**：直接引用现行环境目录
-  [`dev/images/ascend-train-comm/v3/env/v2`](../../../images/ascend-train-comm/v3/env/v2/)
-  （镜像 ascend-train-comm v3 + FlagCX/flagos-device-context/FlagMemory 三挂载 +
-  cann-shmem 1.6.0 层包），`up.sh --strict` 机器核对。
-- **通过态**：见下表（本表只记现行状态，历史运行进 evidence/summary.json 与日志指针）。
+- **运行环境**：[昇腾 910C 训练固化镜像的运行环境](../../../images/ascend-train-comm/v4/env/v0/)。
+  环境只挂载 FlagCX，显存池管理器、设备执行上下文、框架接入和 cann-shmem 由镜像提供。
 
 | 判定项 | 判据 | 结果 |
 |---|---|---|
-| 环境核对 | `up.sh --strict` 全绿（镜像 id、三挂载 commit、cann-shmem 实装版本） | 通过（2026-11-15 真机 die 10/11，镜像 id / 三挂载 commit / cann-shmem 1.6.0 实装全 PASS） |
-| 池真卡套件 | `test_pool_realcard.py` 11/11 pass（0 fail / 0 error / 0 skip） | 通过（2026-11-15 真机 11/11 pass，0 fail / 0 error / 0 skip；daizijian 空壳带卡容器共存不挡） |
-| 机器可判 | `evidence/summary.json` `result: PASS`，run.sh 退出码 0 | 通过（`evidence/summary.json` `result: PASS`；run.sh 退出码 0，判定行 `overall: PASS`） |
+| 环境核对 | 严格核对运行环境基线并确认容器实际镜像 | 启动前后各 2 PASS / 0 FAIL，容器镜像 ID 为 `sha256:9d3b597d60b684714de00a848f65c880ab4ba823d7efa19ef5eead6bb83b12cc` |
+| 固化包加载 | 收集前和用例前核对包归属、加载位置和版本 | 两阶段均通过，搜索路径遮蔽项为空。cann-shmem 的 Python 入口在 pytest 会话收尾实测导入，路径与 wheel 记录一致 |
+| 池真卡套件 | `test_pool_realcard.py` 11/11 pass（0 fail / 0 error / 0 skip） | **11/11 pass**，0 fail、0 error、0 skip |
+| 机器可判 | 结果为 PASS，入口退出码为 0 | 结果为 PASS，入口退出码为 0，判定行 `overall: PASS` |
+
+判定表对应本目录归档的真卡原始产物。
+2026-12-18 在 910c-11 以 `TRAIN_DIE_A=2`、`TRAIN_DIE_B=7` 执行。
+die 2 与 die 7 分别通过单 die 容器开设备探针，`torch_npu.npu.device_count()` 均为 1。
+池用例使用容器内设备 0。通信库沿用宿主既有工作副本，容器装配前后基线核对均通过。测试来自 FlagMemory 提交 `58e60a94929e8920166fe634b1709290fef1bf4f`。
 
 ## 判据与口径
 
 - 单入口：`TRAIN_DIE_A=<die> TRAIN_DIE_B=<die> bash dev/memory/cases/pool-ascend910c/run.sh`
-  （选卡纪律：npu-smi 挑显存为驱动基线带且零进程的两张 die，每次执行前重新核对；
-  并存空壳带卡容器可共存——控制台 B3 判读 + 2026-11-14 共存实证）。
+  （执行前核对两张 die 的 HBM 为驱动基线且零计算进程，并逐张通过开设备探针；
+  共享所选 die 的容器出现活跃 NPU 进程时停止样例）。
 - 运行口径（FM 仓 `tests/README` 与该测试文件头部）：显式指到
   `tests/pool/test_pool_realcard.py`，置 `FLAGMEMORY_ENABLE_LEGACY_CUDA=I_ACCEPT_LEGACY_RISKS`，
   `-o addopts= -m realcard`，`FLAGMEMORY_REALCARD_DEVICE=0`（容器内 0 号 = TRAIN_DIE_A）。
@@ -44,14 +47,19 @@
 - 外部依赖（基线外）：pytest（容器内按需 pip 安装，默认 PyPI）；两张空闲 die；
   机器 910c-11。
 
+## 覆盖范围
+
+- 本证据包覆盖昇腾 910C 单 die 的显存池生命周期 11 条，以及四个固化 Python 包的加载位置与版本。
+- 未覆盖设备执行上下文与框架接入的功能用例，两者只核对装配面。cann-shmem 原生库功能、
+  通信库集合通信和跨卡功能用例均在本样例覆盖范围之外。第二张 die 仅参与选卡探针，池用例在第一张 die 上运行。
+
 ## 证据指针
 
-- 机器可判结果：[`evidence/summary.json`](evidence/summary.json)（用例名→pass/fail、
-  计数、镜像 id、三挂载 commit 锚、cann-shmem 实装版本；由 run.sh 生成）。
-- 完整日志：执行机器 910c-11 的 `/tmp/pool-ascend910c-<时间戳>/`（现行一次：
-  `/tmp/pool-ascend910c-20261115-132716/`，run.log、pytest.log、junit.xml、npu-smi 前后对照）（run.log、pytest.log、
-  junit.xml、npu-smi 前后对照；完整日志不进仓）。
-- 环境版本事实：`dev/images/ascend-train-comm/v3/env/v2/env.baseline.yaml`。
+- [机器可判结果](evidence/summary.json)记录用例计数、加载位置断言、镜像 ID 和版本锚。
+- 原始产物完整保留，包括 [JUnit](evidence/junit.xml)、[pytest 日志](evidence/pytest.log)及[加载位置证据](evidence/imports.json)。
+- [同次运行的宿主侧记录](evidence/README.md#宿主侧原始记录)含完整入口日志、容器实际镜像 ID、
+  挂载、两张 die 的开设备探针、设备前后读数及入口判定原始行。
+- 运行环境与镜像版本来源见[环境说明](env/README.md)。
 
 <!-- changelog: 2026-11-15 新建（S4-A 验收样例一，模板首件）。
      2026-11-15 真机窗口尝试：run.sh 未跑成——机器全 16 die 被并存带卡容器映射（npu-eval：2-15；

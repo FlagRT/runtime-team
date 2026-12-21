@@ -16,7 +16,7 @@
 ```
 dev/__NAME__/
 ├── README.md           # 本文档（看板）
-├── docker-compose.yml  # 运行环境：x-flagrt 声明 + extends 复用镜像 demo，只写本方向差异
+├── docker-compose.yml  # 运行环境：x-flagrt 声明 + 装配显式从零撰写（挂载逐组件仓声明，ENV-SPEC §3.2/§3.4）
 ├── env.baseline.yaml   # 运行环境基线，由 baseline.py export 生成，不手工编辑
 ├── .env.example        # 环境变量模板（cp 成 .env 按需调整）
 ├── docs/               # 调研笔记、方案摘录、执行记录（按需建）
@@ -41,16 +41,24 @@ dev/__NAME__/
 
 ```bash
 cp dev/__NAME__/.env.example dev/__NAME__/.env          # 按需调整专属开关
-python3 dev/lib/baseline.py export dev/__NAME__         # 首次及 x-flagrt / 挂载 repo 变更后执行
+npu-smi info | grep -E "910|Process"                    # 挑空闲 die
 docker ps                                               # 昇腾驱动对带卡容器独占：确认无其他带卡容器
-FLAGRT_MODELS_DIR=<模型目录> dev/lib/up.sh dev/__NAME__ # 验收或出结论的运行加 --strict
+FLAGRT_IMAGE_REF=<完整镜像 ref> TRAIN_DIE_A=<空闲 die> TRAIN_DIE_B=<另一张空闲 die> python3 dev/lib/baseline.py export dev/__NAME__   # 首次及 x-flagrt / 挂载 repo 变更后执行（镜像 ref 与 die 值参与装配插值）
+FLAGRT_IMAGE_REF=<完整镜像 ref> TRAIN_DIE_A=<空闲 die> TRAIN_DIE_B=<另一张空闲 die> dev/lib/up.sh dev/__NAME__   # 验收或出结论的运行加 --strict
 docker ps | grep flagos-__NAME__-dev-910c
 ```
 
+`FLAGRT_IMAGE_REF` 必填，填所选基座镜像的完整 ref（`仓库名:标签`，按 digest 锁定时为
+`仓库名@sha256:<digest>`）；取值查[镜像索引](../images/image_list.md#当前生效版本) 的
+「当前生效版本」段，或该血统的锁定声明（`dev/stack.lock.<血统>.*.yaml`）。未设置或为空时
+docker compose 拒绝启动，报 `required variable FLAGRT_IMAGE_REF is missing a value: set_image_ref`。
+也可以写进同目录 `.env`（环境变量优先于 `.env`）。
+
 `up.sh` 先按 `env.baseline.yaml` 核对镜像 id 与挂载 repo，再启动；默认只报告不一致，`--strict`
-时拒绝启动。镜像、设备与公共挂载继承自
-[`ascend-train-comm/v3/demo`](../images/ascend-train-comm/v3/demo/docker-compose.yml)；以可编辑方式
-挂载 repo 的写法见 `dev/ENV-SPEC.md` §5。
+时拒绝启动。镜像、设备与挂载全部显式写在本目录 `docker-compose.yml`：装配从零撰写，不以
+extends / include 等继承手段复用任何既有环境（含镜像 demo）的装配文件（`dev/ENV-SPEC.md` §3.2）；
+挂载按组件仓根逐个显式声明、不挂协作仓整根（§3.4）。以可编辑方式挂载 repo 的写法见
+`dev/ENV-SPEC.md` §5。
 
 修改 repo 代码的流程（挂载覆盖、开发分支提交并推送、`export --require-clean` 记录 commit、固化进新镜像）见
 [运行时基座-使用与维护指南](../../docs/运行时基座-使用与维护指南.md) §4。
@@ -60,7 +68,7 @@ docker ps | grep flagos-__NAME__-dev-910c
 ```bash
 # 进开发容器
 docker exec -it flagos-__NAME__-dev-910c bash
-# 容器内验证挂载（应看到 6 个子库 + dev/ 等公共仓内容）
+# 容器内验证挂载（应看到本环境 volumes 声明的组件仓；默认无挂载时 /workspace 为空）
 docker exec -it flagos-__NAME__-dev-910c bash -c "ls /workspace"
 ```
 
@@ -68,3 +76,9 @@ docker exec -it flagos-__NAME__-dev-910c bash -c "ls /workspace"
 
 - 遵循"不预实现"原则：先有真实问题数据，再动手优化
 - 公共红线（不改宿主配置/驱动、多卡前 npu-smi 确认、DrvMng 上限≈3）见主 README「红线」节
+
+<!-- changelog: 2026-12-19
+启动命令补必填变量 FLAGRT_IMAGE_REF，并说明该变量的取值来源与未设置时的行为。镜像字段已改为
+${FLAGRT_IMAGE_REF:?set_image_ref}（缺省即拒绝启动），原两条命令只带设备变量，照抄会撞
+必填变量缺值。
+-->
