@@ -1,0 +1,108 @@
+{
+  "batch": "ascend910c-base-toolkit-op-r4",
+  "platform": "910C",
+  "flagperf": "840971be763158e983a42aba362050ddee97b40a",
+  "flagperf_pr22_fix_commit": "018e644b",
+  "flagperf_base_unchanged_from": "039ed9a6f1f1589715ea7d5df2b6ce94741f362f",
+  "tag": null,
+  "tag_base": "v0.3.0",
+  "base_release_commit": "7ea7b03126e398c26c5f3a7f4f41f2e879ee0977",
+  "branch": "dev-1.0",
+  "modules": [
+    "base/benchmarks",
+    "base/toolkits",
+    "operation"
+  ],
+  "offline_unittest": {
+    "environment": "dev/images/ascend-train-comm/v4 (sha256:9d3b597d60b6..., --network=none, no NPU devices, no shim, no PYTHONPATH, read-only 840971be)",
+    "public_distribution": {
+      "command": "python3 -m unittest discover -s tests -p test_public_distribution.py",
+      "ran": 15,
+      "passed": 15,
+      "skipped": 0,
+      "failed": 0,
+      "errors": 0,
+      "status": "OK"
+    },
+    "ascend_toolkit": {
+      "command": "python3 -m unittest discover -s base/toolkits/_common/ascend/A3/tests",
+      "ran": 80,
+      "passed": 80,
+      "skipped": 0,
+      "failed": 0,
+      "errors": 0,
+      "status": "OK"
+    },
+    "base": {
+      "command": "python3 -m unittest discover -s base/tests",
+      "ran": 534,
+      "passed": 533,
+      "skipped": 1,
+      "failed": 0,
+      "errors": 0,
+      "status": "OK"
+    },
+    "operation": {
+      "command": "(cd operation && python3 -m unittest discover -s tests) [zero shim, zero PYTHONPATH, with site-packages flagos-device-context 0.4.0 intact]",
+      "ran": 223,
+      "passed": 223,
+      "skipped": 0,
+      "failed": 0,
+      "errors": 0,
+      "status": "OK"
+    },
+    "total_r4_suites": {
+      "ran": 852,
+      "passed": 851,
+      "skipped": 1,
+      "failed": 0,
+      "errors": 0,
+      "status": "OK"
+    }
+  },
+  "delta_note": "基于第三批锁定提交 039ed9a6（Tag v0.3.0 / 7ea7b031 + PR #21 MLU590 适配），合入 PR #22（840971be / 018e644b）：为 operation/runtime 补建 __init__.py 常规包声明及回归测试，彻底消除 v4 镜像内 flagos-device-context 0.4.0 的 PEP-420 顶层 runtime 包遮蔽，不修改 base/ 代码（git diff 039ed9a6..840971be -- base 为空，B1/B2 实测沿用 039ed9a6 等价底座）；不另打新 Tag；锁定 v4 镜像零 NPU、零 shim、零 PYTHONPATH 离线单测 852 项全绿（851 通过、1 跳过、0 失败）。",
+  "upstream_sync": "66eb17e4f4f1282c03f2f2ec17f61dba41cb3cee",
+  "runtime_team_base": "086f510ae07c369b0ac571ac7ce625e982504776",
+  "previous_batch_commit": "47a26c9b6552378d2d9b1c358c8c782127d17070",
+  "environments": {
+    "train": {
+      "dir": "dev/images/ascend-train-comm/v4/env/v0",
+      "container": "flagrt-train-v4-env-v0-910c",
+      "image": {
+        "ref": "flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64",
+        "id": "sha256:9d3b597d60b684714de00a848f65c880ab4ba823d7efa19ef5eead6bb83b12cc",
+        "archive_sha256": "23f3e09e4ed76f302d062cffd67397523a7cf86a33dc33986e8182cb91b541c9"
+      },
+      "mounted_repos": {
+        "FlagCX": "62fe6153852658f17e729a06be4da1c766201ef7"
+      },
+      "baked_packages": {
+        "flagos-device-context": "0.4.0",
+        "flagmemory": "0.3.0",
+        "flagrt-framework-adapter": "0.4.0",
+        "cann-shmem": "1.6.0"
+      },
+      "sha256": {
+        "dev/images/ascend-train-comm/v4/env/v0/env.baseline.yaml": "743d67a3c21525b8e8c1b8bfd37f59d800b95d299c5f5f066e089475cbba10d6",
+        "dev/images/ascend-train-comm/v4/env/v0/docker-compose.yml": "a38751b4a1e316d284c695165c157fb70384c7a6efcdf7602fa51405ad8e4000",
+        "dev/images/ascend-train-comm/v4/image.baseline.yaml": "bc761b43431f1d6dc846f66193a6851c42236d2cab18314d796623aa6e207429",
+        "dev/lib/up.sh": "e84db2c67dc7232303ba3e046bd2367792cbd0595c0491a808bc314eab0d8837",
+        "dev/lib/baseline.py": "841b32c94aaad33598b91ad2afcd268d973c35fcdab4b1e2c83acdd80c896ad1"
+      }
+    },
+    "host_toolkit": {
+      "execution_mode": "host-non-root (遵循基座发版说明宿主诊断留宿原则，配合单 die 门禁仅使用 2 枚空闲 die)",
+      "toolbox_minimum_version": "26.1.0",
+      "toolbox_default_path": "/home/kzhang520/Ascend/toolbox",
+      "cann_host_path": "/usr/local/Ascend/ascend-toolkit",
+      "mpich_host_path": "/usr/local/mpich-3.2.1",
+      "driver_tool": "/usr/local/bin/npu-smi",
+      "hccl_test_bin": "/usr/local/Ascend/ascend-toolkit/latest/tools/hccl_test/bin/all_reduce_test"
+    }
+  },
+  "components_baked": {
+    "FlagTree": "15ec1a6cbc8d51f597f46459a500e96f3812c58f",
+    "FlagGems": "f7ae8e6b934a33ec1ccaf2c9aae71edf205f8fb4",
+    "Torch-FL": "162582d678e40f133924a4d3b5b6df1cb8154dc7"
+  }
+}

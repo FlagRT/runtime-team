@@ -1,0 +1,43 @@
+schema_version: 1
+mode: compare
+name: comm-tp2-hccl-vs-flagcx
+target:
+  type: builtin
+  task: embedding
+  model: /workspace/models/Qwen3-Embedding-0.6B
+  texts: ["FlagPerf inference quickstart sample."]
+hardware:
+  vendor: ascend
+  nproc: 2
+profile:
+  preset: perf
+runner:
+  dtype: bfloat16
+  batch_size: 1
+  warmup: 1
+  forwards: 2
+  repeats: 1
+  attention: eager
+components:
+  flaggems:
+    enabled: false
+    include: []
+collection:
+  profile_memory: false
+  timeout: 1800
+compare:
+  ref:
+    label: hccl-tp2
+    hardware:
+      comm_backend: hccl
+  cmp:
+    label: flagcx-tp2
+    hardware:
+      comm_backend: flagcx
+  declare: auto
+  note: "910C 现行训练/通信基座（v4/env/v0）单机双卡 TP2：HCCL 原生通信与 FlagCX 通信双后端全链路采集、跨 rank 对齐及性能对照。"
+output:
+  dir: /tmp/comm/job
+  verify: true
+  report: true
+  attach_runner_results: true

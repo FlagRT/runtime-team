@@ -1,0 +1,1118 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "case": "operation-ascend910c",
+  "mode": "train-operation-full-matrix",
+  "executed_at": "2026-12-20T21:18:14+08:00",
+  "flagperf": "840971be763158e983a42aba362050ddee97b40a",
+  "result": "PASS",
+  "criteria": "REPORT.md#criteria",
+  "image": {
+    "ref": "flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64",
+    "id": "sha256:9d3b597d60b684714de00a848f65c880ab4ba823d7efa19ef5eead6bb83b12cc",
+    "archive_sha256": "23f3e09e4ed76f302d062cffd67397523a7cf86a33dc33986e8182cb91b541c9"
+  },
+  "env": {
+    "dir": "dev/images/ascend-train-comm/v4/env/v0",
+    "mounted_repos": {
+      "FlagCX": "62fe6153852658f17e729a06be4da1c766201ef7"
+    },
+    "baked_packages": {
+      "flagos-device-context": "0.4.0",
+      "flagmemory": "0.3.0",
+      "flagrt-framework-adapter": "0.4.0",
+      "cann-shmem": "1.6.0"
+    }
+  },
+  "tests": {
+    "T01": "pass",
+    "T02": "pass",
+    "T03": "pass",
+    "T04": "pass",
+    "T05": "pass",
+    "T06": "pass",
+    "T07": "pass",
+    "T08": "pass"
+  },
+  "log_directory": "operation-ascend910c-20261220-211814-qsk2xlc2",
+  "before": {
+    "0": {
+      "npu": 0,
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 3150,
+      "processes": 0
+    },
+    "1": {
+      "npu": 0,
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 2890,
+      "processes": 0
+    }
+  },
+  "strict": "pass",
+  "metrics": {
+    "catalog_case_count": 52,
+    "device": {
+      "baked_device_context_runtime": "/usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py",
+      "baked_packages": {
+        "cann-shmem": "1.6.0",
+        "flagmemory": "0.3.0",
+        "flagos-device-context": "0.4.0",
+        "flagrt-framework-adapter": "0.4.0"
+      },
+      "flag_gems": "0.0.0+f7ae8e6b934a",
+      "flagtree": "0.6.0+ascend.git15ec1a6c",
+      "msprof": "/usr/local/Ascend/cann-9.0.0/bin/msprof",
+      "mstx": "/usr/local/Ascend/cann-9.0.0/python/site-packages/mstx.so",
+      "operation_runtime_init": "/workspace/FlagPerf/operation/runtime/__init__.py",
+      "operation_zero_shim_list_count": 52,
+      "privateuse1_backend": "flagos",
+      "python": "3.11.15",
+      "torch": "2.10.0+cpu",
+      "torch_fl": "0.1.0",
+      "torch_npu_installed": "2.10.0",
+      "triton": "3.5.1",
+      "visible_devices": "0"
+    },
+    "representative": {
+      "operator_count": 8,
+      "task_count": 16,
+      "passed_count": 16,
+      "comparisons_count": 8,
+      "groups": {
+        "rep-fp32": {
+          "run_id": "bb2e172eecb1",
+          "status": "passed",
+          "counts": {
+            "passed": 6
+          },
+          "comparisons": [
+            {
+              "directories": [
+                "0000-abs-FP32-nativetorch-d0",
+                "0001-abs-FP32-flaggems-d0"
+              ],
+              "latency_reduction_percent": -489.4143104244337,
+              "pair_id": "baf5bd09cfa9ba6564a32b67",
+              "reason": null,
+              "scope": "same-run --oplib both only",
+              "speedup": 0.16965994586726374,
+              "status": "comparable"
+            },
+            {
+              "directories": [
+                "0002-argmax-FP32-nativetorch-d0",
+                "0003-argmax-FP32-flaggems-d0"
+              ],
+              "latency_reduction_percent": -173.1312631221865,
+              "pair_id": "b4853272d4b1cf9096823d32",
+              "reason": null,
+              "scope": "same-run --oplib both only",
+              "speedup": 0.3661243273907629,
+              "status": "comparable"
+            },
+            {
+              "directories": [
+                "0004-cross_entropy_loss-FP32-nativetorch-d0",
+                "0005-cross_entropy_loss-FP32-flaggems-d0"
+              ],
+              "latency_reduction_percent": -105.22719733083328,
+              "pair_id": "17d93822673ea9ecf5963385",
+              "reason": null,
+              "scope": "same-run --oplib both only",
+              "speedup": 0.4872648523226508,
+              "status": "comparable"
+            }
+          ],
+          "sealed_files": 325,
+          "tasks": [
+            {
+              "case": "abs",
+              "dtype": "FP32",
+              "oplib": "nativetorch",
+              "status": "passed",
+              "routing_status": "passed",
+              "correctness_status": "passed",
+              "median_us": 29.0222,
+              "throughput_op_s": 34456.38166644844,
+              "memory_status": "measured",
+              "peak_memory_bytes": 131072,
+              "profiling_status": "off",
+              "profiling_kernels": null,
+              "profiling_device_union_us_median": null,
+              "profiling_kernel_names": null,
+              "directory": "0000-abs-FP32-nativetorch-d0"
+            },
+            {
+              "case": "abs",
+              "dtype": "FP32",
+              "oplib": "flaggems",
+              "status": "passed",
+              "routing_status": "passed",
+              "correctness_status": "passed",
+              "median_us": 171.061,
+              "throughput_op_s": 5845.867848311421,
+              "memory_status": "measured",
+              "peak_memory_bytes": 131072,
+              "profiling_status": "off",
+              "profiling_kernels": null,
+              "profiling_device_union_us_median": null,
+              "profiling_kernel_names": null,
+              "directory": "0001-abs-FP32-flaggems-d0"
+            },
+            {
+              "case": "argmax",
+              "dtype": "FP32",
+              "oplib": "nativetorch",
+              "status": "passed",
+              "routing_status": "passed",
+              "correctness_status": "passed",
+              "median_us": 43.6284,
+              "throughput_op_s": 22920.849721740884,
+              "memory_status": "measured",
+              "peak_memory_bytes": 104960,
+              "profiling_status": "off",
+              "profiling_kernels": null,
+              "profiling_device_union_us_median": null,
+              "profiling_kernel_names": null,
+              "directory": "0002-argmax-FP32-nativetorch-d0"
+            },
+            {
+              "case": "argmax",
+              "dtype": "FP32",
+              "oplib": "flaggems",
+              "status": "passed",
+              "routing_status": "passed",
+              "correctness_status": "passed",
+              "median_us": 119.1628,
+              "throughput_op_s": 8391.880687597135,
+              "memory_status": "measured",
+              "peak_memory_bytes": 103936,
+              "profiling_status": "off",
+              "profiling_kernels": null,
+              "profiling_device_union_us_median": null,
+              "profiling_kernel_names": null,
+              "directory": "0003-argmax-FP32-flaggems-d0"
+            },
+            {
+              "case": "cross_entropy_loss",
+              "dtype": "FP32",
+              "oplib": "nativetorch",
+              "status": "passed",
+              "routing_status": "passed",
+              "correctness_status": "passed",
+              "median_us": 589.0078000000001,
+              "throughput_op_s": 1697.770386062799,
+              "memory_status": "measured",
+              "peak_memory_bytes": 6656,
+              "profiling_status": "off",
+              "profiling_kernels": null,
+              "profiling_device_union_us_median": null,
+              "profiling_kernel_names": null,
+              "directory": "0004-cross_entropy_loss-FP32-nativetorch-d0"
+            },
+            {
+              "case": "cross_entropy_loss",
+              "dtype": "FP32",
+              "oplib": "flaggems",
+              "status": "passed",
+              "routing_status": "passed",
+              "correctness_status": "passed",
+              "median_us": 1208.8042,
+              "throughput_op_s": 827.2638364426596,
+              "memory_status": "measured",
+              "peak_memory_bytes": 6144,
+              "profiling_status": "off",
+              "profiling_kernels": null,
+              "profiling_device_union_us_median": null,
+              "profiling_kernel_names": null,
+              "directory": "0005-cross_entropy_loss-FP32-flaggems-d0"
+            }
+          ]
+        },
+        "rep-bf16": {
+          "run_id": "01332f20df75",
+          "status": "passed",
+          "counts": {
+            "passed": 4
+          },
+          "comparisons": [
+            {
+              "directories": [
+                "0000-add-BF16-nativetorch-d0",
+                "0001-add-BF16-flaggems-d0"
+              ],
+              "latency_reduction_percent": -698.8706979485356,
+              "pair_id": "00186981343ee3fb74e12554",
+              "reason": null,
+              "scope": "same-run --oplib both only",
+              "speedup": 0.12517670288420335,
+              "status": "comparable"
+            },
+            {
+              "directories": [
+                "0002-layer_norm-BF16-nativetorch-d0",
+                "0003-layer_norm-BF16-flaggems-d0"
+              ],
+              "latency_reduction_percent": -65.66300481642018,
+              "pair_id": "e41e2fc77a40c114cef56f46",
+              "reason": null,
+              "scope": "same-run --oplib both only",
+              "speedup": 0.6036350729652358,
+              "status": "comparable"
+            }
+          ],
+          "sealed_files": 281,
+          "tasks": [
+            {
+              "case": "add",
+              "dtype": "BF16",
+              "oplib": "nativetorch",
+              "status": "passed",
+              "routing_status": "passed",
+              "correctness_status": "passed",
+              "median_us": 23.0762,
+              "throughput_op_s": 43334.691153656146,
+              "memory_status": "measured",
+              "peak_memory_bytes": 98304,
+              "profiling_status": "off",
+              "profiling_kernels": null,
+              "profiling_device_union_us_median": null,
+              "profiling_kernel_names": null,
+              "directory": "0000-add-BF16-nativetorch-d0"
+            },
+            {
+              "case": "add",
+              "dtype": "BF16",
+              "oplib": "flaggems",
+              "status": "passed",
+              "routing_status": "passed",
+              "correctness_status": "passed",
+              "median_us": 184.349,
+              "throughput_op_s": 5424.4937591199305,
+              "memory_status": "measured",
+              "peak_memory_bytes": 98304,
+              "profiling_status": "off",
+              "profiling_kernels": null,
+              "profiling_device_union_us_median": null,
+              "profiling_kernel_names": null,
+              "directory": "0001-add-BF16-flaggems-d0"
+            },
+            {
+              "case": "layer_norm",
+              "dtype": "BF16",
+              "oplib": "nativetorch",
+              "status": "passed",
+              "routing_status": "passed",
+              "correctness_status": "passed",
+              "median_us": 124.49080000000001,
+              "throughput_op_s": 8032.722096733252,
+              "memory_status": "measured",
+              "peak_memory_bytes": 6656,
+              "profiling_status": "off",
+              "profiling_kernels": null,
+              "profiling_device_union_us_median": null,
+              "profiling_kernel_names": null,
+              "directory": "0002-layer_norm-BF16-nativetorch-d0"
+            },
+            {
+              "case": "layer_norm",
+              "dtype": "BF16",
+              "oplib": "flaggems",
+              "status": "passed",
+              "routing_status": "passed",
+              "correctness_status": "passed",
+              "median_us": 206.23520000000002,
+              "throughput_op_s": 4848.832788971038,
+              "memory_status": "measured",
+              "peak_memory_bytes": 5120,
+              "profiling_status": "off",
+              "profiling_kernels": null,
+              "profiling_device_union_us_median": null,
+              "profiling_kernel_names": null,
+              "directory": "0003-layer_norm-BF16-flaggems-d0"
+            }
+          ]
+        },
+        "rep-fp16": {
+          "run_id": "fac58f1c8176",
+          "status": "passed",
+          "counts": {
+            "passed": 2
+          },
+          "comparisons": [
+            {
+              "directories": [
+                "0000-bmm-FP16-nativetorch-d0",
+                "0001-bmm-FP16-flaggems-d0"
+              ],
+              "latency_reduction_percent": -322.89031608901746,
+              "pair_id": "d143263adba1499661976ad5",
+              "reason": null,
+              "scope": "same-run --oplib both only",
+              "speedup": 0.2364679355271645,
+              "status": "comparable"
+            }
+          ],
+          "sealed_files": 237,
+          "tasks": [
+            {
+              "case": "bmm",
+              "dtype": "FP16",
+              "oplib": "nativetorch",
+              "status": "passed",
+              "routing_status": "passed",
+              "correctness_status": "passed",
+              "median_us": 25.4422,
+              "throughput_op_s": 39304.77710260905,
+              "memory_status": "measured",
+              "peak_memory_bytes": 196608,
+              "profiling_status": "off",
+              "profiling_kernels": null,
+              "profiling_device_union_us_median": null,
+              "profiling_kernel_names": null,
+              "directory": "0000-bmm-FP16-nativetorch-d0"
+            },
+            {
+              "case": "bmm",
+              "dtype": "FP16",
+              "oplib": "flaggems",
+              "status": "passed",
+              "routing_status": "passed",
+              "correctness_status": "passed",
+              "median_us": 107.5926,
+              "throughput_op_s": 9294.319497809329,
+              "memory_status": "measured",
+              "peak_memory_bytes": 196608,
+              "profiling_status": "off",
+              "profiling_kernels": null,
+              "profiling_device_union_us_median": null,
+              "profiling_kernel_names": null,
+              "directory": "0001-bmm-FP16-flaggems-d0"
+            }
+          ]
+        },
+        "rep-int32": {
+          "run_id": "22c8421ac1ae",
+          "status": "passed",
+          "counts": {
+            "passed": 2
+          },
+          "comparisons": [
+            {
+              "directories": [
+                "0000-bitwise_and-INT32-nativetorch-d0",
+                "0001-bitwise_and-INT32-flaggems-d0"
+              ],
+              "latency_reduction_percent": -692.7396064812732,
+              "pair_id": "04c029971b6ade9b84d2f727",
+              "reason": null,
+              "scope": "same-run --oplib both only",
+              "speedup": 0.1261448263495616,
+              "status": "comparable"
+            }
+          ],
+          "sealed_files": 237,
+          "tasks": [
+            {
+              "case": "bitwise_and",
+              "dtype": "INT32",
+              "oplib": "nativetorch",
+              "status": "passed",
+              "routing_status": "passed",
+              "correctness_status": "passed",
+              "median_us": 22.2302,
+              "throughput_op_s": 44983.850797563675,
+              "memory_status": "measured",
+              "peak_memory_bytes": 196608,
+              "profiling_status": "off",
+              "profiling_kernels": null,
+              "profiling_device_union_us_median": null,
+              "profiling_kernel_names": null,
+              "directory": "0000-bitwise_and-INT32-nativetorch-d0"
+            },
+            {
+              "case": "bitwise_and",
+              "dtype": "INT32",
+              "oplib": "flaggems",
+              "status": "passed",
+              "routing_status": "passed",
+              "correctness_status": "passed",
+              "median_us": 176.2276,
+              "throughput_op_s": 5674.480047393257,
+              "memory_status": "measured",
+              "peak_memory_bytes": 196608,
+              "profiling_status": "off",
+              "profiling_kernels": null,
+              "profiling_device_union_us_median": null,
+              "profiling_kernel_names": null,
+              "directory": "0001-bitwise_and-INT32-flaggems-d0"
+            }
+          ]
+        },
+        "rep-int64": {
+          "run_id": "7e43eb525998",
+          "status": "passed",
+          "counts": {
+            "passed": 2
+          },
+          "comparisons": [
+            {
+              "directories": [
+                "0000-all-INT64-nativetorch-d0",
+                "0001-all-INT64-flaggems-d0"
+              ],
+              "latency_reduction_percent": -238.42826272596434,
+              "pair_id": "185cbd8f4f2e4ebee6eccb53",
+              "reason": null,
+              "scope": "same-run --oplib both only",
+              "speedup": 0.295483595827731,
+              "status": "comparable"
+            }
+          ],
+          "sealed_files": 237,
+          "tasks": [
+            {
+              "case": "all",
+              "dtype": "INT64",
+              "oplib": "nativetorch",
+              "status": "passed",
+              "routing_status": "passed",
+              "correctness_status": "passed",
+              "median_us": 49.886199999999995,
+              "throughput_op_s": 20045.623839859523,
+              "memory_status": "measured",
+              "peak_memory_bytes": 149504,
+              "profiling_status": "off",
+              "profiling_kernels": null,
+              "profiling_device_union_us_median": null,
+              "profiling_kernel_names": null,
+              "directory": "0000-all-INT64-nativetorch-d0"
+            },
+            {
+              "case": "all",
+              "dtype": "INT64",
+              "oplib": "flaggems",
+              "status": "passed",
+              "routing_status": "passed",
+              "correctness_status": "passed",
+              "median_us": 168.829,
+              "throughput_op_s": 5923.153012811779,
+              "memory_status": "measured",
+              "peak_memory_bytes": 132096,
+              "profiling_status": "off",
+              "profiling_kernels": null,
+              "profiling_device_union_us_median": null,
+              "profiling_kernel_names": null,
+              "directory": "0001-all-INT64-flaggems-d0"
+            }
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "case": "abs",
+          "dtype": "FP32",
+          "oplib": "nativetorch",
+          "status": "passed",
+          "routing_status": "passed",
+          "correctness_status": "passed",
+          "median_us": 29.0222,
+          "throughput_op_s": 34456.38166644844,
+          "memory_status": "measured",
+          "peak_memory_bytes": 131072,
+          "profiling_status": "off",
+          "profiling_kernels": null,
+          "profiling_device_union_us_median": null,
+          "profiling_kernel_names": null,
+          "directory": "0000-abs-FP32-nativetorch-d0"
+        },
+        {
+          "case": "abs",
+          "dtype": "FP32",
+          "oplib": "flaggems",
+          "status": "passed",
+          "routing_status": "passed",
+          "correctness_status": "passed",
+          "median_us": 171.061,
+          "throughput_op_s": 5845.867848311421,
+          "memory_status": "measured",
+          "peak_memory_bytes": 131072,
+          "profiling_status": "off",
+          "profiling_kernels": null,
+          "profiling_device_union_us_median": null,
+          "profiling_kernel_names": null,
+          "directory": "0001-abs-FP32-flaggems-d0"
+        },
+        {
+          "case": "argmax",
+          "dtype": "FP32",
+          "oplib": "nativetorch",
+          "status": "passed",
+          "routing_status": "passed",
+          "correctness_status": "passed",
+          "median_us": 43.6284,
+          "throughput_op_s": 22920.849721740884,
+          "memory_status": "measured",
+          "peak_memory_bytes": 104960,
+          "profiling_status": "off",
+          "profiling_kernels": null,
+          "profiling_device_union_us_median": null,
+          "profiling_kernel_names": null,
+          "directory": "0002-argmax-FP32-nativetorch-d0"
+        },
+        {
+          "case": "argmax",
+          "dtype": "FP32",
+          "oplib": "flaggems",
+          "status": "passed",
+          "routing_status": "passed",
+          "correctness_status": "passed",
+          "median_us": 119.1628,
+          "throughput_op_s": 8391.880687597135,
+          "memory_status": "measured",
+          "peak_memory_bytes": 103936,
+          "profiling_status": "off",
+          "profiling_kernels": null,
+          "profiling_device_union_us_median": null,
+          "profiling_kernel_names": null,
+          "directory": "0003-argmax-FP32-flaggems-d0"
+        },
+        {
+          "case": "cross_entropy_loss",
+          "dtype": "FP32",
+          "oplib": "nativetorch",
+          "status": "passed",
+          "routing_status": "passed",
+          "correctness_status": "passed",
+          "median_us": 589.0078000000001,
+          "throughput_op_s": 1697.770386062799,
+          "memory_status": "measured",
+          "peak_memory_bytes": 6656,
+          "profiling_status": "off",
+          "profiling_kernels": null,
+          "profiling_device_union_us_median": null,
+          "profiling_kernel_names": null,
+          "directory": "0004-cross_entropy_loss-FP32-nativetorch-d0"
+        },
+        {
+          "case": "cross_entropy_loss",
+          "dtype": "FP32",
+          "oplib": "flaggems",
+          "status": "passed",
+          "routing_status": "passed",
+          "correctness_status": "passed",
+          "median_us": 1208.8042,
+          "throughput_op_s": 827.2638364426596,
+          "memory_status": "measured",
+          "peak_memory_bytes": 6144,
+          "profiling_status": "off",
+          "profiling_kernels": null,
+          "profiling_device_union_us_median": null,
+          "profiling_kernel_names": null,
+          "directory": "0005-cross_entropy_loss-FP32-flaggems-d0"
+        },
+        {
+          "case": "add",
+          "dtype": "BF16",
+          "oplib": "nativetorch",
+          "status": "passed",
+          "routing_status": "passed",
+          "correctness_status": "passed",
+          "median_us": 23.0762,
+          "throughput_op_s": 43334.691153656146,
+          "memory_status": "measured",
+          "peak_memory_bytes": 98304,
+          "profiling_status": "off",
+          "profiling_kernels": null,
+          "profiling_device_union_us_median": null,
+          "profiling_kernel_names": null,
+          "directory": "0000-add-BF16-nativetorch-d0"
+        },
+        {
+          "case": "add",
+          "dtype": "BF16",
+          "oplib": "flaggems",
+          "status": "passed",
+          "routing_status": "passed",
+          "correctness_status": "passed",
+          "median_us": 184.349,
+          "throughput_op_s": 5424.4937591199305,
+          "memory_status": "measured",
+          "peak_memory_bytes": 98304,
+          "profiling_status": "off",
+          "profiling_kernels": null,
+          "profiling_device_union_us_median": null,
+          "profiling_kernel_names": null,
+          "directory": "0001-add-BF16-flaggems-d0"
+        },
+        {
+          "case": "layer_norm",
+          "dtype": "BF16",
+          "oplib": "nativetorch",
+          "status": "passed",
+          "routing_status": "passed",
+          "correctness_status": "passed",
+          "median_us": 124.49080000000001,
+          "throughput_op_s": 8032.722096733252,
+          "memory_status": "measured",
+          "peak_memory_bytes": 6656,
+          "profiling_status": "off",
+          "profiling_kernels": null,
+          "profiling_device_union_us_median": null,
+          "profiling_kernel_names": null,
+          "directory": "0002-layer_norm-BF16-nativetorch-d0"
+        },
+        {
+          "case": "layer_norm",
+          "dtype": "BF16",
+          "oplib": "flaggems",
+          "status": "passed",
+          "routing_status": "passed",
+          "correctness_status": "passed",
+          "median_us": 206.23520000000002,
+          "throughput_op_s": 4848.832788971038,
+          "memory_status": "measured",
+          "peak_memory_bytes": 5120,
+          "profiling_status": "off",
+          "profiling_kernels": null,
+          "profiling_device_union_us_median": null,
+          "profiling_kernel_names": null,
+          "directory": "0003-layer_norm-BF16-flaggems-d0"
+        },
+        {
+          "case": "bmm",
+          "dtype": "FP16",
+          "oplib": "nativetorch",
+          "status": "passed",
+          "routing_status": "passed",
+          "correctness_status": "passed",
+          "median_us": 25.4422,
+          "throughput_op_s": 39304.77710260905,
+          "memory_status": "measured",
+          "peak_memory_bytes": 196608,
+          "profiling_status": "off",
+          "profiling_kernels": null,
+          "profiling_device_union_us_median": null,
+          "profiling_kernel_names": null,
+          "directory": "0000-bmm-FP16-nativetorch-d0"
+        },
+        {
+          "case": "bmm",
+          "dtype": "FP16",
+          "oplib": "flaggems",
+          "status": "passed",
+          "routing_status": "passed",
+          "correctness_status": "passed",
+          "median_us": 107.5926,
+          "throughput_op_s": 9294.319497809329,
+          "memory_status": "measured",
+          "peak_memory_bytes": 196608,
+          "profiling_status": "off",
+          "profiling_kernels": null,
+          "profiling_device_union_us_median": null,
+          "profiling_kernel_names": null,
+          "directory": "0001-bmm-FP16-flaggems-d0"
+        },
+        {
+          "case": "bitwise_and",
+          "dtype": "INT32",
+          "oplib": "nativetorch",
+          "status": "passed",
+          "routing_status": "passed",
+          "correctness_status": "passed",
+          "median_us": 22.2302,
+          "throughput_op_s": 44983.850797563675,
+          "memory_status": "measured",
+          "peak_memory_bytes": 196608,
+          "profiling_status": "off",
+          "profiling_kernels": null,
+          "profiling_device_union_us_median": null,
+          "profiling_kernel_names": null,
+          "directory": "0000-bitwise_and-INT32-nativetorch-d0"
+        },
+        {
+          "case": "bitwise_and",
+          "dtype": "INT32",
+          "oplib": "flaggems",
+          "status": "passed",
+          "routing_status": "passed",
+          "correctness_status": "passed",
+          "median_us": 176.2276,
+          "throughput_op_s": 5674.480047393257,
+          "memory_status": "measured",
+          "peak_memory_bytes": 196608,
+          "profiling_status": "off",
+          "profiling_kernels": null,
+          "profiling_device_union_us_median": null,
+          "profiling_kernel_names": null,
+          "directory": "0001-bitwise_and-INT32-flaggems-d0"
+        },
+        {
+          "case": "all",
+          "dtype": "INT64",
+          "oplib": "nativetorch",
+          "status": "passed",
+          "routing_status": "passed",
+          "correctness_status": "passed",
+          "median_us": 49.886199999999995,
+          "throughput_op_s": 20045.623839859523,
+          "memory_status": "measured",
+          "peak_memory_bytes": 149504,
+          "profiling_status": "off",
+          "profiling_kernels": null,
+          "profiling_device_union_us_median": null,
+          "profiling_kernel_names": null,
+          "directory": "0000-all-INT64-nativetorch-d0"
+        },
+        {
+          "case": "all",
+          "dtype": "INT64",
+          "oplib": "flaggems",
+          "status": "passed",
+          "routing_status": "passed",
+          "correctness_status": "passed",
+          "median_us": 168.829,
+          "throughput_op_s": 5923.153012811779,
+          "memory_status": "measured",
+          "peak_memory_bytes": 132096,
+          "profiling_status": "off",
+          "profiling_kernels": null,
+          "profiling_device_union_us_median": null,
+          "profiling_kernel_names": null,
+          "directory": "0001-all-INT64-flaggems-d0"
+        }
+      ],
+      "comparisons": [
+        {
+          "directories": [
+            "0000-abs-FP32-nativetorch-d0",
+            "0001-abs-FP32-flaggems-d0"
+          ],
+          "latency_reduction_percent": -489.4143104244337,
+          "pair_id": "baf5bd09cfa9ba6564a32b67",
+          "reason": null,
+          "scope": "same-run --oplib both only",
+          "speedup": 0.16965994586726374,
+          "status": "comparable"
+        },
+        {
+          "directories": [
+            "0002-argmax-FP32-nativetorch-d0",
+            "0003-argmax-FP32-flaggems-d0"
+          ],
+          "latency_reduction_percent": -173.1312631221865,
+          "pair_id": "b4853272d4b1cf9096823d32",
+          "reason": null,
+          "scope": "same-run --oplib both only",
+          "speedup": 0.3661243273907629,
+          "status": "comparable"
+        },
+        {
+          "directories": [
+            "0004-cross_entropy_loss-FP32-nativetorch-d0",
+            "0005-cross_entropy_loss-FP32-flaggems-d0"
+          ],
+          "latency_reduction_percent": -105.22719733083328,
+          "pair_id": "17d93822673ea9ecf5963385",
+          "reason": null,
+          "scope": "same-run --oplib both only",
+          "speedup": 0.4872648523226508,
+          "status": "comparable"
+        },
+        {
+          "directories": [
+            "0000-add-BF16-nativetorch-d0",
+            "0001-add-BF16-flaggems-d0"
+          ],
+          "latency_reduction_percent": -698.8706979485356,
+          "pair_id": "00186981343ee3fb74e12554",
+          "reason": null,
+          "scope": "same-run --oplib both only",
+          "speedup": 0.12517670288420335,
+          "status": "comparable"
+        },
+        {
+          "directories": [
+            "0002-layer_norm-BF16-nativetorch-d0",
+            "0003-layer_norm-BF16-flaggems-d0"
+          ],
+          "latency_reduction_percent": -65.66300481642018,
+          "pair_id": "e41e2fc77a40c114cef56f46",
+          "reason": null,
+          "scope": "same-run --oplib both only",
+          "speedup": 0.6036350729652358,
+          "status": "comparable"
+        },
+        {
+          "directories": [
+            "0000-bmm-FP16-nativetorch-d0",
+            "0001-bmm-FP16-flaggems-d0"
+          ],
+          "latency_reduction_percent": -322.89031608901746,
+          "pair_id": "d143263adba1499661976ad5",
+          "reason": null,
+          "scope": "same-run --oplib both only",
+          "speedup": 0.2364679355271645,
+          "status": "comparable"
+        },
+        {
+          "directories": [
+            "0000-bitwise_and-INT32-nativetorch-d0",
+            "0001-bitwise_and-INT32-flaggems-d0"
+          ],
+          "latency_reduction_percent": -692.7396064812732,
+          "pair_id": "04c029971b6ade9b84d2f727",
+          "reason": null,
+          "scope": "same-run --oplib both only",
+          "speedup": 0.1261448263495616,
+          "status": "comparable"
+        },
+        {
+          "directories": [
+            "0000-all-INT64-nativetorch-d0",
+            "0001-all-INT64-flaggems-d0"
+          ],
+          "latency_reduction_percent": -238.42826272596434,
+          "pair_id": "185cbd8f4f2e4ebee6eccb53",
+          "reason": null,
+          "scope": "same-run --oplib both only",
+          "speedup": 0.295483595827731,
+          "status": "comparable"
+        }
+      ],
+      "single_run_report_rebuild": "passed",
+      "local_merge_identity_guard": "blocked_as_expected"
+    },
+    "profiling_timeline": {
+      "prof-abs": {
+        "run_id": "033654f16483",
+        "status": "passed",
+        "counts": {
+          "passed": 2
+        },
+        "comparisons": [
+          {
+            "directories": [
+              "0000-abs-FP32-nativetorch-d0",
+              "0001-abs-FP32-flaggems-d0"
+            ],
+            "latency_reduction_percent": -685.8659180915114,
+            "pair_id": "baf5bd09cfa9ba6564a32b67",
+            "reason": null,
+            "scope": "same-run --oplib both only",
+            "speedup": 0.12724817007314898,
+            "status": "comparable"
+          }
+        ],
+        "sealed_files": 415,
+        "tasks": [
+          {
+            "case": "abs",
+            "dtype": "FP32",
+            "oplib": "nativetorch",
+            "status": "passed",
+            "routing_status": "passed",
+            "correctness_status": "passed",
+            "median_us": 21.1602,
+            "throughput_op_s": 47258.53252804794,
+            "memory_status": "measured",
+            "peak_memory_bytes": 131072,
+            "profiling_status": "measured",
+            "profiling_kernels": 5,
+            "profiling_device_union_us_median": 1.5199999999999818,
+            "profiling_kernel_names": [
+              "aclnnAbs_AbsAiCore_Abs"
+            ],
+            "directory": "0000-abs-FP32-nativetorch-d0"
+          },
+          {
+            "case": "abs",
+            "dtype": "FP32",
+            "oplib": "flaggems",
+            "status": "passed",
+            "routing_status": "passed",
+            "correctness_status": "passed",
+            "median_us": 166.2908,
+            "throughput_op_s": 6013.561784536487,
+            "memory_status": "measured",
+            "peak_memory_bytes": 131072,
+            "profiling_status": "measured",
+            "profiling_kernels": 5,
+            "profiling_device_union_us_median": 2.0599999999999454,
+            "profiling_kernel_names": [
+              "abs_func_kernel_rank_1"
+            ],
+            "directory": "0001-abs-FP32-flaggems-d0"
+          }
+        ]
+      },
+      "prof-bmm": {
+        "run_id": "25a404b7128e",
+        "status": "passed",
+        "counts": {
+          "passed": 2
+        },
+        "comparisons": [
+          {
+            "directories": [
+              "0000-bmm-FP16-nativetorch-d0",
+              "0001-bmm-FP16-flaggems-d0"
+            ],
+            "latency_reduction_percent": -337.5187217234074,
+            "pair_id": "d143263adba1499661976ad5",
+            "reason": null,
+            "scope": "same-run --oplib both only",
+            "speedup": 0.22856164784468005,
+            "status": "comparable"
+          }
+        ],
+        "sealed_files": 415,
+        "tasks": [
+          {
+            "case": "bmm",
+            "dtype": "FP16",
+            "oplib": "nativetorch",
+            "status": "passed",
+            "routing_status": "passed",
+            "correctness_status": "passed",
+            "median_us": 25.7722,
+            "throughput_op_s": 38801.49928993256,
+            "memory_status": "measured",
+            "peak_memory_bytes": 196608,
+            "profiling_status": "measured",
+            "profiling_kernels": 5,
+            "profiling_device_union_us_median": 3.980000000000018,
+            "profiling_kernel_names": [
+              "aclnnBatchMatMul_BatchMatMulNd_BatchMatMulV2"
+            ],
+            "directory": "0000-bmm-FP16-nativetorch-d0"
+          },
+          {
+            "case": "bmm",
+            "dtype": "FP16",
+            "oplib": "flaggems",
+            "status": "passed",
+            "routing_status": "passed",
+            "correctness_status": "passed",
+            "median_us": 112.7582,
+            "throughput_op_s": 8868.53461655117,
+            "memory_status": "measured",
+            "peak_memory_bytes": 196608,
+            "profiling_status": "measured",
+            "profiling_kernels": 5,
+            "profiling_device_union_us_median": 2.0,
+            "profiling_kernel_names": [
+              "bmm_kernel"
+            ],
+            "directory": "0001-bmm-FP16-flaggems-d0"
+          }
+        ]
+      }
+    },
+    "diagnose": {
+      "offline_status": "partial",
+      "offline_checks": 9,
+      "sealed_reference_check": {
+        "backward": false,
+        "boundary": "exact value comparison, matching NaNs; CPU FP64 is not infinite precision",
+        "gate_changed": false,
+        "input_sha256": "3a5d88d8c34c466dd21f5a7992eecc1750f9261a79880e70458ba488871f7dce",
+        "inputs": [
+          {
+            "dtype": "torch.float32",
+            "nonfinite_count": 0,
+            "requires_grad": false,
+            "shape": [
+              1,
+              128,
+              128
+            ],
+            "stride": [
+              16384,
+              128,
+              1
+            ]
+          }
+        ],
+        "reference_reproduced": true,
+        "status": "passed",
+        "torch": "2.10.0+cpu"
+      }
+    },
+    "negative_blocked": {
+      "run_id": "ceb7d8396ba6",
+      "summary_status": "partial",
+      "task_status": "blocked",
+      "diagnosis": "dependency-blocked: selected Torch-FL dispatch has no registered backend; no library patch applied",
+      "offline_diagnose_status": "partial",
+      "offline_diagnose_checks": 8
+    },
+    "full_matrix": {
+      "run_id": "e5195c7927e6",
+      "workload": "smoke",
+      "total_tasks": 728,
+      "applicable_tasks": 308,
+      "not_applicable_tasks": 420,
+      "counts": {
+        "passed": 280,
+        "not-applicable": 420,
+        "failed": 5,
+        "blocked": 21,
+        "partial": 2
+      },
+      "by_oplib": {
+        "nativetorch": {
+          "passed": 141,
+          "failed": 5,
+          "blocked": 6,
+          "partial": 2
+        },
+        "flaggems": {
+          "passed": 139,
+          "blocked": 15
+        }
+      },
+      "non_passed_diagnoses": {
+        "numerical-mismatch: original tolerance exceeded": 5,
+        "dependency-blocked: selected Torch-FL dispatch has no registered backend; no library patch applied": 12,
+        "dependency-blocked: FlagGems Philox RNG-state layout does not match this runtime": 6,
+        "routing-evidence: inspect target dispatch and fallback evidence": 2,
+        "dependency-blocked: FlagGems scalar mul redispatch selected the Tensor overload": 3
+      },
+      "elapsed_s": 3009.74,
+      "comparisons_count": 364
+    },
+    "dies": [
+      0,
+      1
+    ]
+  },
+  "container_removed": true,
+  "after": {
+    "0": {
+      "npu": 0,
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 3150,
+      "processes": 0
+    },
+    "1": {
+      "npu": 0,
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 2890,
+      "processes": 0
+    }
+  },
+  "exit_code": 0,
+  "state": "completed",
+  "counts": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}
