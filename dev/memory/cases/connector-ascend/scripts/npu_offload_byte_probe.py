@@ -8,17 +8,44 @@
 `tests/tiering/test_offload_realcard.py -k npu`（导入与别名）与 FlagMemory 既有锁页探测
 覆盖，本探针只补「真实搬运行为对不对」这一段此前没有可重复脚本的空白。
 
-输出：末行打印一行 JSON（机器可判），退出码 0=全部通过、1=任一判据失败。
+被测包来自镜像内 site-packages（运行环境零挂载），本脚本不向 sys.path 加任何宿主目录。
+scripts/baked_provenance.py 与本脚本同目录、经 docker cp 送入，由宿主侧放进 PYTHONPATH 首位：
+判据执行前分两个阶段核对三个固化包的加载位置与版本（收集前、用例执行前），任一阶段不通过即
+不执行判据、结果 FAIL。
+
+输出：末行打印一行 JSON（机器可判），退出码 0=全部通过；1=任一判据失败，或固化形态取证不通过。
 """
 
 import json
+import os
 import sys
 import time
 
-sys.path.insert(0, "/workspace/FlagMemory")
-
 import torch
 import torch_npu  # noqa: F401
+
+from baked_provenance import Provenance
+
+EVIDENCE_DIR = os.environ.get("FLAGRT_CASE_EVIDENCE_DIR", "/tmp/flagrt-case-evidence")
+CRITERIA = ("D2H_byte_exact", "H2D_byte_exact", "old_new_block_coexist",
+            "destroy_inflight_drain", "destroy_idempotent")
+provenance = Provenance(os.environ["FLAGRT_BAKED_VERSIONS"], os.path.join(EVIDENCE_DIR, "imports.json"))
+
+
+def emit(overall: bool) -> int:
+    RESULT["result"] = "PASS" if overall else "FAIL"
+    RESULT["executed_at"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+    for k, v in RESULT["criteria"].items():
+        print(f"[{'PASS' if v else 'FAIL'}] {k}")
+    print("SUMMARY_JSON::" + json.dumps(RESULT))
+    return 0 if overall else 1
+
+
+# 固化形态取证（收集前）：被测模块导入之前，核对三个固化包的加载位置与版本
+if not provenance.record("before_collection"):
+    RESULT = {"criteria": {name: None for name in CRITERIA}, "import_location_pass": False,
+              "aborted_at_stage": "before_collection"}
+    sys.exit(emit(False))
 
 from flagmemory.tiering.offload.npu.npu_copy_backend import NpuDmaCopyBackend
 
@@ -32,7 +59,7 @@ def wait_for(events, timeout_s=10):
     return bool(events)
 
 
-def main() -> int:
+def run_criteria() -> None:
     device = torch.device("npu:0")
     torch.npu.set_device(device)
 
@@ -86,14 +113,15 @@ def main() -> int:
 
     backend.shutdown()
 
-    overall = all(RESULT["criteria"].values())
-    RESULT["result"] = "PASS" if overall else "FAIL"
-    RESULT["executed_at"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
 
-    for k, v in RESULT["criteria"].items():
-        print(f"[{'PASS' if v else 'FAIL'}] {k}")
-    print("SUMMARY_JSON::" + json.dumps(RESULT))
-    return 0 if overall else 1
+def main() -> int:
+    # 固化形态取证（用例执行前）：被测模块已导入、判据尚未执行，再核对一次
+    if not provenance.record("before_tests"):
+        RESULT.update(result="FAIL", import_location_pass=False, aborted_at_stage="before_tests")
+        return emit(False)
+    run_criteria()
+    RESULT["import_location_pass"] = provenance.passed()
+    return emit(all(RESULT["criteria"].values()))
 
 
 if __name__ == "__main__":

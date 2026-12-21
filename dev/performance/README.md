@@ -385,7 +385,7 @@ DeepFM）、`7386948f`（V3.1 DLRM 与 OneRec）、`376bf09c`（V3.2 A100 收口
 | 类型 | 锁定或验证身份 | 用途与边界 |
 | --- | --- | --- |
 | Operation 研发/验证 runtime | `flagrt/ascend-operator-runtime:0.2.0-cann9.0-py311-torch2.10-arm64`，本机 ID `sha256:d9484109...d397` | CANN 9、Python 3.11、PyTorch 2.10、Torch-FL、Triton Ascend、FlagGems；用于当前 Operation 证据，不是两段 Demo 的替代验收镜像 |
-| 910C 验收训练环境 | [ascend-train-comm/v3 基线](../images/ascend-train-comm/v3/image.baseline.yaml) | 按现行 [910C 锁文件](../stack.lock.910c.v4.yaml) 的 `lock.train` 取镜像标识和运行环境 |
+| 910C 验收训练环境 | [现行 910C 锁定声明](../stack.lock.910c.v4.yaml)的 `lock.train` | 按该条目定位镜像基线和运行环境 |
 | 910C 验收推理环境 | [ascend-infer-vllm/v1 基线](../images/ascend-infer-vllm/v1/image.baseline.yaml) | 同一锁文件的 `lock.infer`，用于单卡 vLLM 推理服务 |
 | Inference 单卡 runtime | `flagperf/inference-ascend:20260922`，本机 ID `sha256:b4a5b2c8...f003` | 由生效推理腿基镜像派生：git archive 固定 FlagGems `f7ae8e6b` 源码＋ONNX 导出依赖；用于单卡精度/性能证据；被测引擎为 PyTorch/Transformers，vLLM 仅作底座，不等于锁定镜像本身 |
 | Inference TP runtime | `flagperf/inference-ascend:20260923-tp`，本机 ID `sha256:16c26e9b...dc6d` | 在 20260922 基础上仅追加 `accelerate==1.13.0`（wheel SHA256＋逐包比对）；用于单机 TP=2 HCCL 性能/通信/精度证据 |

@@ -1,0 +1,5 @@
+# Keep raw host evidence byte-for-byte, including the original trailing whitespace.
+fm-smoke-ascend/evidence/host/** -text -whitespace
+pool-ascend910c/evidence/host/** -text -whitespace
+fm-smoke-ascend/evidence/source-gate/** -text -whitespace
+pool-ascend910c/evidence/source-gate/** -text -whitespace

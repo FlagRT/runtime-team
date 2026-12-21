@@ -1,0 +1,62 @@
+== connector-ascend 2026-12-19T10:19:48+08:00 die=2 log=/tmp/connector-ascend-stage6-round2
+[INFO] 机器上在跑的容器（整机清单，只记录、不单独作判据；设备映射见 container-device-map-before.txt）：
+  nano-prof-baseline	Up 46 hours	62bcaae3f839
+  nano-kv-quality-pair	Up 2 days	62bcaae3f839
+  nano-prof-infra-pair	Up 2 days	62bcaae3f839
+  nano-prof-infra	Up 2 days	62bcaae3f839
+  flagos-op-ascend-daizijian	Up 8 days	flagrt/ascend-operator-runtime:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-arm64
+[INFO] 门禁第 1 条通过：die=2 未被别的在跑容器映射
+[INFO] 镜像自证: ref=flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64
+[INFO] 基线 id=sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581
+[INFO] 本地 id=sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581
+[PASS] 镜像 id 与 env 基线一致
+open /dev/davinci2: OK (O_RDWR)
+can not use command: npu-smi info
+device_count=1
+[PASS] 门禁第 2 条通过：die=2 设备节点可打开、设备枚举数为 1
+[PASS] image: flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64 -> sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581
+check 结果 -> dev/images/ascend-infer-vllm/v2/env/v0/.last-check.json
+ Container flagrt-infer-v2-env-v0-910c  Creating
+ Container flagrt-infer-v2-env-v0-910c  Created
+ Container flagrt-infer-v2-env-v0-910c  Starting
+ Container flagrt-infer-v2-env-v0-910c  Started
+[INFO] 基线未登记 env_packages，无需安装
+[PASS] image: flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64 -> sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581
+check 结果 -> dev/images/ascend-infer-vllm/v2/env/v0/.last-check.json
+/usr/local/Ascend/driver false
+/workspace/models false
+
+[INFO] 容器 /flagrt-infer-v2-env-v0-910c 启动于 2026-12-19T02:19:55.210528967Z，映射设备：/dev/davinci2 /dev/davinci_manager /dev/devmm_svm /dev/hisi_hdc 
+[INFO] 容器状态 running/healthy
+can not use command: npu-smi info
+[PASS] before_collection flagos-device-context: /usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py version=0.4.0
+[PASS] before_collection flagmemory: /usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/__init__.py version=0.3.0
+[PASS] before_collection flagrt-framework-adapter: /usr/local/python3.11.15/lib/python3.11/site-packages/flagrt_adapter/__init__.py version=0.4.0
+[PASS] before_collection: interpreter=/usr/local/python3.11.15/bin/python3 safe_path=True shadow_paths=[]
+INFO 12-19 02:20:12 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-19 02:20:12 [__init__.py:46] - ascend -> vllm_ascend:register
+INFO 12-19 02:20:12 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-19 02:20:12 [__init__.py:238] Platform plugin ascend is activated
+[PASS] before_tests flagos-device-context: /usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py version=0.4.0
+[PASS] before_tests flagmemory: /usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/__init__.py version=0.3.0
+[PASS] before_tests flagrt-framework-adapter: /usr/local/python3.11.15/lib/python3.11/site-packages/flagrt_adapter/__init__.py version=0.4.0
+[PASS] before_tests: interpreter=/usr/local/python3.11.15/bin/python3 safe_path=True shadow_paths=[]
+[PASS] D2H_byte_exact
+[PASS] H2D_byte_exact
+[PASS] old_new_block_coexist
+[PASS] destroy_inflight_drain
+[PASS] destroy_idempotent
+SUMMARY_JSON::{"criteria": {"D2H_byte_exact": true, "H2D_byte_exact": true, "old_new_block_coexist": true, "destroy_inflight_drain": true, "destroy_idempotent": true}, "import_location_pass": true, "result": "PASS", "executed_at": "2026-12-19T02:20:17+0000"}
+summary -> /home/xliu969/runtime-team-ascend-bake-infer-20261219/dev/memory/cases/connector-ascend/evidence/summary.json result=PASS criteria=5/5 import_location_pass=True
+RESULT	PASS
+== 收尾 2026-12-19T10:20:22+08:00（无论成败：环境容器 down → 探针容器清除 → 复核 → npu-smi 收尾读数）
+ Container flagrt-infer-v2-env-v0-910c  Stopping
+ Container flagrt-infer-v2-env-v0-910c  Stopped
+ Container flagrt-infer-v2-env-v0-910c  Removing
+ Container flagrt-infer-v2-env-v0-910c  Removed
+[INFO] 容器 flagrt-infer-v2-env-v0-910c 已不存在（docker ps -a）
+[INFO] 本次运行的探针容器无残留
+  收尾后 die 2 读数：| 0     2                   | 0000:99:00.0  | 0                    0    / 0                3136 / 65536            |
+  收尾后设备进程表：| 0       0                 | 1658285       | python3            | 3372                  | NA                      |
+rc: exit=0 env=0 probe=0 summary=0  完整日志: /tmp/connector-ascend-stage6-round2
+overall: PASS

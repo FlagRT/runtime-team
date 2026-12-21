@@ -9,6 +9,9 @@
 docker 调用（image inspect / docker run 读 pip 元数据）在单测里全部 mock，
 不需要本机有镜像；git 操作用临时仓库真跑。
 """
+import __future__
+import ast
+import hashlib
 import io
 import json
 import os
@@ -161,7 +164,7 @@ RUN cd /root/FlagTree && ${PYTHON_BIN} -m pip install .
             "source": "file:///vllm-workspace/vllm", "commit": "c" * 40,
             "repo_url": "https://github.com/vllm-project/vllm.git"}}
         with mock.patch.object(baseline, "inspect_image", fake_inspect()), \
-             mock.patch.object(baseline, "image_python_report", return_value=report), \
+             mock.patch.object(baseline, "image_python_report", **report_by_ref(report)), \
              mock.patch.object(baseline, "repo_info", return_value={"branch": "main"}):
             self.assertEqual(baseline.export_image(d), 0)
         data = baseline.load_yaml(d / "image.baseline.yaml")
@@ -456,14 +459,14 @@ x-flagrt:
         self.assertEqual(self._export(require_clean=True), 1)
 
     def test_export_separator_and_unpushed(self):
-        # 本地新建的 repo 没有远端：pushed=false，--require-clean 拒绝
+        # 本地新建的 repo 没有远端：pushed=unknown（没查出来 ≠ 已推送），--require-clean 拒绝
         self.assertEqual(self._export(), 0)
         text = (self.env / "env.baseline.yaml").read_text(encoding="utf-8")
         self.assertIn("环境挂载（env）", text)
         self.assertNotIn("baked_repos:", text)  # ADR-0030-P1b：不再抄录
         self.assertLess(text.index("环境挂载（env）"), text.index("mounted_repos:"))
         data = baseline.load_yaml(self.env / "env.baseline.yaml")
-        self.assertFalse(data["mounted_repos"]["vllm-plugin-FL"]["pushed"])
+        self.assertEqual(data["mounted_repos"]["vllm-plugin-FL"]["pushed"], "unknown")
         self.assertEqual(self._export(require_clean=True), 1)
 
     def test_pushed_commit_passes_require_clean(self):
@@ -475,7 +478,43 @@ x-flagrt:
         git("fetch", "-q", "origin", cwd=repo)
         self.assertEqual(self._export(require_clean=True), 0)
         data = baseline.load_yaml(self.env / "env.baseline.yaml")
-        self.assertTrue(data["mounted_repos"]["vllm-plugin-FL"]["pushed"])
+        self.assertEqual(data["mounted_repos"]["vllm-plugin-FL"]["pushed"], "remote",
+                         "fetch 核实远端包含后记 remote，不再只凭本机跟踪引用记已推送")
+
+    def test_require_clean_allows_tracking_level_but_records_it(self):
+        repo = self.ws / "vllm-plugin-FL"
+        remote = self.tmp / "remote.git"
+        git("init", "-q", "--bare", str(remote), cwd=self.tmp)
+        git("remote", "add", "origin", str(remote), cwd=repo)
+        git("push", "-q", "origin", "HEAD:refs/heads/dev", cwd=repo)
+        git("fetch", "-q", "origin", cwd=repo)
+        git("remote", "set-url", "origin", str(self.tmp / "gone.git"), cwd=repo)
+        with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(self._export(require_clean=True), 0)
+        data = baseline.load_yaml(self.env / "env.baseline.yaml")
+        self.assertEqual(data["mounted_repos"]["vllm-plugin-FL"]["pushed"], "tracking")
+        self.assertIn("未能确认已推送", out.getvalue())
+
+    def test_export_refuses_when_worktree_status_could_not_be_determined(self):
+        real = baseline.run_git
+
+        def failing_status(*args, cwd, timeout=60):
+            if args[0] == "status":  # git status 失败：旧实现 bool(None)==False 被读成「干净」
+                return None, "boom: status 不可用"
+            return real(*args, cwd=cwd, timeout=timeout)
+
+        with mock.patch.object(baseline, "run_git", side_effect=failing_status):
+            with self.assertRaises(baseline.BaselineError):
+                self._export()
+        self.assertFalse((self.env / "env.baseline.yaml").exists(),
+                         "工作区状态没查出来时不得写出基线文件")
+
+    def test_check_reports_unknown_remote_level_as_warning(self):
+        self._export()
+        with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(self._check(), 0)
+        self.assertIn("未见于本机跟踪引用", out.getvalue())
+
 
     def test_check_env_commit_mismatch_and_last_check(self):
         self._export()
@@ -694,6 +733,84 @@ x-flagrt:
         with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
             self.assertEqual(self._check(), 0)
         self.assertIn("origin 远端与基线不一致", out.getvalue())
+
+
+# --------------------------------------------------------------------------
+# 工作区状态三态与远端在册四级证据：不得把「没查出来」折叠成「干净」或「已推送」
+# --------------------------------------------------------------------------
+
+class TestHostHeadTriState(TempCase):
+    def test_confirmed_clean_and_confirmed_dirty(self):
+        repo = self.tmp / "repo"
+        head = make_repo(repo)
+        self.assertEqual(baseline._host_head(repo), (head, False, None))
+        (repo / "a.txt").write_text("dirty\n", encoding="utf-8")
+        self.assertEqual(baseline._host_head(repo), (head, True, None))
+
+    def test_could_not_determine_is_not_clean(self):
+        head, dirty, err = baseline._host_head(self.tmp / "no-such-repo")
+        self.assertIsNone(head)
+        self.assertIsNone(dirty, "没查出来不得折叠成「干净」")
+        self.assertTrue(err)
+
+    def test_status_probe_failure_is_reported_not_swallowed(self):
+        repo = self.tmp / "repo"
+        head = make_repo(repo)
+        real = baseline.run_git
+
+        def failing_status(*args, cwd, timeout=60):
+            if args[0] == "status":  # git status 失败：旧实现 bool(None)==False 被读成「干净」
+                return None, "boom: status 不可用"
+            return real(*args, cwd=cwd, timeout=timeout)
+
+        with mock.patch.object(baseline, "run_git", side_effect=failing_status):
+            got, dirty, err = baseline._host_head(repo)
+        self.assertEqual(got, head)
+        self.assertIsNone(dirty)
+        self.assertIn("boom", err)
+
+
+class TestOnRemoteLevels(TempCase):
+    """四级证据 remote / tracking / absent / unknown（ENV-SPEC §3.2/§4.3）。"""
+
+    def _repo_with_bare_origin(self, tag, push=True):
+        repo = self.tmp / f"repo-{tag}"
+        head = make_repo(repo)
+        remote = self.tmp / f"remote-{tag}.git"
+        git("init", "-q", "--bare", str(remote), cwd=self.tmp)
+        git("remote", "add", "origin", str(remote), cwd=repo)
+        if push:
+            git("push", "-q", "origin", "HEAD:refs/heads/dev", cwd=repo)
+            git("fetch", "-q", "origin", cwd=repo)
+        return repo, head
+
+    def test_verify_confirmed_remote(self):
+        repo, head = self._repo_with_bare_origin("a", push=True)
+        self.assertEqual(baseline._on_remote(repo, head, verify=True), "remote")
+
+    def test_verify_confirmed_absent(self):
+        repo, head = self._repo_with_bare_origin("b", push=False)
+        self.assertEqual(baseline._on_remote(repo, head, verify=True), "absent")
+
+    def test_verify_falls_back_to_tracking_when_remote_unreachable(self):
+        repo, head = self._repo_with_bare_origin("c", push=True)
+        git("remote", "set-url", "origin", str(self.tmp / "gone-c.git"), cwd=repo)
+        self.assertEqual(baseline._on_remote(repo, head, verify=True), "tracking")
+
+    def test_unreachable_and_untracked_is_unknown_not_pushed(self):
+        repo, head = self._repo_with_bare_origin("d", push=False)
+        git("remote", "set-url", "origin", str(self.tmp / "gone-d.git"), cwd=repo)
+        self.assertEqual(baseline._on_remote(repo, head, verify=True), "unknown")
+
+    def test_offline_reports_tracking_or_unknown_and_never_networks(self):
+        # check 的离线路径：origin 指向不存在的地址也不联网，只看本机跟踪引用
+        repo, head = self._repo_with_bare_origin("e", push=True)
+        git("remote", "set-url", "origin", str(self.tmp / "gone-e.git"), cwd=repo)
+        self.assertEqual(baseline._on_remote(repo, head), "tracking")
+        repo2, head2 = self._repo_with_bare_origin("f", push=False)
+        git("remote", "set-url", "origin", str(self.tmp / "gone-f.git"), cwd=repo2)
+        self.assertEqual(baseline._on_remote(repo2, head2), "unknown")
+
 
 
 # --------------------------------------------------------------------------
@@ -1072,7 +1189,7 @@ class TestUpSh(TempCase):
     """up.sh 给 compose 的 WORKSPACE_ROOT 与 baseline.py 用的 FLAGRT_WORKSPACE_ROOT 同源；
     起容器后追加 baseline.py install（env_packages，ENV-SPEC §3.3），--strict 装完再 check。"""
 
-    def _run_up(self, extra_env, *args):
+    def _run_up(self, extra_env, *args, old_python=False):
         lib = self.tmp / "dev" / "lib"  # up.sh 以 lib/../.. 为仓根
         lib.mkdir(parents=True)
         (lib / "up.sh").write_text((LIB / "up.sh").read_text(encoding="utf-8"), encoding="utf-8")
@@ -1088,41 +1205,85 @@ class TestUpSh(TempCase):
         (bindir / "docker").write_text('#!/bin/sh\necho "DOCKER $WORKSPACE_ROOT"\n',
                                        encoding="utf-8")
         (bindir / "docker").chmod(0o755)
+        default_python = bindir / "python3"
+        if old_python:
+            default_python.write_text(
+                "#!/bin/sh\n"
+                'if [ "$1" = -c ]; then\n'
+                """  exec "$UPSH_TEST_PYTHON" -c 'import sys; """
+                """sys.version_info = (3, 6, 8); sys.version = "3.6.8"; exec(sys.argv[1])' "$2"\n"""
+                "fi\n"
+                'echo "SyntaxError: future feature annotations is not defined" >&2\n'
+                "exit 1\n",
+                encoding="utf-8")
+            default_python.chmod(0o755)
+        else:
+            default_python.symlink_to(sys.executable)
         envdir = self.tmp / "envdir"
         envdir.mkdir()
-        env = dict(os.environ, PATH=f"{bindir}:{os.environ['PATH']}", **extra_env)
+        env = dict(os.environ, PATH=f"{bindir}:{os.environ['PATH']}",
+                   UPSH_TEST_PYTHON=sys.executable)
+        env.pop("FLAGRT_PYTHON", None)
         env.pop("WORKSPACE_ROOT", None)
+        env.update(extra_env)
         if "FLAGRT_WORKSPACE_ROOT" not in extra_env:
             env.pop("FLAGRT_WORKSPACE_ROOT", None)
         proc = subprocess.run(["bash", str(lib / "up.sh"), str(envdir), *args], env=env,
                               capture_output=True, text=True)
         calls = (stub_log.read_text(encoding="utf-8").splitlines()
                  if stub_log.is_file() else [])
-        return proc.stdout + proc.stderr, calls
+        return proc, calls
 
     def test_flagrt_workspace_root_drives_compose(self):
-        out, _ = self._run_up({"FLAGRT_WORKSPACE_ROOT": "/srv/other"})
-        self.assertIn("CHECK /srv/other /srv/other", out)
-        self.assertIn("DOCKER /srv/other", out)
+        proc, _ = self._run_up({"FLAGRT_WORKSPACE_ROOT": "/srv/other"})
+        self.assertIn("CHECK /srv/other /srv/other", proc.stdout)
+        self.assertIn("DOCKER /srv/other", proc.stdout)
 
     def test_default_is_repo_root(self):
-        out, _ = self._run_up({})
+        proc, _ = self._run_up({})
         root = str(self.tmp.resolve())
-        self.assertIn(f"CHECK {root} {root}", out)
-        self.assertIn(f"DOCKER {root}", out)
+        self.assertIn(f"CHECK {root} {root}", proc.stdout)
+        self.assertIn(f"DOCKER {root}", proc.stdout)
 
     def test_install_phase_runs_after_compose_up(self):
         """起容器后调 baseline.py install（env_packages）；无 --strict 时不再复核。"""
-        out, calls = self._run_up({})
+        proc, calls = self._run_up({})
         envdir = str(self.tmp / "envdir")
         self.assertEqual(calls, [f"check {envdir}", f"install {envdir}"])
-        self.assertLess(out.index("DOCKER"), out.index("CHECK", out.index("DOCKER")),
+        self.assertLess(proc.stdout.index("DOCKER"), proc.stdout.index("CHECK", proc.stdout.index("DOCKER")),
                         "install 须发生在 compose up 之后")
 
     def test_strict_rechecks_after_install(self):
-        out, calls = self._run_up({}, "--strict")
+        _, calls = self._run_up({}, "--strict")
         envdir = str(self.tmp / "envdir")
         self.assertEqual(calls, [f"check {envdir}", f"install {envdir}", f"check {envdir}"])
+
+
+    def test_old_default_python_fails_before_baseline_or_compose(self):
+        proc, calls = self._run_up({}, "--strict", old_python=True)
+        self.assertEqual(proc.returncode, 1)
+        self.assertEqual(proc.stdout, "")
+        self.assertEqual(calls, [])
+        self.assertNotIn("SyntaxError", proc.stderr)
+        for detail in ("3.8", str(self.tmp / "bin" / "python3"), "3.6.8", "FLAGRT_PYTHON="):
+            self.assertIn(detail, proc.stderr)
+
+    def test_python_override_reaches_all_three_baseline_calls(self):
+        override = self.tmp / "override python"
+        override.symlink_to(sys.executable)
+        proc, calls = self._run_up({"FLAGRT_PYTHON": str(override)}, "--strict", old_python=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(proc.stderr, "")
+        envdir = self.tmp / "envdir"
+        self.assertEqual(calls, [f"check {envdir}", f"install {envdir}", f"check {envdir}"])
+
+    def test_supported_default_python_keeps_strict_output_and_exit_status(self):
+        proc, _ = self._run_up({}, "--strict")
+        root = self.tmp.resolve()
+        check_line = f"CHECK {root} {root}\n"
+        self.assertEqual(proc.returncode, 0)
+        self.assertEqual(proc.stdout, check_line + f"DOCKER {root}\n" + check_line * 2)
+        self.assertEqual(proc.stderr, "")
 
 
 class TestInfoBlock(TempCase):
@@ -1339,7 +1500,7 @@ class TestBaseImageFacts(TempCase):
     def _export(self, report, labels=None, env=None, df=None):
         d = self.image_dir(df or DF_HEAD, tag="my/img:1")
         with mock.patch.object(baseline, "inspect_image", fake_inspect(labels or {}, env=env)), \
-             mock.patch.object(baseline, "image_python_report", return_value=report), \
+             mock.patch.object(baseline, "image_python_report", **report_by_ref(report)), \
              mock.patch.object(baseline, "repo_info", return_value=None):
             self.assertEqual(baseline.export_image(d), 0)
         return baseline.load_yaml(d / "image.baseline.yaml")
@@ -1461,6 +1622,18 @@ def base_report(versions=None, editables=None):
             "editables": dict(editables or {}), "base_files": {}}
 
 
+def report_by_ref(parent, built=None, parent_ref="ext/base:1"):
+    """把 image_python_report 的 mock 改成按 ref 分流，返回值直接展开进
+    mock.patch.object(baseline, "image_python_report", **…)。
+
+    父镜像（配方 FROM 的那个）读 parent，成品镜像读 built；built 缺省与 parent 是同一份 ——
+    父镜像的 editable 安装原样留到成品，即昇腾/昆仑芯既有基线的形态。固定返回值的 mock 无视
+    ref，表达不了「父镜像与成品镜像读数不同」，而继承来的 editable 结论恰恰要拿成品镜像复核。"""
+    def _report(ref, python_bin, probes=()):
+        return parent if ref == parent_ref or built is None else built
+    return {"side_effect": _report}
+
+
 class TestBakedReposGrouping(TempCase):
     """ENV-SPEC §3.1：baked_repos 按 provenance 分两组输出，组内保持原顺序（不重排）。"""
 
@@ -1468,7 +1641,7 @@ class TestBakedReposGrouping(TempCase):
         d = self.image_dir(df, tag="my/img:1")
         with mock.patch.object(baseline, "inspect_image",
                                fake_inspect(labels or {}, env=["PATH=/usr/bin"])), \
-             mock.patch.object(baseline, "image_python_report", return_value=report), \
+             mock.patch.object(baseline, "image_python_report", **report_by_ref(report)), \
              mock.patch.object(baseline, "repo_info", return_value=None):
             self.assertEqual(baseline.export_image(d), 0)
         return d, (d / "image.baseline.yaml").read_text(encoding="utf-8")
@@ -1572,7 +1745,7 @@ class TestInheritedCommitAssertion(TempCase):
         d = self.image_dir(df, tag="my/img:1")
         with mock.patch.object(baseline, "inspect_image",
                                fake_inspect(labels or {}, env=["PATH=/usr/bin"])), \
-             mock.patch.object(baseline, "image_python_report", return_value=report), \
+             mock.patch.object(baseline, "image_python_report", **report_by_ref(report)), \
              mock.patch.object(baseline, "repo_info", return_value=None), \
              mock.patch("sys.stdout", new_callable=io.StringIO) as out:
             self.assertEqual(baseline.export_image(d), 0)
@@ -1597,7 +1770,7 @@ class TestInheritedCommitAssertion(TempCase):
                                fake_inspect({"io.flagrt.flag_gems.commit": "4" * 40},
                                             env=["PATH=/usr/bin"])), \
              mock.patch.object(baseline, "image_python_report",
-                               return_value=self._gems("7" * 40)), \
+                               **report_by_ref(self._gems("7" * 40))), \
              mock.patch.object(baseline, "repo_info", return_value=None):
             with self.assertRaises(baseline.BaselineError) as cm:
                 baseline.export_image(d)
@@ -1628,12 +1801,163 @@ class TestInheritedCommitAssertion(TempCase):
                                fake_inspect({"io.flagrt.flag_gems.commit": "4" * 40},
                                             env=["PATH=/usr/bin"])), \
              mock.patch.object(baseline, "image_python_report",
-                               return_value=self._gems("7" * 40)), \
+                               **report_by_ref(self._gems("7" * 40))), \
              mock.patch.object(baseline, "repo_info", return_value=None):
             self.assertEqual(baseline.export_image(d), 0)
         entry = baseline.load_yaml(d / "image.baseline.yaml")["baked_repos"]["FlagGems"]
         self.assertEqual(entry["commit"], "4" * 40)
         self.assertIn("base_image", entry["supersedes"])
+
+
+class TestInheritedEditableVerifiedAgainstBuiltImage(TempCase):
+    """继承来的 editable 结论以成品镜像的 pip 元数据为准。
+
+    ENV-SPEC §3.1：install 讲的是 pip 的安装形态，即成品里实际装成什么样。本层配方可以把
+    基座的 editable 安装卸掉再非 editable 重装，而 _Recipe 只认受支持的固化模式、看不见
+    pip uninstall（平头哥 v3 即如此）—— 只读父镜像的 pip 元数据就会写出与事实相反的条目。"""
+
+    SRC = "/opt/vllm-plugin-FL"
+    BASE_COMMIT = "1" * 40      # 父镜像里 editable 安装的提交
+    OURS_COMMIT = "2" * 40      # 本层非 editable 固化的提交
+    LABELS = {"io.flagrt.vllm_plugin_fl.ref": OURS_COMMIT}
+    # 本层配方：卸掉基座的 editable 安装，再以非 editable 形态重装（卸载对 _Recipe 不可见）
+    PLUGIN_DF = (DF_HEAD + """ARG VLLM_PLUGIN_FL_REF=%s
+LABEL io.flagrt.vllm_plugin_fl.ref="${VLLM_PLUGIN_FL_REF}"
+COPY src/vllm-plugin-FL/ /opt/src/vllm-plugin-FL/
+RUN ${PYTHON_BIN} -m pip uninstall --yes vllm-plugin-fl \\
+    && ${PYTHON_BIN} -m pip install --no-deps /opt/src/vllm-plugin-FL
+""")
+
+    def _parent(self):
+        return base_report({"vllm_plugin_fl": "0.3.0rc2.post3"},
+                           {"vllm_plugin_fl": {"source": "file://" + self.SRC,
+                                               "commit": self.BASE_COMMIT}})
+
+    def _export(self, parent, built=None, df=None, labels=None):
+        """导出成功的路径；返回 (镜像目录, 导出过程打印的内容, image_python_report 的 mock)。"""
+        d = self.image_dir(df or DF_HEAD, tag="my/img:1")
+        with mock.patch.object(baseline, "inspect_image", fake_inspect(labels or {})), \
+             mock.patch.object(baseline, "image_python_report",
+                               **report_by_ref(parent, built)) as probe, \
+             mock.patch.object(baseline, "repo_info", return_value=None), \
+             mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(baseline.export_image(d), 0)
+        return d, out.getvalue(), probe
+
+    def _export_uninstalled(self):
+        """平头哥 v3 的形状：父镜像 editable、本层卸掉重装、成品里该包已是非 editable。"""
+        built = base_report({"vllm_plugin_fl": "0.3.0rc2.post3+g" + self.OURS_COMMIT})
+        return self._export(self._parent(), built, df=self.PLUGIN_DF % self.OURS_COMMIT,
+                            labels=self.LABELS)
+
+    def test_non_editable_in_built_image_is_not_recorded_and_is_named_in_warning(self):
+        """父镜像 editable + 成品镜像已非 editable：不写这条，告警点名发行包、父镜像源码路径与判读。"""
+        d, out, _probe = self._export_uninstalled()
+        repos = baseline.load_yaml(d / "image.baseline.yaml")["baked_repos"]
+        self.assertNotIn("vllm_plugin_fl", repos)
+        # 本层非 editable 固化的那条不受影响（键名口径是另一项，这里不并条）
+        self.assertEqual(list(repos), ["vllm-plugin-FL"])
+        self.assertEqual(repos["vllm-plugin-FL"]["install"], "pip (non-editable)")
+        self.assertEqual(repos["vllm-plugin-FL"]["commit"], self.OURS_COMMIT)
+        for needle in ("vllm_plugin_fl", self.SRC, "非 editable"):
+            self.assertIn(needle, out)
+        self.assertNotIn("记为固化资产", out)
+
+    def test_dropped_entry_gets_no_self_evident_pass_in_check(self):
+        """后果最重的一点：check 不比较 install 的值，_check_editable_git 是按
+        install == editable-in-image 挑条目去核对镜像内 .git HEAD 的。旧源码目录
+        /opt/vllm-plugin-FL/.git 在成品里仍残留，条目若还在，工具就会为一个已被卸掉的
+        安装发「镜像自证」的 PASS。"""
+        d, _out, _probe = self._export_uninstalled()
+        with mock.patch.object(baseline, "inspect_image", fake_inspect(self.LABELS)), \
+             mock.patch.object(baseline, "image_git_heads",
+                               return_value={self.SRC: self.BASE_COMMIT}) as heads, \
+             mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(baseline.check_image(d), 0)
+        out_text = out.getvalue()
+        self.assertIn("[PASS] vllm-plugin-FL: io.flagrt.vllm_plugin_fl.ref="
+                      + self.OURS_COMMIT[:12], out_text)
+        # 没有任何以 vllm_plugin_fl 为条目名的核对行（本层资产的标签名 …vllm_plugin_fl.ref 不算）
+        self.assertEqual([ln for ln in out_text.splitlines() if " vllm_plugin_fl: " in ln], [])
+        self.assertNotIn("镜像自证", out_text)
+        heads.assert_not_called()
+
+    def test_absent_from_built_image_is_not_recorded(self):
+        """成品镜像里该发行包已整个不存在（只卸不装）：同样不记，判读写「已不存在」。"""
+        d, out, _probe = self._export(self._parent(), base_report())
+        self.assertEqual(baseline.load_yaml(d / "image.baseline.yaml")["baked_repos"], {})
+        for needle in ("vllm_plugin_fl", self.SRC, "不存在"):
+            self.assertIn(needle, out)
+
+    def test_still_editable_in_built_image_keeps_entry_unchanged(self):
+        """回归保护（昇腾 v3 的 vllm、昆仑芯 v2 的 FlagGems 都是这形态）：成品里仍是 editable
+        -> 条目与原先逐字段相同，且没有「未经复核」的降级告警。"""
+        parent = base_report(
+            {"vllm": "0.20.2+empty", "flag_gems": "4.2.1rc0"},
+            {"vllm": {"source": "file:///vllm-workspace/vllm", "commit": "c" * 40},
+             "flag_gems": {"source": "file:///env/FlagGems", "commit": "7" * 40}})
+        d, out, probe = self._export(parent)          # built 缺省 = parent：原样留到成品
+        self.assertEqual(baseline.load_yaml(d / "image.baseline.yaml")["baked_repos"], {
+            "FlagGems": {"layer": "L2", "from": "base_image", "commit": "7" * 40,
+                         "version": "4.2.1rc0", "source_path": "/env/FlagGems",
+                         "install": "editable-in-image", "info": "unavailable"},
+            "vllm": {"layer": "L3", "from": "base_image", "commit": "c" * 40,
+                     "version": "0.20.2", "source_path": "/vllm-workspace/vllm",
+                     "install": "editable-in-image", "info": "unavailable"}})
+        # 确实拿成品镜像复核过（父镜像一次、成品镜像一次），不是没复核就沿用
+        self.assertEqual([c.args[0] for c in probe.call_args_list], ["ext/base:1", "my/img:1"])
+        self.assertNotIn("未经成品镜像复核", out)
+
+    def test_still_editable_takes_source_path_and_version_from_built_image(self):
+        """仍是 editable 时源码路径与版本以成品镜像为准：基线描述的是成品，不是父镜像。
+        commit 不变（仍取 pip 元数据）。"""
+        parent = base_report({"vllm": "0.20.2+empty"},
+                             {"vllm": {"source": "file:///vllm-workspace/vllm", "commit": "c" * 40}})
+        built = base_report({"vllm": "0.20.3+empty"},
+                            {"vllm": {"source": "file:///opt/vllm", "commit": "c" * 40}})
+        d, _out, _probe = self._export(parent, built)
+        vllm = baseline.load_yaml(d / "image.baseline.yaml")["baked_repos"]["vllm"]
+        self.assertEqual((vllm["source_path"], vllm["version"], vllm["commit"]),
+                         ("/opt/vllm", "0.20.3", "c" * 40))
+
+    def test_unreadable_built_image_keeps_parent_conclusion_and_warns(self):
+        """降级规则：取不到成品镜像的 report（镜像不在本机 / docker 调用失败 / 超时 / 输出不是 JSON）
+        不让 export 失败，沿用父镜像结论并告警「未经成品镜像复核」—— 离线建得出镜像就该导得出基线。"""
+        parent, inherited = self._parent(), {
+            "layer": "L3", "from": "base_image", "commit": self.BASE_COMMIT,
+            "version": "0.3.0rc2.post3", "source_path": self.SRC,
+            "install": "editable-in-image", "info": "unavailable"}
+        for err in (baseline.BaselineError("本机没有该镜像", code=1), OSError("docker 不可用"),
+                    subprocess.TimeoutExpired(["docker", "run"], 900), ValueError("输出不是 JSON")):
+            with self.subTest(err=type(err).__name__):
+                def _report(ref, python_bin, probes=(), _err=err):
+                    if ref != "ext/base:1":
+                        raise _err
+                    return parent
+
+                d = self.image_dir(DF_HEAD, tag="my/img:1")
+                with mock.patch.object(baseline, "inspect_image", fake_inspect()), \
+                     mock.patch.object(baseline, "image_python_report", side_effect=_report), \
+                     mock.patch.object(baseline, "repo_info", return_value=None), \
+                     mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+                    self.assertEqual(baseline.export_image(d), 0)
+                self.assertEqual(
+                    baseline.load_yaml(d / "image.baseline.yaml")["baked_repos"]["vllm_plugin_fl"],
+                    inherited)
+                self.assertIn("未经成品镜像复核", out.getvalue())
+
+    def test_no_inherited_editables_never_reads_built_image(self):
+        """父镜像没有 editable 安装时无可复核，不读成品镜像（每读一次都是起容器）。"""
+        _d, _out, probe = self._export(base_report())
+        self.assertEqual([c.args[0] for c in probe.call_args_list], ["ext/base:1"])
+
+    def test_editable_source_outside_image_is_still_not_recorded(self):
+        """既有口径不回归：editable 的源码不在镜像内（direct_url 不是 file:）的不记为固化资产。"""
+        parent = base_report({"weird": "0.1"},
+                             {"weird": {"source": "git+https://example/x.git", "commit": None}})
+        d, out, _probe = self._export(parent)
+        self.assertEqual(baseline.load_yaml(d / "image.baseline.yaml")["baked_repos"], {})
+        self.assertIn("源码不在镜像内", out)
 
 
 class TestPackagesField(TempCase):
@@ -1927,7 +2251,7 @@ class TestEditableInImageGitAnchor(TempCase):
         report["versions"] = dict(report["versions"], flag_gems="4.2.1rc0")
         heads = {self.SRC: git_head} if git_head else {}
         with mock.patch.object(baseline, "inspect_image", fake_inspect()), \
-             mock.patch.object(baseline, "image_python_report", return_value=report), \
+             mock.patch.object(baseline, "image_python_report", **report_by_ref(report)), \
              mock.patch.object(baseline, "image_git_heads", return_value=heads), \
              mock.patch.object(baseline, "repo_info", return_value=None), \
              mock.patch("sys.stdout", new_callable=io.StringIO) as out:
@@ -1961,6 +2285,91 @@ class TestEditableInImageGitAnchor(TempCase):
              mock.patch("sys.stdout", new_callable=io.StringIO) as out:
             self.assertEqual(baseline.check_image(d), 0)
         self.assertIn("跳过该项", out.getvalue())
+
+
+class TestLocalWheelBaseline(TempCase):
+    WHEEL = "smoke_pkg-1.2.3+local-py3-none-any.whl"
+    CONTENT = "local wheel fixture\n"
+    VERSION = "1.2.3+local"
+    DIST = "smoke-pkg"
+
+    def _export(self, copy, install, source):
+        d = self.image_dir(DF_HEAD + copy + "\n" + install + "\n",
+                           assets={source: self.CONTENT}, tag="flagrt/wheel:1")
+        with mock.patch.object(baseline, "inspect_image", fake_inspect()), \
+             mock.patch.object(baseline, "image_python_report", return_value=BASE_REPORT), \
+             mock.patch.object(baseline, "resolve_index_wheel") as resolve:
+            self.assertEqual(baseline.main(["export", "--image", str(d)]), 0)
+            resolve.assert_not_called()
+        data = baseline.load_yaml(d / "image.baseline.yaml")
+        self.assertEqual(data["baked_repos"], {})
+        pkg, = data["baked_packages"]
+        self.assertEqual(pkg["name"], self.DIST)
+        self.assertEqual(pkg["version"], self.VERSION)
+        self.assertEqual(pkg["wheel"], {
+            "filename": self.WHEEL,
+            "sha256": hashlib.sha256(self.CONTENT.encode("utf-8")).hexdigest(),
+            "source": baseline.rel_to_repo(d / source),
+        })
+        return d
+
+    def test_export_copied_wheel_file(self):
+        source = f"assets/dist/{self.WHEEL}"
+        self._export(f"COPY {source} /opt/wheels/{self.WHEEL}",
+                     f"RUN pip install --no-deps /opt/wheels/{self.WHEEL}", source)
+
+    def test_export_copied_wheel_glob(self):
+        self._export("COPY src/dist/*.whl /opt/wheels/",
+                     "RUN cd /opt/wheels && pip install --no-deps ./*.whl",
+                     f"src/dist/{self.WHEEL}")
+
+    def test_export_copied_wheel_directory(self):
+        self._export("COPY src/wheelhouse/ /opt/wheels\nWORKDIR /opt",
+                     "RUN pip install --no-deps ./wheels/", f"src/wheelhouse/{self.WHEEL}")
+
+    def test_export_unrecognized_wheel_reports_instruction_start_line(self):
+        d = self.image_dir(
+            DF_HEAD + "COPY assets/present.txt /opt/wheels/\n"
+            "# No COPY for the requested wheel.\n"
+            "RUN pip install --no-deps \\\n"
+            f"    /opt/wheels/{self.WHEEL}\n",
+            assets={"assets/present.txt": "present"}, tag="flagrt/wheel:1")
+        with mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            self.assertEqual(baseline.main(["export", "--image", str(d)]), 2)
+        self.assertIn("Dockerfile 第 6 行", err.getvalue())
+        self.assertIn(self.WHEEL, err.getvalue())
+
+    def test_check_copied_wheel_verifies_both_anchors_offline(self):
+        source = f"dist/{self.WHEEL}"
+        d = self._export(f"WORKDIR /opt/wheels\nCOPY {source} /opt/wheels",
+                         f"RUN pip install --no-deps ./{self.WHEEL}", source)
+        with mock.patch.object(baseline, "inspect_image", fake_inspect()), \
+             mock.patch.object(baseline, "resolve_index_wheel") as resolve, \
+             mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(baseline.main(["check", "--image", str(d)]), 0)
+            self.assertIn("wheel sha256 与构建上下文一致", out.getvalue())
+            self.assertIn(f"version={self.VERSION}", out.getvalue())
+
+            (d / source).write_bytes(b"changed")
+            self.assertEqual(baseline.main(["check", "--image", str(d)]), 1)
+            self.assertIn("wheel sha256 与构建上下文不一致", out.getvalue())
+
+            path = d / "image.baseline.yaml"
+            data = baseline.load_yaml(path)
+            del data["baked_packages"][0]["wheel"]["source"]
+            path.write_text(baseline.y(data) + "\n", encoding="utf-8")
+            self.assertEqual(baseline.main(["check", "--image", str(d)]), 1)
+            self.assertIn("缺少构建上下文文件来源", out.getvalue())
+            resolve.assert_not_called()
+
+
+class TestPythonCompatibility(unittest.TestCase):
+    def test_baseline_compiles_with_python38_grammar_and_postponed_annotations(self):
+        source = Path(baseline.__file__)
+        tree = ast.parse(source.read_text(encoding="utf-8"), filename=str(source),
+                         feature_version=(3, 8))
+        code = compile(tree, str(source), "exec")
+        self.assertTrue(code.co_flags & __future__.annotations.compiler_flag)
 
 
 _REAL_RESOLVE = baseline.resolve_index_wheel
