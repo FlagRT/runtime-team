@@ -10,14 +10,13 @@
 3. **单一包覆盖推理、训练观测与离线报告**：安装包同时提供 `flagprof` CLI（`init` / `run` / `record` / `watch` / `telemetry` / `inspect` / `report` / `delivery`）、`flagprof.training`（含收编后的 `ObservationSession`，外部训练循环无需再手工拷贝 `flagscale_adapter.py` 或配 `PYTHONPATH`）、全部 6 厂商契约与离线报告静态资源。
 4. **不引入 `FlagPerf` 大仓历史杂项**：只固化轻量的 `flagperf-inference` wheel，`base/`、`operation/` 与历史 `training/` 脚本不烤入基座镜像。
 
-## 2. 发布前置动作（`FlagRT/FlagPerf` 侧）
+## 2. 发布状态（`FlagRT/FlagPerf` 侧已完成）
 
-当前 `0.3.1` 源码与可复现 wheel 已在本地 `FlagPerf/dev-zkm@ec0b427f` 完成构建与三方一致校验（`sdist→wheel` 与 `git archive→wheel` SHA-256 逐字节一致）。正式入锁镜像 `wheels.lock` 前需完成以下三步：
+`0.3.1` 源码与可复现制品已完成合入、打标、公开 Release 上传与下载校验，三方一致（`Tag v0.3.1 git archive → wheel`、`sdist → wheel` 与公开 Release 下载字节 SHA-256 完全一致）：
 
-1. 将 `FlagPerf` `dev-zkm` 推送并提交 PR 合入 `FlagRT/FlagPerf` `dev-1.0`；
-2. 在合入提交上打 Tag `v0.3.1` 并创建 GitHub Release `v0.3.1`，上传 `flagperf_inference-0.3.1-py3-none-any.whl` 与 `flagperf_inference-0.3.1.tar.gz`；
-   > 若合并提交时间戳与 `ec0b427f` 不同，固定 `SOURCE_DATE_EPOCH=1797819969` 从源码树或 `flagperf_inference-0.3.1.tar.gz` 重建可得到完全一致的 SHA-256；若改用新提交时间戳重建，则同步刷新 `package.lock.json` 与下方校验值。
-3. 将 `package.lock.json` 的 `commit`、`published: true` 与 `published_at` 更新为 Release 实际值。
+1. [x] `FlagPerf` `dev-zkm`（`ec0b427f`）已通过 [PR #23](https://github.com/FlagRT/FlagPerf/pull/23) 合入 `FlagRT/FlagPerf` `dev-1.0`（合入提交 `a35bc3310a67b05ff77669264353246560fdab11`）；
+2. [x] 已在 `a35bc331` 上推送注释 Tag `v0.3.1` 并发布稳定版 GitHub Release [`v0.3.1`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.1)（`2026-12-21T03:20:41Z`），上传并校验公开下载的 `flagperf_inference-0.3.1-py3-none-any.whl`（`803,665 B`，SHA-256 `97612597…`）与 `flagperf_inference-0.3.1.tar.gz`（`694,752 B`，SHA-256 `e23df323…`）；固定 `SOURCE_DATE_EPOCH=1797819969` 从 Tag `v0.3.1` 或 Release sdist 重建可复现完全一致的 SHA-256；
+3. [x] [`package.lock.json`](package.lock.json) 已更新为 `commit: "a35bc3310a67b05ff77669264353246560fdab11"`、`branch: "dev-1.0"`、`published: true`、`published_at: "2026-12-21T03:20:41Z"`，可直接并入下一版基座镜像 `wheels.lock`。
 
 ## 3. 镜像配方直接复用片段
 

@@ -1,16 +1,16 @@
 {
   "schema": 2,
   "repository": "https://github.com/FlagRT/FlagPerf",
-  "commit": "ec0b427fde2b6dc0f11f651c1c4ea54aeeb6a7dd",
-  "branch": "dev-zkm (pending PR merge into dev-1.0)",
+  "commit": "a35bc3310a67b05ff77669264353246560fdab11",
+  "branch": "dev-1.0",
   "source_subdirectory": "inference",
   "tag": "v0.3.1",
   "release_url": "https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.1",
-  "published": false,
-  "published_at": null,
+  "published": true,
+  "published_at": "2026-12-21T03:20:41Z",
   "distribution": "flagperf-inference",
   "version": "0.3.1",
-  "release_kind": "release-candidate (built locally on dev-zkm; upload wheel and sdist to GitHub Release v0.3.1 after merging PR into dev-1.0)",
+  "release_kind": "stable GitHub Release",
   "requires_python": ">=3.9",
   "dependencies": [],
   "optional_runtime_packages": [
@@ -32,7 +32,7 @@
     "sha256": "e23df323366563cbcb2c560e8e210caa818f1921465ed48ada3d9b3dc09af160"
   },
   "build": {
-    "source": "git archive inference/ at commit ec0b427fde2b6dc0f11f651c1c4ea54aeeb6a7dd (or Release sdist)",
+    "source": "git archive inference/ at tag v0.3.1 (commit a35bc3310a67b05ff77669264353246560fdab11) or Release sdist",
     "builder_script": "dev/performance/tools/build_wheel.sh",
     "builder_image": "flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64",
     "python": "3.11.15",
