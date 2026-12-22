@@ -139,13 +139,18 @@ OUT_DIR = os.environ.get("DC_OUT_DIR", "/mnt/raid/hliu553/runtime-team/scratch")
 #   ⇒ 抽到 `runtime/proto/model_path.py`，两腿 import 同一函数；默认值也一并去掉
 #     （原默认是 910C 专有路径，在别家机器上会把「路径不存在」伪装成模型 id 错误）。
 _HERE = os.path.dirname(os.path.abspath(__file__))       # prototype/runtime/proto
-sys.path.insert(0, _HERE)
+# ⚠️ 2026-12-22（与 `smoke_runtime.py` 同一次修复 · 平头哥推理验收暴露）：
+#   原 `sys.path.insert(0, ...)`（`_HERE` 与 `ROOT`）会把安装目录 / 源码树根顶到 sys.path 最前 ⇒
+#   同目录旧版第三方包（如 `dataclasses 0.6`）会遮蔽标准库。改为 append（仅未存在时）。
+if _HERE not in sys.path:
+    sys.path.append(_HERE)
 from model_path import pick_model, require_model          # noqa: E402
 
 MODEL_RAW, MODEL_SOURCE = pick_model()
 MODEL = require_model(MODEL_RAW, MODEL_SOURCE)            # 取不到 ⇒ 打印指引并 exit 4
 
-sys.path.insert(0, ROOT)
+if ROOT not in sys.path:
+    sys.path.append(ROOT)
 
 import torch  # noqa: E402
 import torch.distributed as dist  # noqa: E402
