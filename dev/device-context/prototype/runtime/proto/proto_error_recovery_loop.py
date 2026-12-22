@@ -32,12 +32,15 @@ import re
 import sys
 import time
 
+# ⚠️ 2026-12-22（与 `smoke_runtime.py` 同一次修复 · 平头哥推理验收暴露）：原先把 `_HERE` /
+#   `_RUNTIME_DIR` / `_PKG_DIR` 都 insert(0) 到 sys.path 最前（`_PKG_DIR` = 安装目录 / 源码树根），
+#   安装目录里的旧版第三方包（如 `dataclasses 0.6`）会遮蔽标准库。现改为 append（仅未存在时）。
 _HERE = os.path.dirname(os.path.abspath(__file__))        # prototype/runtime/proto
 _RUNTIME_DIR = os.path.dirname(_HERE)                     # prototype/runtime
 _PKG_DIR = os.path.dirname(_RUNTIME_DIR)                  # prototype（import runtime 用）
-sys.path.insert(0, _HERE)
-sys.path.insert(0, _RUNTIME_DIR)
-sys.path.insert(0, _PKG_DIR)
+for _p in (_HERE, _RUNTIME_DIR, _PKG_DIR):
+    if _p not in sys.path:
+        sys.path.append(_p)
 
 import runtime  # noqa: E402
 

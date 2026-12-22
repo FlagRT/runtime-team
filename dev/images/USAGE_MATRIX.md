@@ -42,6 +42,7 @@
 
 <!--
 changelog:
+- 2026-12-21: 备注段更新 FlagPerf 发版与固化口径——同步 Tag v0.3.1（dev-1.0@a35bc331，flagperf-inference 0.3.1 稳定版 Release 已发布，制品锁 dev/performance/package.lock.json published=true，基座镜像固化接入清单 dev/performance/BAKE-REQUEST.md 就绪），现行 7 环境锚点不变。
 - 2026-12-22: ⑦ 平头哥列按腿拆为 ⑦平头哥·训练（thead-ppu-runtime v2，锚点不变）与 ⑧平头哥·推理（thead-ppu-runtime v3，id `12186e4d…`、基座 `flagrelease_ppu_vllm024_gems_540:1012`、环境 env/v0），⑧ 列 18 行按本表单元格格式逐行补齐，栈事实取自镜像实测；备注「发版约定」行的 device-context 现状锚由 v0.4.0 同步为 v0.5.0。声明表同步拆为 `thead-ppu-train` / `thead-ppu-infer`（共 8 环境）。
 - 2026-12-19: ② 910C·推理列换锁 ascend-infer-vllm v2：锚点镜像格 v1→v2（id `69db39d9…`、基座 digest `5cf8a2b6…`）、锚点环境格 env/v2→env/v0（零仓挂载、单 die 映射）、「自建仓与固化 wheel」格方式由「验证时挂载」改「配方带入」（三组件以发行 wheel 固化入镜像）；厂商 SDK 格 ID 注明基座 digest。
 - 2026-12-19: 训练列「活跃库 · 自建仓与固化 wheel」格：设备执行上下文发布标签错名 `untime-v0.4.0`（起始反引号缺失）订正为 `runtime-v0.4.0`，反引号补全成对。

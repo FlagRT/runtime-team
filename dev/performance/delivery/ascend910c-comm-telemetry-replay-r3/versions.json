@@ -1,0 +1,89 @@
+{
+  "batch": "ascend910c-comm-telemetry-replay-r3",
+  "platform": "910C",
+  "flagperf": "039ed9a6f1f1589715ea7d5df2b6ce94741f362f",
+  "tag": null,
+  "tag_base": "v0.3.0",
+  "base_release_commit": "7ea7b03126e398c26c5f3a7f4f41f2e879ee0977",
+  "branch": "dev-1.0",
+  "package": "flagperf-inference==0.3.0",
+  "offline_unittest": {
+    "command": "python3 -B -S -m unittest discover -s tests",
+    "ran": 471,
+    "passed": 361,
+    "skipped": 110,
+    "failed": 0,
+    "errors": 0,
+    "status": "OK"
+  },
+  "delta_note": "039ed9a6 相对 Tag v0.3.0（7ea7b031）仅合入 PR #21（寒武纪 MLU590 全模块适配），推理包版本保持 0.3.0，昇腾 910C 采集、通信、遥测、组件对照与算子重放路径零新增功能；471 项推理标准库离线单测全通过（110 项需可选依赖跳过）。",
+  "upstream_sync": "66eb17e4f4f1282c03f2f2ec17f61dba41cb3cee",
+  "runtime_team_base": "086f510ae07c369b0ac571ac7ce625e982504776",
+  "previous_batch_commit": "f64b578f56a696f26d3488b4af22d9b8edd5a763",
+  "environments": {
+    "infer": {
+      "dir": "dev/images/ascend-infer-vllm/v2/env/v0",
+      "container": "flagrt-infer-v2-env-v0-910c",
+      "image": {
+        "ref": "flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64",
+        "id": "sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581",
+        "archive_sha256": "7e1e2f5ca9088d9444adde85c372d700b36d06e5fd42edea619dbff8a2ee2e30",
+        "parent_ref": "quay.io/ascend/vllm-ascend:v0.20.2rc1-a3",
+        "parent_digest": "sha256:5cf8a2b6db8b06eb1bc7fc7d191d667aebf2b197351bdba13f776918c11ec7a7"
+      },
+      "mounted_repos": {},
+      "baked_packages": {
+        "flagos-device-context": "0.4.0",
+        "flagmemory": "0.3.0",
+        "flagrt-framework-adapter": "0.4.0"
+      },
+      "sha256": {
+        "dev/images/ascend-infer-vllm/v2/env/v0/env.baseline.yaml": "8fc4f5e1ca8cef7fd1b30de1730b7c171b40a2d864c4dfab3b69f5935480f20f",
+        "dev/images/ascend-infer-vllm/v2/env/v0/docker-compose.yml": "1e91b0664ff2d7745a5223e59b0317fad1bd79b67ffa8a06e38a16f0d2a9eb73",
+        "dev/images/ascend-infer-vllm/v2/image.baseline.yaml": "2e2486249fe865e24ae3fa5d73d7342a9914ef6b41468799ae2da4bcda8e196c",
+        "dev/lib/up.sh": "e84db2c67dc7232303ba3e046bd2367792cbd0595c0491a808bc314eab0d8837",
+        "dev/lib/baseline.py": "841b32c94aaad33598b91ad2afcd268d973c35fcdab4b1e2c83acdd80c896ad1"
+      }
+    },
+    "train": {
+      "dir": "dev/images/ascend-train-comm/v4/env/v0",
+      "container": "flagrt-train-v4-env-v0-910c",
+      "image": {
+        "ref": "flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64",
+        "id": "sha256:9d3b597d60b684714de00a848f65c880ab4ba823d7efa19ef5eead6bb83b12cc",
+        "archive_sha256": "23f3e09e4ed76f302d062cffd67397523a7cf86a33dc33986e8182cb91b541c9"
+      },
+      "mounted_repos": {
+        "FlagCX": "62fe6153852658f17e729a06be4da1c766201ef7"
+      },
+      "baked_packages": {
+        "flagos-device-context": "0.4.0",
+        "flagmemory": "0.3.0",
+        "flagrt-framework-adapter": "0.4.0",
+        "cann-shmem": "1.6.0"
+      },
+      "sha256": {
+        "dev/images/ascend-train-comm/v4/env/v0/env.baseline.yaml": "743d67a3c21525b8e8c1b8bfd37f59d800b95d299c5f5f066e089475cbba10d6",
+        "dev/images/ascend-train-comm/v4/env/v0/docker-compose.yml": "a38751b4a1e316d284c695165c157fb70384c7a6efcdf7602fa51405ad8e4000",
+        "dev/images/ascend-train-comm/v4/image.baseline.yaml": "bc761b43431f1d6dc846f66193a6851c42236d2cab18314d796623aa6e207429",
+        "dev/lib/up.sh": "e84db2c67dc7232303ba3e046bd2367792cbd0595c0491a808bc314eab0d8837",
+        "dev/lib/baseline.py": "841b32c94aaad33598b91ad2afcd268d973c35fcdab4b1e2c83acdd80c896ad1"
+      }
+    }
+  },
+  "components_baked": {
+    "FlagTree": "15ec1a6cbc8d51f597f46459a500e96f3812c58f",
+    "FlagGems": "f7ae8e6b934a33ec1ccaf2c9aae71edf205f8fb4",
+    "Torch-FL": "162582d678e40f133924a4d3b5b6df1cb8154dc7"
+  },
+  "runner_extras": {
+    "accelerate": {
+      "version": "1.10.1",
+      "filename": "accelerate-1.10.1-py3-none-any.whl",
+      "sha256": "3621cff60b9a27ce798857ece05e2b9f56fcc71631cfb31ccf71f0359c311f11",
+      "purpose": "transformers 5.5.3 tp_plan='auto' 纯 Python 运行器依赖（仅在临时容器内 --no-deps 安装，不覆盖任何镜像固化包）"
+    }
+  },
+  "model_sha256": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd",
+  "inputs_sha256": "31dcd38100f43acb9da540f9ffb003f05723b29de68785cc04324b981cd1d083"
+}

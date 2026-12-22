@@ -1,12 +1,14 @@
 # performance — 性能评测与诊断
 
-最近更新：2026-12-17。总组通过 [STATUS](STATUS.md) 查看验收进度和当前阻塞。本目录维护性能方向的使用入口、环境和实测记录，生产代码由独立仓库 [FlagRT/FlagPerf](https://github.com/FlagRT/FlagPerf) 维护。
+最近更新：2026-12-21。总组通过 [STATUS](STATUS.md) 查看验收进度和当前阻塞。本目录维护性能方向的使用入口、环境和实测记录，生产代码由独立仓库 [FlagRT/FlagPerf](https://github.com/FlagRT/FlagPerf) 维护。
 
 使用支持 `flagprof run` 的推理工作流，在一张昇腾芯片上验证正常请求、执行停滞、退出回执和诊断重放，可运行[单卡运行时诊断示例](docs/inference/runtime-diagnosis/README.md)。
 
 ## FlagPerf 生产进展
 
-**12 月 910C 阶段交付（第一批 + 第二批）**现行发版为 `FlagPerf` Tag [`v0.3.0`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.0)（`dev-1.0@7ea7b031`，推理包 `0.3.0`），累计 3 格达标（47/47 项检查通过）：[第一批（F01 单卡推理 Profiling，固定 `2a4d0197`）](delivery/ascend910c-profile-r1/README.md)、[第二批（F02 Oracle 精度差分与 F03 运行时监控停滞诊断，锁定 `7ea7b031` / 沿用 `2a4d0197` 实测）](delivery/ascend910c-oracle-diag-r2/README.md)。先看[交付矩阵](delivery/MATRIX.md)，再按[样例索引](cases/README.md)一键复验；详细实测见 [F01 报告](cases/profile-ascend910c/REPORT.md)、[F02 报告](cases/oracle-ascend910c/REPORT.md) 与 [F03 报告](cases/runtime-diagnosis-ascend910c/REPORT.md)。
+**P0 发行包与基座镜像固化就绪（2026-12-21）**：`FlagRT/FlagPerf` 已合入 [PR #23](https://github.com/FlagRT/FlagPerf/pull/23)（`dev-1.0@a35bc331`）并发布稳定版 Release [`v0.3.1`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.1)（`flagperf-inference 0.3.1`），正式收编训练外部观察适配器 `flagprof.training.ObservationSession` 并提供可复现纯 Python 通用 wheel（`785 KiB`，零强依赖，已在 `ascend-infer-vllm/v2` 与 `ascend-train-comm/v4` 通过断网固化形态冒烟）。基座镜像接入与宿主机离线安装见[制品锁](package.lock.json)、[基座固化接入清单](BAKE-REQUEST.md)、[固化冒烟脚本](tools/smoke_wheel.py)与[冒烟实测证据](evidence/wheel-smoke-0.3.1.json)。
+
+**12 月 910C 阶段交付（第一批至第四批）**累计 **9/9 格全部完成验收**（F01–F06 推理全功能格 + B1/B2/O1 基础/工具链/算子全矩阵，B1 注明含 FlagCX 析构限制，101/101 项真机检查通过）：[第一批（F01 单卡推理 Profiling，固定 `2a4d0197`）](delivery/ascend910c-profile-r1/README.md)、[第二批（F02 Oracle 精度差分与 F03 运行时监控停滞诊断，锁定 Tag `v0.3.0` / `7ea7b031`）](delivery/ascend910c-oracle-diag-r2/README.md)、[第三批（F04 双卡通信分析、F05 设备资源遥测与 F06 组件对照算子重放，锁定 `dev-1.0@039ed9a6`、使用现行团队固化镜像 `ascend-infer-vllm/v2/env/v0` 与 `ascend-train-comm/v4/env/v0`）](delivery/ascend910c-comm-telemetry-replay-r3/README.md)、[第四批（B1 Base Benchmark、B2 宿主机非 root 厂商 Toolkit 与 O1 Operation 代表算子 + 52 算子全矩阵，锁定 `dev-1.0@840971be` PR #22 零 shim）](delivery/ascend910c-base-toolkit-op-r4/README.md)。先看[交付矩阵](delivery/MATRIX.md)，再按[样例索引](cases/README.md)一键复验；详细实测见 [F01 报告](cases/profile-ascend910c/REPORT.md)、[F02 报告](cases/oracle-ascend910c/REPORT.md)、[F03 报告](cases/runtime-diagnosis-ascend910c/REPORT.md)、[F04 报告](cases/comm-tp2-ascend910c/REPORT.md)、[F05 报告](cases/telemetry-ascend910c/REPORT.md)、[F06 报告](cases/components-replay-ascend910c/REPORT.md)、[B1 报告](cases/base-benchmark-ascend910c/REPORT.md)、[B2 报告](cases/toolkit-ascend910c/REPORT.md) 与 [O1 报告](cases/operation-ascend910c/REPORT.md)。
 
 **跨厂商全模块适配（2026-12-17 同步）**：壁仞 BR166 全模块（Base/Toolkit/Operation/Training/Inference）已随 [PR #19](https://github.com/FlagRT/FlagPerf/pull/19) 合入 `dev-1.0`（合入提交 `2a4d01979`，分支 head `2d1a683d9`）；寒武纪 MLU590 全模块适配已提交 [PR #21](https://github.com/FlagRT/FlagPerf/pull/21)（head `56f8a6abf`，46 提交，CI 全绿、`mergeable=clean`），待评审合并。两家运行栈均为 candidate / `validated:false`，实测摘要见 [BR166 全模块实测结果](evidence/BR166-全模块实测结果-20261216.md)、[MLU590 全模块实测结果](evidence/MLU590-全模块实测结果-20261216.md)，使用入口见[适配说明](docs/BR166与MLU590全模块适配说明.md)。
 

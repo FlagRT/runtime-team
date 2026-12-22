@@ -59,6 +59,7 @@
 | ⭐ **「不适用」自证审计（10-08）** | 结论**成立**，且根因**升级**：**不是设备限制** —— ACL 侧 `aclrtCreateStreamWithConfig(0/3/7)` 全部保留；是**插件 Python 绑定缺失**（C++ 已有 `getStreamFromExternal`） | `../prototype/docs/STREAM_PRIORITY_NOT_APPLICABLE_AUDIT_20261008.md` **L46–L62**（§2.1 逐条读数） |
 | 流优先级统一 API 落地（09-30 第九轮） | `STREAM_PRIORITY_API_PASS` **8/8**；本家**如实结论 = 只读**（范围 `(7,0)` 可读、**不声明设置**） | `../prototype/docs/STREAM_PRIORITY_API_20260930.md` **L152–L169**（§4.3 六条证据） |
 | B2 收尾：流配额 + 优先级（09-30） | **真实配额上限 1979**（pyACL 建满 1979、第 1980 条 `rc=207005`）；优先级**在插件层丢参数**（C API 回读恒 0） | `../prototype/docs/WORKPACKAGE_D_STREAM_PRIORITY_QUOTA_20260930.md` |
+| ⭐ **收尾清单 T4：12-16 共享层改动后真机 T1-re 复跑（12-21）** | 离线 **92/0/2** · smoke **52/0** · 契约不变式 **4/4 且 `rc=0`**（`CONTRACT_INVARIANTS_PASS`）· 职责审计 **73/0/5**（`DUTY_RESPONSE_PASS` · C13 10.755 ms · L1–L4 OK / L5 SKIP）· 扩展键 **`HANDLE_EXT_PROBE_PASS 5/5`** ⇒ 与 10-27 / 10-14 基线逐项一致、**零回归**；容器 `dc-t1re-20261221`（`--privileged` + davinci6/7 + `ASCEND_RT_VISIBLE_DEVICES=6`；非 privileged 复现 11-03 的 500000 ⇒ 必须加 privileged） | `probes/rerun_20261221_out/MANIFEST.md`（含 7 份原始日志 + env_probe） |
 | ⭐ **共享层四处改动零回归复跑（10-27 · RAID 重建后首次复工）** | 离线 **92/0/2** · smoke **52/0** · 契约不变式 **4/4 且 `rc=0`** · 职责审计 **73/0/5**（C13=10.474 ms，该机**首次**以 78 项版归档）· 推理腿 **14/14**（不传 `DC_MODEL` 亦通过）· 训练腿 **6/6**，**loss 15.4498→11.1479 与 09-29 归档逐字相同** ⇒ 零回归；⚠️ 途中抓到**迁移快照模型权重损坏**（410 NaN，已替换并留证） | `docs/ASCEND_910C_RERUN_20261027.md` · 读数 `probes/rerun_20261027_out/MANIFEST.md` |
 | A1+A4：两条腿 + 服务化四形态（09-29 r6） | 训练腿 **6/6**（4513.2 tok/s）· 推理腿前向 **14/14** · 服务化 TP=1/2 × EAGER=1/0 **全 PASS**（TP=2 实测 `world_size=2`+`backend=hccl`） | `docs/ASCEND_910C_LEGS_SERVE_RERUN_20260929.md` **L45–L142** |
 | A2：多卡多进程 `real` 恢复压测（09-29 第七轮） | `MULTIPROC_REAL_RECOVER_PASS`（3 rank × 30 轮 · **30 次真重建零失败**） | `docs/ASCEND_910C_A2_RECOVER_STRESS_20260929.md` |
@@ -97,7 +98,7 @@
 | ⭐ `docs/ASCEND_910C_A2_RECOVER_STRESS_20260929.md` | **A2 收尾：多卡多进程 `real` 恢复压测**（当前原型）：3 rank × 30 轮、30 次真重建全绿；含压测设计（确定性整数 digest）、**3 处新缺陷的发现/修法/非空转验证**、破坏面回归 9 项、**免跑理由的当轮可验证形式**（腿=0 命中 / 服务=仅注释与 `MONITOR=1` 分支）、以及一条**未擅自改的接口面事实**（公开面无 ISOLATED 入口）· 一键复跑 |
 | ⭐ `docs/ASCEND_910C_LEGS_SERVE_RERUN_20260929.md` | **A1+A4 收尾：两条腿与服务化四形态复跑**（当前原型）：训练腿 `6/6` · 推理腿 `14/14` · 服务化 TP=1/2 × EAGER=1/0 全 `SERVE_STANDARD_PASS`；含「为什么上一轮的免跑理由失效」的破坏面依据、TP 与图捕获的**生效证据**、1 处工具假信号的修复与**非空转验证**、一键复跑 |
 | ⚠️ `docs/ASCEND_HOST_NAMESLOT_RULE_20260929.md` | **宿主带卡容器名额规则判别实验与口径更正**（5 数据点）：独占单位 = 已 init 容器的**挂载设备集**；「同一时刻只留 1 个」「与挑哪张卡无关」两条旧口径均**不成立**；⚠️ **不迁移**（宿主专属） |
-| ⭐ [`env/README.md`](env/README.md) | **本实例的运行环境目录（新机制）**：训练腿 [`env/train/`](env/train/docker-compose.yml)（同镜像 + FlagCX `pip-editable` 挂载覆盖）· 推理腿 [`env/infer/`](env/infer/docker-compose.yml)；含**为什么不用 extends 复用 demo**（devices 是序列、extends 只并集不能收缩，而共享机上必须只挂自己要用的 die）、选卡口径、机制前置实测缺口（npu1-27 无 `docker compose` v2 与 `pyyaml`）与常用命令 |
+| ⭐ [`env/README.md`](env/README.md) | **本实例的运行环境目录（新机制）**：训练腿 [`env/train/`](env/train/docker-compose.yml)（同镜像 + FlagCX `pip-editable` 挂载覆盖）· 推理腿 [`env/infer/`](env/infer/docker-compose.yml)；含**为什么不用 extends 复用 demo**（devices 是序列、extends 只并集不能收缩，而共享机上必须只挂自己要用的 die）、选卡口径、机制前置实测缺口（npu1-27 无 `docker compose` v2 与 `pyyaml`）与常用命令。⚠️ 本实例 `env/` 为**历史复现用**（v3/v1 世代镜像）；**现行推荐运行环境在镜像自带 `env/v0`**（见 §5） |
 | ⭐ [`probes/dc_env_20261016_out/SUMMARY.md`](probes/dc_env_20261016_out/SUMMARY.md) | **910C 训练腿运行环境的实质验证（2026-10-16）**：A/B 对照（同一容器、同一命令，只换加载哪份 FlagCX）——挂载覆盖臂 `overall: PASS`（八组全 PASS + 原生 DDP 四项全 PASS）/ 镜像固化臂 `overall: FAIL`（图案同 issue）；含装置自证（两臂 sha256 前 16 位不同）、安装自证、**未跑 `up.sh --strict` 的原因**与本轮修掉的两处脚本自身缺陷 |
 | ⭐ [`probes/baseline_mechanism_20261016_out/SUMMARY.md`](probes/baseline_mechanism_20261016_out/SUMMARY.md) | **在 910C 上把总组「环境基线机制」真正跑一遍（2026-10-16）**：用户级补齐 compose v2.29.7（官方 sha256 校验）+ pyyaml 6.0.2（**未用 sudo**，npu1-11 无凭据取不到）⇒ `export --require-clean` 双腿 **rc=0**、`up.sh <env>` **rc=0** 起容器、**容器内同一单入口验收仍 `overall: PASS`**、`down` rc=0 无残留；⚠️ 当时**唯一未过**的是 **`up.sh --strict`**（跨机镜像 id 不同）——**当日晚些已解决并在 `--strict` 上通过**，见下一行；含 3 个自引入的坑（`down` 也要 `WORKSPACE_ROOT` / 同名残留容器挡住 compose / editable 产物不可字节复现） |
 | ⭐ [`probes/baseline_strict_20261016_out/SUMMARY.md`](probes/baseline_strict_20261016_out/SUMMARY.md) | **`up.sh --strict` 真机验收（2026-10-16 14:34，die 5+0）**：`up.sh <train> --strict` **rc=0**（容器 Created→Started→Up）· **容器内两项验收 `overall: PASS`/rc=0**（`flagcx_sync_test --iters 20` + 原生 DDP 双卡）· `down` rc=0、我方容器/残留 **0**；含 ⭐ **`image.id` 跨机的复现（`export` 抄回制造机 id ⇒ `check` FAIL）与对齐动作**（幂等工具 [`env/pin_local_image_id.sh`](env/pin_local_image_id.sh)：单字段 / 本机取值 / 回读校验 / 文件内注明两 id 与同源依据）· **三条「合规拿到同一制品」路径的实测全不通** · 推理腿为何**不需要**对齐 · 过程中自引入并修掉的 2 个缺陷（假 FAIL 判据 / 正则吃行尾注释） |
@@ -153,11 +154,21 @@
   `davinci0` 正是 `evalx-910c` 的挂载设备，那次失败可由"与某活跃容器挂载集相交"解释；
   09-29 同宿主同刻实测：挂 `davinci7` **成功**（`acl.init rc=0`）、挂 `davinci1` / `davinci2` **均失败**
   ⇒ **选卡（挂载集是否相交）就是决定因素**。完整实验（5 个数据点）见 `docs/ASCEND_HOST_NAMESLOT_RULE_20260929.md`。
+  ✅ **2026-12-19 总组已把单 die 门禁写入锁声明**（`dev/stack.lock.910c.v4.yaml` rules 第 1 条：设备门禁按单张 die 判定、不按整机判；所选 die 未被别的运行容器映射且能被实际打开并枚举即可使用；特权模式容器按可能触及全部 die 判定）——与我方 2026-09-29 结论一致；本方自己的多个带卡容器之间仍需串行。
   两条腿**仍须串行**（训练容器与推理容器都挂全部 16 个 `davinci`，互斥必然）。
   另：**训练容器自带 `vllm` 入口但缺包**（`command -v vllm` 有、`import vllm` 报 `ModuleNotFoundError`）
   ⇒ 服务化**必须用推理容器**（`flagos-infer-910c`，或**镜像相同、只挂要用的卡**的等价精简容器
   `dc-lean-infer-910c-20260929` —— 本轮即用它只挂 `davinci1,2`，避免与任何活跃容器挂载集相交）；`serve_standard.sh` 的"找不到 vllm 就激活 conda"兜底对 910C 不适用。
-- **训练镜像** `flagrt/ascend-operator-runtime-comm:0.1.3`（**镜像未变**）
+- **⭐ 现行锁定镜像（2026-12-19 起，`dev/stack.lock.910c.v4.yaml`）**：
+  - 训练腿 `lock.train` = `flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64`
+    （`dev/images/ascend-train-comm/v4`，image id `sha256:9d3b597d…`）；
+  - 推理腿 `lock.infer` = `flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64`
+    （`dev/images/ascend-infer-vllm/v2`，image id `sha256:69db39d9…`）；
+  - 两镜像均以发行 wheel **固化 `flagos-device-context 0.4.0`**（零仓挂载；训练腿仅挂 FlagCX pip-editable）；
+  - **本实例 `env/` 目录（`env/train/`、`env/infer/`）为历史复现用**（`ascend-train-comm/v3`、`ascend-infer-vllm/v1` 世代）；
+    **现行推荐运行环境在镜像自带 `env/v0`**：`dev/images/ascend-train-comm/v4/env/v0`、`dev/images/ascend-infer-vllm/v2/env/v0`，
+    统一用 `dev/lib/up.sh <env> --strict` 启动。功能验收范围与已知限制见 `docs/基座发版说明-20261218-昇腾训练.md`、`docs/基座发版说明-20261219-昇腾推理.md`。
+- **训练镜像（历史复现用，v3 世代）** `flagrt/ascend-operator-runtime-comm:0.1.3`（**镜像未变**）
   ⇒ **2026-09-22 起训练腿改走 `npu`（torch_npu）**：用容器内**带 torch_npu 的解释器**
   `/mnt/raid/hliu553/venvs/venv-infer-a/bin/python`（该解释器**无 torch_fl** ⇒ **物理隔离**，
   不触发镜像那条"禁止共存"校验）；`DC_BACKEND=ascend DC_DIST_BT=hccl`。
@@ -165,7 +176,7 @@
   报 `AssertionError: Unknown backend type hccl`（审计台账第 15 条）。
   ⏹ 原路线 B 走法（`AUTOLOAD=0` + 先导入该插件）**已随路线 B 归档**：原型里的该后端已删除，
   当前口径不需要它，也不再提供该路径。
-- **推理镜像** `quay.io/ascend/vllm-ascend:v0.20.2rc1-a3` → 后端 **npu（torch_npu）**。**两腿现已同后端**。
+- **推理镜像（历史复现用，v1 世代）** `quay.io/ascend/vllm-ascend:v0.20.2rc1-a3`（现行 `lock.infer` 以其为父镜像的派生固化镜像，见上）→ 后端 **npu（torch_npu）**。**两腿现已同后端**。
 - 选卡变量：`ASCEND_RT_VISIBLE_DEVICES`。
 - **容器内没有 `npu-smi`**（实测 `npu-smi: command not found`）——它是**宿主工具**。
   容器内查卡请退回 torch 侧（`torch.npu.mem_get_info`）；要看整机 16 卡全貌在宿主执行 `npu-smi info`。

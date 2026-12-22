@@ -17,7 +17,7 @@
 | A2 | 两字段落地（`HANDLE_EXT_KEYS` + `allocate()` 扩签名纯透传） | ✅ **已结**（2026-12-16） | `prototype/runtime/__init__.py`：`allocate(size_bytes, ordinal=0, *, usage_label=0, owning_stream=0)` + `HANDLE_EXT_KEYS = ("usage_label","owning_stream")`（不并入 `MEMORY_HANDLE_KEYS`）；`duty_response_audit.py` 的 `PROMISED_UNIFIED_CONSTS` 同批纳入。判据 `prototype/probes/probe_handle_ext_keys.py` → **`HANDLE_EXT_PROBE_PASS 5/5`**（本地复跑 12-17 仍 5/5）；离线 5 后端通过（§4） |
 | A3 | 寒武纪统一层能力声明更新 | ✅ **已结**（2026-12-16） | 真机卡 6 复测后 `prototype/runtime/backends/cambricon/backend.py` 声明 3 键（`memory_alloc` / `memory_alloc_stat` / `record_stream`）、`memory_stats` 增 `allocated_mb`、新增 `_alloc_raw`/`_free_raw`；`context_lifecycle` / `context_query` **确认不具备**（三类扫描证据）⇒ `known_issues` 增 `MLU-NO-CONTEXT-API`。报告 `MLU590/docs/MLU590_CAPABILITY_FIX_20261216.md`；证据 `MLU590/probes/capability_recheck_20261216_out/`；12 段 rc=0、离线 113/0/0、审计 68/0/10。**三条使用约束随改判转记**见 §3.2（原清单 A3 末句要求） |
 | A4 | 冻结文件出 v1.1 | ✅ **已出**（2026-12-17） | `docs/HANDLE_AND_POOL_INTERFACE_FREEZE_20261105.md` 追加 **§八 v1.1（2026-12-17）**：8.1 两件开放项落定表 / 8.2 枚举登记 v2 引用 / 8.3 MLU590 使用约束 / 8.4 §五 三个查询口答复；文件头加 v1.1 指针；v1 正文（§一–§七）**未改写** |
-| A5 | 壁仞 BR_0 接入收尾（两腿 / 服务化 / 审计 78） | ⏸ **未做（按本轮指令排除；`Biren-1` 仍 `Connection refused`，未重试）** | 已验证部分不变：离线 83/0/1 · conformance 13+6 · 多流 8/8 · 后端名 `sccl`（双卡 all_reduce PASS）。`serve_standard.sh` 仍无 `biren)` 分支 |
+| A5 | 壁仞 BR_0 接入收尾（两腿 / 服务化 / 审计 78） | ⏸ **挂起（2026-12-21 用户口径：壁仞年底不要求接入，不再排期）**；未做（原：`Biren-1` 仍 `Connection refused`） | 已验证部分不变：离线 83/0/1 · conformance 13+6 · 多流 8/8 · 后端名 `sccl`（双卡 all_reduce PASS）。`serve_standard.sh` 仍无 `biren)` 分支；`BR0/README.md` 已加挂起横幅 |
 | A6 | memory 矩阵链接口径复核（MLU 格链 `test_pool_realcard.py`） | ✅ **已复核、结论如下（§2）；改链接归 memory 侧** | 复核对象：`dev/memory/STATUS.md`（`origin/dev-1.0 @ 741643a`）矩阵「池本体」行寒武纪列 + `dev/memory/cases/pool-ascend910c/REPORT.md` 末条建议 |
 
 ## 2 A6 复核结论：memory 矩阵寒武纪池格链接口径
@@ -92,15 +92,17 @@
 | rag_ljy | `device-context compatibility check`（2026-10-28）：7 项专项通过（实际 RAG/runtime/Ascend 代码 + 模拟厂商接口）；「无需变更」；RAG 读数唯一来源 = `runtime.memory_stats()` | 无需改动；其 tests 未跑真机（其自述） |
 | performance | 汇总 device-context / communication / memory / 调度 / 监控证据（`performance/README.md` 第 5 条） | 本方向证据已按各轮报告与目录公开，无待我方动作 |
 
-> 注 1（memory 建议的落地背书，2026-11-03 已完成，纠正旧表「排期中」口径）：四实例 `gmu` 外部采样与 A/B：**910C** 0.9→91.3%（59,811 MB）/ 0.4→43.4%（28,452 MB），吞吐 41.72 / 40.65 句/s（−2.6%，p50 同档），两臂区分度 0.4123 一致、消费方腿 10/10、**同卡共存 smoke 均 52 通过 / 0 失败**；**PPU** 90.0% / 40.0%；**MLU590** 89.4%（87,858 MiB）/ 40.0%（39,274 MiB）；**P800** 0.25→23%。证据 `910C/probes/gmu_ab_20261103_out/` · `PPU/probes/gmu_ab_20261103_out/` · `MLU590/probes/gmu_ab_20261103_out/` · `P800/probes/gmu_ab_20261103_out/`。⚠️ 残留 1 条：memory 建议 #3 的「`/metrics kv_cache_usage_perc`」**未采集**（宿主机外部峰值采样已落；`/metrics` 指标未取数）——本方向未做，如实留档。
+> 注 1（memory 建议的落地背书，2026-11-03 已完成，纠正旧表「排期中」口径）：四实例 `gmu` 外部采样与 A/B：**910C** 0.9→91.3%（59,811 MB）/ 0.4→43.4%（28,452 MB），吞吐 41.72 / 40.65 句/s（−2.6%，p50 同档），两臂区分度 0.4123 一致、消费方腿 10/10、**同卡共存 smoke 均 52 通过 / 0 失败**；**PPU** 90.0% / 40.0%；**MLU590** 89.4%（87,858 MiB）/ 40.0%（39,274 MiB）；**P800** 0.25→23%。证据 `910C/probes/gmu_ab_20261103_out/` · `PPU/probes/gmu_ab_20261103_out/` · `MLU590/probes/gmu_ab_20261103_out/` · `P800/probes/gmu_ab_20261103_out/`。⚠️ 残留 1 条（**2026-12-21 已补采**）：memory 建议 #3 的「`/metrics kv_cache_usage_perc`」—— P800 上 gmu 0.4 / 0.9 两臂 `curl /metrics` 均 `vllm:kv_cache_usage_perc{...} 0.0`（embedding pooling 形态不使用 KV 池；gmu 只影响 `num_gpu_blocks` 21609→49696），原始响应见 `P800/probes/kv_metrics_20261221_out/`，报告 `P800/docs/P800_T1RE_RERUN_AND_KV_METRICS_20261221.md` §4。
 
 ## 7 未结 / 边界（如实）
 
-1. **A5 壁仞 BR_0**：`Biren-1`（`123.159.196.74:38022`）SSH refused（12-16 15:07 起；本轮未重试）⇒ 两腿 / 服务化 / 审计 78 未做。
+1. **A5 壁仞 BR_0**：⏸ **挂起（2026-12-21 用户口径：壁仞年底不要求接入）** —— 未做项（训练腿 / 推理腿 / 服务化 / 审计 78）**不再排期**；挂起前证据保留于 `BR0/`（离线 83/0/1 · conformance 13+6 · 多流 8/8 · 后端名 `sccl`），`BR0/README.md` 已加挂起横幅与状态更新。
 2. **B3 910C 框架格固化**：待总组基座裁定（env 层挂载覆盖已在用，镜像内未固化）。
 3. **B4 v0.5.0 双份收口**：待发版（Phase 2）。
 4. **B5 全组联合 demo 合稿**：全组组织事项。
-5. **memory 建议 #3 残留**：`/metrics kv_cache_usage_perc` 未采集（未做）。
+5. **memory 建议 #3 残留**：~~`/metrics kv_cache_usage_perc` 未采集~~ ✅ **2026-12-21 已采**：P800 卡 3 上两臂（gmu 0.4 / 0.9）均 `vllm:kv_cache_usage_perc 0.0`（pooling 形态不用 KV 池；`num_gpu_blocks` 21609 / 49696），原始响应 `P800/probes/kv_metrics_20261221_out/`、报告 `P800/docs/P800_T1RE_RERUN_AND_KV_METRICS_20261221.md`。
 6. **A6 修复归 memory**：矩阵寒武纪格链接由 memory 方向改（我方未动 `dev/memory/`）。
 7. **framework-adapter 接口诉求**：未收到提案。
-8. 本轮本地离线复验只证明契约形态；910C / P800 / PPU **未上机**复跑（MLU590 已 12-16/17 真机全量）。
+8. 本轮本地离线复验只证明契约形态；910C / P800 / PPU **未上机**复跑（MLU590 已 12-16/17 真机全量）。**2026-12-21 补**：P800 已上机复跑（离线 114/0/1 · 不变式 4/4 · 审计 68/0/10 · 扩展键 5/5，`P800/docs/P800_T1RE_RERUN_AND_KV_METRICS_20261221.md`）；**910C 已上机复跑**（T4：离线 92/0/2 · smoke 52/0 · 不变式 4/4 `rc=0` · 审计 73/0/5 · 扩展键 5/5，`910C/probes/rerun_20261221_out/`）；PPU 仍未上机。
+10. **910C 的 T2 / T3 / T6 未做（阻塞：镜像不在本机）**：910C 上 `docker images --no-trunc` 无 v4（`sha256:9d3b597d…`）/ v2（`sha256:69db39d9…`），只有 v3 血统 `e13a15d0d02b`；两镜像离线归档在构建机 `910c-11`（`npu1-11`，10.120.72.11）而本机无外网（harbor/github/hf-mirror 全 `http=000`）、也无该机 ssh 权限（`Permission denied`）。⇒ T2（v4 训练镜像功能用例）/T3（v2 推理镜像功能用例）/T6 FlagGems 复测待镜像分发到 910C 后补；T6 的「依据句已过期」已先改（矩阵 v0.13，状态 🟡 未改）。
+9. **memory 两处过期表述知会（2026-12-21）**：已备一页消息 `docs/NOTICE_TO_MEMORY_20261221.md`（① L11「芯片覆盖 4/5（壁仞待接入）」→ 壁仞 12-21 挂起不要求；② L16「寒武纪…待其探测窗口／同窗口」→ 12-16 已结案）；待 memory 侧改文后在此追加「已改」回执。
