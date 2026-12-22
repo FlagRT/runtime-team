@@ -1,15 +1,15 @@
-# cmd: env C=xliu969-ppu-stage6-050-offline P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/offline HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 RUNID=stage6-050-<段名> bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only <段名>  （容器：同一镜像，--network none，无设备映射）
+# cmd: env C=xliu969-ppu-v0bind-offline P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/offline HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 RUNID=v0bind-<段名> bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only <段名>  （容器：同一镜像，--network none，无设备映射）
 
-run-id: stage6-050-s02
-证据目录（宿主侧）: /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/offline/stage6-050-s02
+run-id: v0bind-s02
+证据目录（宿主侧）: /bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/offline/v0bind-s02
 
-===== [s02] 18:01:55 =====
+===== [s02] 18:25:25 =====
   rc=0  verdict=PASS  （日志 s02-symmetry.log）
     [差异清单] 允许存在，但每处都应有理由（不计失败）
     对称性自检结果: 7 通过 / 0 失败
     ⚠️ 结论边界：同上 —— 仅证明可观测形态的一致性，不证明真机可用。
 
-=========== 汇总（/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/offline/stage6-050-s02/summary.tsv）===========
+=========== 汇总（/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/offline/v0bind-s02/summary.tsv）===========
 step  rc  verdict
 s02   0   PASS
 

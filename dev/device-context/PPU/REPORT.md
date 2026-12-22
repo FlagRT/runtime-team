@@ -1,6 +1,6 @@
 # 平头哥 PPU 推理腿验收结果
 
-**真卡验收未通过。** 单入口执行全部 11 个真卡段，退出码 1，原汇总为 9 段通过、2 段失败。逐一核对原有功能判据，11 个真卡段中 9 段满足全部判据、2 段未满足：双卡训练与服务化。两个离线段在同一镜像、无卡无网环境下实测通过。未达标的两段均停在分布式初始化阶段，与固化组件的导入和后端初始化无关。
+**真卡验收通过。** 单入口执行全部 11 个真卡段，退出码 0，原汇总 11 段全部通过。逐一核对原有功能判据，11 个真卡段全部达标。两个离线段在同一镜像、无卡无网环境下实测通过。13 段全部达标。
 
 ## 镜像与运行环境
 
@@ -28,15 +28,15 @@
 | [基础一致性 s04](evidence/s04-conf13.txt) | 13/13，`CONFORMANCE_PASS` | 0 | `CONFORMANCE_PASS` | 一致。13/13 |
 | [推理一致性 s05](evidence/s05-confinfer6.txt) | 6/6 | 0 | `CONFORMANCE_PASS` | 一致。6/6 |
 | [契约不变式 s06](evidence/s06-invariants.txt) | 4/4，`CONTRACT_INVARIANTS_PASS` | 0 | `CONTRACT_INVARIANTS_PASS` | 一致。4/4 |
-| [双卡训练 s07](evidence/s07-trainleg.txt) | 两个 rank 各 `TRAIN_LEG_PASS 6/6`，50 步末值 loss 低于首值且无 NaN | 1 | `(no-verdict)` | 未达到。rank0 在集合通信初始化处抛 `ncclInternalError`，引导阶段报 `Bootstrap : no socket interface found`，rank1 被 SIGTERM 连带退出。训练步数与 loss 判据未出结果 |
+| [双卡训练 s07](evidence/s07-trainleg.txt) | 两个 rank 各 `TRAIN_LEG_PASS 6/6`，50 步末值 loss 低于首值且无 NaN | 0 | `TRAIN_LEG_PASS 6/6` | 一致。两个 rank 各 6/6，后端 ppu、分布式后端 nccl，loss 15.4498 → 11.1530，无 NaN，两卡合计约 5090 tok/s |
 | [单卡推理前向 s08](evidence/s08-inferleg.txt) | 13/13，`INFER_LEG_PASS` | 0 | `INFER_LEG_PASS` | 一致。13/13，1024 维，133.01 句/s，p50 22.45 ms，区分度 0.6389 |
-| [服务化 s09](evidence/s09-serve.txt) | 形态 `SERVE_STANDARD_PASS`，消费方 `SERVE_LEG_PASS` 10/10，残留进程 0 | 0 | `SERVE_STANDARD_FAIL`（原表重复两次） | 未达到。形态臂与消费方臂的服务均未在 900 秒预算内就绪，两臂都停在基座 vLLM 的 engine core 初始化：`DistNetworkError`，TCPStore 客户端连 `192.168.5.117:52569` 超时 600 秒。形态臂冒烟跳过，消费方 10 例未生成。停服残留进程 0 |
+| [服务化 s09](evidence/s09-serve.txt) | 形态 `SERVE_STANDARD_PASS`，消费方 `SERVE_LEG_PASS` 10/10，残留进程 0 | 0 | `SERVE_STANDARD_PASS` 与 `SERVE_LEG_PASS 10/10` | 一致。形态臂就绪 1 且冒烟通过，消费方 10/10，停服残留进程 0 |
 | [错误闭环、多流语义与优先级调度 s10](evidence/s10-t456.txt) | `ERROR_RECOVERY_LOOP_PASS`、多流 `STREAM_SEMANTICS_PASS` 8/8、`STREAM_PRIORITY_SCHED_EFFECT_PASS` | 0 | `ERROR_RECOVERY_LOOP_PASS`、`STREAM_SEMANTICS_PASS`、`STREAM_PRIORITY_SCHED_EFFECT_PASS`（原表重复且截短） | 一致。错误闭环 5 通过、0 跳过、0 失败。多流 8/8。调度判定通过，仪器有效（`instrument_valid=True`），本次仍未观测到规定的调度效果（`effect_observed=False`），该观测项不在判定内 |
 | [图捕获 s11](evidence/s11-graphcapture.txt) | 4/4，`GRAPH_CAPTURE_PASS` | 0 | `GRAPH_CAPTURE_PASS` | 一致。捕获、重放确定性、输入更新和显式流 4/4。另有 1 项契约外观察，不计入判定 |
 | [流配额 s12](evidence/s12-quota.txt) | 3/3，`STREAM_QUOTA_PASS` | 0 | `STREAM_QUOTA_PASS` | 一致。3/3 |
 | [职责响应审计 s13](evidence/s13-duty.txt) | 78 项，`DUTY_RESPONSE_PASS` | 0 | `DUTY_RESPONSE_PASS` | 一致。共 78 项，73 通过、0 失败、5 跳过 |
 
-真卡段退出码为 0 的有 10 段，为 1 的有 1 段，无信号异常退出。未达标的两段为双卡训练与服务化：前者段退出码 1 且无 verdict，后者段退出码 0 但形态臂 verdict 为失败。两段的中止点都在分布式初始化，固化组件在同批其余九段中完成导入、后端初始化与全部用例。
+11 个真卡段退出码均为 0，无信号异常退出，入口总判定为通过。固化组件在全部段中完成导入、后端初始化与全部用例。
 
 ## 固化包加载与设备后端
 
@@ -53,14 +53,14 @@
 
 - 装配面已实测镜像身份、启动健康度、模型和样例挂载模式、卡节点、单卡和双卡可用性。四个固化包的加载位置由独立取证验证。
 - 离线功能面已实测设备上下文契约与四家后端的接口对称性。真卡功能面覆盖本次入口各段实际达到的步骤，见逐段结果。
-- 真卡已通过运行时冒烟、基础与推理一致性、契约不变式、单卡推理前向、错误闭环、多流语义、优先级调度、图捕获、流配额与职责响应审计十段的全部原判据。
-- 未通过：双卡训练停在集合通信引导，服务化两臂停在基座 vLLM 的 engine core 初始化。优先级调度的效果观测项在本环境仍未观测到，该项不在判定内。
+- 真卡已通过全部 11 段的原判据：运行时冒烟、基础与推理一致性、契约不变式、双卡训练、单卡推理前向、服务化、错误闭环与多流语义与优先级调度、图捕获、流配额、职责响应审计。
+- 真卡已通过双卡训练与服务化两段的全部原判据。优先级调度的效果观测项在本环境仍未观测到，该项不在判定内。
 - 适用范围为这套 PPU 镜像、运行环境、节点和样例输入。完整模型训练与推理、服务质量、精度、吞吐和跨芯片真卡验证没有本批验收结果。
 
 ## 清理与取证
 
-运行入口结束后，样例服务残留进程计数为 0，Compose 清理退出 0。容器总数前后均为 25，清单逐行一致，运行中均为 4 且均属他人。共享盘由 341 GiB 可用降至 338 GiB，差额为本批日志与机器结果。他人的容器仅盘点，执行过程未用 sudo。
+运行入口结束后，样例服务残留进程计数为 0，Compose 清理退出 0。容器总数前后均为 25，清单逐行一致，运行中均为 4 且均属他人。共享盘前后均显示 338 GiB 可用。宿主属主对照三次快照的 root 属主条目数均为 0，装配前与启动中、装配前与清理后的全量快照均逐行一致。他人的容器仅盘点，执行过程未用 sudo。
 
-执行留痕保存在平头哥执行机（PTG_1）的 `/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050`。该目录包含实际命令、合并标准输出和标准错误、逐命令退出码、入口分段日志及委派子日志。离线两段原件在同目录的 `offline/`。
+执行留痕保存在平头哥执行机（PTG_1）的 `/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind`。该目录包含实际命令、合并标准输出和标准错误、逐命令退出码、入口分段日志及委派子日志。离线两段原件在同目录的 `offline/`。
 
 仓内保留[真卡批次入口原始汇总](evidence/summary.tsv)、[离线契约原始汇总](evidence/stage6a-s01-summary.tsv)、[离线对称性原始汇总](evidence/stage6a-s02-summary.tsv)、各段和委派子日志截选，以及实际产出的机器结果和加载记录。[原件索引](evidence/originals.tsv)列出逐字节收录文件的来源和 SHA-256。逐段截选的头注给出截选规则、原件位置及校验值。

@@ -1,6 +1,6 @@
-# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050 HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/dc_t456 RUNID=stage6-050 bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03,s04,s05,s06,s07,s08,s09,s10,s11,s12,s13
+# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/dc_t456 RUNID=stage6-v0bind bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03,s04,s05,s06,s07,s08,s09,s10,s11,s12,s13
 # cwd: <repo root>
-# 原件取回位置（执行机 PTG_1）：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/stage6-050/s04-conf13.log
+# 原件取回位置（执行机 PTG_1）：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/stage6-v0bind/s04-conf13.log
 
 === 统一运行时 conformance: backend=ppu, chip=ppu, 用例数=13 ===
 [env] runtime:ppu=0.1.0 devices=1
@@ -10,7 +10,7 @@
   [PASS   ] e3_query_unrecorded          未 record query=False（不崩溃）
   [PASS   ] f1_error_translation         统一错误对象: L2_PARAM(code=None, graded_by=message_hint) 位置=stream:0/op:matmul 根因保留=R
   [PASS   ] r_recovery                   评估=available 隔离=True 重建=True 在途重放集合=True 事件=['isolated', 'available']
-  [PASS   ] s1_stream_order              流内顺序近似：链式运算结果与逐 CPU 参考相对误差 2.17e-07（<1e-3）
+  [PASS   ] s1_stream_order              流内顺序近似：链式运算结果与逐 CPU 参考相对误差 2.15e-07（<1e-3）
   [PASS   ] s2_explicit_dependency       两条独立张量链结果正确（无隐式同步破坏）
   [PASS   ] s3_result_visibility         跨流显式依赖可见性: z 全 3 = True
   [PASS   ] s4_explicit_transfer         显式 wait_stream 传递: b 全 10 = True
@@ -20,4 +20,4 @@
 
 === 汇总: 13/13 通过 ===
 结论: CONFORMANCE_PASS
-结果已写入 /acceptance-out/stage6-050/s04_conf13.json
+结果已写入 /acceptance-out/stage6-v0bind/s04_conf13.json

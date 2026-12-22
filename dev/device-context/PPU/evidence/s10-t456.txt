@@ -1,41 +1,41 @@
-# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050 HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/dc_t456 RUNID=stage6-050 bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03,s04,s05,s06,s07,s08,s09,s10,s11,s12,s13
+# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/dc_t456 RUNID=stage6-v0bind bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03,s04,s05,s06,s07,s08,s09,s10,s11,s12,s13
 # cwd: <repo root>
-# 原件取回位置（执行机 PTG_1）：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/stage6-050/s10-t456.log
+# 原件取回位置（执行机 PTG_1）：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/stage6-v0bind/s10-t456.log
 
-证据目录（本轮，宿主观角）: /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/dc_t456/stage6-050-t456
-证据目录（本轮，容器视角）: /acceptance-out/dc_t456/stage6-050-t456
+证据目录（本轮，宿主观角）: /bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/dc_t456/stage6-v0bind-t456
+证据目录（本轮，容器视角）: /acceptance-out/dc_t456/stage6-v0bind-t456
 ===== 前置：确认无服务残留并显示用卡 =====
-0
+1
 dev free=96.0 GiB / total 96.0
 
 ===== T4 错误闭环四类注入 =====
-[17:04:41] start
+[18:24:20] start
 rc=0
-[17:04:46] end
+[18:24:26] end
 
 ===== T5 多流语义探针（8 项）=====
-[17:04:46] start
+[18:24:26] start
 rc=0
-[17:04:49] end
+[18:24:29] end
 STREAM_SEMANTICS_PASS: 8/8 子项通过
 
 ===== T6 D2 流优先级「调度效果」（含正对照 + 分辨力判据）=====
-[17:04:49] start
+[18:24:29] start
 rc=0
-[17:05:02] end
+[18:24:42] end
 STREAM_PRIORITY_SCHED_EFFECT_PASS（applicable=True · instrument_valid=True · effect_observed=False）
-  [PASS] D1_measurement_resolution: 一趟扫描 1.13 µs = 工作量级（34.7 ms）的 0.003%（阈值 ≤ 5.0%）⇒ 分辨力足够
-  [PASS] G10_ungated_effect_summary: 未 gated 场景汇总：G4（取值 0 先提交）= -1.0221 ms / 0/8；G8（取值 -3 先提交）= 1.0266 ms / 8/8；同序同取值对照 G7 = -1.0291 ms ⇒ 未达到「两向一致 ∧ 幅度阈值 ∧ 与对照可区分」⇒ 如实标 False
+  [PASS] D1_measurement_resolution: 一趟扫描 1.145 µs = 工作量级（34.727 ms）的 0.003%（阈值 ≤ 5.0%）⇒ 分辨力足够
+  [PASS] G10_ungated_effect_summary: 未 gated 场景汇总：G4（取值 0 先提交）= -1.0415 ms / 0/8；G8（取值 -3 先提交）= 1.0305 ms / 8/8；同序同取值对照 G7 = -1.0411 ms ⇒ 未达到「两向一致 ∧ 幅度阈值 ∧ 与对照可区分」⇒ 如实标 False
 
 ===== 产物清单 =====
 total 64
-drwxrwxr-x 2 xliu969 xliu969  4096 Dec 22 17:04 .
-drwxrwxr-x 3 xliu969 xliu969  4096 Dec 22 17:04 ..
--rw-r--r-- 1 root    root     2237 Dec 22 17:04 stream_semantics_full_result_ppu.json
--rw-r--r-- 1 root    root     3125 Dec 22 17:04 t4_errorloop_ppu.json
--rw-rw-r-- 1 xliu969 xliu969   819 Dec 22 17:04 t4_errorloop_ppu.log
--rw-r--r-- 1 xliu969 xliu969  2237 Dec 22 17:04 t5_stream_semantics_full_result.json
--rw-rw-r-- 1 xliu969 xliu969  2174 Dec 22 17:04 t5_stream_semantics_ppu.log
--rw-r--r-- 1 root    root    29456 Dec 22 17:04 t6_sched_effect_ppu.json
--rw-rw-r-- 1 xliu969 xliu969  3889 Dec 22 17:04 t6_sched_effect_ppu.log
+drwxrwxr-x 2 xliu969 xliu969  4096 Dec 22 18:24 .
+drwxrwxr-x 3 xliu969 xliu969  4096 Dec 22 18:24 ..
+-rw-r--r-- 1 root    root     2237 Dec 22 18:24 stream_semantics_full_result_ppu.json
+-rw-r--r-- 1 root    root     3125 Dec 22 18:24 t4_errorloop_ppu.json
+-rw-rw-r-- 1 xliu969 xliu969   822 Dec 22 18:24 t4_errorloop_ppu.log
+-rw-r--r-- 1 xliu969 xliu969  2237 Dec 22 18:24 t5_stream_semantics_full_result.json
+-rw-rw-r-- 1 xliu969 xliu969  2177 Dec 22 18:24 t5_stream_semantics_ppu.log
+-rw-r--r-- 1 root    root    29461 Dec 22 18:24 t6_sched_effect_ppu.json
+-rw-rw-r-- 1 xliu969 xliu969  3891 Dec 22 18:24 t6_sched_effect_ppu.log
 T456_DONE

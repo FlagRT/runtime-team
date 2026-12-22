@@ -1,6 +1,6 @@
-# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050 HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/dc_t456 RUNID=stage6-050 bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03,s04,s05,s06,s07,s08,s09,s10,s11,s12,s13
+# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/dc_t456 RUNID=stage6-v0bind bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03,s04,s05,s06,s07,s08,s09,s10,s11,s12,s13
 # cwd: <repo root>
-# 原件取回位置（执行机 PTG_1）：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/stage6-050/s06-invariants.log
+# 原件取回位置（执行机 PTG_1）：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/stage6-v0bind/s06-invariants.log
 
 === 统一运行时 conformance: backend=ppu, chip=ppu, 用例数=4 ===
 [env] runtime:ppu=0.1.0 devices=1
@@ -11,4 +11,4 @@
 
 === 汇总: 4/4 通过 ===
 结论: CONTRACT_INVARIANTS_PASS
-结果已写入 /acceptance-out/stage6-050/s06_invariants.json
+结果已写入 /acceptance-out/stage6-v0bind/s06_invariants.json

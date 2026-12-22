@@ -1,6 +1,6 @@
-# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050 HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/dc_t456 RUNID=stage6-050 bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03,s04,s05,s06,s07,s08,s09,s10,s11,s12,s13
+# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/dc_t456 RUNID=stage6-v0bind bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03,s04,s05,s06,s07,s08,s09,s10,s11,s12,s13
 # cwd: <repo root>
-# 原件取回位置（执行机 PTG_1）：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/stage6-050/s13-duty.log
+# 原件取回位置（执行机 PTG_1）：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/stage6-v0bind/s13-duty.log
 
 ==============================================================================
 职责响应审计：backend=ppu（口径：接口约定 §1.1–§1.10 + §2 三支撑 + §3 两纪律）
@@ -57,7 +57,7 @@
   [OK] C12 event.wait(stream) / event.synchronize() 可调用
          event.wait / event.synchronize 均返回
   [OK] C13 event.elapsed_time(end) 可调用（须建**可计时**事件）
-         elapsed_time=10.411 ms（跨设备工作 + 10 ms 睡眠，落在合理带内）
+         elapsed_time=10.405 ms（跨设备工作 + 10 ms 睡眠，落在合理带内）
   [OK] C14 硬纪律 1：stream.record_stream(tensor) 可调用
          record_stream 已登记（跨流缓冲保护）
 
@@ -179,7 +179,7 @@
   [OK] L4 **所有权判据**：owns_stream(native) 与 release_stream(native) 必须一致（owns=False ⇒ 不得返回 True；owns=True ⇒ 不得返回 False）
          原生路径 owns=False release=False；优先级路径 owns=True release=True
   [OK] L5 **使用已释放对象必须明确**：本层拥有的流 release 后再使用 ⇒ `RuntimeError`（文案含「释放」线索）
-         经**A 统一面 create_stream(priority=…)**行使，验证方式 = 包装的 synchronize()（内部先走使用点拦截）；RuntimeError: 该流已被 `release_stream()` 释放（厂商句柄 0x564a36424fb0）⇒ 不可继
+         经**A 统一面 create_stream(priority=…)**行使，验证方式 = 包装的 synchronize()（内部先走使用点拦截）；RuntimeError: 该流已被 `release_stream()` 释放（厂商句柄 0x5644791e7f30）⇒ 不可继
   [OK] L6 release_stream 的返回值必须是**严格 bool**（不得返回 truthy 的非 bool）
          返回 False（bool）—— 契约：bool
 
@@ -194,4 +194,4 @@
 ------------------------------------------------------------------------------
 DUTY_RESPONSE_AUDIT ppu: OK 73 / FAIL 0 / SKIP 5（共 78 项）
 verdict: DUTY_RESPONSE_PASS
-结果已写入 /acceptance-out/stage6-050/s13_duty.json
+结果已写入 /acceptance-out/stage6-v0bind/s13_duty.json

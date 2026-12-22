@@ -54,6 +54,8 @@ services:
     command: [sleep, infinity]
     environment:
       DO_NOT_TRACK: '1'
+      NCCL_SOCKET_IFNAME: lo
+      VLLM_HOST_IP: 127.0.0.1
       PYTHONDONTWRITEBYTECODE: '1'
       XDG_CACHE_HOME: /tmp/flagrt-cache
       VLLM_CACHE_ROOT: /tmp/flagrt-cache/vllm

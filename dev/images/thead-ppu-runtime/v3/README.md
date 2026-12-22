@@ -42,7 +42,7 @@ vllm-plugin-fl 按同一[锁定清单](assets/wheels.lock)登记的提交 `b15ff
 
 ### 启动运行环境
 
-首发运行环境目录为 [`env/v0`](env/v0/docker-compose.yml)，装配由 `docker-compose.yml` 声明，镜像引用由工具生成的 `env.baseline.yaml` 登记。该目录记录首发推荐环境与真卡验收使用的同一套配置。环境使用 `runc`，以容器内 `root`（UID/GID `0:0`）运行 `sleep infinity` 管理容器生命周期。镜像默认入口会调用设备探针，本环境直接启动生命周期进程。容器使用宿主网络与宿主 IPC 命名空间，映射两张选定卡的设备节点与两个共享节点，并只读挂载宿主模型目录。测试文件由验收样例临时提供，环境声明不含组件仓挂载。
+首发运行环境目录为 [`env/v0`](env/v0/docker-compose.yml)，装配由 `docker-compose.yml` 声明，镜像引用由工具生成的 `env.baseline.yaml` 登记。该目录记录首发推荐环境与真卡验收使用的同一套配置。环境使用 `runc`，以容器内 `root`（UID/GID `0:0`）运行 `sleep infinity` 管理容器生命周期。镜像默认入口会调用设备探针，本环境直接启动生命周期进程。容器使用宿主网络与宿主 IPC 命名空间，映射两张选定卡的设备节点与两个共享节点，并只读挂载宿主模型目录。测试文件由验收样例临时提供，环境声明不含组件仓挂载。集合通信与服务监听绑定在回环，适用范围为单机。
 
 | 保留项 | 用途 |
 |---|---|
@@ -50,6 +50,7 @@ vllm-plugin-fl 按同一[锁定清单](assets/wheels.lock)登记的提交 `b15ff
 | 宿主网络、宿主 IPC、`shm_size: 512g`、`memlock` 无上限与 `SYS_PTRACE` | 服务化样例在容器内监听本机端口并由同机消费方按 `127.0.0.1` 访问；推理与训练样例按进程间共享内存和锁页内存运行；`SYS_PTRACE` 供样例的进程级诊断使用。 |
 | `FLAGRT_MODELS_DIR` 指定的宿主模型目录 | 只读挂载到容器内 `/workspace/models`，提供样例引用的模型素材。须为现有宿主绝对路径，容器不向其写入。 |
 | 镜像内的设备执行上下文、显存池管理器、框架接入和 vllm-plugin-fl | 由目标解释器的镜像内安装提供。环境声明中的 `mounted_repos` 与 `env_packages` 均为空，避免同名覆盖。 |
+| `NCCL_SOCKET_IFNAME: lo` 与 `VLLM_HOST_IP: 127.0.0.1` | 把集合通信的套接字接口与服务监听地址绑到回环。两卡训练与服务化样例均在单机内完成 rendezvous，不跨节点；宿主自连非回环地址不通时，不绑定会使集合通信引导找不到可用接口、服务端 TCPStore 连接超时。本环境适用范围为单机。 |
 | 容器内 `/tmp/flagrt-cache` | 固定 XDG、vLLM、Triton、TorchInductor 和 Hugging Face 的缓存位置，写入容器可写层。 |
 | `/workspace` 与进程健康检查 | 工作目录在容器内，健康检查核对 PID 1 为 `sleep`。 |
 
