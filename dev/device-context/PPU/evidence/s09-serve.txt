@@ -1,70 +1,71 @@
-# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121 HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0\,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t456 RUNID=stage6b bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03\,s04\,s05\,s06\,s07\,s08\,s09\,s10\,s11\,s12\,s13
-# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
-# started: 2026-12-20T22:21:53+08:00
-# 入口段：s09，顶层汇总 rc=0，verdict=SERVE_STANDARD_FAIL SERVE_STANDARD_FAIL
-# 截选规则：首 12 行、末 36 行及关键字命中的首 12／末 30 行，按原行序去重并标行号，去除行尾空白，隐藏内网连接地址。
-# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/stage6b/s09-serve.log
-# 原件 SHA-256：7b77dedfa8f6209fa6c35ebd364105d95d20977c329773afb5e58afc372ae881
-1: 证据目录（本轮，宿主观角）: /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t3/stage6b-t3
-2: 证据目录（本轮，容器视角）: /acceptance-out/dc_t3/stage6b-t3
-3: ===== [0] 容器与版本 =====
-4: [22:21:59]
-5: flagrt-ppu-infer-v3-env-v0-ppu|Up 14 seconds (healthy)
-6: INFO 12-20 22:22:01 [__init__.py:44] Available plugins for group vllm.platform_plugins:
-7: INFO 12-20 22:22:01 [__init__.py:46] - fl -> vllm_fl:register
-8: INFO 12-20 22:22:01 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
-9: INFO 12-20 22:22:08 [__init__.py:237] Platform plugin fl is activated
-10: vllm 0.24.0 torch 2.11.0 triton 3.6.0
-11: cuda_cnt 2
-12: MODEL ✓ config.json 在
-16: form rc=0
-18: -- verdict 与关键行（宿主路径 /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t3/stage6b-t3/form/serve_standard.log）--
-20:   ❌ 服务未在 900s 内就绪
-21: --- 冒烟跳过（服务未就绪）---
-22: [verdict] SERVE_STANDARD_FAIL (ready=0 smoke=0)
-24: (APIServer pid=745) INFO 12-20 22:22:28 [api_utils.py:273] non-default args: {'model_tag': '/workspace/models/Qwen3-Embedding-0.6B', 'host': '127.0.0.1', 'port': 8100, 'model': '/workspace/models/Qwen3-Embedding-0.6B', 'runner': 'pooling', 'convert': 'embed', 'max_model_len': 4096, 'enforce_eager': True, 'served_model_name': ['qwen3-embedding-0.6b'], 'gpu_memory_utilization': 0.4}
-25: ---- [A] 未通过，取 vllm 日志的异常尾 ----
-26: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]             ^^^^^^^^^^^^^^^^^^^
-27: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]   File "/usr/local/lib/python3.12/site-packages/torch/distributed/rendezvous.py", line 199, in _create_c10d_store
-28: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]     return TCPStore(
-29: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231]            ^^^^^^^^^
-30: (EngineCore pid=1408) ERROR 12-20 22:32:55 [core.py:1231] torch.distributed.DistNetworkError: The client socket has timed out after 600000ms while trying to connect to ([internal-host], 40029).
-31: (EngineCore pid=1408) torch.distributed.DistNetworkError: The client socket has timed out after 600000ms while trying to connect to ([internal-host], 40029).
-32: (APIServer pid=745)     raise RuntimeError(
-33: (APIServer pid=745) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
-36: [22:33:17] start serve (detached)
-37: [i] 第 80 s 就绪（http 200）
-38: ready=1
-39: [22:34:37] run consumer
-40: Traceback (most recent call last):
-41:   File "/usr/local/lib/python3.12/site-packages/runtime/proto/proto_infer_serve.py", line 32, in <module>
-42:     import runtime  # noqa: E402
-43:     ^^^^^^^^^^^^^^
-44:   File "/usr/local/lib/python3.12/site-packages/runtime/__init__.py", line 29, in <module>
-45:     from .api.errors import (
-46:   File "/usr/local/lib/python3.12/site-packages/runtime/api/__init__.py", line 4, in <module>
-47:     from .errors import DISPOSITION, ErrorCategory, FlagosError, translate_via_backend
-48:   File "/usr/local/lib/python3.12/site-packages/runtime/api/errors.py", line 69, in <module>
-49:     @dataclass
-50:      ^^^^^^^^^
-51:   File "/usr/local/lib/python3.12/site-packages/dataclasses.py", line 958, in dataclass
-52:     return wrap(_cls)
-53:            ^^^^^^^^^^
-54:   File "/usr/local/lib/python3.12/site-packages/dataclasses.py", line 950, in wrap
-55:     return _process_class(cls, init, repr, eq, order, unsafe_hash, frozen)
-56:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-57:   File "/usr/local/lib/python3.12/site-packages/dataclasses.py", line 800, in _process_class
-58:     cls_fields = [_get_field(cls, name, type)
-59:                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-60:   File "/usr/local/lib/python3.12/site-packages/dataclasses.py", line 659, in _get_field
-61:     if (_is_classvar(a_type, typing)
-62:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-63:   File "/usr/local/lib/python3.12/site-packages/dataclasses.py", line 550, in _is_classvar
-64:     return type(a_type) is typing._ClassVar
-65:                            ^^^^^^^^^^^^^^^^
-66: AttributeError: module 'typing' has no attribute '_ClassVar'. Did you mean: 'ClassVar'?
-67: consumer rc=1
-68:
-69: ===== [C] 停服务（只停自己起的；判据由结果决定）=====
-70: 残留进程数 = 0（0=已清）
-71: T3_DONE
+# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050 HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/dc_t456 RUNID=stage6-050 bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03,s04,s05,s06,s07,s08,s09,s10,s11,s12,s13
+# cwd: <repo root>
+# 原件取回位置（执行机 PTG_1）：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/stage6-050/s09-serve.log
+
+证据目录（本轮，宿主观角）: /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/dc_t3/stage6-050-t3
+证据目录（本轮，容器视角）: /acceptance-out/dc_t3/stage6-050-t3
+===== [0] 容器与版本 =====
+[16:38:09]
+flagrt-ppu-infer-v3-env-v0-ppu|Up 43 seconds (healthy)
+INFO 12-22 16:38:10 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-22 16:38:10 [__init__.py:46] - fl -> vllm_fl:register
+INFO 12-22 16:38:10 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-22 16:38:17 [__init__.py:237] Platform plugin fl is activated
+vllm 0.24.0 torch 2.11.0 triton 3.6.0
+cuda_cnt 2
+MODEL ✓ config.json 在
+
+===== [A] serve_standard.sh（SERVE_FORM=embed · DEV=0 · EAGER=1 · STOP_AFTER=1）=====
+[16:38:19] start
+form rc=0
+[16:49:31] end
+-- verdict 与关键行（宿主路径 /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/dc_t3/stage6-050-t3/form/serve_standard.log）--
+  ❌ 进程已退出（t=650s）
+  ❌ 服务未在 900s 内就绪
+--- 冒烟跳过（服务未就绪）---
+[verdict] SERVE_STANDARD_FAIL (ready=0 smoke=0)
+---- vllm 实际启动参数 ----
+(APIServer pid=1255) INFO 12-22 16:38:38 [api_utils.py:273] non-default args: {'model_tag': '/workspace/models/Qwen3-Embedding-0.6B', 'host': '127.0.0.1', 'port': 8100, 'model': '/workspace/models/Qwen3-Embedding-0.6B', 'runner': 'pooling', 'convert': 'embed', 'max_model_len': 4096, 'enforce_eager': True, 'served_model_name': ['qwen3-embedding-0.6b'], 'gpu_memory_utilization': 0.4}
+---- [A] 未通过，取 vllm 日志的异常尾 ----
+(EngineCore pid=1933) ERROR 12-22 16:49:08 [core.py:1231]             ^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=1933) ERROR 12-22 16:49:08 [core.py:1231]   File "/usr/local/lib/python3.12/site-packages/torch/distributed/rendezvous.py", line 199, in _create_c10d_store
+(EngineCore pid=1933) ERROR 12-22 16:49:08 [core.py:1231]     return TCPStore(
+(EngineCore pid=1933) ERROR 12-22 16:49:08 [core.py:1231]            ^^^^^^^^^
+(EngineCore pid=1933) ERROR 12-22 16:49:08 [core.py:1231] torch.distributed.DistNetworkError: The client socket has timed out after 600000ms while trying to connect to (192.168.5.117, 52569).
+(EngineCore pid=1933) torch.distributed.DistNetworkError: The client socket has timed out after 600000ms while trying to connect to (192.168.5.117, 52569).
+(APIServer pid=1255)     raise RuntimeError(
+(APIServer pid=1255) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+
+===== [B] proto_infer_serve.py（本层消费方）=====
+[16:49:31] start serve (detached)
+ready=0
+!! 服务未在预算内就绪 —— 看 /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/dc_t3/stage6-050-t3/consumer/vllm_serve.log
+(APIServer pid=4760)     return cls(
+(APIServer pid=4760)            ^^^^
+(APIServer pid=4760)   File "/opt/vllm/vllm/v1/engine/async_llm.py", line 146, in __init__
+(APIServer pid=4760)     self.engine_core = EngineCoreClient.make_async_mp_client(
+(APIServer pid=4760)                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=4760)   File "/opt/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
+(APIServer pid=4760)     return func(*args, **kwargs)
+(APIServer pid=4760)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=4760)   File "/opt/vllm/vllm/v1/engine/core_client.py", line 132, in make_async_mp_client
+(APIServer pid=4760)     return AsyncMPClient(*client_args)
+(APIServer pid=4760)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=4760)   File "/opt/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
+(APIServer pid=4760)     return func(*args, **kwargs)
+(APIServer pid=4760)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=4760)   File "/opt/vllm/vllm/v1/engine/core_client.py", line 963, in __init__
+(APIServer pid=4760)     super().__init__(
+(APIServer pid=4760)   File "/opt/vllm/vllm/v1/engine/core_client.py", line 573, in __init__
+(APIServer pid=4760)     with launch_core_engines(
+(APIServer pid=4760)   File "/usr/local/lib/python3.12/contextlib.py", line 144, in __exit__
+(APIServer pid=4760)     next(self.gen)
+(APIServer pid=4760)   File "/opt/vllm/vllm/v1/engine/utils.py", line 1213, in launch_core_engines
+(APIServer pid=4760)     wait_for_engine_startup(
+(APIServer pid=4760)   File "/opt/vllm/vllm/v1/engine/utils.py", line 1272, in wait_for_engine_startup
+(APIServer pid=4760)     raise RuntimeError(
+(APIServer pid=4760) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+
+===== [C] 停服务（只停自己起的；判据由结果决定）=====
+残留进程数 = 0（0=已清）
+T3_DONE

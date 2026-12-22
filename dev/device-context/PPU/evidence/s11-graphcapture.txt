@@ -1,19 +1,16 @@
-# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121 HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0\,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t456 RUNID=stage6b bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03\,s04\,s05\,s06\,s07\,s08\,s09\,s10\,s11\,s12\,s13
-# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
-# started: 2026-12-20T22:21:53+08:00
-# 入口段：s11，顶层汇总 rc=0，verdict=GRAPH_CAPTURE_PASS
-# 截选规则：首 12 行、末 36 行及关键字命中的首 12／末 30 行，按原行序去重并标行号，去除行尾空白，隐藏内网连接地址。
-# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/stage6b/s11-graphcapture.log
-# 原件 SHA-256：d2bc387b52a51013fe2be9e359e5aa52918ccb196a7c9556e724253750552991
-1: === probe_graph_capture_stream_v2.py: graph capture 流语义（后端无关 V2）===
-2: [env] backend=ppu dev_api=cuda devices=1 torch=2.11.0
-3: [env] 图对象类: CUDAGraph
-4: [G1] capture vs eager: val=-19605.150391 ref=-19605.150391 rel_err=0.00e+00 ✅
-5: [G2] replay 确定性: val1=-19605.150391 val2=-19605.150391 差=0.00e+00 ✅
-6: [G3] 输入更新后 replay: val3=15552.339844 eager3=15552.339844 rel_err=0.00e+00 ✅
-7: [G5] capture 显式 stream 参数: rel_err=0.00e+00 ✅
-8: [G4*] capture 内切流（**契约外用法**，观察项）: 不容忍 —— AcceleratorError: CUDA error: operation failed due to a previous error during capture
-9: Search for `hggcErrorStreamCaptureInvalidated' in ht
-10:
-11: GRAPH_CAPTURE_PASS: graph capture 流语义（契约内）4/4 通过（capture / replay 确定性 / 输入更新 / 显式 stream）；另附宽容度观察项 1 项（契约外用法，不计入判定）
-12: 结果已写入 /acceptance-out/stage6b/graph_capture_stream_result.json
+# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050 HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/dc_t456 RUNID=stage6-050 bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03,s04,s05,s06,s07,s08,s09,s10,s11,s12,s13
+# cwd: <repo root>
+# 原件取回位置（执行机 PTG_1）：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6-20261222-050/stage6-050/s11-graphcapture.log
+
+=== probe_graph_capture_stream_v2.py: graph capture 流语义（后端无关 V2）===
+[env] backend=ppu dev_api=cuda devices=1 torch=2.11.0
+[env] 图对象类: CUDAGraph
+[G1] capture vs eager: val=26471.085938 ref=26471.085938 rel_err=0.00e+00 ✅
+[G2] replay 确定性: val1=26471.085938 val2=26471.085938 差=0.00e+00 ✅
+[G3] 输入更新后 replay: val3=-10946.197266 eager3=-10946.197266 rel_err=0.00e+00 ✅
+[G5] capture 显式 stream 参数: rel_err=0.00e+00 ✅
+[G4*] capture 内切流（**契约外用法**，观察项）: 不容忍 —— AcceleratorError: CUDA error: operation failed due to a previous error during capture
+Search for `hggcErrorStreamCaptureInvalidated' in ht
+
+GRAPH_CAPTURE_PASS: graph capture 流语义（契约内）4/4 通过（capture / replay 确定性 / 输入更新 / 显式 stream）；另附宽容度观察项 1 项（契约外用法，不计入判定）
+结果已写入 /acceptance-out/stage6-050/graph_capture_stream_result.json
