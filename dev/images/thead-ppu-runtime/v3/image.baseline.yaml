@@ -1,11 +1,11 @@
 schema: flagrt.baseline/v1
 kind: image
 generated_by: dev/lib/baseline.py export --image dev/images/thead-ppu-runtime/v3
-generated_at: 2026-12-20T21:57:19+08:00
+generated_at: 2026-12-22T15:31:02+08:00
 
 image:
   ref: flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64
-  id: sha256:7586f6d74ab087c3aad4643689994b941f0c61fd2e4de7b072be5f1832fc2836                 # check 项
+  id: sha256:12186e4d1773badd35d00f4af7af483f0da196450ea11ff4b43b510b081f3e31                 # check 项
   recipe: [dev/images/thead-ppu-runtime/v3/Dockerfile.repro]
   env_current: dev/images/thead-ppu-runtime/v3/env/v0/          # 现行推荐运行环境（check 项）
 
@@ -40,11 +40,11 @@ baked_packages:                                # 预编译发行包：版本 pin
   # wheel.source 为索引页时，check --online 核对索引公布的 sha256。
   - name: flagos-device-context
     layer: L3
-    version: 0.4.0
+    version: 0.5.0
     index_url: null
     install: pip (local wheel, --no-deps)
     pin: version + wheel sha256 (构建上下文，由 check 离线核对)
-    wheel: {filename: flagos_device_context-0.4.0-py3-none-any.whl, sha256: e4db9702338887104b9876b727b024ec6c47cbbed81de2e67f55461af82a60b9, source: dev/images/thead-ppu-runtime/v3/assets/wheels/flagos_device_context-0.4.0-py3-none-any.whl}
+    wheel: {filename: flagos_device_context-0.5.0-py3-none-any.whl, sha256: ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835, source: dev/images/thead-ppu-runtime/v3/assets/wheels/flagos_device_context-0.5.0-py3-none-any.whl}
   - name: flagmemory
     layer: L3
     version: 0.3.0

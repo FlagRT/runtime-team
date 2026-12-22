@@ -1,6 +1,6 @@
 {
   "overall": "PASS",
-  "run_id": "20261220T080855Z",
+  "run_id": "20261222T073119Z",
   "error": null,
   "evidence": {
     "result": "summary.json",
@@ -27,9 +27,9 @@
   "identity": {
     "image": {
       "ref": "flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64",
-      "id": "sha256:7586f6d74ab087c3aad4643689994b941f0c61fd2e4de7b072be5f1832fc2836",
-      "created": "2026-12-20T02:45:09.226399764Z",
-      "baseline_id": "sha256:7586f6d74ab087c3aad4643689994b941f0c61fd2e4de7b072be5f1832fc2836"
+      "id": "sha256:12186e4d1773badd35d00f4af7af483f0da196450ea11ff4b43b510b081f3e31",
+      "created": "2026-12-22T07:30:19.755810608Z",
+      "baseline_id": "sha256:12186e4d1773badd35d00f4af7af483f0da196450ea11ff4b43b510b081f3e31"
     },
     "parent_image": {
       "ref": "harbor.baai.ac.cn/flagrelease-public/flagrelease_ppu_vllm024_gems_540:1012",
@@ -65,11 +65,11 @@
       "--env=TORCH_DEVICE_BACKEND_AUTOLOAD=0",
       "--env=PYTHONSAFEPATH=1",
       "--name",
-      "flagrt-smoke-parent-20261220T080855Z",
+      "flagrt-smoke-parent-20261222T073119Z",
       "--label",
-      "flagrt.smoke.run=20261220T080855Z",
+      "flagrt.smoke.run=20261222T073119Z",
       "--env",
-      "FLAGRT_SMOKE_EXPECTED={\"wheels\":[{\"distribution\":\"flagos-device-context\",\"module\":\"runtime\",\"version_attr\":\"__component_version__\",\"version\":\"0.4.0\",\"wheel_sha256\":\"e4db9702338887104b9876b727b024ec6c47cbbed81de2e67f55461af82a60b9\",\"wheel_filename\":\"flagos_device_context-0.4.0-py3-none-any.whl\"},{\"distribution\":\"flagmemory\",\"module\":\"flagmemory\",\"version_attr\":\"__version__\",\"version\":\"0.3.0\",\"wheel_sha256\":\"38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665\",\"wheel_filename\":\"flagmemory-0.3.0-py3-none-any.whl\"},{\"distribution\":\"flagrt-framework-adapter\",\"module\":\"flagrt_adapter\",\"version_attr\":null,\"version\":\"0.4.0\",\"wheel_sha256\":\"11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166\",\"wheel_filename\":\"flagrt_framework_adapter-0.4.0-py3-none-any.whl\"}],\"plugin\":{\"distribution\":\"vllm-plugin-fl\",\"module\":\"vllm_fl\",\"commit\":\"b15ff43d94dbe7a8ae5e8d63cf04c5daf336e977\",\"version\":\"0.3.0rc2.post3+gb15ff43d94dbe7a8ae5e8d63cf04c5daf336e977\"}}",
+      "FLAGRT_SMOKE_EXPECTED={\"wheels\":[{\"distribution\":\"flagos-device-context\",\"module\":\"runtime\",\"version_attr\":\"__component_version__\",\"version\":\"0.5.0\",\"wheel_sha256\":\"ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835\",\"wheel_filename\":\"flagos_device_context-0.5.0-py3-none-any.whl\"},{\"distribution\":\"flagmemory\",\"module\":\"flagmemory\",\"version_attr\":\"__version__\",\"version\":\"0.3.0\",\"wheel_sha256\":\"38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665\",\"wheel_filename\":\"flagmemory-0.3.0-py3-none-any.whl\"},{\"distribution\":\"flagrt-framework-adapter\",\"module\":\"flagrt_adapter\",\"version_attr\":null,\"version\":\"0.4.0\",\"wheel_sha256\":\"11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166\",\"wheel_filename\":\"flagrt_framework_adapter-0.4.0-py3-none-any.whl\"}],\"plugin\":{\"distribution\":\"vllm-plugin-fl\",\"module\":\"vllm_fl\",\"commit\":\"b15ff43d94dbe7a8ae5e8d63cf04c5daf336e977\",\"version\":\"0.3.0rc2.post3+gb15ff43d94dbe7a8ae5e8d63cf04c5daf336e977\"}}",
       "-i",
       "--entrypoint",
       "/usr/local/bin/python3",
@@ -78,7 +78,7 @@
       "parent"
     ],
     "rc": 0,
-    "stdout": "\u001b[0;33m[WARN]\u001b[0m 2026-12-20 16:09:03.475 [UKI][PID 1][TID 1] [ppu_interface.cpp:648] Failed to open /dev/alixpu\n\u001b[0;33m[WARN]\u001b[0m 2026-12-20 16:09:03.476 [UKI][PID 1][TID 1] [ppu_interface.cpp:648] Failed to open /dev/alixpu\n\u001b[0;33m[WARN]\u001b[0m 2026-12-20 16:09:05.842 [UKI][PID 1][TID 1] [ppu_interface.cpp:648] Failed to open /dev/alixpu",
+    "stdout": "\u001b[0;33m[WARN]\u001b[0m 2026-12-22 15:31:26.695 [UKI][PID 1][TID 1] [ppu_interface.cpp:648] Failed to open /dev/alixpu\n\u001b[0;33m[WARN]\u001b[0m 2026-12-22 15:31:26.696 [UKI][PID 1][TID 1] [ppu_interface.cpp:648] Failed to open /dev/alixpu\n\u001b[0;33m[WARN]\u001b[0m 2026-12-22 15:31:29.024 [UKI][PID 1][TID 1] [ppu_interface.cpp:648] Failed to open /dev/alixpu",
     "stderr": "/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:1061: UserWarning: Can't initialize NVML\n  raw_cnt = _raw_device_count_nvml()\n/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:1113: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:119.)\n  r = torch._C._cuda_getDeviceCount() if nvml_count < 0 else nvml_count\n/usr/local/lib/python3.12/site-packages/flag_gems/utils/device_info.py:34: UserWarning: [device_info] Failed to get current device, fallback to device_id=0.\n  warnings.warn(\n/usr/local/lib/python3.12/site-packages/flag_gems/utils/device_info.py:46: UserWarning: [device_info] Failed to get device properties for device_id=0, fallback to None.\n  warnings.warn(\n/usr/local/lib/python3.12/site-packages/flag_gems/utils/device_info.py:65: UserWarning: [device_info] Failed to get device capability for device_id=0 using torch_device_fn, fallback to (0, 0).\n  warnings.warn(",
     "overall": "PASS",
     "checks": [
@@ -90,9 +90,9 @@
           "distribution": "flagos-device-context",
           "module": "runtime",
           "version_attr": "__component_version__",
-          "version": "0.4.0",
-          "wheel_sha256": "e4db9702338887104b9876b727b024ec6c47cbbed81de2e67f55461af82a60b9",
-          "wheel_filename": "flagos_device_context-0.4.0-py3-none-any.whl"
+          "version": "0.5.0",
+          "wheel_sha256": "ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835",
+          "wheel_filename": "flagos_device_context-0.5.0-py3-none-any.whl"
         },
         "imported": false,
         "measured": {
@@ -302,20 +302,20 @@
       "--env=TORCH_DEVICE_BACKEND_AUTOLOAD=0",
       "--env=PYTHONSAFEPATH=1",
       "--name",
-      "flagrt-smoke-installed-20261220T080855Z",
+      "flagrt-smoke-installed-20261222T073119Z",
       "--label",
-      "flagrt.smoke.run=20261220T080855Z",
+      "flagrt.smoke.run=20261222T073119Z",
       "--env",
-      "FLAGRT_SMOKE_EXPECTED={\"wheels\":[{\"distribution\":\"flagos-device-context\",\"module\":\"runtime\",\"version_attr\":\"__component_version__\",\"version\":\"0.4.0\",\"wheel_sha256\":\"e4db9702338887104b9876b727b024ec6c47cbbed81de2e67f55461af82a60b9\",\"wheel_filename\":\"flagos_device_context-0.4.0-py3-none-any.whl\"},{\"distribution\":\"flagmemory\",\"module\":\"flagmemory\",\"version_attr\":\"__version__\",\"version\":\"0.3.0\",\"wheel_sha256\":\"38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665\",\"wheel_filename\":\"flagmemory-0.3.0-py3-none-any.whl\"},{\"distribution\":\"flagrt-framework-adapter\",\"module\":\"flagrt_adapter\",\"version_attr\":null,\"version\":\"0.4.0\",\"wheel_sha256\":\"11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166\",\"wheel_filename\":\"flagrt_framework_adapter-0.4.0-py3-none-any.whl\"}],\"plugin\":{\"distribution\":\"vllm-plugin-fl\",\"module\":\"vllm_fl\",\"commit\":\"b15ff43d94dbe7a8ae5e8d63cf04c5daf336e977\",\"version\":\"0.3.0rc2.post3+gb15ff43d94dbe7a8ae5e8d63cf04c5daf336e977\"}}",
+      "FLAGRT_SMOKE_EXPECTED={\"wheels\":[{\"distribution\":\"flagos-device-context\",\"module\":\"runtime\",\"version_attr\":\"__component_version__\",\"version\":\"0.5.0\",\"wheel_sha256\":\"ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835\",\"wheel_filename\":\"flagos_device_context-0.5.0-py3-none-any.whl\"},{\"distribution\":\"flagmemory\",\"module\":\"flagmemory\",\"version_attr\":\"__version__\",\"version\":\"0.3.0\",\"wheel_sha256\":\"38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665\",\"wheel_filename\":\"flagmemory-0.3.0-py3-none-any.whl\"},{\"distribution\":\"flagrt-framework-adapter\",\"module\":\"flagrt_adapter\",\"version_attr\":null,\"version\":\"0.4.0\",\"wheel_sha256\":\"11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166\",\"wheel_filename\":\"flagrt_framework_adapter-0.4.0-py3-none-any.whl\"}],\"plugin\":{\"distribution\":\"vllm-plugin-fl\",\"module\":\"vllm_fl\",\"commit\":\"b15ff43d94dbe7a8ae5e8d63cf04c5daf336e977\",\"version\":\"0.3.0rc2.post3+gb15ff43d94dbe7a8ae5e8d63cf04c5daf336e977\"}}",
       "-i",
       "--entrypoint",
       "/usr/local/bin/python3",
-      "sha256:7586f6d74ab087c3aad4643689994b941f0c61fd2e4de7b072be5f1832fc2836",
+      "sha256:12186e4d1773badd35d00f4af7af483f0da196450ea11ff4b43b510b081f3e31",
       "-",
       "installed"
     ],
     "rc": 0,
-    "stdout": "\u001b[0;33m[WARN]\u001b[0m 2026-12-20 16:09:09.740 [UKI][PID 1][TID 1] [ppu_interface.cpp:648] Failed to open /dev/alixpu\n\u001b[0;33m[WARN]\u001b[0m 2026-12-20 16:09:09.741 [UKI][PID 1][TID 1] [ppu_interface.cpp:648] Failed to open /dev/alixpu\n\u001b[0;33m[WARN]\u001b[0m 2026-12-20 16:09:12.155 [UKI][PID 1][TID 1] [ppu_interface.cpp:648] Failed to open /dev/alixpu",
+    "stdout": "\u001b[0;33m[WARN]\u001b[0m 2026-12-22 15:31:32.942 [UKI][PID 1][TID 1] [ppu_interface.cpp:648] Failed to open /dev/alixpu\n\u001b[0;33m[WARN]\u001b[0m 2026-12-22 15:31:32.942 [UKI][PID 1][TID 1] [ppu_interface.cpp:648] Failed to open /dev/alixpu\n\u001b[0;33m[WARN]\u001b[0m 2026-12-22 15:31:35.340 [UKI][PID 1][TID 1] [ppu_interface.cpp:648] Failed to open /dev/alixpu",
     "stderr": "/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:1061: UserWarning: Can't initialize NVML\n  raw_cnt = _raw_device_count_nvml()\n/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:1113: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:119.)\n  r = torch._C._cuda_getDeviceCount() if nvml_count < 0 else nvml_count\n/usr/local/lib/python3.12/site-packages/flag_gems/utils/device_info.py:34: UserWarning: [device_info] Failed to get current device, fallback to device_id=0.\n  warnings.warn(\n/usr/local/lib/python3.12/site-packages/flag_gems/utils/device_info.py:46: UserWarning: [device_info] Failed to get device properties for device_id=0, fallback to None.\n  warnings.warn(\n/usr/local/lib/python3.12/site-packages/flag_gems/utils/device_info.py:65: UserWarning: [device_info] Failed to get device capability for device_id=0 using torch_device_fn, fallback to (0, 0).\n  warnings.warn(",
     "overall": "PASS",
     "checks": [
@@ -327,33 +327,33 @@
           "distribution": "flagos-device-context",
           "module": "runtime",
           "version_attr": "__component_version__",
-          "version": "0.4.0",
-          "wheel_sha256": "e4db9702338887104b9876b727b024ec6c47cbbed81de2e67f55461af82a60b9",
-          "wheel_filename": "flagos_device_context-0.4.0-py3-none-any.whl"
+          "version": "0.5.0",
+          "wheel_sha256": "ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835",
+          "wheel_filename": "flagos_device_context-0.5.0-py3-none-any.whl"
         },
         "imported": true,
         "measured": {
           "distribution_count": 1,
-          "version": "0.4.0",
+          "version": "0.5.0",
           "location": "/usr/local/lib/python3.12/site-packages",
           "direct_url": {
             "archive_info": {
-              "hash": "sha256=e4db9702338887104b9876b727b024ec6c47cbbed81de2e67f55461af82a60b9",
+              "hash": "sha256=ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835",
               "hashes": {
-                "sha256": "e4db9702338887104b9876b727b024ec6c47cbbed81de2e67f55461af82a60b9"
+                "sha256": "ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835"
               }
             },
-            "url": "file:///opt/flagrt/runtime-wheels/flagos_device_context-0.4.0-py3-none-any.whl"
+            "url": "file:///opt/flagrt/runtime-wheels/flagos_device_context-0.5.0-py3-none-any.whl"
           },
-          "wheel_sha256": "e4db9702338887104b9876b727b024ec6c47cbbed81de2e67f55461af82a60b9",
-          "wheel_url": "file:///opt/flagrt/runtime-wheels/flagos_device_context-0.4.0-py3-none-any.whl",
+          "wheel_sha256": "ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835",
+          "wheel_url": "file:///opt/flagrt/runtime-wheels/flagos_device_context-0.5.0-py3-none-any.whl",
           "module_path": "/usr/local/lib/python3.12/site-packages/runtime/__init__.py",
           "module_version_attributes": {
-            "__component_version__": "0.4.0",
+            "__component_version__": "0.5.0",
             "__version__": "0.1.0"
           },
           "module_version_field": "__component_version__",
-          "module_version": "0.4.0",
+          "module_version": "0.5.0",
           "native_libraries": [],
           "shadow_paths": {
             "before_import": [],
@@ -590,7 +590,7 @@
       {
         "distribution": "flagos-device-context",
         "parent_distribution_count": 0,
-        "installed_version": "0.4.0",
+        "installed_version": "0.5.0",
         "installed_module_path": "/usr/local/lib/python3.12/site-packages/runtime/__init__.py"
       },
       {
@@ -633,5 +633,5 @@
       }
     }
   },
-  "recorded_at": "2026-12-20T08:09:12.642514+00:00"
+  "recorded_at": "2026-12-22T07:31:35.872203+00:00"
 }

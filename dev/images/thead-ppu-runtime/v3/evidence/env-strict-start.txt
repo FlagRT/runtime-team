@@ -1,76 +1,53 @@
 # cmd: PPU_CARD0=0 PPU_CARD1=1 FLAGRT_MODELS_DIR=/bmcp_lvm_fs/zhiyuding/model-adaptation-work/models FLAGRT_PYTHON=/usr/bin/python3.11 bash dev/lib/up.sh dev/images/thead-ppu-runtime/v3/env/v0 --strict
 # cwd: <repo root>
-# started: 2026-12-20 21:55:49 +0800
+# started: 2026-12-22 11:32:17 +0800
 # 截选规则：原始留痕逐字收录 up.sh --strict 全文、容器装配实测、容器内设备取证与 down 全文；
 #   宿主属主对照三次快照（装配前／启动中／清理后）只收录计数行与差异，全文见原件。
-# 原件取回位置（执行机 PTG_1）：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage5-rerun-20261220-215549
+# 原件取回位置（执行机 PTG_1）：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage5-050-20261222-033217
 
-===== up.sh --strict =====
-=== up.sh --strict ===
-[PASS] image: flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64 -> sha256:7586f6d74ab087c3aad4643689994b941f0c61fd2e4de7b072be5f1832fc2836
+== up.sh --strict ==
+[PASS] image: flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64 -> sha256:12186e4d1773badd35d00f4af7af483f0da196450ea11ff4b43b510b081f3e31
 check 结果 -> dev/images/thead-ppu-runtime/v3/env/v0/.last-check.json
  Container flagrt-ppu-infer-v3-env-v0-ppu  Creating
  Container flagrt-ppu-infer-v3-env-v0-ppu  Created
  Container flagrt-ppu-infer-v3-env-v0-ppu  Starting
  Container flagrt-ppu-infer-v3-env-v0-ppu  Started
 [INFO] 基线未登记 env_packages，无需安装
-[PASS] image: flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64 -> sha256:7586f6d74ab087c3aad4643689994b941f0c61fd2e4de7b072be5f1832fc2836
+[PASS] image: flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64 -> sha256:12186e4d1773badd35d00f4af7af483f0da196450ea11ff4b43b510b081f3e31
 check 结果 -> dev/images/thead-ppu-runtime/v3/env/v0/.last-check.json
-UP_RC=0
 
-===== 容器装配实测（docker inspect）=====
-[{"PathOnHost":"/dev/alixpu","PathInContainer":"/dev/alixpu","CgroupPermissions":"rwm"},{"PathOnHost":"/dev/alixpu_ctl","PathInContainer":"/dev/alixpu_ctl","CgroupPermissions":"rwm"},{"PathOnHost":"/dev/alixpu_ppu0","PathInContainer":"/dev/alixpu_ppu0","CgroupPermissions":"rwm"},{"PathOnHost":"/dev/alixpu_ppu1","PathInContainer":"/dev/alixpu_ppu1","CgroupPermissions":"rwm"}] host [{"Type":"bind","Source":"/bmcp_lvm_fs/zhiyuding/model-adaptation-work/models","Destination":"/workspace/models","Mode":"","RW":false,"Propagation":"rprivate"}] starting sha256:7586f6d74ab087c3aad4643689994b941f0c61fd2e4de7b072be5f1832fc2836
+== 容器装配实测与容器内取证 ==
+=== inspect ===
+Devices=/dev/alixpu /dev/alixpu_ctl /dev/alixpu_ppu0 /dev/alixpu_ppu1 |Net=host|Shm=549755813888|Health=healthy
+/bmcp_lvm_fs/zhiyuding/model-adaptation-work/models -> /workspace/models RW=false
 
-===== 容器内设备与固化包取证 =====
-safe_path False
-runtime /usr/local/lib/python3.12/site-packages/runtime/__init__.py
-count 2
-name0 PPU-ZW810E
-name1 PPU-ZW810E
-mm0 4951.98583984375
-mm1 8082.66357421875
-DEVPROBE_RC=0
-
-===== 只读模型挂载实测 =====
-Qwen3-Embedding-0.6B
-Qwen3-Reranker-0.6B
-all-MiniLM-L6-v2
+=== readonly test ===
 touch: cannot touch '/workspace/models/.wtest': Read-only file system
-models dir not writable (expected)
+=== two cards + matmul ===
+count 2
+0 PPU-ZW810E
+0 matmul True
+1 PPU-ZW810E
+1 matmul True
+=== baked load positions ===
+flagos-device-context 0.5.0 /usr/local/lib/python3.12/site-packages/runtime/__init__.py
+flagmemory 0.3.0 /usr/local/lib/python3.12/site-packages/flagmemory/__init__.py
+flagrt-framework-adapter 0.4.0 /usr/local/lib/python3.12/site-packages/flagrt_adapter/__init__.py
+vllm-plugin-fl 0.3.0rc2.post3+gb15ff43d94dbe7a8ae5e8d63cf04c5daf336e977 /usr/local/lib/python3.12/site-packages/vllm_fl/__init__.py
 
-===== 宿主属主对照（§四.9）=====
--- 被挂载的模型目录下 root 属主条目数（装配前／启动中／清理后）--
-before: 0
-after-up: 0
-after-down: 0
--- 宿主工作副本下 root 属主条目数（同上三次）--
-before: 0
-after-up: 0
-after-down: 0
--- 装配前 vs 启动中 全量快照差异 --
-(无差异)
--- 装配前 vs 清理后 全量快照差异 --
-29a30,31
->  M dev/images/thead-ppu-runtime/v3/env/v0/env.baseline.yaml
->  M dev/images/thead-ppu-runtime/v3/image.baseline.yaml
+== 宿主属主对照（被挂载模型目录 / 仓工作副本，root 属主条目数）==
+装配前: 0 / 0
+启动中: 0 / 0
+清理后: 0 / 0
+装配前与启动中全量快照逐行一致（diff 空）；装配前与清理后全量快照逐行一致（diff 空）。
 
-===== 清理 =====
-=== down ===
+== down ==
+bash: dev/lib/down.sh: No such file or directory
  Container flagrt-ppu-infer-v3-env-v0-ppu  Stopping
  Container flagrt-ppu-infer-v3-env-v0-ppu  Stopped
  Container flagrt-ppu-infer-v3-env-v0-ppu  Removing
  Container flagrt-ppu-infer-v3-env-v0-ppu  Removed
-DOWN_RC=0
-容器总数（前/后）: 25 / 25
-容器清单比对: 逐行一致
-数据盘（前/后）: /dev/mapper/cache_vg-cache_lv   11T  9.5T  391G  97% /bmcp_lvm_fs | /dev/mapper/cache_vg-cache_lv   11T  9.5T  391G  97% /bmcp_lvm_fs
 
-===== 原件校验值（sha256）=====
-912cb7d89b87552a4d89cc64585c353048af646a390b201dc8650b2dd6573cae  up-strict.log
-e407b910a0556434cb729b7e374ad8539c8d0b92f92f96e7028809b8c1b655c9  container-inspect.txt
-85979eb28bd6c5faaf0038c345af29bc85f7f706f82aa2bf5aec5e3e24900d49  in-container-devices.txt
-28610d356b6aa1ca48f13bbc94dfeaaa34fcd65900b844cca19e54b0102c2914  in-container-models.txt
-db592470c3d282f37a6e69c6a11e58055d54ca26b9b4fd1cb2377c65a1efb0e9  ownership-before.txt
-db592470c3d282f37a6e69c6a11e58055d54ca26b9b4fd1cb2377c65a1efb0e9  ownership-after-up.txt
-fb062453494c26f11694dc5a1e29f2c29a0dbd1dbc1806bf32db642d4129d460  ownership-after-down.txt
-5f33a0575858094bb062192ef35661d02f23f2a52e3099f872ef16f4e4739078  down.log
+== 容器总数与数据盘 ==
+容器总数 25 -> 25，清单逐行一致。
+数据盘 /bmcp_lvm_fs 余量 343G -> 343G。

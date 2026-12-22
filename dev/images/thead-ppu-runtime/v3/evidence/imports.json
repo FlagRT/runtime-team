@@ -1,11 +1,11 @@
 {
-  "run_id": "20261220T080855Z",
-  "recorded_at": "2026-12-20T08:09:12.642514+00:00",
+  "run_id": "20261222T073119Z",
+  "recorded_at": "2026-12-22T07:31:35.872203+00:00",
   "image": {
     "ref": "flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64",
-    "id": "sha256:7586f6d74ab087c3aad4643689994b941f0c61fd2e4de7b072be5f1832fc2836",
-    "created": "2026-12-20T02:45:09.226399764Z",
-    "baseline_id": "sha256:7586f6d74ab087c3aad4643689994b941f0c61fd2e4de7b072be5f1832fc2836"
+    "id": "sha256:12186e4d1773badd35d00f4af7af483f0da196450ea11ff4b43b510b081f3e31",
+    "created": "2026-12-22T07:30:19.755810608Z",
+    "baseline_id": "sha256:12186e4d1773badd35d00f4af7af483f0da196450ea11ff4b43b510b081f3e31"
   },
   "parent_image": {
     "ref": "harbor.baai.ac.cn/flagrelease-public/flagrelease_ppu_vllm024_gems_540:1012",
@@ -76,9 +76,9 @@
           "distribution": "flagos-device-context",
           "module": "runtime",
           "version_attr": "__component_version__",
-          "version": "0.4.0",
-          "wheel_sha256": "e4db9702338887104b9876b727b024ec6c47cbbed81de2e67f55461af82a60b9",
-          "wheel_filename": "flagos_device_context-0.4.0-py3-none-any.whl"
+          "version": "0.5.0",
+          "wheel_sha256": "ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835",
+          "wheel_filename": "flagos_device_context-0.5.0-py3-none-any.whl"
         },
         "imported": false,
         "measured": {
@@ -399,33 +399,33 @@
           "distribution": "flagos-device-context",
           "module": "runtime",
           "version_attr": "__component_version__",
-          "version": "0.4.0",
-          "wheel_sha256": "e4db9702338887104b9876b727b024ec6c47cbbed81de2e67f55461af82a60b9",
-          "wheel_filename": "flagos_device_context-0.4.0-py3-none-any.whl"
+          "version": "0.5.0",
+          "wheel_sha256": "ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835",
+          "wheel_filename": "flagos_device_context-0.5.0-py3-none-any.whl"
         },
         "imported": true,
         "measured": {
           "distribution_count": 1,
-          "version": "0.4.0",
+          "version": "0.5.0",
           "location": "/usr/local/lib/python3.12/site-packages",
           "direct_url": {
             "archive_info": {
-              "hash": "sha256=e4db9702338887104b9876b727b024ec6c47cbbed81de2e67f55461af82a60b9",
+              "hash": "sha256=ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835",
               "hashes": {
-                "sha256": "e4db9702338887104b9876b727b024ec6c47cbbed81de2e67f55461af82a60b9"
+                "sha256": "ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835"
               }
             },
-            "url": "file:///opt/flagrt/runtime-wheels/flagos_device_context-0.4.0-py3-none-any.whl"
+            "url": "file:///opt/flagrt/runtime-wheels/flagos_device_context-0.5.0-py3-none-any.whl"
           },
-          "wheel_sha256": "e4db9702338887104b9876b727b024ec6c47cbbed81de2e67f55461af82a60b9",
-          "wheel_url": "file:///opt/flagrt/runtime-wheels/flagos_device_context-0.4.0-py3-none-any.whl",
+          "wheel_sha256": "ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835",
+          "wheel_url": "file:///opt/flagrt/runtime-wheels/flagos_device_context-0.5.0-py3-none-any.whl",
           "module_path": "/usr/local/lib/python3.12/site-packages/runtime/__init__.py",
           "module_version_attributes": {
-            "__component_version__": "0.4.0",
+            "__component_version__": "0.5.0",
             "__version__": "0.1.0"
           },
           "module_version_field": "__component_version__",
-          "module_version": "0.4.0",
+          "module_version": "0.5.0",
           "native_libraries": [],
           "shadow_paths": {
             "before_import": [],

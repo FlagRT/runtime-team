@@ -11,14 +11,14 @@ LABEL org.opencontainers.image.title="FlagRT T-Head PPU vLLM inference runtime w
       org.opencontainers.image.base.name="${PARENT_IMAGE}" \
       org.opencontainers.image.base.digest="sha256:399937f1d77a0565ffcfae386d6abc0b9f4f16b1546e9ae46f49d7d75355bb03"
 
-COPY assets/wheels/flagos_device_context-0.4.0-py3-none-any.whl \
+COPY assets/wheels/flagos_device_context-0.5.0-py3-none-any.whl \
      assets/wheels/flagmemory-0.3.0-py3-none-any.whl \
      assets/wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl \
      /opt/flagrt/runtime-wheels/
 
 # 使用父镜像的目标解释器。只从上下文装指定文件，跳过依赖解析，保留父镜像的 torch 等依赖。
 # 每条 pip install 只写一个 wheel 路径，便于基线工具从 COPY 追溯到原文件。
-RUN "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagos_device_context-0.4.0-py3-none-any.whl \
+RUN "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagos_device_context-0.5.0-py3-none-any.whl \
     && "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagmemory-0.3.0-py3-none-any.whl \
     && "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl
 
