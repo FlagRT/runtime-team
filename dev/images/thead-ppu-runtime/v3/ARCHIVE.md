@@ -11,7 +11,7 @@
 | `thead-ppu-runtime-v3-x86_64.tar.gz` | `flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64` | 待归档后登记 | 无（镜像尚未推送到镜像仓） | 待归档后登记 | 待归档后登记 |
 
 - 镜像的构建时间与完整 image ID 见[产物登记时点](REBUILD.md#产物登记时点)。
-- 镜像内预装三个运行时组件：设备执行上下文 0.4.0、显存池管理器 0.3.0、框架接入 0.4.0。
+- 镜像内预装三个运行时组件：设备执行上下文 0.5.0、显存池管理器 0.3.0、框架接入 0.4.0。
 - 镜像内的 vllm-plugin-fl 为非 editable 的源码安装副本，版本串 `0.3.0rc2.post3+gb15ff43d94dbe7a8ae5e8d63cf04c5daf336e977`，镜像标签 `io.flagrt.vllm_plugin_fl.ref` 记同一提交号。
 - 固化形态冒烟（镜像内无卡快速核对）的结果在冒烟执行后登记。
 
