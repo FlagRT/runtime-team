@@ -2,7 +2,7 @@
 """机读锚点（锚点 2）生成器：把各现行环境的 image.baseline.yaml 聚合为
 dev/images/RELEASE_INDEX.yaml（schema: flagrt.release-index/v1）。
 
-七环境声明表（ENVIRONMENTS，本文件内唯一的数据声明）只登记「环境键 → 哪份
+八环境声明表（ENVIRONMENTS，本文件内唯一的数据声明）只登记「环境键 → 哪份
 baseline / 哪个运行环境目录 / 什么形态 / 哪份锁定声明」；逐环境的版本事实
 （image.ref / id / digest）一律抄录自对应 image.baseline.yaml，绝不在本表重复。
 
@@ -26,7 +26,7 @@ INDEX_PATH = ROOT / "dev/images/RELEASE_INDEX.yaml"
 SCHEMA = "flagrt.release-index/v1"
 GENERATED_BY = "dev/lib/release_index.py export"
 
-# 七环境声明表：现行环境 → 事实来源与形态。
+# 八环境声明表：现行环境 → 事实来源与形态。
 #   baseline    = image.baseline.yaml 路径（版本事实的唯一来源，逐字抄录）
 #   env_dir     = 现行运行环境目录（env/vN 为 up-sh 形态；demo/ 为该镜像验收冻结记录
 #                 兼现行形态；None = 登记式、无仓内运行环境目录）
@@ -69,9 +69,15 @@ ENVIRONMENTS = {
         "env_form": "up-sh",
         "stack_lock": "dev/stack.lock.cambricon.v1.yaml",
     },
-    "thead-ppu": {
+    "thead-ppu-train": {
         "baseline": "dev/images/thead-ppu-runtime/v2/image.baseline.yaml",
         "env_dir": "dev/images/thead-ppu-runtime/v2/env/v1",
+        "env_form": "up-sh",
+        "stack_lock": "dev/stack.lock.thead-ppu.v1.yaml",
+    },
+    "thead-ppu-infer": {
+        "baseline": "dev/images/thead-ppu-runtime/v3/image.baseline.yaml",
+        "env_dir": "dev/images/thead-ppu-runtime/v3/env/v0",
         "env_form": "up-sh",
         "stack_lock": "dev/stack.lock.thead-ppu.v1.yaml",
     },
