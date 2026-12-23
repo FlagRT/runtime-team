@@ -48,7 +48,8 @@
 
 > 下表**按时间倒序**（越上越新）；历史批次保留不删，标注为「历史批次」。
 | 项 | 结果 |
-|---|---|---|
+|---|---|
+| ⭐ **收尾清单 T2/T3/T6：v4/v2 镜像固化 0.4.0 真卡功能用例 + FlagGems 复测（12-23）** | ① **T2** v4 训练镜像 `sha256:9d3b597d60b6…`：`up.sh --strict` PASS（image + FlagCX `62fe615`）；容器内 site-packages 固化 `flagos-device-context 0.4.0`，真卡功能用例 **8 通过 / 0 失败**（rc=0；`use('ascend')`→`device_count=1`→`set_device(0)`→stream/event→`allocate(4MB)`→`record_stream`→`free`→`synchronize`，负向 `allocate(-1)`/重复 `free` 报错）；② **T3** v2 推理镜像 `sha256:69db39d9e82f…` 同款 **8/0**（rc=0）；两容器按 910C 设备门槛加 `--privileged` + `ASCEND_RT_VISIBLE_DEVICES=6`；③ **T6** v4 容器 FlagGems `enable()` 真实前向 **OK**（`last_hidden[0,0,0]=1.812500` = vendor 同值）、逐算子 **304 条 PASS 228 / FAIL 0 / SKIP 76**（仅空张量探针 56 + 未覆盖融合算子 20）、`triu`/`silu` 复验 OK ⇒ 矩阵 910C 替代库格 **🟡→✅**（v0.14） | `docs/ASCEND_910C_BAKED_WHEEL_VERIFY_20261223.md` · `probes/baked_wheel_v4_v2_20261223_out/` |---|
 | ⭐ **存储盘点与 RAID5 重建前迁移（10-21）· 最新** | 本地 RAID5 = `/dev/md127`（3×3.5T nvme RAID5，挂 `/mnt/raid`，11T）；⭐ **Docker 数据根也在 RAID 上**（`/mnt/raid/docker`，overlay2）⇒ 镜像/容器只能按清单重建。已迁 **72G** 到共享存储 `/tgm_rent_data/data/hliu553/migrate_20261021/`：**45126 文件 / 68.8GB 逐字节一致** · 4 个 git bundle 全部 `verify` 有效 · 家目录**仅源有 0** · **1091 个 root 拥有文件用 root 容器补捞，0 失败**；未迁 `venvs` 7.8G（绝对路径绑定）与 `pipcache` 3.7G（纯缓存） | `docs/STORAGE_MIGRATION_20261021.md` **L1–L191**（191 行） |
 | ⭐ **推理 vLLM 适配层选型（10-20）** | **不是「两个插件二选一」，是栈决定插件**：910C 走 `torch_npu` ⇒ 只能用官方 `vllm-ascend`；`vllm-plugin-FL` **无 ascend 后端**（设 `VLLM_PLUGINS=fl` 即 `RuntimeError: Device string must not be empty`）⇒ **不存在同口径性能对比**。依据：服务化四形态全 PASS · TP=1/2/4 greedy 逐字一致 **4/4** · 公开 digest 🟢 | `docs/INFERENCE_VLLM_ADAPTER_CHOICE_20261020.md` **L1–L135**（135 行） |
 | ⭐ **D2 调度效果对照实验（10-08 · 第十三轮续补跑）** | `NOT_APPLICABLE`（**如预期**）· `instrument_valid=True`（工作量级 **13.651 ms** · 分辨力 **0.021%** · 正对照 **8/8 / +12.75 ms**）。本实例**区间可读** `(7,0)` 但**未声明 `control`** ⇒ 与 P800 的「单档」是**两种不同的不适用** | `../prototype/docs/STREAM_PRIORITY_SCHED_EFFECT_20261008.md` **L123–L150**（§4.5） |
@@ -86,6 +87,7 @@
 
 | 文档 | 一句话说明 |
 |---|---|
+| ⭐ `docs/ASCEND_910C_BAKED_WHEEL_VERIFY_20261223.md` | **收尾 T2/T3/T6（12-23）**：v4 训练 / v2 推理镜像固化 0.4.0 真卡功能用例（各 8/0）与 v4 FlagGems 复测（前向 OK、逐算子 304 条 PASS 228 / FAIL 0 / SKIP 76）⇒ 910C 替代库格 🟡→✅（v0.14）；含镜像自 npu1-11 直传、`--privileged` 门槛与 0.4.0 无扩参边界 |
 | `ACL_ERROR_MAP_20260901.md` | ACL 错误码映射表建设记录（D10）：108 条码 → L1–L4 分级依据。⚠️ **不迁移** |
 | `ASCEND_910C_DC_STREAM_MAPPING_20260902.md` | 设备上下文 × Stream 双侧全景（职责映射与实测）；**含 S-1～S-16 编号基线**（多流验收基线口径来源） |
 | `DC_STAGE_SUMMARY_20260909.md` | 阶段性总结：两条腿证据并入 |
