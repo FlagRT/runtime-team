@@ -1,0 +1,65 @@
+{
+  "scope": "Replay of seven previously captured P800 control runs, including negative examples. No new device runs.",
+  "library": "nccl denotes the Kunlun XCCL dispatch",
+  "cases": [
+    {
+      "case": 1,
+      "backend": "nccl",
+      "ranks": 2,
+      "paired_operations": 20,
+      "checked_rank_events": 40,
+      "launcher_exit": 0,
+      "passed": true
+    },
+    {
+      "case": 2,
+      "backend": "flagcx",
+      "ranks": 2,
+      "paired_operations": 20,
+      "checked_rank_events": 40,
+      "launcher_exit": 0,
+      "passed": true
+    },
+    {
+      "case": 3,
+      "backend": "flagcx",
+      "ranks": 2,
+      "paired_operations": 20,
+      "checked_rank_events": 40,
+      "launcher_exit": 0,
+      "passed": true
+    },
+    {
+      "case": 4,
+      "backend": "flagcx",
+      "ranks": 2,
+      "paired_operations": 20,
+      "checked_rank_events": 40,
+      "launcher_exit": 0,
+      "passed": true
+    },
+    {
+      "case": 5,
+      "backend": "flagcx",
+      "ranks": 2,
+      "paired_operations": 20,
+      "checked_rank_events": 40,
+      "launcher_exit": 1,
+      "passed": false
+    },
+    {
+      "case": 6,
+      "backend": "flagcx",
+      "ranks": 2,
+      "paired_operations": 20,
+      "checked_rank_events": 40,
+      "launcher_exit": 1,
+      "passed": false
+    },
+    {
+      "case": 7,
+      "passed": false,
+      "reason": "rank 0: incomplete, failed or out-of-order journal"
+    }
+  ]
+}

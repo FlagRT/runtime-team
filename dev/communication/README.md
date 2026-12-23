@@ -1,5 +1,7 @@
 # communication — 多卡通信项目
 
+[三平台训练对照与通信监控联调（C15）](docs/THREE_PLATFORM_C15.md)：昇腾 910C 上完成 Qwen3-VL-Embedding-8B 分块同步短训，FlagPerf 双端记录配对 2,984 次。含复测命令、验收条件和不同训练范围的说明。
+
 12 月双卡训练功能覆盖 **18/18**：[昇腾 910C](docs/SIX_MODEL_TRAINING_GATE.md)、[平头哥 ZW810E](docs/PPU_SIX_AND_C14.md)、[昆仑芯 P800](results/20261217-p800/) 各 6 款，按芯片和模型去重。OneRec-8B 在三个平台均使用同一批 General-SFT 对话完成全参数短训，核对梯度和两卡权重；推荐任务需另用 RecIF 评估。见[输入要求和复测命令](docs/FORMAL_INPUT_GATES.md)。
 
 ## 11 月原型验证
