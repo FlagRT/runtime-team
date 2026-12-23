@@ -1,0 +1,26 @@
+# 平头哥 PPU 13 段验收样例的临时装配叠加（见 dev/images/CASE-TEMPLATE.md §0）。
+# 在镜像 v3 的首发运行环境 dev/images/thead-ppu-runtime/v3/env/v0 之上只补两条样例自用挂载：
+#   · 组件仓只读挂载到容器内 /acceptance-src，供样例取用测试文件。正式运行环境不声明这条挂载。
+#   · 本轮证据目录读写挂载到容器内 /acceptance-out，使宿主视角 HO 与容器视角 O 指同一目录。
+# 固化包一律从镜像内 site-packages 解析：入口的 R 指向镜像内安装根，逐条 docker exec 设
+# PYTHONSAFEPATH=1 并清空 PYTHONPATH，组件仓的 runtime 包不进解释器搜索路径。
+# 从仓根启动（变量含义见 env/v0 的 docker-compose.yml 与本目录说明）：
+#   PPU_CARD0=<卡> PPU_CARD1=<卡> FLAGRT_MODELS_DIR=<宿主模型目录> \
+#   FLAGRT_ACCEPTANCE_SRC=$PWD FLAGRT_ACCEPTANCE_OUT=<宿主证据目录> \
+#     docker compose -f dev/images/thead-ppu-runtime/v3/env/v0/docker-compose.yml \
+#                    -f dev/device-context/PPU/env/acceptance-overlay.yml up -d
+
+services:
+  runtime-infer:
+    volumes:
+      - type: bind
+        source: ${FLAGRT_ACCEPTANCE_SRC:?set_repo_root}
+        target: /acceptance-src
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${FLAGRT_ACCEPTANCE_OUT:?set_evidence_dir}
+        target: /acceptance-out
+        bind:
+          create_host_path: false

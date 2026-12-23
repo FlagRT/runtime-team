@@ -2,7 +2,7 @@
 """机读锚点（RELEASE_INDEX.yaml）互锁校验：四查，红/绿输出。
 
 ① 逐字一致：每环境 index 的 image.ref / id / digest 与对应 image.baseline.yaml 逐字一致；
-   环境键集合与七环境声明表（release_index.ENVIRONMENTS）一致，env_form / stack_lock /
+   环境键集合与八环境声明表（release_index.ENVIRONMENTS）一致，env_form / stack_lock /
    env_current.dir 与声明表一致。
 ② 锚点互见：index 中全部 id / digest 的前 8 位十六进制须在 USAGE_MATRIX.md（人读锚点）
    文本中出现；环境带 digest 锚而 id 未在矩阵展示时记 INFO（矩阵对 registry 锚环境的

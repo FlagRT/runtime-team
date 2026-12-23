@@ -1,0 +1,11 @@
+[PASS] image: flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64 -> sha256:12186e4d1773badd35d00f4af7af483f0da196450ea11ff4b43b510b081f3e31
+[PASS] env_current: dev/images/thead-ppu-runtime/v3/env/v0/
+[INFO] vllm: commit=ee0da84ab9e0 取自基座 pip 元数据，未登记 commit 标签（COMMIT_LABEL），由 image id 兜底
+[PASS] vllm-plugin-FL: io.flagrt.vllm_plugin_fl.ref=b15ff43d94db
+[PASS] flagos-device-context: wheel version=0.5.0（flagos_device_context-0.5.0-py3-none-any.whl）
+[PASS] flagos-device-context: wheel sha256 与构建上下文一致: flagos_device_context-0.5.0-py3-none-any.whl ef24fd3558be…
+[PASS] flagmemory: wheel version=0.3.0（flagmemory-0.3.0-py3-none-any.whl）
+[PASS] flagmemory: wheel sha256 与构建上下文一致: flagmemory-0.3.0-py3-none-any.whl 38fa973fae7f…
+[PASS] flagrt-framework-adapter: wheel version=0.4.0（flagrt_framework_adapter-0.4.0-py3-none-any.whl）
+[PASS] flagrt-framework-adapter: wheel sha256 与构建上下文一致: flagrt_framework_adapter-0.4.0-py3-none-any.whl 11bf3699d9c1…
+[PASS] vllm: /opt/vllm/.git HEAD=ee0da84ab9e0（镜像自证，不依赖标签）

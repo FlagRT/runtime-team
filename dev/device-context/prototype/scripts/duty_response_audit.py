@@ -34,7 +34,8 @@ import time
 import traceback
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+if not sys.flags.safe_path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 RESULTS = []          # (domain, sid, title, status, detail)
 
