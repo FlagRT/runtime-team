@@ -1,0 +1,25 @@
+# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121 HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0\,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t456 RUNID=stage6b bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03\,s04\,s05\,s06\,s07\,s08\,s09\,s10\,s11\,s12\,s13
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:53+08:00
+# 方法：按字节逐行扫描所有真卡段和委派子日志中 TORCH_DEVICE_BACKEND_AUTOLOAD 的出现，报告原行与行号。
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121。下列日志附 SHA-256。
+dc_t3/stage6b-t3/consumer/serve_standard.log	199347e6b48ae05df28dd81e372fdf5de2b5c806c6d81510593c21ff50590559
+dc_t3/stage6b-t3/consumer/vllm_serve.log	1814f6b0038fceb534118ae1bc4ae24779e3e0b2152f4e598133d6e1e0cebfe2
+dc_t3/stage6b-t3/form/serve_standard.log	2e4b683564d348b42a74e160aae82b59239b56b91cdd967abff62538113d8177
+dc_t3/stage6b-t3/form/vllm_serve.log	bb3144aec20a65f4e0362a7fff9288ace7cb3d1774f90bdef4da4e74d02181cc
+dc_t456/stage6b-t456/t4_errorloop_ppu.log	36e5cf5b98ce70c63f35c981a2a17ab1479a073af8b88978d107e4449fcd1126
+dc_t456/stage6b-t456/t5_stream_semantics_ppu.log	2343f67a51a7072f84ab448cfa3f19ec464e0a2e6c34d8722d1de2abeefa7f71
+dc_t456/stage6b-t456/t6_sched_effect_ppu.log	b28d435d08c5e7add2aa5cbc5d67c858c1c019feae40e445415f3b470df38aaf
+stage6b/s03-smoke.log	e2e7db0ba1c0221183cf518c32fd2e8981d78fe0a2445095f93969f15802a495
+stage6b/s04-conf13.log	06663f04c2a0ea6a83330032194f7e4e0b63475e413eadd1b78c2ba012813b70
+stage6b/s05-confinfer6.log	06663f04c2a0ea6a83330032194f7e4e0b63475e413eadd1b78c2ba012813b70
+stage6b/s06-invariants.log	06663f04c2a0ea6a83330032194f7e4e0b63475e413eadd1b78c2ba012813b70
+stage6b/s07-trainleg.log	726b655512616718a59fef81a46f29dda18c546de7dce8dc06f32e8666dc0c54
+stage6b/s08-inferleg.log	549fa11ec325c9c534c5034efae8455abac4be5bb8c96db1843289414247a6db
+stage6b/s09-serve.log	7b77dedfa8f6209fa6c35ebd364105d95d20977c329773afb5e58afc372ae881
+stage6b/s10-t456.log	4e6d036e7b5f7a8e79011f208ede28f97a3be44fc0b7085f1b57e1a98c7ec6b2
+stage6b/s11-graphcapture.log	d2bc387b52a51013fe2be9e359e5aa52918ccb196a7c9556e724253750552991
+stage6b/s12-quota.log	520b0580fc78ce6836eda2667746d54c07ee8636c0146271db0fb3895248798b
+stage6b/s13-duty.log	5f00328d8caf486084749187ac7b9d702d19b158aeae225feb20ce85409e7252
+日志数=18，命中行数=0
+入口前容器登录 shell 实测：<unset>

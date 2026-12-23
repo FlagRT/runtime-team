@@ -1,0 +1,63 @@
+# cmd: PPU_CARD0=0 PPU_CARD1=1 FLAGRT_MODELS_DIR=/bmcp_lvm_fs/zhiyuding/model-adaptation-work/models FLAGRT_PYTHON=/usr/bin/python3.11 bash dev/lib/up.sh dev/images/thead-ppu-runtime/v3/env/v0 --strict
+# cwd: <repo root>
+# 截选规则：逐字收录运行环境基线导出与核对、镜像基线核对、up.sh --strict 全文与容器实测；
+#   宿主属主对照三次快照（装配前／启动中／清理后）只收录计数行与差异，全文见原件。
+# 原件取回位置（执行机 PTG_1）：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind
+
+== 运行环境基线导出 ==
+[OK] 运行环境基线已生成 -> dev/images/thead-ppu-runtime/v3/env/v0/env.baseline.yaml
+ENVEXPORT_RC=0
+
+== 运行环境基线核对 ==
+[PASS] image: flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64 -> sha256:12186e4d1773badd35d00f4af7af483f0da196450ea11ff4b43b510b081f3e31
+check 结果 -> dev/images/thead-ppu-runtime/v3/env/v0/.last-check.json
+ENVCHECK_RC=0
+
+== 镜像基线核对 ==
+[PASS] image: flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64 -> sha256:12186e4d1773badd35d00f4af7af483f0da196450ea11ff4b43b510b081f3e31
+[PASS] env_current: dev/images/thead-ppu-runtime/v3/env/v0/
+[INFO] vllm: commit=ee0da84ab9e0 取自基座 pip 元数据，未登记 commit 标签（COMMIT_LABEL），由 image id 兜底
+[PASS] vllm-plugin-FL: io.flagrt.vllm_plugin_fl.ref=b15ff43d94db
+[PASS] flagos-device-context: wheel version=0.5.0（flagos_device_context-0.5.0-py3-none-any.whl）
+[PASS] flagos-device-context: wheel sha256 与构建上下文一致: flagos_device_context-0.5.0-py3-none-any.whl ef24fd3558be…
+[PASS] flagmemory: wheel version=0.3.0（flagmemory-0.3.0-py3-none-any.whl）
+[PASS] flagmemory: wheel sha256 与构建上下文一致: flagmemory-0.3.0-py3-none-any.whl 38fa973fae7f…
+[PASS] flagrt-framework-adapter: wheel version=0.4.0（flagrt_framework_adapter-0.4.0-py3-none-any.whl）
+[PASS] flagrt-framework-adapter: wheel sha256 与构建上下文一致: flagrt_framework_adapter-0.4.0-py3-none-any.whl 11bf3699d9c1…
+[PASS] vllm: /opt/vllm/.git HEAD=ee0da84ab9e0（镜像自证，不依赖标签）
+IMAGECHECK_RC=0
+
+== up.sh --strict ==
+[PASS] image: flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64 -> sha256:12186e4d1773badd35d00f4af7af483f0da196450ea11ff4b43b510b081f3e31
+check 结果 -> dev/images/thead-ppu-runtime/v3/env/v0/.last-check.json
+ Container flagrt-ppu-infer-v3-env-v0-ppu  Creating
+ Container flagrt-ppu-infer-v3-env-v0-ppu  Created
+ Container flagrt-ppu-infer-v3-env-v0-ppu  Starting
+ Container flagrt-ppu-infer-v3-env-v0-ppu  Started
+[INFO] 基线未登记 env_packages，无需安装
+[PASS] image: flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64 -> sha256:12186e4d1773badd35d00f4af7af483f0da196450ea11ff4b43b510b081f3e31
+check 结果 -> dev/images/thead-ppu-runtime/v3/env/v0/.last-check.json
+UP_STRICT_RC=0
+
+== 容器实测（设备节点／网络／绑定变量／模型目录只读）==
+Devices=/dev/alixpu /dev/alixpu_ctl /dev/alixpu_ppu0 /dev/alixpu_ppu1 |Net=host|Health=starting
+lo
+127.0.0.1
+touch: cannot touch '/workspace/models/.wtest': Read-only file system
+
+== 宿主属主对照（被挂载模型目录 / 仓工作副本，root 属主条目数）==
+装配前: 0 / 0
+启动中: - / 0
+清理后: 0 / 0
+装配前与启动中全量快照逐行一致（diff 空）；装配前与清理后全量快照逐行一致（diff 空）。
+
+== 清理 ==
+ Container flagrt-ppu-infer-v3-env-v0-ppu  Stopping
+ Container flagrt-ppu-infer-v3-env-v0-ppu  Stopped
+ Container flagrt-ppu-infer-v3-env-v0-ppu  Removing
+ Container flagrt-ppu-infer-v3-env-v0-ppu  Removed
+
+== 容器总数与数据盘 ==
+容器总数 25 -> 25，清单逐行一致。
+/dev/mapper/cache_vg-cache_lv   11T  9.6T  338G  97% /bmcp_lvm_fs
+/dev/mapper/cache_vg-cache_lv   11T  9.6T  338G  97% /bmcp_lvm_fs

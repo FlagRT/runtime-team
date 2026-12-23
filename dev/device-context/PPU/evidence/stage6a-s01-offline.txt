@@ -1,0 +1,16 @@
+# cmd: env C=xliu969-ppu-v0bind-offline P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/offline HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 RUNID=v0bind-<段名> bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only <段名>  （容器：同一镜像，--network none，无设备映射）
+
+run-id: v0bind-s01
+证据目录（宿主侧）: /bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/offline/v0bind-s01
+
+===== [s01] 18:25:20 =====
+  rc=0  verdict=PASS  （日志 s01-offline.log）
+    离线自检结果: 118 通过 / 0 失败 / 1 跳过（stub 能力边界，非失败）
+    ⚠️ 结论边界：本结果只证明实现逻辑与契约形态。
+       厂商 API 真实形态 / 错误码 / 集合通信后端名 / conformance 通过与否，
+
+=========== 汇总（/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/offline/v0bind-s01/summary.tsv）===========
+step  rc  verdict
+s01   0   PASS
+
+overall: PASS（1 段 rc=0 且 verdict 均为 PASS、无 FAIL/PARTIAL/no-verdict）

@@ -1,0 +1,21 @@
+# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121 HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0\,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t456 RUNID=stage6b bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03\,s04\,s05\,s06\,s07\,s08\,s09\,s10\,s11\,s12\,s13
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:53+08:00
+# 入口段：s09，顶层汇总 rc=0，verdict=SERVE_STANDARD_FAIL SERVE_STANDARD_FAIL
+# 截选规则：首 12 行、末 36 行及关键字命中的首 12／末 30 行，按原行序去重并标行号，去除行尾空白，隐藏内网连接地址。
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t3/stage6b-t3/consumer/serve_standard.log
+# 原件 SHA-256：199347e6b48ae05df28dd81e372fdf5de2b5c806c6d81510593c21ff50590559
+1: =========== 统一推理服务启动 开始 Sun Dec 20 22:33:17 CST 2026 ===========
+2: backend=ppu dev=0 port=8100 tp=1 max_model_len=4096 eager=1
+3: stop_after=0（1=验证后停机；0=保持运行）
+4:   vllm = /usr/local/bin/vllm ｜ python3 = /usr/local/bin/python3（Python 3.12.3）
+5: --- 用卡前 ---
+6:   [torch.cuda:0] free=96.02GiB / total=96.00GiB
+7:   [SERVE_FORM] 强制 embedding 形态（--runner pooling --convert embed）
+8:   [gmu] embed 形态未显式给 GPU_MEM_UTIL ⇒ ppu 默认 0.4（可 GPU_MEM_UTIL=<x> 覆盖）
+9:   [max_num_seqs] embed 形态未显式给 ⇒ **不传**（vLLM 默认 256）；限显存请用 GPU_MEM_UTIL，限并发用 MAX_NUM_SEQS=<n>
+10:
+11: ############ 启动 vllm serve ############
+12:   pid=4241  日志: /acceptance-out/dc_t3/stage6b-t3/consumer/vllm_serve.log
+13:   ✅ 服务就绪 t=70s
+14: --- 冒烟（embedding 形态）：/v1/embeddings ---

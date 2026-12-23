@@ -567,11 +567,11 @@ def fresh_import(proto_dir, backend, stub_fn, mode="full", with_vendor=True, **s
     """
     _install_blocker()
     for m in [k for k in list(sys.modules)
-              if k.startswith("runtime")
+              if (proto_dir is not None and k.startswith("runtime"))
               or k.split(".")[0] in ("torch", "torch_mlu", "torch_npu", "torch_fl", "acl",
                                      "torch_br")]:  # torch_fl / torch_br 同属阻断清单，见 VENDOR_ROOTS 注释
         del sys.modules[m]
-    if proto_dir not in sys.path:
+    if proto_dir is not None and proto_dir not in sys.path:
         sys.path.insert(0, proto_dir)
     torch, vendor_mods, state = stub_fn(mode, **stub_kwargs)
     sys.modules["torch"] = torch
@@ -1646,7 +1646,7 @@ def run(proto_dir, backend):
     print("\n[10] 契约不变式 I1–I4（定义见《接口约定》§1.8；与真机 conformance 同一套核心函数）")
     try:
         import importlib.util as _ilu
-        _ci_path = Path(proto_dir) / "runtime" / "conformance" / "contract_invariants.py"
+        _ci_path = Path(runtime.__file__).resolve().parent / "conformance" / "contract_invariants.py"
         _spec = _ilu.spec_from_file_location("_contract_invariants_offline", str(_ci_path))
         _ci = _ilu.module_from_spec(_spec)
         _spec.loader.exec_module(_ci)
@@ -1671,7 +1671,7 @@ def run(proto_dir, backend):
     return 0 if FAIL == 0 else 1
 
 
-def symmetry(proto_dir):
+def symmetry(proto_dir, backends=None):
     """`--all`：**跨后端对称性自检** —— 把各家的"对外可观测形态"摆在一起比对。
 
     动机：本方向的核心主张是"统一 API，换芯片只改一行"。**这条主张的敌人是不对称** ——
@@ -1685,12 +1685,13 @@ def symmetry(proto_dir):
       · **差异清单**（不计失败）：允许存在但**必须能说清理由**的差异（如 `device_type` 本就不同）
     """
     print("=" * 74)
+    stubs = _STUBS if backends is None else {name: _STUBS[name] for name in backends}
     print("跨后端对称性自检（--all）：硬判据 + 差异清单")
-    print(f"参与后端：{sorted(_STUBS)}")
+    print(f"参与后端：{sorted(stubs)}")
     print("=" * 74)
 
     rows: dict = {}
-    for backend, (stub_fn, dev_ns, caps) in _STUBS.items():
+    for backend, (stub_fn, dev_ns, caps) in stubs.items():
         try:
             runtime, loaded, state = fresh_import(proto_dir, backend, stub_fn)
             bk = runtime.get(backend)
@@ -1805,8 +1806,13 @@ def main(argv=None):
                     help=f"后端名；当前已内置 stub 的厂商：{sorted(_STUBS)}")
     ap.add_argument("--all", action="store_true",
                     help="跨后端对称性自检（比对四家的可观测形态，含硬判据）")
-    ap.add_argument("--proto", default=None,
-                    help="prototype 目录（默认取本脚本上一级）")
+    ap.add_argument("--backends", nargs="+", choices=_STUBS,
+                    help="--all 的参与后端（默认使用全部内置桩）")
+    source = ap.add_mutually_exclusive_group()
+    source.add_argument("--proto", default=None,
+                        help="prototype 目录（默认取本脚本上一级）")
+    source.add_argument("--installed", action="store_true",
+                        help="用已安装的 runtime，保留已加载模块且不改搜索路径")
     args = ap.parse_args(argv)
     if not args.all and not args.backend:
         ap.error("需给出 --backend <名字> 或 --all")
@@ -1814,12 +1820,14 @@ def main(argv=None):
         print(f"❌ 没有为 '{args.backend}' 内置 stub。已内置：{sorted(_STUBS)}")
         print("   加一家厂商 = 在 _STUBS 里加一个 stub 函数（见文件头说明）。")
         return 2
-    proto = args.proto or str(Path(__file__).resolve().parents[1])
-    if not os.path.isdir(os.path.join(proto, "runtime")):
+    if args.backends and not args.all:
+        ap.error("--backends 只能与 --all 一起使用")
+    proto = None if args.installed else args.proto or str(Path(__file__).resolve().parents[1])
+    if proto is not None and not os.path.isdir(os.path.join(proto, "runtime")):
         print(f"❌ {proto} 下没有 runtime/，请用 --proto 指定 prototype 目录")
         return 2
     if args.all:
-        return _guarded(symmetry, proto)
+        return _guarded(symmetry, proto, args.backends)
     return _guarded(run, proto, args.backend)
 
 
