@@ -171,20 +171,22 @@ def measure(args, model, training, validation, route, runtime, config):
         return perf_counter()
 
     torch.manual_seed(42)
-    model.train()
-    params = [p for p in model.parameters() if p.requires_grad]
-    optimizer = torch.optim.AdamW(params, lr=2e-5, weight_decay=0.01, foreach=False)
-    losses = []
-    with scope("train") as tr:
-        for i, batch in enumerate(training):
-            if i == args.warmup:
-                start = stamp()
-            losses.append(step(model, batch, optimizer))
-        train_ms = (stamp() - start) * 1000 / (len(training) - args.warmup)
-    values = torch.stack(losses).cpu().tolist()
-    if not all(map(math.isfinite, values)):
-        raise FloatingPointError("nonfinite loss")
-    optimizer.zero_grad(set_to_none=True)
+    train_ms, tr, values = None, None, []
+    if not args.inference_only:
+        model.train()
+        params = [p for p in model.parameters() if p.requires_grad]
+        optimizer = torch.optim.AdamW(params, lr=2e-5, weight_decay=0.01, foreach=False)
+        losses = []
+        with scope("train") as tr:
+            for i, batch in enumerate(training):
+                if i == args.warmup:
+                    start = stamp()
+                losses.append(step(model, batch, optimizer))
+            train_ms = (stamp() - start) * 1000 / (len(training) - args.warmup)
+        values = torch.stack(losses).cpu().tolist()
+        if not all(map(math.isfinite, values)):
+            raise FloatingPointError("nonfinite loss")
+        optimizer.zero_grad(set_to_none=True)
 
     model.eval()
     with scope("inference") as inf, torch.inference_mode():
@@ -307,6 +309,8 @@ def validate_calls(row, info, policy, layers, train_count, inference_count):
     decision = ("opt_in" if op == "rms_norm" else "recommended") if target else reason
     for phase, count in (("train", train_count), ("inference", inference_count)):
         report = row[phase]
+        if phase == "train" and train_count == 0 and report is None:
+            continue
         n = modules * count
         expected = dict(target=n if target else 0, errors=0, native={} if target else {reason: n})
         if (report["failed"] or report["mode"] != "runtime"
@@ -330,6 +334,7 @@ def summarize(rows, routes, native_pair):
                 result["opt_in_vs_native_pct"] = (times["opt_in"] / times["bare"] - 1) * 100
         return result
 
+    trained = rows[0]["train_ms"] is not None
     paired = []
     for i in range(0, len(rows), len(routes)):
         group = {r["route"]: r for r in rows[i:i+len(routes)]}
@@ -338,11 +343,11 @@ def summarize(rows, routes, native_pair):
             if label != "bare":
                 paired.append(dict(
                     round=a["round"], route=label, same_ranks=a["ranks"] == b["ranks"],
-                    max_loss_delta=max(abs(x-y) for x, y in zip(a["loss"], b["loss"])),
+                    max_loss_delta=max(abs(x-y) for x, y in zip(a["loss"], b["loss"])) if trained else None,
                     mrr10_delta=b["mrr10"]-a["mrr10"], hit1_delta=b["hit1"]-a["hit1"],
-                    train_pct=100*(b["train_ms"]/a["train_ms"]-1),
+                    train_pct=100*(b["train_ms"]/a["train_ms"]-1) if trained else None,
                     inference_pct=100*(b["infer_ms"]/a["infer_ms"]-1)))
-    return dict(train=compare("train_ms"), inference=compare("infer_ms"), paired=paired)
+    return dict(train=compare("train_ms") if trained else None, inference=compare("infer_ms"), paired=paired)
 
 
 def compare_routes(args, model, training, validation, runtime, params, routes, report, progress):
@@ -369,7 +374,8 @@ def compare_routes(args, model, training, validation, runtime, params, routes, r
             rows.append(row)
             progress(dict(completed=row))
             del report["current"]
-            print(row["round"], route, round(row["train_ms"], 2), round(row["infer_ms"], 2),
+            print(row["round"], route, None if args.inference_only else round(row["train_ms"], 2),
+                  round(row["infer_ms"], 2),
                   "MRR@10", round(row["mrr10"], 4), flush=True)
         order = order[1:] + order[:1]
     report.update(summarize(rows, routes, args.native_pair))
@@ -386,12 +392,13 @@ def run_model(args, runtime, routes, report, progress):
         training = [batch.to(device) for batch in training]
         validation = [batch.to(device) for batch in validation]
     model.requires_grad_(False)
-    for name, p in model.named_parameters():
-        if name.endswith(("q_proj.weight", "v_proj.weight")):
-            p.requires_grad_(True)
-    params = [p for p in model.parameters() if p.requires_grad]
-    if len(params) != 2 * model.config.num_hidden_layers:
-        raise RuntimeError("unexpected Qwen Q/V projection layout")
+    params = []
+    if not args.inference_only:
+        for name, p in model.named_parameters():
+            if name.endswith(("q_proj.weight", "v_proj.weight")):
+                params.append(p.requires_grad_(True))
+        if len(params) != 2 * model.config.num_hidden_layers:
+            raise RuntimeError("unexpected Qwen Q/V projection layout")
     if args.profile_dir:
         return profile_native(args, model, training, validation, params)
 
@@ -404,9 +411,17 @@ def run_model(args, runtime, routes, report, progress):
 
 
 def main(args):
-    if min(args.queries, args.batch, args.rounds, args.length, args.threads, args.infer_warmup) < 1 or not (
-            0 < args.warmup < args.steps):
-        raise ValueError("positive counts and 0 < warmup < steps required")
+    if min(args.queries, args.batch, args.rounds, args.length, args.threads, args.infer_warmup) < 1:
+        raise ValueError("positive counts required")
+    if args.inference_only:
+        if args.profile_dir or args.steps is not None or args.warmup is not None:
+            raise ValueError("--inference-only excludes training steps, training warmup and profiling")
+        args.steps = args.warmup = 0
+    else:
+        args.steps = 8 if args.steps is None else args.steps
+        args.warmup = 1 if args.warmup is None else args.warmup
+        if not 0 < args.warmup < args.steps:
+            raise ValueError("0 < warmup < steps required")
     if args.device == "npu":
         args.device = "ascend"
     if args.profile_dir and (args.device != "ascend" or args.out or args.rounds != 1):
@@ -424,7 +439,7 @@ def main(args):
                       adapter=metadata.version("flagrt-framework-adapter"), torch=str(torch.__version__),
                       transformers=transformers.__version__, model=args.model.name, shard=args.shard.name,
                       settings={k:v for k,v in vars(args).items() if type(v) is int},
-                      validation="sampled 1+15", runs=[])
+                      inference_only=args.inference_only, validation="sampled 1+15", runs=[])
         progress(report)
         try:
             torch.set_num_threads(args.threads)
@@ -473,8 +488,10 @@ def parser_for_run():
     action.add_argument("--profile-dir", type=Path,
                         help="Collect separate native NPU training and ranking traces once.")
     parser.add_argument("--infer-warmup", type=int, default=1)
-    parser.add_argument("--steps", type=int, default=8)
-    parser.add_argument("--warmup", type=int, default=1)
+    parser.add_argument("--inference-only", action="store_true",
+                        help="Rank held-out queries with frozen input weights, without a training phase.")
+    parser.add_argument("--steps", type=int, help="Training steps, including warmup (default: 8).")
+    parser.add_argument("--warmup", type=int, help="Untimed training steps (default: 1).")
     parser.add_argument("--batch", type=int, default=1)
     parser.add_argument("--queries", type=int, default=12)
     parser.add_argument("--length", type=int, default=48)

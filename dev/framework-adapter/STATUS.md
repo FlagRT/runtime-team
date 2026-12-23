@@ -1,6 +1,8 @@
 # 框架接入与安全回退
 
-2026-12-17 · 顾宬（cgu135）。**[0.4.0 正式组件](https://github.com/FlagRT/framework-adapter/releases/tag/framework-adapter-v0.4.0) 已发布，尚未完成新镜像或三平台真机复验。** [制品锁](package.lock.json)记录 wheel、源码包、SHA-256、精确提交与复建环境。
+2026-12-23 · 顾宬（cgu135）。**[0.4.0 正式组件](https://github.com/FlagRT/framework-adapter/releases/tag/framework-adapter-v0.4.0) 已在昇腾 910C 训练 v4、推理 v2 镜像完成单卡接入与回退验证。** [制品锁](package.lock.json)记录 wheel、源码包、SHA-256、精确提交与复建环境。
+
+[Qwen3-Embedding 验收样例](examples/README.md) · [实测报告及逐组数据](docs/ascend-acceptance-20261223.md)。18 组对照中训练逐步 loss 与检索排名均与原生一致，5 项挂载耗时增幅按中位数计算最高为 2.78%，个别轮次超过 3%。验证范围为 PyTorch eager 保留原生路径，不含新算子替换、vLLM 服务或多卡。昆仑芯、平头哥不沿用本次结论。
 
 ## 本轮镜像
 
