@@ -34,7 +34,8 @@ import time
 import traceback
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+if not sys.flags.safe_path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 RESULTS = []          # (domain, sid, title, status, detail)
 
@@ -567,7 +568,8 @@ PROMISED_UNIFIED_API = (
 )
 
 #: 统一面上必须存在的**公开常量**（句柄字段与状态取值域的对外声明）
-PROMISED_UNIFIED_CONSTS = ("MEMORY_HANDLE_KEYS", "CONTEXT_HANDLE_KEYS", "DEVICE_STATE_TOKENS")
+PROMISED_UNIFIED_CONSTS = ("MEMORY_HANDLE_KEYS", "CONTEXT_HANDLE_KEYS", "DEVICE_STATE_TOKENS",
+                           "HANDLE_EXT_KEYS")  # 2026-12-16：扩展字段常量纳入承诺面（登记 v2 Accepted 同批）
 
 #: `memory_stats()` 的**允许键集**（三键规范 + 可选 `allocated_mb`）；多出即"未登记键"
 MEMORY_STATS_ALLOWED = ("total_mb", "used_mb", "free_mb", "allocated_mb")
@@ -613,8 +615,13 @@ def h1(env):
     leak = [k for k in h if ("ptr" in k.lower() or "native" in k.lower())]
     if leak:
         return _fail(f"句柄里出现厂商指针字段 {leak}（契约：句柄不含厂商指针，需绕过请走 `.native` 并计数）")
+    need_ext = set(getattr(rt, "HANDLE_EXT_KEYS", ()) or ())
+    if not need_ext <= set(h):
+        rt.free(h)
+        return _fail(f"扩展键缺失：{sorted(need_ext - set(h))}"
+                     "（冻结文件新增两字段须随句柄携带：usage_label / owning_stream）")
     rt.free(h)
-    return _ok(f"五键齐全且无厂商指针：{sorted(h)}")
+    return _ok(f"五键齐全 + 扩展键 {sorted(need_ext)} 且无厂商指针：{sorted(h)}")
 
 
 @item("H 内存句柄与生命周期", "H2", "allocate(size_bytes) 非正整数 ⇒ ValueError（0 / -1 / bool / 非 int）")

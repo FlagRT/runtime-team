@@ -1,0 +1,72 @@
+# 平头哥 PPU 推理镜像 v3 的首发运行环境（环境修订 v0，见 dev/ENV-SPEC.md §3.2）。
+# 本目录含 docker-compose.yml（启动与装配）和 env.baseline.yaml（由 baseline.py 生成的版本事实）。
+# 【设备纪律】PPU_CARD0 与 PPU_CARD1 必填，无默认值。只映射两张选定卡的节点和两个共享节点
+# （/dev/alixpu 与 /dev/alixpu_ctl），容器内设备序号按映射次序为 0 和 1。
+# 选卡三项并列：所选卡显存处于驱动基线且零计算进程、并存容器中无活跃设备计算进程、
+# 拟启动容器能实际打开并枚举所选卡。仅凭 ppu-smi 的显存和进程数不能判定设备可用。
+# 【宿主目录】FLAGRT_MODELS_DIR 指定的模型目录为只读，须为现有宿主绝对路径，
+# 其下须有样例引用的模型子目录。PPU SDK 在镜像内，不挂载宿主驱动目录。
+# 【服务分工】本环境负责容器生命周期；验收样例按 dev/images/CASE-TEMPLATE.md §0 自带入口，
+# 测试文件由样例临时提供，正式环境不声明组件仓挂载（见 dev/ENV-SPEC.md §2）。
+# 从仓根启动（先按上述要求确认两张卡和模型目录）：
+#   PPU_CARD0=<已核验的空闲卡> PPU_CARD1=<已核验的空闲卡> FLAGRT_MODELS_DIR=<宿主模型目录> \
+#     bash dev/lib/up.sh dev/images/thead-ppu-runtime/v3/env/v0 --strict
+# 容器状态为 healthy 后运行样例。正式发版时冻结，后续修订使用新的环境目录。
+
+name: flagrt-ppu-infer-v3-env-v0
+
+x-flagrt:
+  image_baseline: ../../image.baseline.yaml
+  mounted_repos: {}
+  env_packages: []
+
+services:
+  runtime-infer:
+    container_name: flagrt-ppu-infer-v3-env-v0-ppu
+    image: flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64
+    pull_policy: never
+    runtime: runc
+    user: '0:0'
+    network_mode: host
+    ipc: host
+    shm_size: 512g
+    ulimits:
+      memlock: -1
+    cap_add:
+      - SYS_PTRACE
+    tty: true
+    stdin_open: true
+    devices:
+      - /dev/alixpu:/dev/alixpu
+      - /dev/alixpu_ctl:/dev/alixpu_ctl
+      - /dev/alixpu_ppu${PPU_CARD0:?set_verified_idle_card}:/dev/alixpu_ppu${PPU_CARD0}
+      - /dev/alixpu_ppu${PPU_CARD1:?set_verified_idle_card}:/dev/alixpu_ppu${PPU_CARD1}
+    volumes:
+      - type: bind
+        source: ${FLAGRT_MODELS_DIR:?set_host_models_dir}
+        target: /workspace/models
+        read_only: true
+        bind:
+          create_host_path: false
+    working_dir: /workspace
+    # The image entrypoint runs ppu-smi. Start only the lifecycle process here.
+    entrypoint: []
+    command: [sleep, infinity]
+    environment:
+      DO_NOT_TRACK: '1'
+      NCCL_SOCKET_IFNAME: lo
+      VLLM_HOST_IP: 127.0.0.1
+      PYTHONDONTWRITEBYTECODE: '1'
+      XDG_CACHE_HOME: /tmp/flagrt-cache
+      VLLM_CACHE_ROOT: /tmp/flagrt-cache/vllm
+      VLLM_ASSETS_CACHE: /tmp/flagrt-cache/vllm/assets
+      TRITON_CACHE_DIR: /tmp/flagrt-cache/triton
+      TORCHINDUCTOR_CACHE_DIR: /tmp/flagrt-cache/torchinductor
+      HF_HOME: /tmp/flagrt-cache/huggingface
+      HF_HUB_CACHE: /tmp/flagrt-cache/huggingface/hub
+    healthcheck:
+      test: [CMD, grep, -qx, sleep, /proc/1/comm]
+      interval: 2s
+      timeout: 2s
+      retries: 3
+    restart: 'no'

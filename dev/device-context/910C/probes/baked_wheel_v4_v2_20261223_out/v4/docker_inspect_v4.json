@@ -1,0 +1,373 @@
+[
+    {
+        "Id": "fb0099f3a6fe9f55595625e970e2eb421339e07c6e247187371c2f659cef071a",
+        "Created": "2026-12-23T02:05:53.336438942Z",
+        "Path": "/bin/bash",
+        "Args": [
+            "-c",
+            "    source /usr/local/Ascend/ascend-toolkit/set_env.sh &&     source /usr/local/Ascend/cann-9.0.0/share/info/ascendnpu-ir/bin/set_env.sh &&     source /usr/local/Ascend/nnal/atb/set_env.sh &&     exec \"$@\"",
+            "--",
+            "bash",
+            "-ec",
+            "USE_ASCEND=1 python3 -m pip install --no-deps --no-build-isolation -e /workspace/FlagCX && exec sleep infinity"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 1429880,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-12-23T02:06:03.602835946Z",
+            "FinishedAt": "0001-01-01T00:00:00Z",
+            "Health": {
+                "Status": "healthy",
+                "FailingStreak": 0,
+                "Log": [
+                    {
+                        "Start": "2026-12-23T10:08:56.034179903+08:00",
+                        "End": "2026-12-23T10:08:56.060600807+08:00",
+                        "ExitCode": 0,
+                        "Output": ""
+                    },
+                    {
+                        "Start": "2026-12-23T10:08:58.063122042+08:00",
+                        "End": "2026-12-23T10:08:58.087625303+08:00",
+                        "ExitCode": 0,
+                        "Output": ""
+                    },
+                    {
+                        "Start": "2026-12-23T10:09:00.090375276+08:00",
+                        "End": "2026-12-23T10:09:00.115942558+08:00",
+                        "ExitCode": 0,
+                        "Output": ""
+                    },
+                    {
+                        "Start": "2026-12-23T10:09:02.118764801+08:00",
+                        "End": "2026-12-23T10:09:02.145038918+08:00",
+                        "ExitCode": 0,
+                        "Output": ""
+                    },
+                    {
+                        "Start": "2026-12-23T10:09:04.147658208+08:00",
+                        "End": "2026-12-23T10:09:04.172928846+08:00",
+                        "ExitCode": 0,
+                        "Output": ""
+                    }
+                ]
+            }
+        },
+        "Image": "sha256:9d3b597d60b684714de00a848f65c880ab4ba823d7efa19ef5eead6bb83b12cc",
+        "ResolvConfPath": "/mnt/raid/docker/containers/fb0099f3a6fe9f55595625e970e2eb421339e07c6e247187371c2f659cef071a/resolv.conf",
+        "HostnamePath": "/mnt/raid/docker/containers/fb0099f3a6fe9f55595625e970e2eb421339e07c6e247187371c2f659cef071a/hostname",
+        "HostsPath": "/mnt/raid/docker/containers/fb0099f3a6fe9f55595625e970e2eb421339e07c6e247187371c2f659cef071a/hosts",
+        "LogPath": "/mnt/raid/docker/containers/fb0099f3a6fe9f55595625e970e2eb421339e07c6e247187371c2f659cef071a/fb0099f3a6fe9f55595625e970e2eb421339e07c6e247187371c2f659cef071a-json.log",
+        "Name": "/flagrt-train-v4-env-v0-910c",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": [
+                "/tmp/dc_verify_20261223/FlagCX:/workspace/FlagCX:rw",
+                "/usr/local/Ascend/driver:/usr/local/Ascend/driver:ro"
+            ],
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "host",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "CapAdd": [
+                "SYS_PTRACE"
+            ],
+            "CapDrop": null,
+            "CgroupnsMode": "host",
+            "Dns": null,
+            "DnsOptions": null,
+            "DnsSearch": null,
+            "ExtraHosts": [],
+            "GroupAdd": null,
+            "IpcMode": "host",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": true,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": [
+                "label=disable"
+            ],
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 549755813888,
+            "Runtime": "runc",
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": null,
+            "BlkioDeviceReadBps": null,
+            "BlkioDeviceWriteBps": null,
+            "BlkioDeviceReadIOps": null,
+            "BlkioDeviceWriteIOps": null,
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [
+                {
+                    "PathOnHost": "/dev/davinci6",
+                    "PathInContainer": "/dev/davinci6",
+                    "CgroupPermissions": "rwm"
+                },
+                {
+                    "PathOnHost": "/dev/davinci7",
+                    "PathInContainer": "/dev/davinci7",
+                    "CgroupPermissions": "rwm"
+                },
+                {
+                    "PathOnHost": "/dev/davinci_manager",
+                    "PathInContainer": "/dev/davinci_manager",
+                    "CgroupPermissions": "rwm"
+                },
+                {
+                    "PathOnHost": "/dev/devmm_svm",
+                    "PathInContainer": "/dev/devmm_svm",
+                    "CgroupPermissions": "rwm"
+                },
+                {
+                    "PathOnHost": "/dev/hisi_hdc",
+                    "PathInContainer": "/dev/hisi_hdc",
+                    "CgroupPermissions": "rwm"
+                }
+            ],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "KernelMemory": 0,
+            "KernelMemoryTCP": 0,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": false,
+            "PidsLimit": null,
+            "Ulimits": [
+                {
+                    "Name": "memlock",
+                    "Hard": -1,
+                    "Soft": -1
+                }
+            ],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": null,
+            "ReadonlyPaths": null
+        },
+        "GraphDriver": {
+            "Data": {
+                "LowerDir": "/mnt/raid/docker/overlay2/1c867bd0612f77a12eccb6b0e1ede68498825b81b9461ae278fa080fe8aa3246-init/diff:/mnt/raid/docker/overlay2/3aa5d22c89da813f386e7e179f1708c2d2062e1daa97f376a04a606a8c6cf0a9/diff:/mnt/raid/docker/overlay2/26973d43204f2dbeb25bf736fe9f8b250d89cdaa4240b3fd792edaba35a983db/diff:/mnt/raid/docker/overlay2/5ede03a075bce750242f9c2e7dc7dcf338b3a0f85a05085f0434c9b4f6e987ae/diff:/mnt/raid/docker/overlay2/d3ed766a53918ebfc5540d9d5eb9d347d386911b6b288eda1d7c1eb50be80b77/diff:/mnt/raid/docker/overlay2/aa00bcd45c335e86f44ec0909aeb4fa4b68cb7cb45e416cacb8446ae0c04a51c/diff:/mnt/raid/docker/overlay2/17b16e1e7665e1340ac2a7414d4673c0f3e113edd47d474585d6e98b515b9f79/diff:/mnt/raid/docker/overlay2/7959ed483909a0b6aee56c422ac7d8e2ee0c5b240a4f0081d609c487d7f9df81/diff:/mnt/raid/docker/overlay2/56e6a2da88e6151e6d95fe598fcb7d5e1a1a64a876e41da816b59acc01ddca4b/diff:/mnt/raid/docker/overlay2/bd518229649385ed38c1e567a978dc4155fbf20e60fdd6bb07e796fe20fa7ffc/diff:/mnt/raid/docker/overlay2/d2dd047f2019e5b8060ccfdf77a9c92e77610cc1f24982044eb6727217ffe040/diff:/mnt/raid/docker/overlay2/924447b186dffa61e73024b85050cf444d694c1a97139a38976dae293305276b/diff:/mnt/raid/docker/overlay2/b95187565ea97a2b9242e9cda72b2a0c3318301a9f5e5acf9375688bba431c9c/diff:/mnt/raid/docker/overlay2/e158c029283b981b0d96bc984ef4b64202bd0a32413a57b11965939d8fb041a5/diff:/mnt/raid/docker/overlay2/58b67c9adb13320ff0ba79f5331430626f69aa9fd50de73e60cd0a299c684884/diff:/mnt/raid/docker/overlay2/6c6756180ac016196881195e4bfc937ddb122a6196eba4a073237597fdaa5531/diff:/mnt/raid/docker/overlay2/c5778ab93291468e3ceb6f68459a3ddac3c4b414f79a8801dfb2cb1cbe807edb/diff:/mnt/raid/docker/overlay2/7e13667a90097ccc42e75e03a2d3b660ac5c0b0bbb3f411606b6e9589eb2b500/diff:/mnt/raid/docker/overlay2/7a9d62e67f586b067b903bf196ad8cd75c65d94fd86822f3f7d492cbb4274c21/diff:/mnt/raid/docker/overlay2/07ceb9b449f9b8cfb6d2e1008661e56eb4ce6a6ae5624eb3cb70151e0e344eb9/diff:/mnt/raid/docker/overlay2/f7dbc06626f9723f1e06543e245d94cfcf651c1ec3bc243b98739d2d795d9efb/diff:/mnt/raid/docker/overlay2/53169594f23f0d7b458ec6f095ea1f7625e0fd62dbd76789e9947945b70aa37f/diff:/mnt/raid/docker/overlay2/55a1df80c1e38b7e1af7862a9248389ddbdc463cc4316f11eca9c15a620b78e0/diff:/mnt/raid/docker/overlay2/f0975e6468d916ab30c2f505f3b055f4b366603416485d04854e98175fba813e/diff:/mnt/raid/docker/overlay2/4d32af342983c981378f5935f316d9fbc6fdada4a4c1d74a1ff1f0b04f04f456/diff:/mnt/raid/docker/overlay2/58b692f0448974c8450ff9bb70792cc39eb0c9fc2ac82c9fa6d4cb6d0cb0051f/diff:/mnt/raid/docker/overlay2/abb5c7b18467f4ff16001ddfb0bbfbbdab0be0b475a2574ce8439dce4b006685/diff:/mnt/raid/docker/overlay2/52a9a831b8336d8b5a9a1a56e01a536861d11939888a9c6d85f3ccf721acb5b6/diff:/mnt/raid/docker/overlay2/0b992c4a9ba1ba1b7a5d7bfd9c4d9d2801c5238c4c878fac8c0f9924bdf9bda1/diff:/mnt/raid/docker/overlay2/0d2360b14e2ac84f68b717ced0266b56ec141d8efa0d18b3e1e2edf7d342525c/diff:/mnt/raid/docker/overlay2/e94d0c0369c6972c8ecad3cb58fcab3bf40882f01703bdc84801b5ad5dfa5b71/diff:/mnt/raid/docker/overlay2/cca59cf5ce256efadb2f245830ec7a35e999eb049cbe771e9a457142d8cf9d43/diff:/mnt/raid/docker/overlay2/2a89d8b614149d9e798abfc5a01372d770c95cd84aa8bf5a7943d615e2f5575d/diff:/mnt/raid/docker/overlay2/cf499403f0bd2d4412a9dc3887304fe11c491306f353add9094be4a11b1786af/diff:/mnt/raid/docker/overlay2/15a2e2c5ba014f605d463741d3725911279b5cd40198e711a5badb30189ef35c/diff:/mnt/raid/docker/overlay2/49bfdbcc4f30e59a211197537744a059b01dafdd8e3375983343085920a09245/diff:/mnt/raid/docker/overlay2/c373dea7d6a19374e74efca111c4e0d964e7ff5707f612be5af573902816d4af/diff:/mnt/raid/docker/overlay2/e6e7598ceb1a4efdbab8fe2ff8dde61e62b127914d459607fbeeab57fc57fbbb/diff:/mnt/raid/docker/overlay2/afea0edb4e2ce11ab34707d028c6da6d7cdbaab1557877e618c18fb3e2b2a43c/diff:/mnt/raid/docker/overlay2/e9ff5122cfeb7e23e4f894a434c4d9944fa086ea3a0f35714042d71e0b79ff96/diff:/mnt/raid/docker/overlay2/1311acf964928fccc3130fe89feb77f23b71dd4366be1319788bc9a10a8c71a0/diff",
+                "MergedDir": "/mnt/raid/docker/overlay2/1c867bd0612f77a12eccb6b0e1ede68498825b81b9461ae278fa080fe8aa3246/merged",
+                "UpperDir": "/mnt/raid/docker/overlay2/1c867bd0612f77a12eccb6b0e1ede68498825b81b9461ae278fa080fe8aa3246/diff",
+                "WorkDir": "/mnt/raid/docker/overlay2/1c867bd0612f77a12eccb6b0e1ede68498825b81b9461ae278fa080fe8aa3246/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "/tmp/dc_verify_20261223/FlagCX",
+                "Destination": "/workspace/FlagCX",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/usr/local/Ascend/driver",
+                "Destination": "/usr/local/Ascend/driver",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "npu1-27",
+            "Domainname": "",
+            "User": "root",
+            "AttachStdin": false,
+            "AttachStdout": true,
+            "AttachStderr": true,
+            "Tty": true,
+            "OpenStdin": true,
+            "StdinOnce": false,
+            "Env": [
+                "MAX_JOBS=4",
+                "HCCL_WHITELIST_DISABLE=1",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "GIT_OPTIONAL_LOCKS=0",
+                "PATH=/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/bin:/usr/local/Ascend/ascend-toolkit/latest/bin:/usr/local/Ascend/ascend-toolkit/latest/compiler/ccec_compiler/bin:/usr/local/Ascend/ascend-toolkit/latest/tools/ccec_compiler/bin:/usr/local/Ascend/cann-9.0.0/tools/show_kernel_debug_data:/usr/local/Ascend/cann-9.0.0/tools/msobjdump:/usr/local/Ascend/cann-9.0.0/bin:/usr/local/Ascend/cann-9.0.0/tools/ccec_compiler/bin:/usr/local/Ascend/cann-9.0.0/tools/profiler/bin:/usr/local/Ascend/cann-9.0.0/tools/ascend_system_advisor/asys:/usr/local/python3.11.15/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LD_LIBRARY_PATH=/usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib:/usr/local/Ascend/cann-9.0.0/lib64:/usr/local/Ascend/cann-9.0.0/lib64/plugin/opskernel:/usr/local/Ascend/cann-9.0.0/lib64/plugin/nnengine:/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe/op_tiling:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/lib:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/examples:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/tests/atbopstest:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64/plugin:/usr/local/Ascend/ascend-toolkit/latest/lib64:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/opskernel:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/nnengine:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe/op_tiling:/usr/local/python3.11.15/lib:",
+                "ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.0.0",
+                "ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest",
+                "PYTHONPATH=/usr/local/Ascend/ascend-toolkit/latest/python/site-packages:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe:/usr/local/Ascend/cann-9.0.0/python/site-packages:/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe:",
+                "ASCEND_AICPU_PATH=/usr/local/Ascend/cann-9.0.0",
+                "ASCEND_OPP_PATH=/usr/local/Ascend/cann-9.0.0/opp",
+                "TOOLCHAIN_HOME=/usr/local/Ascend/cann-9.0.0/toolkit",
+                "ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.0.0",
+                "CMAKE_PREFIX_PATH=/usr/local/Ascend/cann-9.0.0/toolkit/tools/tikicpulib/lib/cmake:/usr/local/Ascend/cann-9.0.0/lib64/cmake",
+                "ATB_HOME_PATH=/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1",
+                "ATB_STREAM_SYNC_EVERY_KERNEL_ENABLE=0",
+                "ATB_STREAM_SYNC_EVERY_RUNNER_ENABLE=0",
+                "ATB_STREAM_SYNC_EVERY_OPERATION_ENABLE=0",
+                "ATB_OPSRUNNER_KERNEL_CACHE_LOCAL_COUNT=1",
+                "ATB_OPSRUNNER_KERNEL_CACHE_GLOABL_COUNT=5",
+                "ATB_WORKSPACE_MEM_ALLOC_ALG_TYPE=1",
+                "ATB_COMPARE_TILING_EVERY_KERNEL=0",
+                "ATB_SHARE_MEMORY_NAME_SUFFIX=",
+                "ATB_MATMUL_SHUFFLE_K_ENABLE=1",
+                "LCCL_DETERMINISTIC=0",
+                "LCCL_PARALLEL=0",
+                "DEBIAN_FRONTEND=noninteractive",
+                "SOC_VERSION=ascend910_9391",
+                "TASK_QUEUE_ENABLE=1",
+                "OMP_NUM_THREADS=1",
+                "GEMS_VENDOR=ascend",
+                "TRITON_ENABLE_TASKQUEUE=false",
+                "DO_NOT_TRACK=1",
+                "PIP_DISABLE_PIP_VERSION_CHECK=1",
+                "TRITON_ALL_BLOCKS_PARALLEL=1"
+            ],
+            "Cmd": [
+                "bash",
+                "-ec",
+                "USE_ASCEND=1 python3 -m pip install --no-deps --no-build-isolation -e /workspace/FlagCX && exec sleep infinity"
+            ],
+            "Healthcheck": {
+                "Test": [
+                    "CMD",
+                    "grep",
+                    "-qx",
+                    "sleep",
+                    "/proc/1/comm"
+                ],
+                "Interval": 2000000000,
+                "Timeout": 2000000000,
+                "StartPeriod": 300000000000,
+                "Retries": 3
+            },
+            "Image": "flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64",
+            "Volumes": null,
+            "WorkingDir": "/workspace",
+            "Entrypoint": [
+                "/bin/bash",
+                "-c",
+                "    source /usr/local/Ascend/ascend-toolkit/set_env.sh &&     source /usr/local/Ascend/cann-9.0.0/share/info/ascendnpu-ir/bin/set_env.sh &&     source /usr/local/Ascend/nnal/atb/set_env.sh &&     exec \"$@\"",
+                "--"
+            ],
+            "OnBuild": null,
+            "Labels": {
+                "com.docker.compose.config-hash": "285afd546363f740a09c059fa6c17afdd5dbbcb5118c1f9d98fcb81fe5fd1145",
+                "com.docker.compose.container-number": "1",
+                "com.docker.compose.depends_on": "",
+                "com.docker.compose.image": "sha256:9d3b597d60b684714de00a848f65c880ab4ba823d7efa19ef5eead6bb83b12cc",
+                "com.docker.compose.oneoff": "False",
+                "com.docker.compose.project": "flagrt-train-v4-env-v0",
+                "com.docker.compose.project.config_files": "/tmp/dc_verify_20261223/dev/images/ascend-train-comm/v4/env/v0/docker-compose.yml,/tmp/dc_verify_20261223/override_v4_priv.yml",
+                "com.docker.compose.project.working_dir": "/tmp/dc_verify_20261223/dev/images/ascend-train-comm/v4/env/v0",
+                "com.docker.compose.replace": "74401fb0f49756f74cf29a9e66c5c61faf08c5dccda5feb4ab2cb5fe5891f3ea",
+                "com.docker.compose.service": "runtime-dev",
+                "com.docker.compose.version": "2.29.7",
+                "io.flagrt.cann.version": "9.0.0",
+                "io.flagrt.device_backend.default": "torch_npu (PrivateUse1='npu'), official autoload, Route A -- see verify_runtime.py",
+                "io.flagrt.flag_gems.activation": "installed, inert unless caller explicitly enters flag_gems.use_gems(); GEMS_VENDOR=ascend below is a dormant config value read only on explicit use",
+                "io.flagrt.flag_gems.commit": "f7ae8e6b934a33ec1ccaf2c9aae71edf205f8fb4",
+                "io.flagrt.flagcx.commit": "4e0e0cbcbf721169ca82348080f8353aebfe2c31",
+                "io.flagrt.flagcx.hw_adaptor": "ascend (USE_ASCEND=1 at build time -- unchanged from v2; this selects the CANN/HCCL hardware target, NOT the torch consumption path)",
+                "io.flagrt.flagcx.origin": "public (FlagRT/FlagCX org fork public trunk, synced from flagos-ai/FlagCX upstream) -- UNCHANGED from v2",
+                "io.flagrt.flagcx.torch_consumption_path": "torch_npu (PrivateUse1='npu', official autoload) + dist.init_process_group(backend=\"flagcx\") -- FlagCX's own native c10d backend registration, matching dev/device-context/910C/distributed_training/scripts/train_qwen_1_5b_npu.py. NOT Torch-FL's \"flagos\" ProcessGroup wrapper.",
+                "io.flagrt.flagcx.torch_consumption_path_confidence": "best-effort reading of Dockerfile/docs; NOT independently re-verified against FlagCX source in this phase -- see REBUILD.md open questions",
+                "io.flagrt.flagcx.version": "0.13.0",
+                "io.flagrt.flagtree.branch": "triton_v3.5.x",
+                "io.flagrt.flagtree.commit": "15ec1a6cbc8d51f597f46459a500e96f3812c58f",
+                "io.flagrt.flagtree.version": "0.6.0+ascend.git15ec1a6c",
+                "io.flagrt.lineage": "flagtree-official-ascend3.5-routeA",
+                "io.flagrt.python.version": "3.11.15",
+                "io.flagrt.release.stage": "candidate",
+                "io.flagrt.torch.version": "2.10.0+cpu",
+                "io.flagrt.torch_fl.activation": "installed, NOT imported by any default path in this image; opt-in only (caller must set TORCH_DEVICE_BACKEND_AUTOLOAD=0 before importing torch_fl, and before torch_npu has claimed PrivateUse1)",
+                "io.flagrt.torch_fl.commit": "162582d678e40f133924a4d3b5b6df1cb8154dc7",
+                "io.flagrt.torch_npu.version": "2.10.0 (base image, not built by this layer)",
+                "io.flagrt.triton.version": "3.5.1",
+                "io.flagrt.vllm_plugin_fl.origin": "BAAI-FlagTree-official (github.com/flagos-ai org, public; NOT the FlagRT/vllm-plugin-FL org fork which carries un-upstreamed ascend patches -- see REBUILD.md)",
+                "io.flagrt.vllm_plugin_fl.ref": "8b059122e32b9ac47b9820a9c7b1bb95077481a4",
+                "io.flagrt.vllm_plugin_fl.ref_confidence": "phase-2 round-2 verified: exact commit read from 'git ls-remote https://github.com/flagos-ai/vllm-plugin-FL.git release/0.2' (see REBUILD.md 'vllm-ascend -> vllm-plugin-FL pivot')",
+                "io.flagrt.vllm_plugin_fl.repo": "https://github.com/flagos-ai/vllm-plugin-FL.git",
+                "io.flagrt.vllm_plugin_fl.supersedes": "vllm-ascend (vllm-project/vllm-ascend@367b8e62d) -- build failed, triton-ascend==3.2.1 not on public PyPI, see REBUILD.md STOP CONDITION history",
+                "org.opencontainers.image.base.name": "flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64",
+                "org.opencontainers.image.title": "FlagRT Ascend communication runtime with baked components",
+                "org.opencontainers.image.version": "v4"
+            }
+        },
+        "NetworkSettings": {
+            "Bridge": "",
+            "SandboxID": "7c8b54ccfcbff9e4ea756d0ca8953dabdd644f08a387fb2f6f371d7e81b50c93",
+            "HairpinMode": false,
+            "LinkLocalIPv6Address": "",
+            "LinkLocalIPv6PrefixLen": 0,
+            "Ports": {},
+            "SandboxKey": "/var/run/docker/netns/default",
+            "SecondaryIPAddresses": null,
+            "SecondaryIPv6Addresses": null,
+            "EndpointID": "",
+            "Gateway": "",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "IPAddress": "",
+            "IPPrefixLen": 0,
+            "IPv6Gateway": "",
+            "MacAddress": "",
+            "Networks": {
+                "host": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "NetworkID": "e536f6fa1007bfc7a9c58d091849105434f4192c9c09cf251d59ea6b41aec2f3",
+                    "EndpointID": "b27fd8df694d21269b63c8a2036ecbbcbcb2a7ea87218622c6728f46215c3688",
+                    "Gateway": "",
+                    "IPAddress": "",
+                    "IPPrefixLen": 0,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "MacAddress": "",
+                    "DriverOpts": null
+                }
+            }
+        }
+    }
+]

@@ -1,0 +1,74 @@
+# 路线② 镜像内实测 + 两张镜像 worker.py md5 比对（PTG_1，2026-12-18 09:31–09:53 CST）
+# 执行账号：xliu969@192.168.5.117 ；命令在宿主 ai-server 上跑，docker run --rm 为只读检查（不占卡）
+
+## [1] 镜像身份（docker images --no-trunc）
+$ docker images --no-trunc --format '{{.Repository}}:{{.Tag}}|{{.ID}}|{{.CreatedAt}}' | grep -E 'thead-base-vllm024-test:20261208|flagrelease_ppu_vllm024_gems_540:1012'
+thead-base-vllm024-test:20261208|sha256:8f85a892256849a77c35233031b0c9f2aa453d7de05fbb754c479967c8f5e7ba|2026-12-08 22:06:39 +0800 CST
+harbor.baai.ac.cn/flagrelease-public/flagrelease_ppu_vllm024_gems_540:1012|sha256:6cd05dcdcf306fa292b1a9f766e92cdb6654a50a330323d4d672af8ce8108527|2026-10-12 17:58:46 +0800 CST
+
+## [2] 路线② 镜像内包版本（docker run --rm --entrypoint bash <img>）
+$ python3 -V
+Python 3.12.3
+$ python3 - <<PY ... importlib.metadata ...
+vllm-plugin-fl 0.3.0rc2.post3
+vllm 0.24.0+empty
+torch 2.11.0+v0.1.0.ppu2.1.0.oe
+transformers 5.19.0
+flag-gems 5.4.0+g0d95c2092
+flag_gems 5.4.0+g0d95c2092
+
+（对照：路线① 派生快照 20261208 容器内实测 —— torch 2.10.0 / triton 3.6.0 / vllm 0.24.0+flagos /
+ transformers 5.27.0 / flag_gems 5.4.0+g0d95c2092 / vllm-plugin-fl 0.3.0rc2.post3，见 12-16 报告 §1）
+
+## [3] 路线② 镜像内 worker.py（关键行）
+$ docker run --rm --entrypoint bash <img> -c 'W=/opt/vllm-plugin-FL/vllm_fl/worker/worker.py; ls -l "$W"; grep -n "isinstance(output, (ModelRunnerOutput" "$W"; grep -n "assert isinstance(output, IntermediateTensors)" "$W"; grep -n -B4 -A4 "isinstance(output, (ModelRunnerOutput" "$W"'
+-rw-r--r-- 1 root root 59766 Oct 12 16:37 /opt/vllm-plugin-FL/vllm_fl/worker/worker.py
+1031:            if isinstance(output, (ModelRunnerOutput, NoneType)):
+1034:        assert isinstance(output, IntermediateTensors)
+1027-        with self.annotate_profile(scheduler_output):
+1028-            output = self.model_runner.execute_model(
+1029-                scheduler_output, intermediate_tensors
+1030-            )
+1031:            if isinstance(output, (ModelRunnerOutput, NoneType)):
+1032-                return output
+1033-
+1034:        assert isinstance(output, IntermediateTensors)
+1035-        parallel_config = self.vllm_config.parallel_config
+$ cat /opt/vllm-plugin-FL/.git/HEAD
+ref: refs/heads/0.3.0-rc2
+
+（路线① 派生镜像 20261208 容器内同文件：`-rw-r--r-- 1 root root 59766 Oct 12 16:37`，L1031 同一行文本、L1034 同一 assert）
+
+## [4] 两镜像 worker.py md5（**逐字节相同**）
+$ docker run --rm --entrypoint md5sum thead-base-vllm024-test:20261208 /opt/vllm-plugin-FL/vllm_fl/worker/worker.py
+0f2b9650be06f9a75bf0273449516197  /opt/vllm-plugin-FL/vllm_fl/worker/worker.py
+$ docker run --rm --entrypoint md5sum harbor.baai.ac.cn/flagrelease-public/flagrelease_ppu_vllm024_gems_540:1012 /opt/vllm-plugin-FL/vllm_fl/worker/worker.py
+0f2b9650be06f9a75bf0273449516197  /opt/vllm-plugin-FL/vllm_fl/worker/worker.py
+
+注：容器 `ppu1-dc-retest1218`（派生镜像）打补丁后 md5 = 0b54f1c4d0572aa1794fb32940345632（= 原文件 + 一行 sed），
+复原镜像 = 上面两行同一 md5（0f2b9650…）。
+
+## [5] 容器内一行补丁（B 臂前，sed 前后）
+$ docker exec ppu1-dc-retest1218 grep -n 'AsyncModelRunnerOutput' /opt/vllm-plugin-FL/vllm_fl/worker/worker.py | head -5
+63:from vllm.v1.outputs import AsyncModelRunnerOutput, DraftTokenIds, ModelRunnerOutput
+978:    ) -> ModelRunnerOutput | AsyncModelRunnerOutput:
+$ docker exec ppu1-dc-retest1218 sed -i '1031s/isinstance(output, (ModelRunnerOutput, NoneType))/isinstance(output, (ModelRunnerOutput, AsyncModelRunnerOutput, NoneType))/' /opt/vllm-plugin-FL/vllm_fl/worker/worker.py
+--- after patch ---
+            )
+            if isinstance(output, (ModelRunnerOutput, AsyncModelRunnerOutput, NoneType)):
+                return output
+
+        assert isinstance(output, IntermediateTensors)
+        parallel_config = self.vllm_config.parallel_config
+AST_OK
+
+## [6] 环境要点（本轮临时容器）
+- 容器：`ppu1-dc-retest1218`（镜像 = `thead-base-vllm024-test:20261208`，`--network host`，`--shm-size 32g`，
+  `--device /dev/alixpu --device /dev/alixpu_ctl --device /dev/alixpu_ppu0 --device /dev/alixpu_ppu1`，
+  `-v /tmp/ppu-retest-20261218:/workspace`，`-v <模型目录>:/workspace/models/Qwen3-Embedding-0.6B:ro`，
+  `-e VLLM_HOST_IP=127.0.0.1 -e USE_HUB_KERNELS=0 -e NCCL_SOCKET_IFNAME=lo`，入口 `sleep infinity`）
+- 容器内：`torch 2.10.0` / `torch.cuda.device_count() = 2`；`vllm-plugin-fl 0.3.0rc2.post3` / `vllm 0.24.0+flagos` / `transformers 5.27.0`
+- 脚本：仓库 HEAD 拷到 `/tmp/ppu-retest-20261218/runtime-team/` 后仅改两处（`s#hliu553-dc-dev#ppu1-dc-retest1218#g`、
+  `s#/bmcp_lvm_fs/hliu553#/tmp/ppu-retest-20261218#g`）于 `run_acceptance_ppu.sh` 与 `run_t3_ppu_serve_20261014.sh`；
+  `prototype/scripts/serve_standard.sh` md5 `2431b0a0b4f8c4b189ea3dc734e44a21` 与仓库文件一致
+- 收尾：`docker rm -f ppu1-dc-retest1218`；`rm -rf /tmp/ppu-retest-20261218`；`ppu-smi` 卡 0/1/2 回 `2MiB / 0%`；残留 `vllm serve` 进程 0

@@ -1,0 +1,13 @@
+schema_version: 1
+mode: single
+name: profile-native
+target:
+  task: embedding
+  model: /workspace/models/Qwen3-Embedding-0.6B
+  texts: ["FlagPerf inference quickstart sample."]
+hardware: {vendor: ascend, device: "npu:0", nproc: 1}
+profile: {preset: perf}
+collection: {capture_mode: final, dispatch: each-window, layers: all}
+runner: {dtype: bfloat16, batch_size: 1, warmup: 0, forwards: 3, repeats: 1}
+components: {flagtree: inherit, flaggems: {enabled: false}}
+output: {dir: /tmp/profile/job, verify: true, report: true, attach_runner_results: true}

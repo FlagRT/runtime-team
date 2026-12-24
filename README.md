@@ -5,7 +5,7 @@
 ## 当前状态
 
 - 组织 FlagRT 已建：6 个子库（fork 自 flagos-ai，共同开发主干）+ runtime-team 公共仓，7 仓就位
-- `FlagPerf` 是 AI 硬件评测/基准测试仓；由本仓统一 clone，但其运行依赖仍按 FlagPerf 自身文档管理，不默认并入 venv311 核心组合
+- `FlagPerf` 是 AI 硬件评测与监控诊断仓；由本仓统一 clone。其核心监控诊断包 `flagperf-inference`（`flagprof`）为纯 Python 零强依赖发行 wheel（制品锁见 `dev/performance/package.lock.json`，拟随下一版基座镜像固化，接入清单见 `dev/performance/BAKE-REQUEST.md`）；`base/`、`operation/` 等基准套件不烤入基座镜像，按 `dev/performance/README.md` 运行
 
 ## 内容规划
 
@@ -31,7 +31,7 @@ dev/
 ```
 
 使用基准：
-- **启动运行环境（现行方式）**：`dev/lib/up.sh <env-dir> [--strict]`，而非裸 `docker compose up`——会先按基线核对镜像 id 与挂载 repo 再启动。入口文档 `docs/运行时基座-使用与维护指南.md`，机制规范 `dev/ENV-SPEC.md`；新建子方向按 `dev/_template/` 建运行环境目录；可直接用的实例是 v3 demo `dev/images/ascend-train-comm/v3/demo/`
+- **启动运行环境（现行方式）**：`dev/lib/up.sh <env-dir> [--strict]`，而非裸 `docker compose up`——会先按基线核对镜像 id 与挂载 repo 再启动。入口文档 `docs/运行时基座-使用与维护指南.md`，机制规范 `dev/ENV-SPEC.md`；新建子方向按 `dev/_template/` 建运行环境目录；昇腾训练可直接按[现行锁定声明](dev/stack.lock.910c.v4.yaml)的 `lock.train` 定位运行环境
 - 日常启动（**LEGACY**，仍沿用 `compose.base.yml` 且未迁移的子方向）：`cd dev/<子方向> && docker compose -f ../compose.base.yml -f docker-compose.yml up -d`
 - `compose.base.yml` 公共配置变更（镜像 tag/设备/公共环境变量）：改 `dev/compose.base.yml`，仍引用它的子方向自动生效 → 同步 `VERSIONS.md`
 - 子方向专属变更：改本子方向的 `docker-compose.yml` / `.env.example` / 看板

@@ -1,0 +1,12 @@
+=== probe_capability_matrix_cambricon.py: MLU590 B/C 能力键取数 ===
+[env] backend=cambricon device_type=mlu count=1 torch=2.7.1+cpu torch_mlu=1.29.2+torch2.7.1
+[C1] 已声明 ['memory_alloc', 'memory_alloc_stat', 'record_stream']（期望 ['memory_alloc', 'memory_alloc_stat', 'record_stream']）✅
+[C2] caching_allocator_alloc 8MiB：memory_allocated 512 → 8389120 → 512  ✅  (caching_allocator_free=False)
+[C3] memory_stats={'total_mb': 97060, 'used_mb': 96, 'free_mb': 96964, 'allocated_mb': 0}  mem_get_info=(101674123264, 101774786560)  ✅
+[C4] allocate 8MiB：句柄数 0→1→0，memory_allocated 512→8389120→512，扩展键={'usage_label': 5, 'owning_stream': 3}  ✅
+[C5] 负向：{'double_free': 'ValueError', 'alloc_zero': 'ValueError', 'alloc_negative': 'ValueError', 'free_unknown': 'ValueError'}  ✅
+[C6] record_stream：degradations 0→0，supports=True  ✅
+[C7] context_query={'queryable': False, 'present': None, 'ordinal': None, 'flags': None, 'managed_by': None, 'reason': "后端 'cambricon' 未声明能力 'context_query'（该栈无上下文只读查询入口）"} refused={'context_create': 'NotImplementedError', 'context_count': 'NotImplementedError', 'context_destroy': 'NotImplementedError'} ✅
+
+MLU_CAPABILITY_MATRIX_PASS: 7/7 子项通过
+结果已写入 /work/cap_recheck_20261216_out/run_capfix3126b/capability_matrix.json

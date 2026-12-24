@@ -1,0 +1,12 @@
+Selected card from cards.json in each snapshot. Container IDs compared as sets.
+before: {"index": 3, "bus_id": "00000001:81:00.0", "device": "/dev/alixpu_ppu3", "major": 241, "minor": 4, "used_mib": 2, "utilization_percent": 0, "has_process": false, "containers_with_explicit_mapping": []}
+before: running_container_count=11
+pre-probe: {"index": 3, "bus_id": "00000001:81:00.0", "device": "/dev/alixpu_ppu3", "major": 241, "minor": 4, "used_mib": 2, "utilization_percent": 0, "has_process": false, "containers_with_explicit_mapping": []}
+pre-probe: running_container_count=11
+pre-serve: {"index": 3, "bus_id": "00000001:81:00.0", "device": "/dev/alixpu_ppu3", "major": 241, "minor": 4, "used_mib": 2, "utilization_percent": 0, "has_process": false, "containers_with_explicit_mapping": []}
+pre-serve: running_container_count=11
+after: {"index": 3, "bus_id": "00000001:81:00.0", "device": "/dev/alixpu_ppu3", "major": 241, "minor": 4, "used_mib": 2, "utilization_percent": 0, "has_process": false, "containers_with_explicit_mapping": []}
+after: running_container_count=11
+running_container_ids_equal_across_snapshots=true
+run_labeled_containers_after_cleanup=0
+/xliu969-ptg1-kv-run-20261208-220649-TkyL3z-serve sha256:8f85a892256849a77c35233031b0c9f2aa453d7de05fbb754c479967c8f5e7ba false [{"PathOnHost":"/dev/alixpu","PathInContainer":"/dev/alixpu","CgroupPermissions":"rwm"},{"PathOnHost":"/dev/alixpu_ctl","PathInContainer":"/dev/alixpu_ctl","CgroupPermissions":"rwm"},{"PathOnHost":"/dev/alixpu_ppu3","PathInContainer":"/dev/alixpu_ppu3","CgroupPermissions":"rwm"}]

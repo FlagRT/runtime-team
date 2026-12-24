@@ -1,0 +1,67 @@
+证据目录（本轮，宿主观角）: /tmp/ppu-retest-20261218/probes_ppu/dc_t3_20261014/r1218_base-t3
+证据目录（本轮，容器视角）: /workspace/probes_ppu/dc_t3_20261014/r1218_base-t3
+===== [0] 容器与版本 =====
+[09:32:31]
+ppu1-dc-retest1218|Up 18 seconds
+INFO 12-18 09:32:32 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-18 09:32:32 [__init__.py:46] - fl -> vllm_fl:register
+INFO 12-18 09:32:32 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-18 09:32:37 [__init__.py:237] Platform plugin fl is activated
+vllm 0.24.0 torch 2.10.0 triton 3.6.0
+cuda_cnt 2
+MODEL ✓ config.json 在
+
+===== [A] serve_standard.sh（SERVE_FORM=embed · DEV=0 · EAGER=1 · STOP_AFTER=1）=====
+[09:32:39] start
+form rc=0
+[09:34:30] end
+-- verdict 与关键行（宿主路径 /tmp/ppu-retest-20261218/probes_ppu/dc_t3_20261014/r1218_base-t3/form/serve_standard.log）--
+  ✅ 服务就绪 t=80s
+  （冒烟耗时 8s；超时上限 SMOKE_TIMEOUT=600s）
+  ❌ 冒烟失败（服务已就绪但功能不通，见服务日志与上方响应）
+[verdict] SERVE_STANDARD_FAIL (ready=1 smoke=0)
+---- vllm 实际启动参数 ----
+(APIServer pid=347) INFO 12-18 09:32:57 [api_utils.py:273] non-default args: {'model_tag': '/workspace/models/Qwen3-Embedding-0.6B', 'host': '127.0.0.1', 'port': 8100, 'model': '/workspace/models/Qwen3-Embedding-0.6B', 'runner': 'pooling', 'convert': 'embed', 'max_model_len': 4096, 'enforce_eager': True, 'served_model_name': ['qwen3-embedding-0.6b'], 'gpu_memory_utilization': 0.4}
+---- [A] 未通过，取 vllm 日志的异常尾 ----
+(APIServer pid=347) ERROR 12-18 09:34:13 [async_llm.py:704] Traceback (most recent call last):
+(APIServer pid=347) ERROR 12-18 09:34:13 [async_llm.py:704]   File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/async_llm.py", line 660, in output_handler
+(APIServer pid=347) ERROR 12-18 09:34:13 [async_llm.py:704]     outputs = await engine_core.get_output_async()
+(APIServer pid=347) ERROR 12-18 09:34:13 [async_llm.py:704]               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=347) ERROR 12-18 09:34:13 [async_llm.py:704]   File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 1061, in get_output_async
+(APIServer pid=347) ERROR 12-18 09:34:13 [async_llm.py:704]     raise self._format_exception(outputs) from None
+(APIServer pid=347) ERROR 12-18 09:34:13 [async_llm.py:704] vllm.v1.engine.exceptions.EngineDeadError: EngineCore encountered an issue. See stack trace (above) for the root cause.
+(APIServer pid=347) INFO:     127.0.0.1:49386 - "POST /v1/embeddings HTTP/1.1" 500 Internal Server Error
+
+===== [B] proto_infer_serve.py（本层消费方）=====
+[09:34:30] start serve (detached)
+ready=0
+!! 服务未在预算内就绪 —— 看 /tmp/ppu-retest-20261218/probes_ppu/dc_t3_20261014/r1218_base-t3/consumer/vllm_serve.log
+(EngineCore pid=6599) ERROR 12-18 09:35:16 [core.py:1233]   File "/opt/vllm-plugin-FL/vllm_fl/worker/worker.py", line 1034, in execute_model
+(EngineCore pid=6599) ERROR 12-18 09:35:16 [core.py:1233]     assert isinstance(output, IntermediateTensors)
+(EngineCore pid=6599) ERROR 12-18 09:35:16 [core.py:1233]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=6599) ERROR 12-18 09:35:16 [core.py:1233] AssertionError
+(APIServer pid=6303) ERROR 12-18 09:35:16 [async_llm.py:704] AsyncLLM output_handler failed.
+(APIServer pid=6303) ERROR 12-18 09:35:16 [async_llm.py:704] Traceback (most recent call last):
+(APIServer pid=6303) ERROR 12-18 09:35:16 [async_llm.py:704]   File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/async_llm.py", line 660, in output_handler
+(APIServer pid=6303) ERROR 12-18 09:35:16 [async_llm.py:704]     outputs = await engine_core.get_output_async()
+(APIServer pid=6303) ERROR 12-18 09:35:16 [async_llm.py:704]               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=6303) ERROR 12-18 09:35:16 [async_llm.py:704]   File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 1061, in get_output_async
+(APIServer pid=6303) ERROR 12-18 09:35:16 [async_llm.py:704]     raise self._format_exception(outputs) from None
+(APIServer pid=6303) ERROR 12-18 09:35:16 [async_llm.py:704] vllm.v1.engine.exceptions.EngineDeadError: EngineCore encountered an issue. See stack trace (above) for the root cause.
+(APIServer pid=6303) INFO:     127.0.0.1:34730 - "POST /v1/embeddings HTTP/1.1" 500 Internal Server Error
+(APIServer pid=6303) INFO:     Shutting down
+(APIServer pid=6303) INFO:     Waiting for application shutdown.
+(APIServer pid=6303) INFO:     Application shutdown complete.
+(APIServer pid=6303) INFO:     Finished server process [6303]
+(APIServer pid=6303) INFO 12-18 09:35:16 [core_client.py:655] [shutdown] MPClient: start timeout=0s
+(APIServer pid=6303) INFO 12-18 09:35:16 [core_client.py:657] [shutdown] MPClient: stopping engine manager
+(APIServer pid=6303) WARNING 12-18 09:35:16 [utils.py:620] [shutdown] Process manager: force killing remaining processes count=1
+(APIServer pid=6303) INFO 12-18 09:35:16 [core_client.py:659] [shutdown] MPClient: engine manager stopped
+(APIServer pid=6303) INFO 12-18 09:35:16 [core_client.py:660] [shutdown] MPClient: cleaning up background resources
+(APIServer pid=6303) INFO 12-18 09:35:16 [core_client.py:662] [shutdown] MPClient: complete
+/usr/local/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 19 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+
+===== [C] 停服务（只停自己起的；判据由结果决定）=====
+残留进程数 = 0（0=已清）
+T3_DONE

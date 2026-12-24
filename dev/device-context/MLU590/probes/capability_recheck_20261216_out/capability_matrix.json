@@ -1,0 +1,164 @@
+{
+  "verdict": "MLU_CAPABILITY_MATRIX_PASS",
+  "passed": 7,
+  "total": 7,
+  "backend": "cambricon",
+  "readings": {
+    "backend": "cambricon",
+    "device_type": "mlu",
+    "torch": "2.7.1+cpu",
+    "torch_mlu": "1.29.2+torch2.7.1",
+    "device_count": 1
+  },
+  "checks": {
+    "C1_declared_set": {
+      "ok": true,
+      "declared": [
+        "memory_alloc",
+        "memory_alloc_stat",
+        "record_stream"
+      ],
+      "expected": [
+        "memory_alloc",
+        "memory_alloc_stat",
+        "record_stream"
+      ]
+    },
+    "C2_vendor_alloc_primitive": {
+      "ok": true,
+      "allocated_base": 512,
+      "after_alloc": 8389120,
+      "after_delete": 512,
+      "delta_bytes": 8388608,
+      "ptr_type": "int",
+      "has_caching_allocator_free": false
+    },
+    "C3_memory_stats": {
+      "ok": true,
+      "memory_stats": {
+        "total_mb": 97060,
+        "used_mb": 96,
+        "free_mb": 96964,
+        "allocated_mb": 0
+      },
+      "memory_allocated_mb": 0,
+      "mem_get_info": [
+        101674123264,
+        101774786560
+      ],
+      "declared_memory_alloc_stat": true
+    },
+    "C4_unified_handle_pairs": {
+      "ok": true,
+      "count": [
+        0,
+        1,
+        0
+      ],
+      "allocated": [
+        512,
+        8389120,
+        512
+      ],
+      "handle_keys": [
+        "backend",
+        "handle_id",
+        "kind",
+        "ordinal",
+        "owning_stream",
+        "size_bytes",
+        "usage_label"
+      ],
+      "handle_ext": {
+        "usage_label": 5,
+        "owning_stream": 3
+      }
+    },
+    "C5_negative_cases": {
+      "ok": true,
+      "cases": {
+        "double_free": "ValueError",
+        "alloc_zero": "ValueError",
+        "alloc_negative": "ValueError",
+        "free_unknown": "ValueError"
+      }
+    },
+    "C6_record_stream_native": {
+      "ok": true,
+      "degradations": [
+        0,
+        0
+      ],
+      "supports": true
+    },
+    "C7_context_absent": {
+      "ok": true,
+      "supports_context_lifecycle": false,
+      "supports_context_query": false,
+      "context_query": {
+        "queryable": false,
+        "present": null,
+        "ordinal": null,
+        "flags": null,
+        "managed_by": null,
+        "reason": "后端 'cambricon' 未声明能力 'context_query'（该栈无上下文只读查询入口）"
+      },
+      "refused": {
+        "context_create": "NotImplementedError",
+        "context_count": "NotImplementedError",
+        "context_destroy": "NotImplementedError"
+      }
+    }
+  },
+  "vendor_scan": {
+    "note": "只读扫描：头文件 / 导出符号 / torch.mlu 属性 / 包内 python 面",
+    "cnrt_h_path": "/usr/local/neuware/include/cnrt.h",
+    "cnrt_h_exists": true,
+    "cnrt_h_ctx_token_count": 3,
+    "cnrt_h_ctx_tokens": [
+      "cnrtAttrIpcResourcePerCtx",
+      "cnrtAttrMultiCtxNotifierWaitSupported",
+      "cnrtErrorNoCnrtContext"
+    ],
+    "cnrt_h_ctx_functions": [
+      "cnrtAttrIpcResourcePerCtx",
+      "cnrtAttrMultiCtxNotifierWaitSupported"
+    ],
+    "cnrt_h_mem_functions": [
+      "cnrtFree",
+      "cnrtMalloc",
+      "cnrtMemAllocAsync",
+      "cnrtMemFreeAsync",
+      "cnrtMemGetInfo",
+      "cnrtMemPoolCreate",
+      "cnrtMemPoolDestroy"
+    ],
+    "libcnrt_path": "/usr/local/neuware/lib64/libcnrt.so.7.4.0",
+    "libcnrt_exists": true,
+    "libcnrt_scan": {
+      "symbols": 177,
+      "ctx": [],
+      "mem": [
+        "cnrtFree",
+        "cnrtMalloc",
+        "cnrtMemAllocAsync",
+        "cnrtMemFreeAsync",
+        "cnrtMemGetInfo"
+      ]
+    },
+    "torch_mlu_context_attrs": [
+      "MemPoolContext",
+      "StreamContext",
+      "contextmanager"
+    ],
+    "torch_mlu_mem_attrs": [
+      "caching_allocator_alloc",
+      "caching_allocator_delete",
+      "max_memory_allocated",
+      "mem_get_info",
+      "memory_allocated",
+      "memory_reserved"
+    ],
+    "torch_mlu_py_context_def_files": []
+  }
+}

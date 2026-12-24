@@ -1,0 +1,11 @@
+{
+  "steps": {
+    "vllm_ready": "ERROR",
+    "inference": "NOT_RUN",
+    "connector_offload": "NOT_RUN"
+  },
+  "host": "127.0.0.1",
+  "port": 8100,
+  "model": "qwen2.5-1.5b-kv-e2e",
+  "reason": "RuntimeError: the granted card did not finish a trivial device operation within 60 seconds (torch.ones on cuda, then synchronize); vLLM cannot become ready on it"
+}

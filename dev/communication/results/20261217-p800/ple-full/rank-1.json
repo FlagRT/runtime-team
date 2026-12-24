@@ -1,0 +1,34 @@
+{
+  "rank": 1,
+  "chip": "Kunlun P800",
+  "backend": "nccl",
+  "platform": "kunlun",
+  "rank_examples": 299283,
+  "global_train_rows": 199523,
+  "validation_rows": 49881,
+  "test_rows": 49881,
+  "epochs": 3,
+  "steps": 1170,
+  "selected_epoch": 3,
+  "validation_auc": [
+    [
+      0.9418391357674916,
+      0.9939573811157717
+    ],
+    [
+      0.943129987266052,
+      0.9943005065494401
+    ],
+    [
+      0.9437038810627061,
+      0.9944385561102704
+    ]
+  ],
+  "test_auc": [
+    0.9431906694965324,
+    0.9940538228327922
+  ],
+  "initial_digest": "c47900bf3f26b432927479cc9d9928f3c18998b052f0b8c9a5645f9ba6508a6d",
+  "final_digest": "aa8981e830ec1e67b4a1bdfaa70900502b6cece9c1d87e3515604e44fad0e34c",
+  "selected_digest": "aa8981e830ec1e67b4a1bdfaa70900502b6cece9c1d87e3515604e44fad0e34c"
+}

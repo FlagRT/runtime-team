@@ -1,0 +1,112 @@
+
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+[model] rank1 DC_MODEL=/workspace/models/Qwen3-Embedding-0.6B（来源=DC_MODEL）→ 解析 /workspace/models/Qwen3-Embedding-0.6B
+[model] rank0 DC_MODEL=/workspace/models/Qwen3-Embedding-0.6B（来源=DC_MODEL）→ 解析 /workspace/models/Qwen3-Embedding-0.6B
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<00:38,  8.11it/s]Loading weights:   0%|          | 1/310 [00:00<00:50,  6.15it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 1464.98it/s]
+Loading weights: 100%|██████████| 310/310 [00:00<00:00, 1462.63it/s]
+[localhost][1393:1393][0][bootstrap.cc:101] NCCL INFO Bootstrap : Using bond0:192.168.5.117<0>
+[localhost][1393:1393][0][net.cc:226] NCCL INFO NET/Plugin: Loaded net plugin accl-lite (v6)
+[localhost][1393:1393][0][net.cc:232] NCCL INFO NET/Plugin: Failed to find ncclCollNetPlugin_v6 symbol.
+[localhost][1393:1393][0][net.cc:237] NCCL INFO NET/Plugin: Failed to find ncclCollNetPlugin symbol (v4 or v5).
+[localhost][1393:1393][0][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_DISABLE = (null)
+[localhost][1393:1393][0][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_C4_DISABLE = (null)
+localhost.localdomain accl-lite version: v1.1.161.g2ce54ae
+[localhost][1393:1393][0][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_SOCKET_FAMILY = (null)
+[localhost][1393:1393][0][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_SOCKET_IFNAME = bond0
+[localhost][1393:1393][0][pfInit:1114] NCCL INFO NET/accl-lite unicm bind ipv4 192.168.5.117
+[localhost][1393:1393][0][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_MTU = (null)
+[localhost][1393:1393][0][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_PMTU = (null)
+[localhost][1393:1393][0][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_SEND_FLAG_RR = (null)
+[localhost][1393:1393][0][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_DEV_SEND_CC = (null)
+[localhost][1393:1393][0][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_CQE_ORDER = (null)
+[localhost][1393:1393][0][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_SPLIT_DATA_ON_CONNS = (null)
+[localhost][1393:1393][0][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_LB_ON_CONNS = (null)
+[localhost][1393:1393][0][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_CONNS_PER_CHANNEL = (null)
+[localhost][1393:1393][0][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_UCM_TIMEOUT = (null)
+[localhost][1393:1393][0][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_RECV_DELAY = (null)
+[localhost][1393:1393][0][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_IGNORE_GPU = (null)
+[localhost][1393:1393][0][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_FLUSH_ON_DEMAND = (null)
+[localhost][1393:1393][0][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_POST_FIFO_INLINE = (null)
+[localhost][1393:1393][0][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_STATS = (null)
+[localhost][1393:1393][0][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_IB_HCA = 
+[localhost][1393:1393][0][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_U2MM_HOST = (null)
+[localhost][1393:1393][0][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_U2MM_DEV = (null)
+[localhost][1393:1393][0][pfInit:1387] NCCL INFO NET/accl-lite No SOE device found.
+[localhost][1393:1393][0][net_socket.cc:64] NCCL INFO NET/Socket : Using [0]bond0:192.168.5.117<0>
+[localhost][1393:1393][0][init.cc:387] NCCL INFO Using network Socket
+[localhost][1393:1414][0][bootstrap.cc:275] NCCL INFO bootstrapRoot Listening on socket 192.168.5.117<43671>
+PCCL version 2.1.0-11-accl-p, COMMIT_ID bc333f0, BUILD_TIME 2026-04-28 11:09:52, HGGC Runtime version 13.0, HGGC Driver version 13.0 
+[localhost][1393:1393][0][init.cc:1892] NCCL INFO ncclCommInitRank comm 0x56524eead280 rank 0 nranks 2 hggcDev 0 hgmlDev 0 busId 1c9000 commHash 3cdced3673426a8 maxConnType 0 - Init START
+[localhost][1394:1394][1][bootstrap.cc:101] NCCL INFO Bootstrap : Using bond0:192.168.5.117<0>
+[localhost][1394:1394][1][net.cc:226] NCCL INFO NET/Plugin: Loaded net plugin accl-lite (v6)
+[localhost][1394:1394][1][net.cc:232] NCCL INFO NET/Plugin: Failed to find ncclCollNetPlugin_v6 symbol.
+[localhost][1394:1394][1][net.cc:237] NCCL INFO NET/Plugin: Failed to find ncclCollNetPlugin symbol (v4 or v5).
+[localhost][1394:1394][1][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_DISABLE = (null)
+[localhost][1394:1394][1][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_C4_DISABLE = (null)
+localhost.localdomain accl-lite version: v1.1.161.g2ce54ae
+[localhost][1394:1394][1][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_SOCKET_FAMILY = (null)
+[localhost][1394:1394][1][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_SOCKET_IFNAME = bond0
+[localhost][1394:1394][1][pfInit:1114] NCCL INFO NET/accl-lite unicm bind ipv4 192.168.5.117
+[localhost][1394:1394][1][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_MTU = (null)
+[localhost][1394:1394][1][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_PMTU = (null)
+[localhost][1394:1394][1][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_SEND_FLAG_RR = (null)
+[localhost][1394:1394][1][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_DEV_SEND_CC = (null)
+[localhost][1394:1394][1][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_CQE_ORDER = (null)
+[localhost][1394:1394][1][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_SPLIT_DATA_ON_CONNS = (null)
+[localhost][1394:1394][1][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_LB_ON_CONNS = (null)
+[localhost][1394:1394][1][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_CONNS_PER_CHANNEL = (null)
+[localhost][1394:1394][1][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_UCM_TIMEOUT = (null)
+[localhost][1394:1394][1][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_RECV_DELAY = (null)
+[localhost][1394:1394][1][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_IGNORE_GPU = (null)
+[localhost][1394:1394][1][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_FLUSH_ON_DEMAND = (null)
+[localhost][1394:1394][1][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_POST_FIFO_INLINE = (null)
+[localhost][1394:1394][1][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_STATS = (null)
+[localhost][1394:1394][1][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_IB_HCA = 
+[localhost][1394:1394][1][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_U2MM_HOST = (null)
+[localhost][1394:1394][1][pf_getenv:35] NCCL INFO NET/accl-lite ENV NCCL_PF_U2MM_DEV = (null)
+[localhost][1394:1394][1][pfInit:1387] NCCL INFO NET/accl-lite No SOE device found.
+[localhost][1394:1394][1][net_socket.cc:64] NCCL INFO NET/Socket : Using [0]bond0:192.168.5.117<0>
+[localhost][1394:1394][1][init.cc:387] NCCL INFO Using network Socket
+[localhost][1394:1394][1][init.cc:1892] NCCL INFO ncclCommInitRank comm 0x560a223f4430 rank 1 nranks 2 hggcDev 1 hgmlDev 1 busId 1c8000 commHash 3cdced3673426a8 maxConnType 0 - Init START
+[localhost][1394:1394][1][socket.cc:562] NCCL INFO socketPollConnect: connect returned Connection timed out, retrying (1/34) aft[localhost][1393:1393][0][socket.cc:562] NCCL INFO socketPollConnect: connect returned Connection timed out, retrying (1/34) after sleep for 100 msec
+er sleep for 100 msec
+[localhost][1394:1394][1][socket.cc:562] NCCL INFO socketPollConnect: connect returned Connection timed out, retrying (2/34) aft[localhost][1393:1393][0][socket.cc:562] NCCL INFO socketPollConnect: connect returned Connection timed out, retrying (2/34) after sleep for 200 msec
+er sleep for 200 msec
+[localhost][1393:1393][0][socket.cc:562] NCCL INFO socketPollConnect: connect returned Connection timed out, retrying (3/34) aft[localhost][1394:1394][1][socket.cc:562] NCCL INFO socketPollConnect: connect returned Connection timed out, retrying (3/34) after sleep for 300 msec
+er sleep for 300 msec
+[localhost][1393:1393][0][socket.cc:562] NCCL INFO socketPollConnect: connect returned Connection timed out, retrying (4/34) aft[localhost][1394:1394][1][socket.cc:562] NCCL INFO socketPollConnect: connect returned Connection timed out, retrying (4/34) after sleep for 400 msec
+er sleep for 400 msec
+W1216 17:08:44.552000 1318 site-packages/torch/distributed/elastic/agent/server/api.py:739] Received 15 death signal, shutting down workers
+W1216 17:08:44.553000 1318 site-packages/torch/distributed/elastic/multiprocessing/api.py:1010] Sending process 1393 closing signal SIGTERM
+W1216 17:08:44.554000 1318 site-packages/torch/distributed/elastic/multiprocessing/api.py:1010] Sending process 1394 closing signal SIGTERM
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/run.py", line 995, in <module>
+    main()
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 362, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/run.py", line 991, in main
+    run(args)
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/run.py", line 982, in run
+    elastic_launch(
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 170, in __call__
+    return launch_agent(self._config, self._entrypoint, list(args))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 308, in launch_agent
+    result = agent.run()
+             ^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/elastic/metrics/api.py", line 134, in wrapper
+    result = f(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/elastic/agent/server/api.py", line 731, in run
+    result = self._invoke_run(role)
+             ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/elastic/agent/server/api.py", line 908, in _invoke_run
+    time.sleep(monitor_interval)
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/api.py", line 86, in _terminate_process_handler
+    raise SignalException(f"Process {os.getpid()} got signal: {sigval}", sigval=sigval)
+torch.distributed.elastic.multiprocessing.api.SignalException: Process 1318 got signal: 15

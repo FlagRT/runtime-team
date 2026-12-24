@@ -27,16 +27,20 @@ import sys
 import traceback
 
 # __file__ = <device-context>/runtime/conformance/runner.py
-# 需要把 <device-context> 加入 sys.path 才能 `import runtime`
+# ⚠️ 2026-12-22（与 `smoke_runtime.py` 同一次修复 · 平头哥推理验收暴露）：
+#   原实现把 `_PKG_DIR`（安装目录 / 源码树根）**insert(0)** 到 sys.path 最前 ⇒ 安装目录里若有
+#   旧版第三方包（如 `dataclasses 0.6`）会遮蔽标准库。现统一改为 **append**（只追加一次）：
+#   安装态（`python3 -m runtime.conformance.runner`）包本就在 sys.path 上，这里只是补 `_HERE`
+#   以便 `importlib.import_module("<cases>")` 仍可用；源码脚本态（`python3 runner.py`）靠追加
+#   包根来 `import runtime`，标准库优先级不变。
 _HERE = os.path.dirname(os.path.abspath(__file__))          # runtime/conformance
 _RUNTIME_DIR = os.path.dirname(_HERE)                        # runtime
-_PKG_DIR = os.path.dirname(_RUNTIME_DIR)                     # device-context
-sys.path.insert(0, _HERE)
-sys.path.insert(0, _PKG_DIR)
+_PKG_DIR = os.path.dirname(_RUNTIME_DIR)                     # device-context（包根）
 # 共享资产目录（errors / device_state / recovery 等），避免用例导入依赖后端加载顺序
 _ASSETS_DIR = _HERE  # 资产已随 prototype 自包含（errors/recovery/device_state/npu_events）
-if os.path.isdir(_ASSETS_DIR):
-    sys.path.insert(0, _ASSETS_DIR)
+for _p in (_HERE, _PKG_DIR, _ASSETS_DIR if os.path.isdir(_ASSETS_DIR) else None):
+    if _p and _p not in sys.path:
+        sys.path.append(_p)
 
 
 class CaseTimeout(Exception):

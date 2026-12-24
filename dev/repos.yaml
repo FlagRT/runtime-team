@@ -75,21 +75,21 @@ repos:
 
   - url: git@github.com:FlagRT/FlagPerf.git
     dir: FlagPerf
-    branch: main
+    branch: dev-1.0
     kind: sublib
     owner: 总组
     visibility: public
-    purge_primaries: []
-    note: 无 dev-1.0，main 即唯一工作线（例外保留本地 main）
+    purge_primaries: [main]
+    note: 协作分支 dev-1.0（main 只同步上游）；核心监控诊断包 flagperf-inference 以纯 Python wheel 供基座镜像固化（见 dev/performance/package.lock.json），base/operation 基准套件不烤入基座镜像
 
   - url: git@github.com:FlagRT/framework-adapter.git
     dir: framework-adapter
     branch: main
     kind: direction
     owner: framework-adapter（顾宬）
-    visibility: private
+    visibility: public
     purge_primaries: []
-    note: main 即唯一工作线（同 FlagPerf 例外）；私有仓，需总组开通权限
+    note: main 即唯一工作线（同 FlagPerf 例外）；public 即满足「开放全组 clone」
     registered: "2026-10-23"
 
   - url: git@github.com:FlagRT/FlagMemory.git

@@ -1,0 +1,67 @@
+######## PPU compat collect ########
+runid=ppu-compat-20261216-os mode=container out=/tmp/ppu_compat_out/ppu-compat-20261216-os/container
+timestamp=2026-12-16T16:09:47+08:00 host=fa80529ea856 user=root
+--- L1 容器（视角：CONTAINER，/tmp/ppu_compat_out/ppu-compat-20261216-os/container）---
+=== L1-1 容器 os-release ===
+$ grep -E "^(PRETTY_NAME|NAME|VERSION|ID|VERSION_ID)=" /etc/os-release
+PRETTY_NAME="Ubuntu 24.04.2 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.2 LTS (Noble Numbat)"
+ID=ubuntu
+[rc=0]
+=== L1-2 容器内看到的宿主内核 ===
+$ uname -r
+5.10.134-17.2.al8.x86_64
+[rc=0]
+=== L1-3 python / torch ===
+$ python3 -c "import sys,torch; print(sys.version); print(torch.__version__); print(torch.version.cuda)"
+3.12.3 (main, Apr 28 2026, 13:59:41) [GCC 13.3.0]
+2.10.0
+13.0
+[rc=0]
+=== L1-4 包版本（torch/triton/flag/vllm/transformers） ===
+$ pip list 2>/dev/null | grep -Ei "^(torch|triton|flag|vllm|transformers|flagtree)"
+flagtree                                 0.7.0+ppu.gite223f42c
+torch                                    2.10.0
+torchao                                  0.11.0
+torchaudio                               2.10.0
+torchdata                                0.11.0
+torchtext                                0.18.0
+torchtune                                0.6.1
+torchvision                              0.25.0
+transformers                             4.57.0
+vllm                                     0.19.0+cu130
+[rc=0]
+=== L1-5 triton / flag_gems 可导入性（v2 修法核心） ===
+$ python3 -c "import importlib.util as u; print(\"triton\", u.find_spec(\"triton\")); print(\"flag_gems\", u.find_spec(\"flag_gems\")); import triton; print(\"triton.__version__\", getattr(triton,\"__version__\",\"NA\"))"
+triton ModuleSpec(name='triton', loader=<_frozen_importlib_external.SourceFileLoader object at 0x7fe39d31ed80>, origin='/usr/local/lib/python3.12/site-packages/triton/__init__.py', submodule_search_locations=['/usr/local/lib/python3.12/site-packages/triton'])
+flag_gems None
+triton.__version__ 3.6.0
+[rc=0]
+=== L1-6 SDK / 通信库登记路径 ===
+$ ls -ld /usr/local/PPU_SDK /usr/local/PPU_SDK/CUDA_SDK /opt/accl-p 2>&1; ls -l /usr/lib/x86_64-linux-gnu/libnccl-net* 2>&1
+drwxr-xr-x 3 root root 4096 May  7  2026 /opt/accl-p
+drwx------ 1 root root 4096 May  8  2026 /usr/local/PPU_SDK
+drwxr-xr-x 9 root root 4096 Apr 17  2026 /usr/local/PPU_SDK/CUDA_SDK
+-rwxr-xr-x 1 root root 1928088 Apr 17  2026 /usr/lib/x86_64-linux-gnu/libnccl-net-accl-lite.so
+lrwxrwxrwx 1 root root      24 Apr 17  2026 /usr/lib/x86_64-linux-gnu/libnccl-net.so -> libnccl-net-accl-lite.so
+[rc=0]
+=== L1-7 SDK 版本文件（如存在） ===
+$ find /usr/local/PPU_SDK -maxdepth 3 -iname "*version*" -o -iname "*release*" 2>/dev/null | head -20
+/usr/local/PPU_SDK/CUDA_SDK/VERSION.txt
+/usr/local/PPU_SDK/release.yaml
+/usr/local/PPU_SDK/VERSION.txt
+[rc=0]
+=== L1-8 选卡变量与设备可见性（不带卡，仅回读） ===
+$ printf "CUDA_VISIBLE_DEVICES=%s\n" "${CUDA_VISIBLE_DEVICES-<unset>}"; printf "NCCL_SOCKET_IFNAME=%s\n" "${NCCL_SOCKET_IFNAME-<unset>}"
+CUDA_VISIBLE_DEVICES=<unset>
+NCCL_SOCKET_IFNAME=eth0
+[rc=0]
+=== L1-9 dispatch 注册来源（对照 910C §3.1e） ===
+$ python3 -c "import torch; print(\"CUDA registered:\", torch._C._dispatch_dump_table(\"CUDA\")[:1500] if hasattr(torch._C,\"_dispatch_dump_table\") else \"no dump_table\")"
+CUDA registered: 
+[rc=0]
+[skip] L2 带卡探针：PPU_WITH_DEVICE 未设 1（共享机，默认不占卡）
+######## DONE ########
+证据目录：/tmp/ppu_compat_out/ppu-compat-20261216-os/container （只追加，未覆盖任何既有文件）

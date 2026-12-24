@@ -1,6 +1,6 @@
 """Two-rank checkpoint training with full-backbone or language all-linear LoRA updates.
 
-Use torchrun inside an isolated Ascend pair. FP32 AdamW masters/moments are
+Use torchrun inside an isolated device pair. FP32 AdamW masters/moments are
 partitioned by tensor across the two hosts' processes (single-node CPU RAM);
 gradient averaging and parameter broadcasts use the selected device collective.
 """
@@ -66,6 +66,27 @@ def average_ranks(x):
     return torch.tensor(result, dtype=torch.float64)
 
 
+def bind_pair(runtime, platform, rank, collective):
+    # The vendor P800 build routes "nccl" through XCCL. Never infer the
+    # accelerator from a CUDA-compatible API or switch routes on failure.
+    routes = {"ascend": ("hccl", "flagcx"), "ppu": ("nccl",), "kunlun": ("nccl", "flagcx")}
+    if collective not in routes.get(platform, ()):
+        raise ValueError("unsupported platform / collective pair")
+    dev = bind_runtime_device(runtime, platform, rank)
+    if runtime.device_count() != 2:
+        raise ValueError("mask exactly one pair")
+    vendor = getattr(torch, dev.type)
+    if platform == "kunlun":
+        from p800_pair import checked_chip
+
+        chip = checked_chip(vendor)
+    else:
+        chip = vendor.get_device_name(rank)
+        if platform == "ppu" and "PPU" not in chip.upper():
+            raise ValueError("PPU identity required; a generic CUDA device is not accepted")
+    return dev, vendor, chip
+
+
 def run(a):
     from transformers import (
         AutoModel,
@@ -79,17 +100,11 @@ def run(a):
         raise ValueError("requires a single local pair")
     torch.set_num_threads(2)
     torch.manual_seed(1203)
-    if a.platform in ("ascend", "ppu"):
+    if a.platform in ("ascend", "ppu", "kunlun"):
         sys.path.insert(0, str(a.runtime_root.resolve()))
         import runtime
 
-        dev = bind_runtime_device(runtime, a.platform, rank)
-        vendor = getattr(torch, dev.type)
-        allowed = ("hccl", "flagcx") if a.platform == "ascend" else ("nccl",)
-        if runtime.device_count() != 2 or a.collective not in allowed:
-            raise ValueError("mask one pair and use the selected vendor's collective backend")
-        if a.platform == "ppu" and "PPU" not in vendor.get_device_name(rank).upper():
-            raise ValueError("PPU identity required; a generic CUDA device is not accepted")
+        dev, vendor, chip = bind_pair(runtime, a.platform, rank, a.collective)
     else:
         vendor = torch.cuda
         if (
@@ -101,6 +116,7 @@ def run(a):
             raise ValueError("an isolated NVIDIA A100 pair using NCCL is required")
         vendor.set_device(rank)
         dev = torch.device("cuda", rank)
+        chip = vendor.get_device_name(rank)
     if a.collective == "flagcx":
         import flagcx  # noqa: F401
     dist.init_process_group(a.collective, timeout=timedelta(minutes=6))
@@ -444,7 +460,7 @@ def run(a):
     receipt = {
         "model": a.model,
         "rank": rank,
-        "chip": vendor.get_device_name(rank),
+        "chip": chip,
         "backend": a.collective,
         "mode": "language_all_linear_lora_r8_alpha32" if visual else "full",
         "base_parameters": base_count,
@@ -542,7 +558,7 @@ if __name__ == "__main__":
     t.add_argument(
         "--runtime-root", type=Path, default=Path("dev/device-context/prototype")
     )
-    t.add_argument("--platform", choices=["ascend", "ppu", "a100"], default="ascend")
+    t.add_argument("--platform", choices=["ascend", "ppu", "kunlun", "a100"], default="ascend")
     t.add_argument("--collective", choices=["hccl", "flagcx", "nccl"], required=True)
     horizon = t.add_mutually_exclusive_group(required=True)
     for arg in ("steps", "epochs"):

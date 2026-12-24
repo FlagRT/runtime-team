@@ -1,0 +1,5 @@
+来源 /tmp/e2e-vllm-kv-offload-kunlunxin-0rrosqas/vllm.log 和 probe.json。截取分布式初始化、attention backend 选择及超时判据。
+(EngineCore pid=282) INFO 12-08 13:30:45 [parallel_state.py:1402] world_size=1 rank=0 local_rank=0 distributed_init_method=tcp://0.0.0.0:52571 backend=nccl
+(EngineCore pid=282) INFO 12-08 13:30:45 [parallel_state.py:1715] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=282) [2026-12-08 13:30:46] [INFO] [vllm_fl.dispatch.manager] Op 「attention_backend」 using 「vendor.kunlunxin」 (kind=vendor, vendor=kunlunxin)
+RuntimeError: vLLM readiness timed out

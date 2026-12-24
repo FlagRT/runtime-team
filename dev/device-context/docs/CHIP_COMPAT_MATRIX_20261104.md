@@ -1,6 +1,6 @@
-# 国产芯片兼容性对照表（设备执行上下文层 · v0.11）
+# 国产芯片兼容性对照表（设备执行上下文层 · v0.14）
 
-> 起草：2026-11-04 ｜ 最近更新：**2026-11-05** ｜ 责任人：Kistich（hliu553）｜ 状态：**910C 两格 🟡 已处理（§3.1c 框架格 env 层转 ✅ · §3.1d 逐算子对照）+ §3.1e 专项核对「算子实现归属」（v0.8）；P800 核验完成；⭐ MLU590 已上机逐格核验（§3.3 / `MLU590/docs/MLU590_COMPAT_RECHECK_20261105.md`）；PPU 已完成归档复核、仍待上机（§3.4）**
+> 起草：2026-11-04 ｜ 最近更新：**2026-12-23** ｜ 责任人：Kistich（hliu553）｜ 状态：**910C 两格 🟡 已处理（§3.1c 框架格 env 层转 ✅ · §3.1d 逐算子对照）+ §3.1e 专项核对「算子实现归属」（v0.8）；P800 核验完成；⭐ MLU590 已上机逐格核验（§3.3 / `MLU590/docs/MLU590_COMPAT_RECHECK_20261105.md`）；PPU 归档复核完成（§3.4）＋ ⭐ **v0.12（12-16）PPU 上机 L0+L1 只读采集**：操作系统格 🟡→✅、替代库格因 v2 镜像内**无 FlagGems** 转 ⚪（§3.4 / §6.4）；⭐ **v0.13（12-21）仅更新 910C 替代库格的依据句**：v4 训练镜像（12-18）已固化 `cann-shmem 1.6.0` ⇒ 原「缺 shmem」依据过期；**状态 🟡 未改，复测待 v4 镜像上机**（§3.1d）；⭐ **v0.14（12-23）910C 替代库格 🟡→✅**：v4 训练镜像上机复测 —— FlagGems `enable()` 后真实前向 OK、逐算子 304 条 PASS 228 / FAIL 0 / SKIP 76（§3.1d / `910C/docs/ASCEND_910C_BAKED_WHEEL_VERIFY_20261223.md`）**
 > 范围：**设备执行上下文层（device-context / 多流 Stream）** 在四款国产芯片上的软件栈兼容性。
 > 口径：**只登记本方向实际跑过的组合**；没跑过的一律标 🟡/⚪，**不按厂商宣传或镜像名推断**。
 
@@ -10,8 +10,8 @@
 
 | 你要问的 | 答案 |
 |---|---|
-| **哪些是确定的（可直接对外声明）** | **18 格 ✅**（v0.11；v0.9/v0.10 为 17）：**四家的「算子库·实际使用（厂商）」全部 ✅**（这是验收真正跑的路径）；910C 操作系统·驱动·开发包·框架（`2.10.0.post7`，env 层，形态须随声明写出）；P800 操作系统·驱动·开发包·框架；**MLU590 操作系统·驱动·开发包·框架**（11-05 实测）；PPU 驱动·开发包·算子库 |
-| **哪些要上机核验** | **6 格 🟡 + 0 格 ⚪**：四家「算子库·替代（FlagGems 系）」均 🟡（910C 编译期不可用 · P800 K-5 · **MLU590 11-05 测出当前不可替换** · PPU v1 无 triton）＋ **PPU 操作系统格**（缺宿主 `os-release` 原文、v2 容器 OS 未回读）＋ **PPU 框架格**（退出期 weakref UAF 平台缺陷）。⚠️ 910C 框架格虽为 ✅（env 层 post7），对外声明**必须带「挂载覆盖」形态**；MLU590 的 ⚪ 归零**不是测出可用**，是测出不可用 |
+| **哪些是确定的（可直接对外声明）** | **20 格 ✅**（v0.14；v0.12 为 19）：**四家的「算子库·实际使用（厂商）」全部 ✅**（这是验收真正跑的路径）；**910C「算子库·替代（FlagGems 系）」✅**（12-23 v4 训练镜像实测，§3.1d）；910C 操作系统·驱动·开发包·框架（`2.10.0.post7`，env 层，形态须随声明写出）；P800 操作系统·驱动·开发包·框架；**MLU590 操作系统·驱动·开发包·框架**（11-05 实测）；**PPU 操作系统·驱动·开发包·算子库**（操作系统：12-16 宿主 `/etc/os-release` 原文 + v2 容器回读） |
+| **哪些要上机核验** | **3 格 🟡 + 1 格 ⚪**：两家「算子库·替代（FlagGems 系）」仍 🟡（P800 K-5 · **MLU590 11-05 测出当前不可替换**）＋ **PPU 框架格** 🟡（退出期 weakref UAF 平台缺陷）；**PPU 替代库格 12-16 转 ⚪** —— v2 定档镜像内**无 FlagGems**（`find_spec` → `None`），属**缺件**、无从判「能否替换厂商」。⚠️ 910C 框架格虽为 ✅（env 层 post7），对外声明**必须带「挂载覆盖」形态**；MLU590 的 ⚪ 归零**不是测出可用**，是测出不可用 |
 | **哪些是不支持的** | **§5 共 10 条**（v0.11 新增 N-10 FlagGems↔triton-mlu 接口不匹配）。真正「芯片级不支持」只有 2 条：MLU590 的 **FP8/MX 量化**（设备能力 `(5,0)` 不满足）与 **FlagTree 无寒武纪线** |
 
 ⚠️ **本表不声明的事**：算子库的**逐算子数值正确性**、性能、以及「另三家做不到」这类横向推断。这些属算子/数值域，超出本方向职责（见 §7）。
@@ -45,12 +45,12 @@
 
 | 层 | **昇腾 910C** | **昆仑芯 P800** | **寒武纪 MLU590** | **平头哥 PPU（真武 ZW810E）** |
 |---|---|---|---|---|
-| **操作系统** | 宿主 **openEuler 22.03 (LTS-SP4)**<br>kernel `5.10.0-216.0.0.115.oe2203sp4.aarch64`<br>**裸金属 `Atlas 800T A3`**（非虚拟化）<br>容器 **Ubuntu 22.04.5 LTS**<br>✅ 已验证 | 宿主 **Ubuntu 24.04.2 LTS**<br>kernel `6.8.0-87-generic`<br>容器 **Ubuntu 22.04.5 LTS**<br>✅ 已验证 | 宿主 **Ubuntu 20.04.6 LTS**<br>kernel `5.15.0-139-generic`<br>容器 **Ubuntu 22.04.5 LTS**（11-05 实测 `/etc/os-release`）<br>✅ 已验证 | 宿主 **Alibaba Cloud Linux 3**（归档文字记录，**缺宿主侧 `/etc/os-release` 命令原文**）· 内核 `5.10.134-17.2.al8.x86_64`（10-10 实测）<br>容器 **Ubuntu 24.04.2 LTS**（10-10 `/etc/os-release` 实测；**v2 未回读**）<br>🟡 部分验证（只缺宿主发行版直接原文；详见 §3.4） |
+| **操作系统** | 宿主 **openEuler 22.03 (LTS-SP4)**<br>kernel `5.10.0-216.0.0.115.oe2203sp4.aarch64`<br>**裸金属 `Atlas 800T A3`**（非虚拟化）<br>容器 **Ubuntu 22.04.5 LTS**<br>✅ 已验证 | 宿主 **Ubuntu 24.04.2 LTS**<br>kernel `6.8.0-87-generic`<br>容器 **Ubuntu 22.04.5 LTS**<br>✅ 已验证 | 宿主 **Ubuntu 20.04.6 LTS**<br>kernel `5.15.0-139-generic`<br>容器 **Ubuntu 22.04.5 LTS**（11-05 实测 `/etc/os-release`）<br>✅ 已验证 | 宿主 **Alibaba Cloud Linux 3 (Soaring Falcon)** · kernel `5.10.134-17.2.al8.x86_64`<br>**12-16 宿主 `/etc/os-release` 原文**：`PRETTY_NAME="Alibaba Cloud Linux 3 (Soaring Falcon)"` / `ID="alinux"` / `VERSION_ID="3"`<br>容器 **Ubuntu 24.04.2 LTS**（v2 镜像内回读：`VERSION_ID="24.04"` · py 3.12.3）<br>✅ 已验证（宿主/容器两层分开写，见 §3.4 / §6.4） |
 | **驱动** | **`26.1.1`**<br>ascendhal `7.35.23` · npu-smi `26.1.1`<br>安装于 **2026-09-16**（早于 10-27 验收）<br>固件：平台不支持该查询（见 §3.1b）<br>✅ 已验证 | 宿主 `5.0.21.47`（XPU-RT `5.0.21`）<br>新机与老机**同版本**<br>✅ 已验证 | 验收机 Mlu-1 运行态 **`6.5.52`**（cnmon / `/sys/module/cambricon_drv/version` / `modinfo` 三处一致；**10-28** 更新）<br>Mlu-2 **`6.2.29`**；两台 `dpkg` 元数据均 `6.2.29-7.ubuntu20.04`<br>固件 `v1.5.0`<br>⚠️ 两机**已分叉**；历史值 `6.2.29` 对 Mlu-2 与 09-22~10-14 归档仍成立（§3.3）<br>✅ 已验证 | KMD **`1.5.1-1d747a`** / HGGC `13.0`<br>✅ 已验证 |
 | **开发包（SDK）** | 容器 **CANN `9.0.0`**（验收即在它上面）<br>宿主 **CANN `9.1.0`**（`cann -> cann-9.1.0`，另有 `8.5.0`）<br>✅ 已验证 | 宿主 userspace **`xpu-5.0.21.47`**（`/usr/local/xpu/version.txt`）<br>容器 **XTDK `3.6.0.1`** · **XRE `5.13.0.0`** · XCCL `20260209_9`<br>（自证 容器内 torch_xmlir/_versions.txt，容器内）<br>✅ 已验证 | **NeuWare `4.4.3`**<br>cntoolkit `4.4.3-1` · cnnl `2.1.829` · cnnlextra `2.2.7` · mluops `1.8.1` · cncl `1.29.4` · cnclep `1.1.1`<br>✅ 已验证 | **PPU SDK `2.1.0-a5f865`**（CUDA wrapper `cu130`）· PCCL `2.1.0`<br>✅ 已验证 |
 | **框架（PyTorch）** | torch **`2.10.0+cpu`** · torch_npu `2.10.0`（镜像）→ **`2.10.0.post7`**（**env 层 overlay，已实测**）· py `3.11.15`<br>post7 下 weakref 回调**触发**、退出码 `0`、区分度 **0.6380 不变**（§3.1c）<br>⚠️ 形态＝**挂载覆盖（环境层）**，镜像内仍 `2.10.0`（缺陷未固化修）<br>✅ 已验证（env 层） | torch **`2.9.0+cu129`** · py `3.10.18`<br>设备 API 走 **`torch.cuda`**（实测 `torch.xpu.is_available()=False`）<br>✅ 已验证 | torch **`2.7.1+cpu`** · torch_mlu **`1.29.2+torch2.7.1`** · py `3.10`<br>退出期 weakref **未中招**<br>✅ 已验证 | torch **`2.10.0`** · py `3.12.3` · transformers `4.57.0`<br>⚠️ 退出期 weakref UAF 为**平台缺陷**，我方运行时已自保<br>🟡 部分验证 |
 | **算子库（实际使用 · 厂商）**（判定＝**验收时真正执行的那条路径**） | **CANN 算子**（随容器 `CANN 9.0.0`；由 `torch_npu` 在 `PrivateUse1` 注册，底层 CANN ACLNN）<br>含厂商**融合算子**：trace 实测出现 `npu.npu_fusion_attention_v3`<br>通信＝**HCCL**（`DC_DIST_BT=hccl`）<br>⚠️ **`flagcx` 在本机不使用**（910C 通信走 HCCL；flagcx 是 P800 的后端）<br>✅ 已验证 | **XTDK / XRE 算子**（经 `torch_xmlir` + `xtorch_ops 0.1.2640` 实现；设备 API 走 `torch.cuda`）<br>通信＝**flagcx**（`DC_DIST_BT=cuda:flagcx`）<br>✅ 已验证 | **NeuWare 算子**（`torch_mlu` PrivateUse1）+ `torch_mlu_ops 1.8.0`<br>通信＝**cncl**<br>✅ 已验证（9 段 PASS 均走此路径） | **厂商 SDK 算子**（PPU SDK 2.1.0 · CUDA wrapper cu130 `/usr/local/PPU_SDK`；通信底层 `libpccl` `/opt/accl-p`，PyTorch 后端名 `nccl`）<br>通信＝**nccl**<br>⚠️ 登记路径已给出，**运行时 dispatch 归属待上机三层证据**（参照 §3.1e）<br>✅ 已验证（13 段 PASS 均走此路径；`PPU/probes/` 启用 FlagGems = 0） |
-| **算子库（替代 · FlagGems 系）**（随镜像自带、**默认未启用**；判它＝判「能不能替换掉厂商」） | flag_gems `0.0.0+f7ae8e6b934a` · flagtree `0.6.0+ascend.git15ec1a6c` ⇒ triton `3.5.1`<br>逐算子对照 **18 算子 / 184 条重放一致、0 条数值不一致**（§3.1d）<br>⚠️ **但启用后真实前向编译期失败**（缺 `shmem`；`triu` 可独立复现）⇒ **当前不可替换**<br>🟡 部分验证 | flag_gems `4.2.1rc0`（`/env/FlagGems`）· flagtree `0.6.1+xpu3.6`<br>⚠️ GEMM 数值缺口 `K-5`（64³ fp32 乱值）未解，禁用于关键路径<br>🟡 部分验证 | flag_gems `5.4.0rc2.post3` · triton `3.2.0+mlu1.7.2`（厂商 triton-mlu 变体）<br>**11-05 结论性验证**：`enable()` 生效、**8/9 算子 dispatch 被接管**，但 **4/9 算子执行失败**（triton autotuner `task_type` / `BLOCK_ROW_SIZE`）且**真实前向失败** ⇒ **当前不可替换**（§3.3）<br>🟡 部分验证 | FlagGems `5.4.0rc2` · triton `3.6.0`（v2 起由 flagtree `0.7.0+ppu` whl 固化）<br>⚠️ v1 无 triton ⇒ 服务化必挂，v2 已修<br>🟡 部分验证 |
+| **算子库（替代 · FlagGems 系）**（随镜像自带、**默认未启用**；判它＝判「能不能替换掉厂商」） | flag_gems `0.0.0+f7ae8e6b934a` · flagtree `0.6.0+ascend.git15ec1a6c` ⇒ triton `3.5.1`<br>**12-23 v4 训练镜像实测（§3.1d）**：`flag_gems.enable()` 开真实前向 **OK**（`last_hidden[0,0,0]=1.812500` = vendor 同值）；逐算子 304 条重放 **PASS 228 / FAIL 0 / SKIP 76**（剩余 SKIP 仅 `lift_fresh` 56 空张量探针 + `npu_fusion_attention_v3` 20 未覆盖）<br>`triu`/`silu` 独立复验 OK（11-05 的缺 `shmem` 与 `triu` 编译失败均已消失）⇒ **可替换**（功能/数值口径；不声明性能，仍默认不启用）<br>✅ 已验证 | flag_gems `4.2.1rc0`（`/env/FlagGems`）· flagtree `0.6.1+xpu3.6`<br>⚠️ GEMM 数值缺口 `K-5`（64³ fp32 乱值）未解，禁用于关键路径<br>🟡 部分验证 | flag_gems `5.4.0rc2.post3` · triton `3.2.0+mlu1.7.2`（厂商 triton-mlu 变体）<br>**11-05 结论性验证**：`enable()` 生效、**8/9 算子 dispatch 被接管**，但 **4/9 算子执行失败**（triton autotuner `task_type` / `BLOCK_ROW_SIZE`）且**真实前向失败** ⇒ **当前不可替换**（§3.3）<br>🟡 部分验证 | triton `3.6.0` · flagtree `0.7.0+ppu.gite223f42c`（v2 固化，12-16 回读确认）<br>⚠️ **FlagGems 在 v2 定档镜像内不存在**：12-16 实测 `find_spec("flag_gems")` → `None`、无 `/env`、`pip list` 仅 `deep_gemm` ⇒ 原记 `5.4.0rc2` **不可复现**<br>⚪ 待核验（**缺件**；须先定「装哪一版 / 由谁装」才谈得上替换能力） |
 
 ### 2.1 计数
 
@@ -65,6 +65,10 @@
 > **v0.10（2026-11-05）只更正 PPU 的表述与证据，计数不变**：✅17 / 🟡6 / ⚪1 / ⛔0；PPU 操作系统格仍 🟡，但待核理由收窄为「缺宿主侧 `/etc/os-release` 原文 + v2 容器 OS 未回读」。
 >
 > ⭐ **v0.11（2026-11-05，MLU590 真机）计数变化**：✅17→**18** / 🟡6→**6** / ⚪1→**0** / ⛔0，合计仍 **24**。① MLU590 操作系统 🟡→✅（容器 OS 实测 `Ubuntu 22.04.5 LTS`）；② MLU590 替代库 ⚪→🟡 —— **不是「测出可用」，是「测出当前不可替换」**（详见 §3.3）。⭐ **🟡 为什么仍是 6**：两处变化互相抵消 —— 操作系统 🟡→✅ 减 1、替代库 ⚪→🟡 加 1；**不是** 🟡 变成 7。⚠️ 上表 v0.1–v0.9 是**历史版本列**，不回填；三态当前值以本段为准。
+>
+> ⭐ **v0.12（2026-12-16，PPU 宿主 + v2 容器只读采集）计数变化**：✅18→**19** / 🟡6→**4** / ⚪0→**1** / ⛔0，合计仍 **24**。① PPU 操作系统 🟡→✅（宿主 `/etc/os-release` 原文 + v2 容器 OS 回读；证据 `PPU/probes/ppu_compat_20261216_out/`）；② **PPU 替代库 🟡→⚪**：v2 定档镜像内**无 FlagGems**（`find_spec` → `None`、无 `/env`、`pip list` 仅 `deep_gemm`）⇒ 原「FlagGems 5.4.0rc2」版本锚在 v2 **不可复现**，该格是**缺件**、不是「测出不可用」⇒ 降回 ⚪ 待核验。⚠️ 上表 v0.1–v0.9 是历史版本列，不回填。
+
+> ⭐ **v0.14（2026-12-23，910C v4 训练镜像真机复测）计数变化**：✅19→**20** / 🟡4→**3** / ⚪1（不变） / ⛔0，合计仍 **24**。910C「算子库·替代（FlagGems 系）」**🟡→✅**：v4 镜像（`sha256:9d3b597d60b6…`，固化 `cann-shmem 1.6.0`）内 `flag_gems.enable()` 真实前向 **OK**（`last_hidden[0,0,0]=1.812500` = vendor 同值）；`op_parity_ascend.py` **304 条重放 PASS 228 / FAIL 0 / SKIP 76**（SKIP 仅 `lift_fresh` 56 空张量探针 + `npu_fusion_attention_v3` 20 未覆盖）；`op_min.py` 的 `gems.triu` / `gems.silu` / `gems.lift_fresh.empty` 全 OK（11-04 的 `triu` `CompilationError` 与缺 `shmem` 消失）。证据 `910C/probes/baked_wheel_v4_v2_20261223_out/t6/`、正文 `910C/docs/ASCEND_910C_BAKED_WHEEL_VERIFY_20261223.md`。声明边界：**功能/数值（1e-3）口径，不声明性能**；仍默认不启用。
 
 ⚠️ **910C 框架格的 ✅ 只对「env 层」成立**：镜像内仍是 `torch_npu 2.10.0`（缺陷版）。
 按「挂载覆盖 vs 镜像固化**不可折算**」的纪律，对外声明必须带形态，不得读作「镜像已修」。
@@ -182,14 +186,18 @@ Ascend PR #41596 在 **`2.10.0.post7`** 补上 `PyObject_ClearWeakRefs`。
 `flag_gems/**.py` 与 `triton/language/**` 里**都搜不到** ⇒ 它由 **flagtree/triton-ascend 在编译期引入**，
 属**后端栈依赖缺口**；镜像内既无该 Python 包、也无 wheel，且本机**无外网**（`pypi` 全部 `http=000`）。
 
+> ⚠️ **2026-12-21 依据更新**（收尾清单 T6 第一步）：v4 训练镜像（12-18 固化）已**带入 `cann-shmem 1.6.0`** —— `dev/images/ascend-train-comm/v4/image.baseline.yaml` 的 baked 条目列有 `cann-shmem 1.6.0`（wheel `cann_shmem-1.6.0-cp311-cp311-linux_aarch64.whl`）；而 910C 现有 v3 血统镜像（`e13a15d0d02b`）12-21 实测仍 `find_spec('shmem') → None`。⇒ **缺 shmem 这条已解除**；**复测待 v4 镜像上机**，判定（🟡）不擅改。
+
+> ✅ **2026-12-23 复测（收尾清单 T6 第二步，v4 训练镜像真机，die6）**：① `pip list` 见 `cann-shmem 1.6.0`（`site-packages/shmem/` 存在）；② vendor 原生前向 `last_hidden[0,0,0]=1.812500`；③ `flag_gems.enable()` 后真实前向 **OK（同值 1.812500）** —— 11-04 此处为 `CompilationError: No module named 'shmem'`；④ `op_min.py`：vendor 与 gems 的 `silu`/`triu`/`lift_fresh.empty` 全 OK（`gems.triu` 不再 `CompilationError`）；⑤ `op_parity_ascend.py`：**executed=27 唯一 aten / replayed=304 / covered=179 / PASS=228 / FAIL=0 / SKIP=76**。SKIP 76 = `aten.lift_fresh.default` 56（空张量重放探针姿态）+ `npu.npu_fusion_attention_v3.default` 20（flag_gems 未覆盖，厂商回落，属预期）。对照 11-04（v3 血统）：PASS 184 / FAIL 0 / SKIP 120（`lift_fresh` 56 + `silu` 22 + `triu` 21 + `npu_fusion_attention_v3` 20 + `pow` 1）⇒ `silu` / `triu` / `pow` 共 44 条转 PASS。证据 `910C/probes/baked_wheel_v4_v2_20261223_out/t6/`。
+
 **结论**
 
 | 项 | 结论 |
 |---|---|
-| 910C 上 FlagGems 能否承载我方模型前向 | ⛔ **当前不能**（编译期缺 `shmem`；`triu` 另可独立复现失败） |
-| 「我方不启用 FlagGems」的性质 | **既是设计选择，也是当前的必要** —— 装了也用不起来 |
-| 该格状态 | **仍 🟡，但性质已变**：从「缺证据」→「**有 184 条逐算子证据 + 缺口定位到具体依赖**」 |
-| 修复路径 | ① **补 `shmem`**（来源需厂商/算子组确认，镜像内无、网络不可达）→ 重跑本探针；② **`triu` 编译失败**单独立项给算子/编译组；③ 我方声明面不变（vendor 原生路径，见 §5.4-C） |
+| 910C 上 FlagGems 能否承载我方模型前向 | ✅ **能（2026-12-23 v4 实测）**：`enable()` 后真实前向 OK（`last_hidden[0,0,0]=1.812500` = vendor 同值）；逐算子 304 条 **PASS 228 / FAIL 0 / SKIP 76**（仅空张量探针 + 未覆盖融合算子）；`triu`/`silu` 独立复验 OK |
+| 「我方不启用 FlagGems」的性质 | **设计选择**（v4 上已非「必要」：可替换，但仍不作为默认路径） |
+| 该格状态 | **✅ 已验证（v0.14，2026-12-23）**：功能/数值（`1e-3`）口径可替换；**不声明性能** |
+| 后续 | 切换 FlagGems 为默认属独立决策（性能/覆盖）；`npu_fusion_attention_v3` 仍走厂商回落（未覆盖，属预期） |
 
 **证据**：`910C/probes/op_parity_20261104/`（`910C/probes/op_parity_20261104/op_parity_ascend.py` · `910C/probes/op_parity_20261104/op_min.py` · `910C/probes/op_parity_20261104/gems_forward.py` · `910C/probes/op_parity_20261104/out/console.log` · `910C/probes/op_parity_20261104/out/op_parity.tsv` · `910C/probes/op_parity_20261104/out/summary.json` · `910C/probes/op_parity_20261104/out/op_min.log` · `910C/probes/op_parity_20261104/out/gems_forward.log`）
 
@@ -250,7 +258,7 @@ SERVE_STANDARD_PASS (ready=1 smoke=1)                            ← 同轮服�
 | 是否"曾经接管过" | 无证据：服务日志零 FlagGems 痕迹；各腿从不 enable |
 | 「unset VLLM_PLUGINS = 禁用插件」 | ⛔ **错误因果，已更正为「加载全部插件」**；现行行为仍安全（平台是 ascend、不 enable） |
 | 是否改用 `VLLM_PLUGINS=""` 真禁掉插件 | **候选，未做**：能连 `import` 都省掉，但属行为变更，需一次服务回归（`SERVE_STANDARD_PASS` + 消费方 10/10）才可改默认值 |
-| 该结论对算子库格的影响 | 支持 §3.1d 的判断：**910C 上 FlagGems 既未被使用、当前也无法使用**（缺 `shmem`） |
+| 该结论对算子库格的影响 | 支持 §3.1d 的判断：**910C 上 FlagGems 既未被使用、当前也无法使用**（缺 `shmem`）⚠️ 12-23 更新：v4 镜像（带 `cann-shmem 1.6.0`）复测已可替换（§3.1d），「不用」仍属设计选择；本行 11-04 结论仅对 v3 血统成立 |
 
 ### 3.2 昆仑芯 P800（新机 `VM-20-4-ubuntu` / `P800-new1`，实测 2026-11-04 09:34）
 
@@ -279,10 +287,11 @@ SERVE_STANDARD_PASS (ready=1 smoke=1)                            ← 同轮服�
 
 ⚠️ **三条不得误读**：① `6.2.29` 是 09-22/10-08/10-14 归档的实测值、也是 `Mlu-2` 现值，**历史归档不改写**；② 「驱动 6.2.x ⇒ 只能 `neuware4.4.3` 档」这条选档依据对 `Mlu-1`（现 6.5.52，已越过 4.7.2 档官方标注的 6.5.48 门槛）**条件已变**，但本方向**未在 4.7.2 档做过验证** ⇒ 只登记「待总组/镜像方向重评」，锁定镜像与验收基线不变；③ `11-03` 九段 PASS 归档**未记录当次 `cnmon` 读数**（已扫 `MLU590/probes/*20261103*` 无命中）⇒ **不写「11-03 验收在 6.5.52 下取得」这个推断**；能写的是本轮 11-05 在该驱动下实测 L2 全通过。本轮**未重跑 11-03 的 9 段判据**（范围裁定 ≠ 证明无回归）。
 
-### 3.4 平头哥 PPU（2026-11-05 归档复核；本轮网络不可达，**未上机**）
+### 3.4 平头哥 PPU（**2026-12-16 上机 L0+L1 只读采集**；验收类证据仍为 11-03 归档）
 
-> ⭐ 本轮归档复核报告：`PPU/docs/PPU_COMPAT_RECHECK_20261105.md`（**§1** 连通性实测读数 · **§2** 六格逐格证据 · **§3** 上机清单）。
-> ⚠️ 本轮**零新真机读数**，下列全部为 10-10 / 10-27 / 11-03 归档证据，状态判定一格未改。
+> ⭐ **12-16 新读数**（`PPU-2` = `ai-server`，16:09 CST；只读、**不挂设备**）：证据 `PPU/probes/ppu_compat_20261216_out/ppu-compat-20261216-os/{host,container}/all.log`。宿主 `os-release` 原文补齐 ⇒ **操作系统格 🟡→✅**；v2 容器内 `find_spec("flag_gems")` → `None` ⇒ **替代库格 🟡→⚪**（缺件，不是「测出不可用」）。
+> ⭐ 11-05 归档复核报告：`PPU/docs/PPU_COMPAT_RECHECK_20261105.md`（**§1** 连通性实测读数 · **§2** 六格逐格证据 · **§3** 上机清单）。
+> ⚠️ 11-05 那一轮**零新真机读数**；12-16 本轮新增的只是 L0/L1 采集，**验收类判据（L2 / 两腿 / 服务化）未重跑**，仍为 11-03 归档。
 
 | 层 | 版本事实来源 | 验收证据 |
 |---|---|---|
@@ -291,7 +300,9 @@ SERVE_STANDARD_PASS (ready=1 smoke=1)                            ← 同轮服�
 | 框架 | image.baseline **L40–L55** | 同上；weakref 平台缺陷见 `PPU/docs/PPU_VENDOR_WEAKREF_ISSUE_20261026.md` |
 | 算子库 | image.baseline **L25–L37**（flagtree `0.7.0+ppu.gite223f42c` whl 提供 triton 3.6.0） | ⚠️ **v1 曾无 triton**（`import triton` 报 `ModuleNotFoundError`，见 `PPU/README.md` **L105**）⇒ v2 加派生层修复 |
 | 宿主内核 / 容器 OS（**11-05 新补**） | `PPU/probes/std_steps_20261010_out/preflight_env_ppu_20261010.log` **L7–L13**：`uname` → `5.10.134-17.2.al8.x86_64`；`os-release` → `NAME="Ubuntu"` / `VERSION="24.04.2 LTS (Noble Numbat)"` | ⭐ 视角自证：`docker 不可用` · `sudo 不可用` · `python3=/usr/local/bin/python3 3.12.3` · 根 fs=`overlay` · `bond0 192.168.5.112/26` ⇒ 该 preflight 在**容器内**跑 ⇒ `uname` 是宿主内核、`os-release` 是容器内发行版，**两层不是冲突**；⛔ 不得把 Ubuntu 写成宿主 OS |
-| 宿主发行版（**11-05 新补**） | `PPU/README.md` **L61** · `PPU/docs/PPU_BACKEND_ONBOARDING_20261010.md` **L31**：`Alibaba Cloud Linux 3` · 192 线程 / 2015 GB | ⚠️ 只有归档**文字记录**，缺宿主侧 `/etc/os-release` 命令原文 ⇒ 该格仍 🟡，待上机补 |
+| 宿主发行版（**12-16 实测补齐**） | `ppu_compat_20261216_out/…/host/all.log` **L0-1**：`NAME="Alibaba Cloud Linux"` / `VERSION="3 (Soaring Falcon)"` / `ID="alinux"` / `VERSION_ID="3"` / `PRETTY_NAME="Alibaba Cloud Linux 3 (Soaring Falcon)"`；**L0-2** `uname -a` → `5.10.134-17.2.al8.x86_64 #1 SMP Fri Aug 9 15:49:42 CST 2024` | ✅ 11-05 缺的那一项（宿主原文）到手，且与归档文字 `Alibaba Cloud Linux 3` 相符 ⇒ **操作系统格 🟡→✅**。⚠️ 容器 OS 是 `Ubuntu 24.04.2 LTS`，**两者不可混写** |
+| 容器 OS / 包版本（**12-16 回读**） | `…/container/all.log` **L1-1**：`PRETTY_NAME="Ubuntu 24.04.2 LTS"` / `VERSION_ID="24.04"`；**L1-3**：py `3.12.3` / torch `2.10.0` / `torch.version.cuda=13.0`；**L1-4**：`flagtree 0.7.0+ppu.gite223f42c` / `transformers 4.57.0` / `vllm 0.19.0+cu130`；**L1-5** `triton.__version__ 3.6.0` | 与 `image.baseline.yaml` `provides` 逐项一致（`python 3.12.3 / torch 2.10.0 / vllm 0.19.0+cu130 / transformers 4.57.0`）；v1「无 triton ⇒ 服务化必挂」的坑在 v2 确已修 |
+| **算子库（替代）缺件**（**12-16 实测**） | `…/container/all.log` **L1-5** `find_spec("flag_gems")` → `None`；`pip list \| grep -iE "flag\|gem"` → 仅 `deep_gemm 1.0.0+dev284.g5ebfaef89` + `flagtree 0.7.0+ppu.gite223f42c`；`/env` 不存在；`find / -xdev -name flag_gems -type d` → 空 | ⇒ 旧记「FlagGems 5.4.0rc2」（`PPU/README.md` **L115**、`PPU_BACKEND_ONBOARDING_20261010.md` **L35**）**在 v2 定档镜像内无法复现**。该格判「能否替换厂商」，先决件不在栈内 ⇒ **🟡→⚪ 待核验**（不是「测出不可用」，也不是「可用」） |
 | 算子路径（**11-05 离线代码核对**） | `grep -rInE "flag_gems\|use_gems\|flaggems.enable\|VLLM_FL_PREFER\|USE_FLAGGEMS" PPU/probes --include="*.sh" --include="*.py"` → **0 命中**；`prototype/scripts/serve_standard.sh` **L201–L215** `ppu)` 分支原注释「不需要任何厂商插件/平台环境变量」 | 与 910C「`unset VLLM_PLUGINS` ≠ 禁用」、P800「必须启用插件 + `PYTHONPATH`」两条口径都不同 ⇒ PPU 验收路径走厂商原生 |
 | 版本漂移提醒（**11-05**） | `PPU_BACKEND_ONBOARDING_20261010.md` **L35** 的 `flagtree 0.6.1+ppu3.6 · triton 3.6.0` 已被 `PPU/README.md` **§3（10-14 更正）** 判为**从镜像名推断的误读**（基座实测 `import triton` 失败） | ⛔ 该旧值**已作废**，不得再引用为 v2 版本事实；v2 以 image.baseline L29 `0.7.0+ppu.gite223f42c` 为准 |
 
@@ -436,13 +447,14 @@ docker exec -e CUDA_VISIBLE_DEVICES=3 <容器> <python> \
 |---|---|---|---|
 | ~~P0~~ | ~~910C~~ | ~~宿主 OS + 驱动真实版本~~ | ✅ **2026-11-04 完成**：`openEuler 22.03` / 驱动 `26.1.1`；旧值 `25.5.0` 已作废 |
 | ~~P0~~ | ~~P800~~ | ~~新机宿主 OS / 内核 / 驱动~~ | ✅ **2026-11-04 完成**：`Ubuntu 24.04.2 / 6.8.0-87 / 5.0.21.47`，与老机一致 |
-| **P0** | PPU | **宿主侧 `/etc/os-release` 原文**（宿主内核 `5.10.134-17.2.al8.x86_64` 与容器 OS `Ubuntu 24.04.2 LTS` 已由 10-10 归档补齐；v2 容器 OS 仍待回读） | ⚠️ **2026-11-05 15:44–15:46** 三入口仍不可达：`:22` / `:2222` `Connection refused`、旧 `:36444` 超时、路由走 `en0` 未进 VPN ⇒ 待用户确认 VPN / 新入口；读数见 `PPU/docs/PPU_COMPAT_RECHECK_20261105.md` **§1** |
+| ~~P0~~ | ~~PPU~~ | ~~宿主侧 `/etc/os-release` 原文 + v2 容器 OS 回读~~ | ✅ **2026-12-16 完成**：宿主 `PRETTY_NAME="Alibaba Cloud Linux 3 (Soaring Falcon)"` / `ID="alinux"` / `VERSION_ID="3"`、内核 `5.10.134-17.2.al8.x86_64`；v2 容器 `Ubuntu 24.04.2 LTS`（py 3.12.3）。证据 `PPU/probes/ppu_compat_20261216_out/`（11-05 那次三入口不可达的读数保留在 `PPU/docs/PPU_COMPAT_RECHECK_20261105.md` §1，作为历史） |
+| **P1** | PPU | **替代库格先决件**：v2 基座无 FlagGems（12-16 实测缺件）⇒ 先定「装哪一版 / 由谁装」，才谈得上判「能否替换厂商」 | ⚪ **待核验（缺件）**：v2 内 `find_spec("flag_gems")` → `None`。12-16 **已在 `PTG_1` 复核** 12-08 派生快照 `thead-base-vllm024-test:20261208`（memory 线基座加装、**未入 `dev/images/`、未改 lock**）：容器内实测 **`flag_gems 5.4.0+g0d95c2092`** 在（另 `vllm 0.24.0+flagos` / `transformers 5.27.0` / `vllm-plugin-FL 0.3.0rc2.post3`）⇒「装哪一版」有候选答案，但**格状态仍 ⚪**（该基座未定档，且其 s09 embedding 服务化 FAIL：`SERVE_STANDARD_FAIL`，`/opt/vllm-plugin-FL/vllm_fl/worker/worker.py:1034` 不认 vLLM 0.24 的 `AsyncGPUPoolingModelRunnerOutput`；其余 12 段 PASS 且与 v2 同口径，见 `PPU/docs/PPU_DERIVED_IMG_VLLM024_REVIEW_20261216.md`） |
 | ~~P1~~ | ~~MLU590~~ | ~~① 容器 `/etc/os-release`（包名推断）② FlagGems 算子对照（唯一 ⚪ 格）~~ | ✅ **2026-11-05 结案**：容器 OS 实测 `Ubuntu 22.04.5 LTS`；FlagGems 结论性验证完成 ⇒ **当前不可替换**。证据 `MLU590/docs/MLU590_COMPAT_RECHECK_20261105.md` |
 | ~~P1~~ | ~~P800~~ | ~~容器内 XTDK/XRE 的真实来源~~ | ✅ **2026-11-04 结案**：容器内 torch_xmlir/_versions.txt 实测 `XTDK 3.6.0.1 / XRE 5.13.0.0 / XCCL 20260209_9`，与基线逐字一致 |
 | — | **P800 总收尾** | **事实项全部闭合**：OS / 内核 / 驱动 / 开发包 / 框架 / 各腿算子路径 六类均有实测依据；唯一遗留是**工程能力**（新机复现 K-5 判据，见 §5.4-D），不是事实缺口 | ✅ **P800 视为核验完成** |
 | **P1** | P800 | **新机复现 K-5 判据的能力**（env/v1 的补丁版 FlagGems 不在新机） | 见 §5.4-D 三步重建；**建议 11-07 老机清理前实跑一遍**确认 |
 | ~~P0~~ | ~~910C 框架~~ | ~~`torch_npu 2.10.0` weakref 退出期 UAF~~ | ✅ **2026-11-04 已修并实测**：`2.10.0.post7` 环境层 overlay ⇒ 回调**触发**、`rc=0`、区分度 **0.6380 不变**（§3.1c）。⚠️ 形态＝挂载覆盖；镜像固化待总组裁定 |
-| **P1** | 910C 算子库 | FlagGems 实际不可用：编译期缺 `shmem`（`triu` 另可独立复现编译失败） | ① 补 `shmem`（来源待厂商/算子组确认，本机无外网）→ 重跑 `910C/probes/op_parity_20261104/op_parity_ascend.py`；② `triu` 单独立项；③ 我方声明面不变（vendor 原生） |
+| **P1** | 910C 算子库 | FlagGems 实际不可用：编译期缺 `shmem`（`triu` 另可独立复现编译失败） | ① ~~补 `shmem`（来源待厂商/算子组确认，本机无外网）~~ → **2026-12-18 v4 训练镜像已固化 `cann-shmem 1.6.0`**（12-21 依据已更新，§3.1d）⇒ 待在 v4 镜像上重跑 `910C/probes/op_parity_20261104/op_parity_ascend.py` 复测；② `triu` 单独立项；③ 我方声明面不变（vendor 原生） |
 | ~~P2~~ | ~~910C~~ | ~~固件版本~~ | ✅ **2026-11-04 已定性**：不是「没查」而是「**该平台不支持此查询**」（三种查询同源报 `does not support`、8 卡一致、裸金属非直通、固件目录 `root` 不可读）⇒ 用户态不可得，需 root/BMC。**不再作为待核项** |
 | **P2** | 全部 | 逐格把「随验收间接可用」升级为「逐算子对照」 | 属算子域，**建议与算子方向联合，本方向不单独下结论** |
 
@@ -586,6 +598,33 @@ cnmon 采集前后：8 卡全 0 MiB / 98304 MiB、No running processes found
 
 ⚠️ 两个入口条件已先排除再判据：不挂卡时 `import flag_gems` 报 `RuntimeError: No MLU devices are available`；`docker exec` 直调 python 未走 login shell 时 `ModuleNotFoundError: No module named 'triton'`（补 `PYTHONPATH=/opt/triton` 消除）——**都不是算子库缺陷**。另：`docker run` 撞宿主 `docker0` 网桥缺失（`adding interface veth... Device does not exist`），L1 用 `--network none` 绕开。
 
+**平头哥 PPU（`PPU-2` = `ai-server`，2026-12-16 16:09 CST；只读、不挂设备；L0 宿主 + L1 容器）**
+
+证据原文：`PPU/probes/ppu_compat_20261216_out/ppu-compat-20261216-os/`（`host/all.log`、`container/all.log`）；采集脚本 `PPU/probes/collect_ppu_compat_20261105.sh` 原样复用（`bash -s host|container <RUNID>`）。
+
+```
+L0 宿主  grep -E "^(PRETTY_NAME|NAME|VERSION|ID|VERSION_ID)=" /etc/os-release
+         → NAME="Alibaba Cloud Linux" / VERSION="3 (Soaring Falcon)" / ID="alinux" / VERSION_ID="3"
+           PRETTY_NAME="Alibaba Cloud Linux 3 (Soaring Falcon)"
+         uname -a → 5.10.134-17.2.al8.x86_64 #1 SMP Fri Aug 9 15:49:42 CST 2024
+         ppu-smi  → PPU-SMI 1.17 / Driver Version: 1.5.1-1d747a / 8×PPU-ZW810E 98304MiB
+         ls -l /dev/alixpu*  → /dev/alixpu /dev/alixpu_ctl /dev/alixpu_ppu0..15
+L1 容器（docker run --rm --network none <v2 镜像>，不带 --device）
+         /etc/os-release → PRETTY_NAME="Ubuntu 24.04.2 LTS" / VERSION_ID="24.04"
+         python3 → 3.12.3 (main, Apr 28 2026) / torch 2.10.0 / torch.version.cuda 13.0
+         pip list → flagtree 0.7.0+ppu.gite223f42c / torch 2.10.0 / transformers 4.57.0 / vllm 0.19.0+cu130
+         import triton → 3.6.0
+         find_spec("flag_gems") → None            ← 与「v2 自带 FlagGems 5.4.0rc2」旧记矛盾
+         /env → 不存在；pip list | grep -i gem → 仅 deep_gemm 1.0.0+dev284.g5ebfaef89
+         ls -l libnccl-net* → libnccl-net-accl-lite.so（软链 libnccl-net.so）
+         CUDA_VISIBLE_DEVICES=<unset> / NCCL_SOCKET_IFNAME=eth0（镜像内默认值）
+```
+
+⚠️ 三点边界：
+① **L2 / 两腿 / 服务化 / 多流本轮一律未重跑**（共享机、不挂设备）⇒ 验收类结论仍为 11-03 归档（`PPU/docs/PPU_V2_ACCEPTANCE_20261103.md`）。
+② 不挂 `--device` 起容器时，入口脚本会打印 `KMD version is too low, please upgrade to 1.5.1 or higher` 与 `Not found any PPU or MIG device in container` —— **这是无设备映射下的产物**；宿主 `ppu-smi` 自报 `Driver Version: 1.5.1-1d747a` ⇒ 两者冲突时**以宿主读数为准**，⚠️ 不得引用为「驱动版本过低」的结论。
+③ 宿主 `/data` 3.5T **100%（803M 可用）**、`/bmcp_lvm_fs` 11T **99%（202G 可用）**、`/` 96% —— 共享盘水位再次紧张，往 `docker load` / 导出 tar 前须先看余量。
+
 ## 7 边界声明
 
 1. **本表只覆盖设备执行上下文层**（init/context/queue、Stream/Event、D2D/H2D、错误恢复、多流）。算子库、集合通信、显存管理、调度、性能均**只登记不结论**。
@@ -597,6 +636,9 @@ cnmon 采集前后：8 卡全 0 MiB / 98304 MiB、No running processes found
 
 | 日期 | 版本 | 变更 |
 |---|---|---|
+| 2026-12-23 | **v0.14** | ⭐ **910C 替代库格 🟡→✅（v4 训练镜像上机复测）**：FlagGems `enable()` 后真实前向 OK（`last_hidden[0,0,0]=1.812500` = vendor 同值）、逐算子 304 条 **PASS 228 / FAIL 0 / SKIP 76**（SKIP＝`lift_fresh` 56 空张量探针 + `npu_fusion_attention_v3` 20 未覆盖）、`op_min.py` 的 `gems.triu`/`silu` 全 OK ⇒ 11-05 缺 `shmem` 与 `triu` 编译失败消失；计数 ✅19→**20** / 🟡4→**3** / ⚪1 / ⛔0。证据 `910C/probes/baked_wheel_v4_v2_20261223_out/t6/`、正文 `910C/docs/ASCEND_910C_BAKED_WHEEL_VERIFY_20261223.md`（同日 T2/T3 固化 0.4.0 真卡功能用例 **8 通过 / 0 失败** ×2） |
+| 2026-12-21 | **v0.13** | ⭐ **仅更新 910C 替代库格依据句（无状态改判）**：v4 训练镜像（12-18 固化）已带入 `cann-shmem 1.6.0` ⇒ §3.1d 原「编译期缺 `shmem` ⇒ 当前不可替换」的依据过期，已在该格主表、§3.1d 结论与 §6 P1 行加日期注；**910C 替代库格仍 🟡**，复测（`enable()` + 真实前向 / `op_parity_ascend.py`）待 v4 镜像上机。同日 910C 真机 T1-re 复跑（12-16 共享层改动后）零回归：离线 92/0/2 · smoke 52/0 · 不变式 4/4 rc=0 · 审计 73/0/5 · 扩展键 5/5（`910C/probes/rerun_20261221_out/`）。计数不变（✅19 / 🟡4 / ⚪1） |
+| 2026-12-16 | **v0.12** | ⭐ **PPU 上机 L0+L1 只读采集（`PPU-2`=`ai-server`，16:09 CST，不挂设备）**：① **操作系统格 🟡→✅** —— 宿主 `/etc/os-release` 原文补齐（`PRETTY_NAME="Alibaba Cloud Linux 3 (Soaring Falcon)"` / `ID="alinux"` / `VERSION_ID="3"`、内核 `5.10.134-17.2.al8.x86_64`），v2 容器回读 `Ubuntu 24.04.2 LTS`（py 3.12.3），与 `image.baseline` `provides` 逐项一致；② ⚠️ **PPU 替代库格 🟡→⚪（如实降回）** —— v2 定档镜像内**无 FlagGems**（`find_spec("flag_gems")` → `None`、无 `/env`、`pip list` 仅 `deep_gemm`），旧记「FlagGems 5.4.0rc2」在 v2 **不可复现**；该格属**缺件**（无从判「能否替换厂商」），不是「测出不可用」—— 11-05 复核文里「与 v2 归档一致」这句随之作废；③ v2 镜像内 `triton 3.6.0` + `flagtree 0.7.0+ppu.gite223f42c` 回读确认（v1 缺 triton 的坑 v2 确已修）；④ 新增 §6.4「2026-12-16 PPU 采集记录」与证据目录 `PPU/probes/ppu_compat_20261216_out/ppu-compat-20261216-os/`。⚠️ 计数 ✅18→**19** / 🟡6→**4** / ⚪0→**1** / ⛔0，合计 24 不变。⭐ 边界：L2 / 两腿 / 服务化 / 多流**本轮未重跑**，验收类结论仍为 11-03 归档 |
 | 2026-11-05 | **v0.11** | ⭐ **MLU590 上机逐格核验（15:55–16:07，`Mlu-1`/`Mlu-2`）**：① 操作系统格 🟡→**✅**（容器 `/etc/os-release` 实测 `Ubuntu 22.04.5 LTS`，原为包名推断）；② **唯一 ⚪ 格结案**：FlagGems `5.4.0rc2.post3` 已做结论性验证 —— `enable()` 生效且 8/9 算子 dispatch 被接管，但 4/9 算子与真实前向因 triton-mlu autotuner 参数（`task_type` / `BLOCK_ROW_SIZE`）失败 ⇒ **当前不可替换**，判 **🟡**（不是测出可用）；③ **驱动格内容更正**：`Mlu-1` 运行态 `6.5.52`（10-28 更新）、`Mlu-2` `6.2.29`、`dpkg` 两台仍 `6.2.29-7` ⇒ 两机分叉 + 包元数据与运行态不同源，历史值不改写；④ 注册层证据把「算子库·实际使用（厂商）」由间接推断升级为直接证据（`RegisterMLU.cpp:43487`，`flag_gems` 0 命中）；⑤ 新增 §3.3 实测表、§5.3 N-10、§6.2 P1 结案、§6.4 MLU590 采集记录、`MLU590/docs/MLU590_COMPAT_RECHECK_20261105.md` 与 `MLU590/probes/mlu_compat_20261105_out/`。⚠️ 计数 ✅17→**18** / 🟡6→**6** / ⚪1→**0** / ⛔0，合计 24 不变。⭐ 三条边界：11-03 归档缺当次 cnmon 读数（**未记录，不反推**）、11-03 九段判据本轮**未重跑**、选档依据过期但**不换档** |
 | 2026-11-05 | **v0.10** | ⭐ **PPU 归档复核（未上机）**：① 更正「宿主 OS/内核未采集」——宿主内核 `5.10.134-17.2.al8.x86_64`、容器 OS `Ubuntu 24.04.2 LTS` 有 10-10 preflight 原文，宿主发行版 `Alibaba Cloud Linux 3` 仍缺宿主侧 `os-release` 原文 ⇒ **🟡 维持但理由收窄**；② 更正「具体算子库名未采集」——登记路径 `/usr/local/PPU_SDK` / `/opt/accl-p` 已给出，运行时 dispatch 归属待上机；③ 补 §3.4 四行证据（含「preflight 在容器内跑」的视角自证、`flagtree 0.6.1` 旧值作废）、§6.2 P0、§6.4 三入口探测读数；④ 新增 `PPU/docs/PPU_COMPAT_RECHECK_20261105.md` 与只读采集脚本。**六格状态判定一格未改**（✅17 / 🟡6 / ⚪1 不变），因本轮零新真机读数 |
 | 2026-11-04 | v0.1 | **初表**：四芯片 × 五层共 20 格，✅ 8 / 🟡 11 / ⚪ 1 / ⛔ 0；给出 §6 上机核验清单 |

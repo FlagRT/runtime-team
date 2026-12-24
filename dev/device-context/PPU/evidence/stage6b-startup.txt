@@ -1,0 +1,293 @@
+# cmd: git rev-parse HEAD
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:22+08:00
+# 截选规则：按下列步骤收录各命令、退出码及完整的合并标准输出与标准错误，去除行尾空白。
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121。各节列对应原始日志与 SHA-256。
+
+===== head =====
+# cmd: git rev-parse HEAD
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:22+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/head.log
+# 原件 SHA-256：7ccd10de0a756f19b59a7ec8713e05199150cd5a23e9c0f4d3b1081b56329d03
+# 退出码：0
+b51c971eec9b8ccfd5a259c57e3e8f1856e817cf
+
+===== origin =====
+# cmd: git remote get-url origin
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:22+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/origin.log
+# 原件 SHA-256：f9d365452a55ff5b6f3333c0dcd7cd6917eeabd44432ff737258b708c1a18cee
+# 退出码：0
+ssh://git@ssh.github.com:443/FlagRT/runtime-team.git
+
+===== host-python =====
+# cmd: /usr/bin/python3.11 --version
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:22+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/host-python.log
+# 原件 SHA-256：2559727b0cf51e54ab4937e667eddd9c0976e59c91ea45b458f76daf77b04269
+# 退出码：0
+Python 3.11.13
+
+===== compose-version =====
+# cmd: docker compose version
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:22+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/compose-version.log
+# 原件 SHA-256：014d032af6204bd87cf800899ebb8da25082aec525af051b170c9280e94ef1bc
+# 退出码：0
+Docker Compose version v2.27.0
+
+===== segments =====
+# cmd: bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --list
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:22+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/segments.log
+# 原件 SHA-256：ec3c7c5a817c1e242a37f614907a58198d4acbbb44651fc405a5f21afc0f1499
+# 退出码：0
+  s01  离线契约自检（无设备）
+  s02  跨后端对称性自检（四家，无设备）
+  s03  真机 smoke
+  s04  conformance 13 例
+  s05  conformance 推理 6 例
+  s06  契约不变式 I1–I4
+  s07  训练腿 2 卡 50 步
+  s08  推理腿（单卡前向 13/13）
+  s09  服务化 form + 消费方腿（委派 run_t3，含停机清理）
+  s10  错误闭环 + 多流 8 项 + D2 调度效果（委派 run_t456）
+  s11  图捕获（4/4）
+  s12  流配额（3/3）
+  s13  职责响应审计（78 项）
+
+===== image-id =====
+# cmd: docker image inspect --format \{\{.Id\}\} flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:22+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/image-id.log
+# 原件 SHA-256：6248a07727c315f76307610ee1168b1192c52a173b5aea5847c58bc52e9b88a9
+# 退出码：0
+sha256:7586f6d74ab087c3aad4643689994b941f0c61fd2e4de7b072be5f1832fc2836
+
+===== metrics.selected =====
+# cmd: ppu-smi --query-ppu=index\,memory.used\,memory.total\,utilization.gpu --format=csv\,noheader\,nounits
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:22+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/metrics.selected.log
+# 原件 SHA-256：6116f0765c9052eb3d937f569f4b16b72f2c12ae7ceeacc4f787490bdb76b9e7
+# 退出码：0
+0, 2, 98304, 0
+1, 2, 98304, 0
+2, 2, 98304, 0
+3, 2, 98304, 0
+4, 2, 98304, 0
+5, 2, 98304, 0
+6, 2, 98304, 0
+7, 2, 98304, 0
+8, 2, 98304, 0
+9, 2, 98304, 0
+10, 2, 98304, 0
+11, 2, 98304, 0
+12, 2, 98304, 0
+13, 2, 98304, 0
+14, 2, 98304, 0
+15, 2, 98304, 0
+
+===== compute.selected =====
+# cmd: ppu-smi --query-compute-apps=pid\,process_name\,used_memory --format=csv\,noheader\,nounits
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:22+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/compute.selected.log
+# 原件 SHA-256：e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# 退出码：0
+
+
+===== coexisting-dengyuzhi-novel-rewriter =====
+# cmd: docker top c8b66d0e187de03e408a6dbadd55c5df71912fceab49f0f2b484bc1dc75bd859 -eo pid\,ppid\,comm
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:22+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/coexisting-dengyuzhi-novel-rewriter.log
+# 原件 SHA-256：f5340ae2f3d8e9db0d3e277cb231db2a092e424eee5d649b5340c385fd315802
+# 退出码：0
+PID                 PPID                COMMAND
+7053                6915                sleep
+
+===== coexisting-lijing-dev-new-ppu =====
+# cmd: docker top c87eac2b6b1d53b17c4974a8d53f6c8f0ee4af6f1e766f60143fc2eed002c05a -eo pid\,ppid\,comm
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:22+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/coexisting-lijing-dev-new-ppu.log
+# 原件 SHA-256：292c7638c27f5661c97eb58cc41bc959f2e372d323684a3ffb6962eb473e82fe
+# 退出码：0
+PID                 PPID                COMMAND
+2331801             2331782             bash
+
+===== coexisting-lj-milvus-ppu =====
+# cmd: docker top a67b137b72adbfc4b2c7950407b773e6e4062247e53342ba9c5bbf81d3ada22b -eo pid\,ppid\,comm
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:22+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/coexisting-lj-milvus-ppu.log
+# 原件 SHA-256：ce4e11f54dc8be2173d7f8afc742aef6ae8f55bff6fb524bda1ca225304294b3
+# 退出码：0
+PID                 PPID                COMMAND
+2339996             2339977             sleep
+2344702             2339996             etcd
+2344703             2339996             minio
+2344795             2339996             milvus
+
+===== coexisting-mwy-dev-ppu =====
+# cmd: docker top a3a30aa1da12d29f142904b746363433c9177bc27c9a0f76f1028bc629ab310a -eo pid\,ppid\,comm
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:22+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/coexisting-mwy-dev-ppu.log
+# 原件 SHA-256：2ae6072d0cdaa82ab090afa91026efbd4d430e81e0b6ffcec3645e4df49951be
+# 退出码：0
+PID                 PPID                COMMAND
+1981356             1981336             bash
+
+===== probe-card0 =====
+# cmd: docker run --rm --pull=never --network host --ipc host --shm-size 512g --ulimit memlock=-1 --cap-add SYS_PTRACE --device /dev/alixpu --device /dev/alixpu_ctl --device /dev/alixpu_ppu0 --mount type=bind\,src=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/probe_cards.py\,dst=/tmp/flagrt-probe-cards.py\,readonly --entrypoint /usr/local/bin/python3 flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64 /tmp/flagrt-probe-cards.py 1
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:22+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/probe-card0.log
+# 原件 SHA-256：4c021e5e3abdf4a16d2c4add6ea922ff0028cc8fd36a1e0346947d204a0aeebf
+# 退出码：0
+interpreter=/usr/local/bin/python3 device_count=1 expected=1
+device=0 name=PPU-ZW810E free_bytes=103097705456 total_bytes=103079215104 matmul_sum=4096.0
+
+===== probe-card1 =====
+# cmd: docker run --rm --pull=never --network host --ipc host --shm-size 512g --ulimit memlock=-1 --cap-add SYS_PTRACE --device /dev/alixpu --device /dev/alixpu_ctl --device /dev/alixpu_ppu1 --mount type=bind\,src=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/probe_cards.py\,dst=/tmp/flagrt-probe-cards.py\,readonly --entrypoint /usr/local/bin/python3 flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64 /tmp/flagrt-probe-cards.py 1
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:28+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/probe-card1.log
+# 原件 SHA-256：4c021e5e3abdf4a16d2c4add6ea922ff0028cc8fd36a1e0346947d204a0aeebf
+# 退出码：0
+interpreter=/usr/local/bin/python3 device_count=1 expected=1
+device=0 name=PPU-ZW810E free_bytes=103097705456 total_bytes=103079215104 matmul_sum=4096.0
+
+===== compute.after-probes =====
+# cmd: ppu-smi --query-compute-apps=pid\,process_name\,used_memory --format=csv\,noheader\,nounits
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:34+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/compute.after-probes.log
+# 原件 SHA-256：e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# 退出码：0
+
+
+===== strict-start =====
+# cmd: bash dev/lib/up.sh dev/images/thead-ppu-runtime/v3/env/v0 --strict
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:34+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/strict-start.log
+# 原件 SHA-256：cc3b5ab6ddf0ef462976f0efc8c7b0e5e56095ec7239f84c122b709481e0af8a
+# 退出码：0
+[PASS] image: flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64 -> sha256:7586f6d74ab087c3aad4643689994b941f0c61fd2e4de7b072be5f1832fc2836
+check 结果 -> dev/images/thead-ppu-runtime/v3/env/v0/.last-check.json
+ Container flagrt-ppu-infer-v3-env-v0-ppu  Creating
+ Container flagrt-ppu-infer-v3-env-v0-ppu  Created
+ Container flagrt-ppu-infer-v3-env-v0-ppu  Starting
+ Container flagrt-ppu-infer-v3-env-v0-ppu  Started
+[INFO] 基线未登记 env_packages，无需安装
+[PASS] image: flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64 -> sha256:7586f6d74ab087c3aad4643689994b941f0c61fd2e4de7b072be5f1832fc2836
+check 结果 -> dev/images/thead-ppu-runtime/v3/env/v0/.last-check.json
+
+===== overlay-up =====
+# cmd: docker compose -f dev/images/thead-ppu-runtime/v3/env/v0/docker-compose.yml -f dev/device-context/PPU/env/acceptance-overlay.yml up -d
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:34+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/overlay-up.log
+# 原件 SHA-256：27b3a94d3f27a9602cdb58dd39729ebb61f0bbc6e90ce03e3e309754d7ed68dd
+# 退出码：0
+ Container flagrt-ppu-infer-v3-env-v0-ppu  Recreate
+ Container flagrt-ppu-infer-v3-env-v0-ppu  Recreated
+ Container flagrt-ppu-infer-v3-env-v0-ppu  Starting
+ Container flagrt-ppu-infer-v3-env-v0-ppu  Started
+
+===== assembly =====
+# cmd: docker inspect --format \{\"image\":\{\{json\ .Image\}\}\,\"mounts\":\{\{json\ .Mounts\}\}\,\"devices\":\{\{json\ .HostConfig.Devices\}\}\,\"network\":\{\{json\ .HostConfig.NetworkMode\}\}\,\"ipc\":\{\{json\ .HostConfig.IpcMode\}\}\,\"shm\":\{\{json\ .HostConfig.ShmSize\}\}\,\"ulimits\":\{\{json\ .HostConfig.Ulimits\}\}\,\"cap_add\":\{\{json\ .HostConfig.CapAdd\}\}\,\"project\":\{\{json\ \(index\ .Config.Labels\ \"com.docker.compose.project\"\)\}\}\,\"user\":\{\{json\ .Config.User\}\}\} flagrt-ppu-infer-v3-env-v0-ppu
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:45+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/assembly.log
+# 原件 SHA-256：58778e645ef4b7f39d8c414681da4f998265d447c8be56e374578d5dfef24e54
+# 退出码：0
+{"image":"sha256:7586f6d74ab087c3aad4643689994b941f0c61fd2e4de7b072be5f1832fc2836","mounts":[{"Type":"bind","Source":"/bmcp_lvm_fs/zhiyuding/model-adaptation-work/models","Destination":"/workspace/models","Mode":"","RW":false,"Propagation":"rprivate"},{"Type":"bind","Source":"/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake","Destination":"/acceptance-src","Mode":"","RW":false,"Propagation":"rprivate"},{"Type":"bind","Source":"/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121","Destination":"/acceptance-out","Mode":"","RW":true,"Propagation":"rprivate"}],"devices":[{"PathOnHost":"/dev/alixpu","PathInContainer":"/dev/alixpu","CgroupPermissions":"rwm"},{"PathOnHost":"/dev/alixpu_ctl","PathInContainer":"/dev/alixpu_ctl","CgroupPermissions":"rwm"},{"PathOnHost":"/dev/alixpu_ppu0","PathInContainer":"/dev/alixpu_ppu0","CgroupPermissions":"rwm"},{"PathOnHost":"/dev/alixpu_ppu1","PathInContainer":"/dev/alixpu_ppu1","CgroupPermissions":"rwm"}],"network":"host","ipc":"host","shm":549755813888,"ulimits":[{"Name":"memlock","Hard":-1,"Soft":-1}],"cap_add":["SYS_PTRACE"],"project":"flagrt-ppu-infer-v3-env-v0","user":"0:0"}
+
+===== assembly-assert =====
+# cmd: /usr/bin/python3.11 -c $'\nimport json, os, sys\nwith open(sys.argv[1]) as report:\n    actual = json.load(report)\nassert actual["image"] == sys.argv[2], actual\nwanted = {\n    "/workspace/models": (os.environ["FLAGRT_MODELS_DIR"], False),\n    "/acceptance-src": (os.environ["FLAGRT_ACCEPTANCE_SRC"], False),\n    "/acceptance-out": (os.environ["FLAGRT_ACCEPTANCE_OUT"], True),\n}\nassert len(actual["mounts"]) == 3 and {m["Destination"]: (m["Source"], m["RW"]) for m in actual["mounts"] if m["Type"] == "bind"} == wanted, actual\nnodes = {"/dev/alixpu", "/dev/alixpu_ctl", "/dev/alixpu_ppu0", "/dev/alixpu_ppu1"}\nassert len(actual["devices"]) == 4 and {d["PathOnHost"] for d in actual["devices"]} == nodes, actual\nassert all(d["PathOnHost"] == d["PathInContainer"] for d in actual["devices"]), actual\nassert actual["network"] == actual["ipc"] == "host" and actual["shm"] == 512 * 2**30, actual\nassert {"Name": "memlock", "Hard": -1, "Soft": -1} in actual["ulimits"] and "SYS_PTRACE" in actual["cap_add"], actual\nassert actual["project"] == "flagrt-ppu-infer-v3-env-v0", actual\nprint("container assembly PASS")\n' /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/assembly.log sha256:7586f6d74ab087c3aad4643689994b941f0c61fd2e4de7b072be5f1832fc2836
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:45+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/assembly-assert.log
+# 原件 SHA-256：c96554d64125c399b0d5d68087c7ab8587c727a85edd04dba65f406b3e4fa6ee
+# 退出码：0
+container assembly PASS
+
+===== health =====
+# cmd: bash -c for\ i\ in\ \{1..15\}\;\ do\ state=\$\(docker\ inspect\ --format\ \"\{\{.State.Health.Status\}\}\"\ \"\$1\"\)\ \|\|\ exit\;\ printf\ \"%s\\n\"\ \"\$state\"\;\ if\ \[\ \"\$state\"\ =\ healthy\ \]\;\ then\ exit\ 0\;\ fi\;\ sleep\ 2\;\ done\;\ exit\ 1 _ flagrt-ppu-infer-v3-env-v0-ppu
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:45+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/health.log
+# 原件 SHA-256：df8deeada867b4cb14e44994b7b8dd040c9b8f1397f7069cedd2f5fd96e728c0
+# 退出码：0
+starting
+healthy
+
+===== runtime-cards =====
+# cmd: docker exec -e PYTHONSAFEPATH=1 -e PYTHONPATH= flagrt-ppu-infer-v3-env-v0-ppu /usr/local/bin/python3 /acceptance-out/probe_cards.py 2
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:47+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/runtime-cards.log
+# 原件 SHA-256：e76430e828b98b430178651bab449d58ff0bc049c26d5f350525c02f28add905
+# 退出码：0
+interpreter=/usr/local/bin/python3 device_count=2 expected=2
+device=0 name=PPU-ZW810E free_bytes=103097705456 total_bytes=103079215104 matmul_sum=4096.0
+device=1 name=PPU-ZW810E free_bytes=103097672688 total_bytes=103079215104 matmul_sum=4096.0
+
+===== runtime-nodes =====
+# cmd: docker exec flagrt-ppu-infer-v3-env-v0-ppu ls -l /dev/alixpu /dev/alixpu_ctl /dev/alixpu_ppu0 /dev/alixpu_ppu1
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:53+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/runtime-nodes.log
+# 原件 SHA-256：aaf2ad61d8f2da79bfa4cd15aa3a3ab52d74f5cc076020402762a7444bd8fa09
+# 退出码：0
+crw-rw-rw- 1 root root 241, 0 Dec 20 22:21 /dev/alixpu
+crw-rw-rw- 1 root root 239, 0 Dec 20 22:21 /dev/alixpu_ctl
+crw-rw-rw- 1 root root 241, 1 Dec 20 22:21 /dev/alixpu_ppu0
+crw-rw-rw- 1 root root 241, 2 Dec 20 22:21 /dev/alixpu_ppu1
+
+===== runtime-model =====
+# cmd: docker exec flagrt-ppu-infer-v3-env-v0-ppu test -d /workspace/models/Qwen3-Embedding-0.6B
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:53+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/runtime-model.log
+# 原件 SHA-256：e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# 退出码：0
+
+
+===== runtime-autoload =====
+# cmd: docker exec flagrt-ppu-infer-v3-env-v0-ppu bash -lc printf\ \"%s\\n\"\ \"\$\{TORCH_DEVICE_BACKEND_AUTOLOAD-\<unset\>\}\"\;\ test\ \"\$\{TORCH_DEVICE_BACKEND_AUTOLOAD-\}\"\ \!=\ 0
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:53+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/runtime-autoload.log
+# 原件 SHA-256：17c8d2501de8d751fef4a71d21b42899392ec8191dfacf52a453ffa6e4540704
+# 退出码：0
+<unset>
+
+===== imports-verify =====
+# cmd: cmp /bmcp_lvm_fs/xliu969/ppu-acceptance/mainsession-probe-check/entryform-imports.json /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/entryform-imports.json
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:53+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/imports-verify.log
+# 原件 SHA-256：e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# 退出码：0
+
+
+===== imports-sha256 =====
+# cmd: sha256sum /bmcp_lvm_fs/xliu969/ppu-acceptance/mainsession-probe-check/entryform-imports.json /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/entryform-imports.json
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:53+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/imports-sha256.log
+# 原件 SHA-256：a59519ebd770c299155870ff5eae34bc0deb030e412a20e66ee890d6f6bc9172
+# 退出码：0
+6df6e5c7c627f85161fc4a413cd2ae265ac27d5e54e4055e618838b1d3d2df66  /bmcp_lvm_fs/xliu969/ppu-acceptance/mainsession-probe-check/entryform-imports.json
+6df6e5c7c627f85161fc4a413cd2ae265ac27d5e54e4055e618838b1d3d2df66  /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/entryform-imports.json

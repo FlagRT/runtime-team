@@ -1,0 +1,20 @@
+来源 /tmp/e2e-vllm-kv-offload-kunlunxin-d1iczhsa/checkpoints.txt。截取范围为负载脚本采集的检查点。
+cpu_lookup req=cmpl-ab160f01002c348b-0-b516decb gpu_hit=0 req_hashes=36 -> ext=0 async=False
+--- w2x_marker_swap.txt (last 20 lines) ---
+swap done pid=282 handler=XpuSimpleCPUOffloadWorker
+--- w2x_marker_register.txt (last 20 lines) ---
+register entered pid=282 n_entries=28
+dedup done n_unique=56 total_bpb=458752 cpu_blocks=18724
+backend init done pin_modes=['pinned']
+register COMPLETED
+--- w2x_marker_diag.txt (last 20 lines) ---
+cpu_lookup req=cmpl-ab160f01002c348b-0-b516decb gpu_hit=0 req_hashes=36 -> ext=0 async=False
+meta store_ev=0 n_store=36 (sampled)
+get_finished pend_store=1 pend_load=0 store_hwm=-1 load_hwm=-1 store_ev_list=0 load_ev_list=0 fin_recving=0
+get_finished pend_store=1 pend_load=0 store_hwm=-1 load_hwm=-1 store_ev_list=0 load_ev_list=0 fin_recving=0
+get_finished pend_store=2 pend_load=0 store_hwm=-1 load_hwm=-1 store_ev_list=0 load_ev_list=0 fin_recving=0
+get_finished pend_store=2 pend_load=0 store_hwm=-1 load_hwm=-1 store_ev_list=0 load_ev_list=0 fin_recving=0
+worker_meta received completed_store={0: 1, 1: 1}
+--- w2x_marker_transfers.txt (last 20 lines) ---
+1797082586.588 store n_blocks=36 event=0
+1797082586.694 store n_blocks=1 event=1

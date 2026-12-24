@@ -8,19 +8,20 @@
 # 记录：2026-10-15 ｜ 定稿：2026-10-15 ｜ 状态：生效
 # 版本化规范见战略文档 §8（影响已锁定承诺的变更 → 新建版本号文件，旧文件开头加 LEGACY 说明）
 #
-# 本文件为平头哥 PPU 首份锁定声明（版本化规范：影响已锁定承诺的变更 → 原地改 lock: 并记 changelog）。
-# 现行生效 = thead-ppu-runtime v2（官方基座 + 固化 triton/flagtree 的一层派生；2026-10-29 总组
-# 裁定切生效，指挥台 ADR-0011）：基座字节不动（Harbor digest 锚仍可拉），其上加恰一个
-# flagtree wheel（sha256 在案）固化 triton + flagtree，修掉 vLLM 服务化前置门控对 triton 的
-# 镜像外隐性依赖。
-# v1 = v2 的基座层（非废弃，可按 digest 拉取）；v2 血统/证据/重建配方见 dev/images/thead-ppu-runtime/v2/。
-# 派生层纪律（ADR-0011 例外授权边界）：官方基座之上、只做加法、恰一层、wheel 内容寻址、
-# 经本文件 candidates 登记并提请总组裁定后生效；方向不得自行切 lock。当前无在途候选。
+# 本文件为平头哥 PPU 的锁定声明（版本化规范：影响已锁定承诺的变更 → 原地改 lock: 并记 changelog）。
+# 现行生效分两腿：
+#   · 训练腿 = thead-ppu-runtime v2（官方基座 + 恰一层 flagtree wheel，固化 triton + flagtree）；
+#   · 推理腿 = thead-ppu-runtime v3（厂商 vLLM 0.24 系基座 + 配方固化运行时三件与 vllm-plugin-FL
+#     的池化输出类型修复）。
+# v1 = v2 的基座层（非废弃，可按 digest 拉取）。各腿血统、证据与重建配方见
+# dev/images/thead-ppu-runtime/<vN>/。
+# 派生层纪律（ADR-0011 例外授权边界）：官方基座之上、只做加法、wheel 内容寻址、经本文件
+# candidates 登记并提请总组裁定后生效；方向不得自行切 lock。当前无在途候选。
 # =====================================================================
 
 version: 1
 recorded_at: "2026-10-15"
-updated_at: "2026-10-29"
+updated_at: "2026-12-22"
 owner: 总组
 chip: "平头哥 PPU（真武 ZW810E）"
 acceptance_model: "Qwen/Qwen3-Embedding-0.6B（与 P800 同款基准模型；模型资产在 PTG_0 /bmcp_lvm_fs/hliu553/models/）"
@@ -62,6 +63,19 @@ lock:
     base_image_entry: "dev/images/thead-ppu-runtime/v2"          # 血统 / 内置版本 / 重建指针 / 登记证据（v1 条目 = 其基座层，digest 可拉）
     registry_status: "本机构建、未 push（RepoDigests 空）⇒ 分发 = 离线包（dev/images/thead-ppu-runtime/v2/ARCHIVE.md，17.15 GiB，sha256/pigz/docker load 三重核验）+ 仓内配方重建（Dockerfile.repro + build.sh）；跨机 image id 不同属预期，版本锚 = image.baseline.yaml 的 image.id + wheel sha256。基座层可按 Harbor digest 拉取（见 v1 目录 image.baseline.yaml）｜ repro_status 🟢 functional-repro（末轮构建产物即交付镜像）"
 
+  infer:                                # 推理腿（厂商 vLLM 0.24 系基座 + 配方固化运行时三件）
+    # 版本事实（ref/id）以 base_image_entry 所指目录 image.baseline.yaml 为准（ADR-0030）
+    notes: |
+      thead-ppu-runtime v3：基座为 harbor.baai.ac.cn/flagrelease-public/flagrelease_ppu_vllm024_gems_540:1012
+      （vLLM 0.24.0、FlagGems 5.4.0、triton 3.5.0、torch 2.11.0+v0.1.0.ppu2.1.0.oe、transformers 5.19.0），
+      配方在其上固化设备上下文 0.5.0、FlagMemory 0.3.0、框架接入 0.4.0 三个发行 wheel，
+      并以非可编辑安装替换 vllm-plugin-FL（提交 b15ff43d，含池化输出类型判断修复）。
+      三件组件在镜像内 site-packages，不经挂载。向量模型服务化可用，无已知限制条目。
+      版本事实以 dev/images/thead-ppu-runtime/v3/image.baseline.yaml 为准。
+    container_name: "flagrt-ppu-infer-v3-env-v0-ppu（运行环境容器：dev/images/thead-ppu-runtime/v3/env/v0/）"
+    base_image_entry: "dev/images/thead-ppu-runtime/v3"
+    registry_status: "本机构建、未 push（RepoDigests 空）⇒ 分发 = 仓内配方重建（Dockerfile.repro + build.sh，输入锁定清单 assets/wheels.lock 逐项登记 SHA-256 与直链）；跨机 image id 不同属预期，版本锚 = image.baseline.yaml 的 image.id + 各 wheel sha256 ｜ repro_status 🟢 functional-repro（末轮构建产物即交付镜像）"
+
 # ---------------------------------------------------------------
 # 候选血统（当前无在途候选。流程：方向按入档门槛入 dev/images/<name>/vN/ 后在此登记候选，
 # 总组裁定切生效 ⇒ 改 lock: 并收口本段、记 changelog——v2 为该流程首例完整走通，见 ADR-0011）
@@ -72,8 +86,15 @@ candidates: {}
 # 使用规则（按 PPU 实情；PPU 特有纪律置于最前）
 # ---------------------------------------------------------------
 rules:
-  - "--network host 启动必须带 --add-host=ai-server:127.0.0.1（否则 torchrun/c10d 静默挂 300s 后超时；mp.spawn + tcp://127.0.0.1 不受影响）"
-  - "必须覆盖 NCCL_SOCKET_IFNAME=bond0（镜像写死 eth0，本机无 eth0；不覆盖则 nccl all_reduce 失败 Bootstrap: no socket interface found）"
+  - |
+    分布式初始化的网络绑定（宿主网络下必做，两腿取值不同）：
+    · 训练腿（v2 / env/v1）：带 --add-host=ai-server:127.0.0.1，并覆盖 NCCL_SOCKET_IFNAME=bond0
+      （镜像写死 eth0，本机无 eth0）。缺任一项则 torchrun/c10d 静默挂 300s 或 nccl all_reduce
+      报 Bootstrap: no socket interface found。mp.spawn + tcp://127.0.0.1 不受影响。
+    · 推理腿（v3 / env/v0）：环境声明已内置 NCCL_SOCKET_IFNAME=lo 与 VLLM_HOST_IP=127.0.0.1，
+      适用范围为单机；跨节点使用须另行声明接口与监听地址。执行机上任何进程连自己的非回环
+      地址都会超时（127.0.0.1 通，bond0 / docker0 / nerdctl0 均超时，而路由显示这些地址经 lo），
+      不绑回环则集合通信引导找不到可用接口、服务端 TCPStore 连接超时 600s。
   - "结论性验证只在锁定镜像内做；日常调试容器结果不作为验收依据"
   - "任何镜像变更必须更新本文件并知会全组"
   - |
@@ -103,6 +124,19 @@ known_issues: []
 # 变更记录
 # ---------------------------------------------------------------
 changelog:
+  - date: "2026-12-22"
+    who: "总组（ADR-0038 / 指挥台 ADR-0041、ADR-0042）"
+    what: |
+      推理腿切为 thead-ppu-runtime v3：lock: 新增 infer 条目（厂商 vLLM 0.24 系基座 + 配方固化
+      设备上下文 0.5.0、FlagMemory 0.3.0、框架接入 0.4.0 与 vllm-plugin-FL 池化修复，
+      image id 12186e4d…）。就推理腿而言取代 ADR-0011；训练腿锚定（v2）不变。
+      rules 的网络绑定条目按两腿分写：训练腿沿用 add-host + NCCL_SOCKET_IFNAME=bond0；
+      推理腿由 env/v0 内置 NCCL_SOCKET_IFNAME=lo 与 VLLM_HOST_IP=127.0.0.1，适用范围单机。
+      同步 dev/lib/release_index.py 声明表（thead-ppu 拆为 thead-ppu-train / thead-ppu-infer，
+      共 8 环境）、dev/images/RELEASE_INDEX.yaml（工具重生成）、USAGE_MATRIX.md（第 ⑦ 列拆为
+      ⑦平头哥·训练 与 ⑧平头哥·推理）与 dev/images/image_list.md。
+      发版复核（PTG_1）：两套基线互指核对与严格启动退出码 0、固化形态冒烟 overall PASS、
+      宿主属主对照无 root 属主产物、13 段验收全部达标（真卡 11 段入口总判定通过）。
   - date: "2026-10-29"
     who: "总组（ADR-0011）"
     what: |

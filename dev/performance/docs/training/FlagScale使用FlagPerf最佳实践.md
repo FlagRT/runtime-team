@@ -10,20 +10,24 @@
 
 ## 第一部分 我们交付什么
 
-### 1.1 交付形态：一个 Python 包 + 一个适配器文件
+### 1.1 交付形态：标准 Python 发行包（`flagperf-inference >= 0.3.1` 一体提供）
 
-我们不改你们的框架、不要求换训练引擎。交付两样东西：
+我们不改你们的框架、不要求换训练引擎。从 `flagperf-inference 0.3.1` 起，采集器与外部训练适配器已整合为单个纯 Python 零强依赖包（制品锁见 `dev/performance/package.lock.json`）：
 
-1. **`flagprof` 包**（纯 Python，无守护进程）：
-   ```bash
-   # 方式 A（已验证）：加路径
-   export PYTHONPATH=/path/to/FlagPerf/inference:$PYTHONPATH
-   # 方式 B：本地安装（需要构建工具；我们的容器里未验证过，建议优先 A）
-   pip install -e /path/to/FlagPerf/inference
-   ```
-2. **`flagscale_adapter.py`**（单文件，约 90 行）：拷到你们训练脚本可 import
-   的位置即可。它负责：建采集会话、厂商会话自动识别、通信探针安装、相位
-   标记、进程内收尾。
+- **推荐方式（已装 wheel / 固化镜像，无需手工拷贝文件或设置 `PYTHONPATH`）**：
+  ```bash
+  pip install --no-index --no-deps flagperf_inference-0.3.1-py3-none-any.whl
+  ```
+  训练入口直接导入：
+  ```python
+  from flagprof.training import ObservationSession
+  ```
+- **源码直跑方式（兼容旧版 `0.3.0` / `zhiyu/perf-train` 历史步骤）**：
+  1. **`flagprof` 包**（纯 Python，无守护进程）：
+     ```bash
+     export PYTHONPATH=/path/to/FlagPerf/inference:$PYTHONPATH
+     ```
+  2. **`flagscale_adapter.py`**（保留向后兼容重导出）：按旧步骤拷到训练脚本可 import 的位置即可，负责建采集会话、厂商会话自动识别、通信探针安装、相位标记与进程内收尾。
 
 依赖只有 PyTorch 本身（采集用的都是 `torch.profiler` 与
 `torch.distributed` 公开 API），没有额外三方依赖。

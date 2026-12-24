@@ -1,0 +1,70 @@
+# 昇腾 910C 推理镜像 v2 的首发运行环境（环境修订 v0，见 dev/ENV-SPEC.md §3.2）。
+# 本目录含 docker-compose.yml（启动与装配）和 env.baseline.yaml（由 baseline.py 生成的版本事实）。
+# 【设备纪律】INFER_DIE 必填，无默认值。仅映射选定的一张 die 和三个控制节点，容器内设备序号为 0。
+# 昇腾驱动对带卡容器独占。先在宿主核对显存、计算进程和其他容器的设备映射，
+# 再逐张从单 die 探针容器实测能否打开设备节点。仅凭显存和进程数不能判定设备可用。
+# 【宿主目录】驱动目录和 FLAGRT_MODELS_DIR 指定的模型目录均为只读。模型目录须为现有宿主绝对路径。
+# 【服务分工】本环境负责容器生命周期；验收样例用 docker cp 传入脚本并调用仓内标准入口
+# dev/device-context/prototype/scripts/serve_standard.sh。该脚本的 ascend 分支执行 unset VLLM_PLUGINS。
+# 从仓根启动（先按上述要求确认 die 和模型目录）：
+#   INFER_DIE=<已核验的空闲die> FLAGRT_MODELS_DIR=<宿主模型目录> bash dev/lib/up.sh dev/images/ascend-infer-vllm/v2/env/v0 --strict
+# 容器状态为 healthy 后运行样例。正式发版时冻结，后续修订使用新的环境目录。
+
+name: flagrt-infer-v2-env-v0
+
+x-flagrt:
+  image_baseline: ../../image.baseline.yaml
+  mounted_repos: {}
+  env_packages: []
+
+services:
+  runtime-infer:
+    container_name: flagrt-infer-v2-env-v0-910c
+    image: flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64
+    pull_policy: never
+    runtime: runc
+    network_mode: host
+    ipc: host
+    shm_size: 512g
+    ulimits:
+      memlock: -1
+    cap_add:
+      - SYS_PTRACE
+    tty: true
+    stdin_open: true
+    devices:
+      - /dev/davinci${INFER_DIE:?set_unused_die}:/dev/davinci${INFER_DIE}
+      - /dev/davinci_manager:/dev/davinci_manager
+      - /dev/devmm_svm:/dev/devmm_svm
+      - /dev/hisi_hdc:/dev/hisi_hdc
+    volumes:
+      - type: bind
+        source: /usr/local/Ascend/driver
+        target: /usr/local/Ascend/driver
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${FLAGRT_MODELS_DIR:?set_host_models_dir}
+        target: /workspace/models
+        read_only: true
+        bind:
+          create_host_path: false
+    environment:
+      DO_NOT_TRACK: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      XDG_CACHE_HOME: /tmp/flagrt-cache
+      VLLM_CACHE_ROOT: /tmp/flagrt-cache/vllm
+      VLLM_ASSETS_CACHE: /tmp/flagrt-cache/vllm/assets
+      TRITON_CACHE_DIR: /tmp/flagrt-cache/triton
+      TORCHINDUCTOR_CACHE_DIR: /tmp/flagrt-cache/torchinductor
+      HF_HOME: /tmp/flagrt-cache/huggingface
+      HF_HUB_CACHE: /tmp/flagrt-cache/huggingface/hub
+    working_dir: /workspace
+    command: [sleep, infinity]
+    healthcheck:
+      test: [CMD, grep, -qx, sleep, /proc/1/comm]
+      interval: 2s
+      timeout: 2s
+      retries: 3
+    restart: 'no'

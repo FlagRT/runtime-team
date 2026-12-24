@@ -11,7 +11,7 @@
 
 **BAAI·FlagTree 官方指南**：FlagTree ascend 用户手册 <https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-ascend>
 （分 ascend3.5 / ascend3.2 两条线）。本目录归档的三个系列整套栈均落在 **ascend3.5** 线。其中
-`ascend-infer-vllm`（现行推理腿）是华为昇腾官方镜像：版本纪元对齐 ascend3.5
+`ascend-infer-vllm`（现行推理腿）基于华为昇腾官方 vllm-ascend 镜像（v2 = 官方镜像 + 本组三组件固化派生）：版本纪元对齐 ascend3.5
 （CANN 9.0.0 / Python 3.11 / torch 2.10.0 / vLLM 0.20.2），但**不是 FlagTree 构建物**。
 
 | 轴 | 本组镜像 | ascend3.5 | ascend3.2 |
@@ -50,22 +50,22 @@
 | v1 | `flagrt/ascend-operator-runtime-comm:0.1.3-cann9.0-py311-torch2.10-flagcx0.13.0g55eb2ffp2-arm64`（`3b9e08f231d0`） | 🟢 functional-repro | `ascend-train-comm/v1/` |
 | v2 | `flagrt/ascend-operator-runtime-comm:1.0.0-flagtree3.5-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64` | 🟢 functional-repro（真机 2 卡 40/40） | `ascend-train-comm/v2/` |
 | v3 | `flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64`（npu1-11 `e13a15d0d02b`） | 🟡 partial-repro | [`ascend-train-comm/v3/`](ascend-train-comm/v3/README.md) |
+| v4 | `flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64`（910c-11 `9d3b597d60b6`） | 🟡 partial-repro | [固化镜像](ascend-train-comm/v4/README.md) |
 
-> v3 是**训练腿发布物**（🟡；已知限制 A-2~A-4，其中 A-2 按运行环境版本分述：现行 env/v2 挂载覆盖含修复的 FlagCX 后不命中），现行运行环境
-> [`ascend-train-comm/v3/env/v2/`](ascend-train-comm/v3/env/v2/docker-compose.yml)（env/v1 为第 1 版、demo/ 为冻结的第 0 版验收记录）；两条 v3 的 🟡 成因与升 🟢
-> 条件见各自 README 的「已知限制」，待修缺陷的 case 包见 [`../issues/`](../issues/README.md)。
-> 跨机 image id 不同属预期（内容同源）：npu1-27 侧为 `be30a952c2eb` / `7028028bb62c`，见 `stack.lock.910c.v4.yaml` 与各目录 REBUILD.md。
+> 训练腿发布物为 v4 固化镜像，现行运行环境为 [env/v0](ascend-train-comm/v4/env/v0/docker-compose.yml)。
+> 已验范围、使用限制和获取方式见[训练腿发版说明](../../docs/基座发版说明-20261218-昇腾训练.md)。
 
-**`ascend-infer-vllm` 系列**（华为昇腾官方一体镜像，非本组构建）
+**`ascend-infer-vllm` 系列**（华为昇腾官方镜像血统：v1 官方镜像，v2 官方镜像 + 本组三组件固化派生）
 
 | 版本 | tag | repro_status | 目录 |
 |---|---|---|---|
-| v1 | `quay.io/ascend/vllm-ascend:v0.20.2rc1-a3`（`@sha256:5cf8a2b6…`） | 🟢 digest 锁定、已归档、已验证可拉；登记式基线 + env/v2 现行运行环境（ADR-0007/0008） | `ascend-infer-vllm/v1/` |
+| v1 | `quay.io/ascend/vllm-ascend:v0.20.2rc1-a3`（`@sha256:5cf8a2b6…`） | 🟢 digest 锁定、已归档、已验证可拉；登记式基线（ADR-0007/0008）；`superseded_by: v2`（**非废弃**：仍是 v2 的父镜像层，可按 digest 拉取） | `ascend-infer-vllm/v1/` |
+| v2 | `flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64`（910c-11 `69db39d9…`） | 🟡 partial-repro（固化形态冒烟通过；完整重建等价性待验证） | [`ascend-infer-vllm/v2/`](ascend-infer-vllm/v2/README.md) |
 
-> 该系列为**现行推理腿**（华为昇腾官方镜像，digest 锁定，🟢），公开 registry 按 digest 拉取；
-> 不携带已知限制 A-1~A-4 任何一条。起服务纪律（`unset VLLM_PLUGINS`、经
+> 该系列为**现行推理腿**：v2 = 本组派生固化镜像（父镜像 = 华为官方 vllm-ascend，🟡），经离线包
+> 与仓内配方分发；不携带训练腿限制 A-2~A-4 任何一条。起服务纪律（`unset VLLM_PLUGINS`、经
 > `dev/device-context/prototype/scripts/serve_standard.sh`）见 [`../stack.lock.910c.v4.yaml`](../stack.lock.910c.v4.yaml)
-> 的 `lock.infer` 与 `per_leg.infer`。`triton_ascend 3.2.1` wheel 即取自该镜像。
+> 的 `lock.infer` 与 `per_leg.infer`。`triton_ascend 3.2.1` wheel 取自父镜像（v1）。
 
 ---
 
@@ -151,12 +151,13 @@ flagtree 线号理解。
 
 ## 版本索引
 
-**`thead-ppu-runtime` 系列**（FlagTree 官方 PPU 基座 + 本组派生层）
+**`thead-ppu-runtime` 系列**（训练腿 = FlagTree 官方基座 + 本组派生层；推理腿 = 厂商 vLLM 0.24 系基座 + 本组固化层）
 
 | 版本 | tag（image id） | repro_status | 目录 |
 |---|---|---|---|
 | v1 | `flagtree-ppu-py312-torch2.10.0-sdk2.1.0-cu130-ubuntu24.04:202607-3.6-base`（`@sha256:50a906e6…`） | 🟢 FlagTree 官方镜像（Harbor digest 锁定，登记式基线 ADR-0007）；`superseded_by: v2`（**非废弃**：仍是 v2 的基座层，可按 digest 拉取） | `thead-ppu-runtime/v1/` |
 | v2 | `flagrt/thead-ppu-runtime:1.0.0-ppu3.6-py312-torch2.10.0-flagtree0.7.0-triton3.6.0-x86_64`（`1ba7ead15378`） | 🟢 functional-repro（实机 `docker build` 6 轮，**末轮产物即交付镜像**；全新容器 `TRITON_PPU_SMOKE_PASS` + `SERVE_STANDARD_PASS`；离线包三重核验） | [`thead-ppu-runtime/v2/`](thead-ppu-runtime/v2/README.md) |
+| v3 | `flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64`（`12186e4d1773`） | 🟢 functional-repro（**末轮产物即交付镜像**；固化形态冒烟 `overall: PASS`；13 段验收全部达标） | [`thead-ppu-runtime/v3/`](thead-ppu-runtime/v3/README.md) |
 
 > v2 解决的是一件会让整条腿不可用的事：官方基座**不含 `triton`**，而 vLLM 起服务前门控
 > `find_spec("flash_attn") and find_spec("triton")` ⇒ 服务化腿必然起不来；此前靠手工 `docker cp`
@@ -168,8 +169,23 @@ flagtree 线号理解。
 > + 仓内配方重建，与训练腿镜像同口径。跨机 image id 不同属预期，版本锚 = `image.baseline.yaml` 的 `image.id` + wheel sha256。
 > 离线包实测：17.15 GiB · sha256 `6ab0dfb9…` · `pigz -t` rc=0 · `docker load` 回读 image id 与发布物逐字相同。
 >
-> 流程状态：**v2 为现行生效版本**（2026-10-29 总组裁定切生效，指挥台 ADR-0011；
-> [`../stack.lock.thead-ppu.v1.yaml`](../stack.lock.thead-ppu.v1.yaml) 的 `lock:` 已指 v2）。
+> 流程状态：**训练腿生效版本 = v2，推理腿生效版本 = v3**
+> （[`../stack.lock.thead-ppu.v1.yaml`](../stack.lock.thead-ppu.v1.yaml) 的 `lock:` 两个条目分别指向这两版）。
+>
+> v3 是推理腿的固化版本：基座为厂商发布的 `flagrelease_ppu_vllm024_gems_540:1012`
+> （vLLM 0.24.0、FlagGems 5.4.0、triton 3.5.0、torch 2.11.0+v0.1.0.ppu2.1.0.oe、transformers 5.19.0），
+> 配方在其上固化设备上下文 0.5.0、FlagMemory 0.3.0、框架接入 0.4.0 三个发行 wheel
+> （sha256 `ef24fd35…` / `38fa973f…` / `11bf3699…`），并以非可编辑安装替换 `vllm-plugin-FL`
+> （提交 `b15ff43d…`，含池化输出类型判断修复）。三件组件在镜像内 `site-packages`，不经挂载；
+> 向量模型服务化可用，无已知限制条目。
+>
+> 分发：本机构建、**未 push**（`RepoDigests` 为空）⇒ 仓内配方重建（`Dockerfile.repro` + `build.sh`，
+> 输入锁定清单 [`thead-ppu-runtime/v3/assets/wheels.lock`](thead-ppu-runtime/v3/assets/wheels.lock)
+> 逐项登记 SHA-256 与直链）。版本锚 = `image.baseline.yaml` 的 `image.id` + 各 wheel sha256。
+>
+> 运行环境 [`thead-ppu-runtime/v3/env/v0/`](thead-ppu-runtime/v3/env/v0/docker-compose.yml) 声明
+> `NCCL_SOCKET_IFNAME=lo` 与 `VLLM_HOST_IP=127.0.0.1`，**适用范围为单机**；跨节点使用须另行
+> 声明接口与监听地址。
 >
 > ⚠️ **两个会误判的版本标签**（2026-10-27 实测）：① `pip show triton` **无输出** —— `triton` 是
 > flagtree wheel 内部的一段，没有独立 `dist-info`，用 `pip show`/`pip freeze` 判"装没装"会判成没装；
@@ -187,21 +203,21 @@ flagtree 线号理解。
 | 芯片 | 系列 | 生效 tag | 目录 |
 |---|---|---|---|
 | 昇腾 910C | ascend-operator-runtime | `flagrt/ascend-operator-runtime:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-arm64`（**基座镜像：内部构建层，不对外发布**） | `ascend-operator-runtime/v3/` |
-| 昇腾 910C（训练腿） | ascend-operator-runtime-comm | `flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64`（**训练腿发布物**，🟡 带 4 条已知限制） | `ascend-train-comm/v3/` |
-| 昇腾 910C（推理腿） | ascend-infer-vllm | `quay.io/ascend/vllm-ascend:v0.20.2rc1-a3`（`@sha256:5cf8a2b6…`，华为昇腾官方镜像，🟢，不带已知限制） | `ascend-infer-vllm/v1/` |
+| 昇腾 910C（训练腿） | ascend-operator-runtime-comm | `flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64`（**训练腿发布物**，🟡） | [镜像说明](ascend-train-comm/v4/README.md) · [发版说明](../../docs/基座发版说明-20261218-昇腾训练.md) · [env/v0](ascend-train-comm/v4/env/v0/docker-compose.yml) |
+| 昇腾 910C（推理腿） | ascend-infer-vllm | `flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64`（**推理腿发布物**，🟡，父镜像 = 华为官方 vllm-ascend） | [镜像说明](ascend-infer-vllm/v2/README.md) · [env/v0](ascend-infer-vllm/v2/env/v0/docker-compose.yml) |
 | 昆仑芯 P800 | kunlun-operator-runtime | `flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-x86_64`（🟢） | `kunlun-operator-runtime/v2/` |
-| 平头哥 PPU | thead-ppu-runtime | **生效版本 = v2**（`flagrt/thead-ppu-runtime:1.0.0-ppu3.6-py312-torch2.10.0-flagtree0.7.0-triton3.6.0-x86_64`，`1ba7ead1…`，🟢 派生层 = 官方基座 + 单 wheel 固化 triton/flagtree，2026-10-29 总组裁定生效 ADR-0011；分发 = 离线包 + 配方重建）—— 与 `stack.lock.thead-ppu.v1.yaml` 的 `lock:` 一致；v1 = 基座层（`@sha256:50a906e6…`，Harbor digest 可拉，`superseded_by: v2` 非废弃） | [`thead-ppu-runtime/v2/`](thead-ppu-runtime/v2/README.md)（生效）+ `thead-ppu-runtime/v1/`（基座层） |
+| 平头哥 PPU | thead-ppu-runtime | **训练腿生效版本 = v2**（`flagrt/thead-ppu-runtime:1.0.0-ppu3.6-py312-torch2.10.0-flagtree0.7.0-triton3.6.0-x86_64`，`1ba7ead1…`，🟢 官方基座 + 单 wheel 固化 triton/flagtree；分发 = 离线包 + 配方重建）；**推理腿生效版本 = v3**（`flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64`，`12186e4d…`，🟢 厂商 vLLM 0.24 系基座 + 固化运行时三件与 vllm-plugin-FL 池化修复；分发 = 配方重建）—— 与 `stack.lock.thead-ppu.v1.yaml` 的 `lock:` 两个条目一致；v1 = 训练腿基座层（`@sha256:50a906e6…`，Harbor digest 可拉，`superseded_by: v2` 非废弃） | [`thead-ppu-runtime/v2/`](thead-ppu-runtime/v2/README.md)（训练腿生效）+ [`thead-ppu-runtime/v3/`](thead-ppu-runtime/v3/README.md)（推理腿生效）+ `thead-ppu-runtime/v1/`（基座层） |
 | 寒武纪 MLU590 | cambricon-mlu-runtime | `harbor.baai.ac.cn/flagos-runtime/flagos-runtime-cambricon-neuware4.4.3:2.2.0`（`@sha256:e55b420e…`，FlagOS 官方镜像，🟢 登记式基座；不含 vLLM） | `cambricon-mlu-runtime/v1/` |
 | 寒武纪 MLU590（推理腿） | cambricon-infer-vllm | `harbor.baai.ac.cn/flagos-app/vllm0.20.2-cambricon-neuware4.4.3:2.2.0-0.2.2`（`@sha256:76a673a8…`，FlagOS 官方镜像，🟢 登记式基线） | `cambricon-infer-vllm/v1/` |
 
-> 昇腾 910C **两腿分栈**：训练腿 = `ascend-train-comm` v3 完整镜像，推理腿 = 华为昇腾官方
-> `vllm-ascend`；使用方按腿选镜像，结论性验证须注明所在腿。三条自建血统 + 官方推理镜像均
-> 已接入基线机制（推理腿为登记式，ADR-0007）。
+> 昇腾 910C **两腿分栈**：训练腿 = `ascend-train-comm` v4 固化镜像，推理腿 = `ascend-infer-vllm`
+> v2 固化镜像（华为官方镜像 + 本组三组件固化派生）；使用方按腿选镜像，结论性验证须注明所在腿。
+> 三条自建训练血统与推理镜像血统均已接入基线机制（推理 v1 为登记式，ADR-0007；v2 为本组配方基线）。
 > 三条自建血统 v1/v2/v3 并存归档，v1/v2 供历史结论追溯。`kunlun-operator-runtime v1` 已
 > `superseded_by: v2`，**不得用于从零重建**（其归档镜像是 `docker commit` 产物，见该目录
 > `docs/裁定备忘-20261014-总组.md`）。
-> 分发方式：组内镜像（训练腿）无 registry 要求，走离线包与仓内配方重建；推理腿为公开
-> registry 官方镜像，按 digest 拉取。
+> 分发方式：组内镜像（训练腿与推理腿固化镜像）无 registry 要求，走离线包与仓内配方重建；
+> 华为官方父镜像（推理 v1）可按 digest 公开拉取。
 
 <!-- changelog: 2026-10-14 —— 本文件对齐 dev/stack.lock.910c.v4.yaml 口径（依据指挥台
 <!-- changelog: 2026-10-27 —— 平头哥 PPU 新增 v2（在官方基座之上加一层派生，把服务化前置 triton 固化进镜像；
@@ -227,3 +243,7 @@ dev/stack.lock.cambricon.v1.yaml. -->
 ADR-0008 落地：910C 两腿现行运行环境由 demo/ 改记 env/v1（demo/ 冻结为第 0 版验收记录）；
 ascend-train-comm v3 行同步修正已知限制计数口径（A-1 已退出，A-2 按运行环境版本分述）。
 -->
+
+<!-- changelog: 2026-12-19 —— 推理腿换锁：ascend-infer-vllm 版本索引追加 v2 行（本组派生固化镜像，
+     真卡验收两项样例已归档）；v1 行标 superseded_by: v2（非废弃，仍是 v2 父镜像层）。「当前生效版本」
+     表推理腿行换 v2；系列表头、版本线句、表下两腿分栈与分发方式说明按现行口径同步。 -->

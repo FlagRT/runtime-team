@@ -4,12 +4,20 @@
 # 路径纪律：HO 由 O 按挂载映射推出（/bmcp_lvm_fs/hliu553 ↔ /workspace），不得手写
 set -u
 
-C=hliu553-dc-dev
-P=/workspace/runtime-team/dev/device-context/prototype
-O=/workspace/probes_ppu/dc_t456_20261014
-HO=/bmcp_lvm_fs/hliu553/probes_ppu/dc_t456_20261014
+C=${C:-hliu553-dc-dev}
+P=${P:-/workspace/runtime-team/dev/device-context/prototype}
+O=${O:-/workspace/probes_ppu/dc_t456_20261014}
+HO=${HO:-/bmcp_lvm_fs/hliu553/probes_ppu/dc_t456_20261014}
 DEV=${DEV:-1}
-PY=/usr/local/bin/python3
+PY=${PY:-/usr/local/bin/python3}
+HOST_PY=${HOST_PY:-$PY}
+R=${R:-runtime}
+DC_ROOT=$P
+PYTHON_FLAGS=()
+if [ "$R" != runtime ]; then
+  DC_ROOT=$(dirname "$R")
+  PYTHON_FLAGS=(-e PYTHONSAFEPATH=1 -e PYTHONPATH=)
+fi
 
 # ⚠️ **2026-10-14 修（自审发现）**：原实现 `rm -rf "$HO"` 会**删掉整个证据目录** ⇒
 #    复跑一次就把上一批原始证据全部销毁（同族：另有 5 个驱动脚本用 `: >`/`rm -rf` 覆盖落盘）。
@@ -30,13 +38,13 @@ docker exec "$C" bash -lc "CUDA_VISIBLE_DEVICES=$DEV $PY -c \"import torch;f,t=t
 echo
 echo "===== T4 错误闭环四类注入 ====="
 date "+[%H:%M:%S] start"
-docker exec -e DC_BACKEND=ppu -e DC_ROOT=$P -e DC_OUT_DIR=$O -e CUDA_VISIBLE_DEVICES=$DEV -e PYTHONDONTWRITEBYTECODE=1 \
-    "$C" bash -lc "cd $P && $PY -u runtime/proto/proto_error_recovery_loop.py --backend ppu --out $O/t4_errorloop_ppu.json" \
+docker exec -e DC_BACKEND=ppu -e DC_ROOT="$DC_ROOT" "${PYTHON_FLAGS[@]}" -e DC_OUT_DIR=$O -e CUDA_VISIBLE_DEVICES=$DEV -e PYTHONDONTWRITEBYTECODE=1 \
+    "$C" bash -lc "cd $P && $PY -u $R/proto/proto_error_recovery_loop.py --backend ppu --out $O/t4_errorloop_ppu.json" \
     > "$HO/t4_errorloop_ppu.log" 2>&1
 echo "rc=$?"
 date "+[%H:%M:%S] end"
 grep -aE "closed_loops|skipped|failed|verdict|如实跳过|不适" "$HO/t4_errorloop_ppu.log" 2>/dev/null | tail -8
-$PY - <<PYEOF 2>/dev/null || true
+$HOST_PY - <<PYEOF 2>/dev/null || true
 import json
 try:
     d = json.load(open("$HO/t4_errorloop_ppu.json"))
@@ -50,7 +58,7 @@ PYEOF
 echo
 echo "===== T5 多流语义探针（8 项）====="
 date "+[%H:%M:%S] start"
-docker exec -e DC_BACKEND=ppu -e DC_ROOT=$P -e DC_OUT_DIR=$O -e DC_TAG=_ppu -e CUDA_VISIBLE_DEVICES=$DEV -e PYTHONDONTWRITEBYTECODE=1 \
+docker exec -e DC_BACKEND=ppu -e DC_ROOT="$DC_ROOT" "${PYTHON_FLAGS[@]}" -e DC_OUT_DIR=$O -e DC_TAG=_ppu -e CUDA_VISIBLE_DEVICES=$DEV -e PYTHONDONTWRITEBYTECODE=1 \
     "$C" bash -lc "cd $P && $PY -u probes/probe_stream_semantics_full.py --rounds 5" \
     > "$HO/t5_stream_semantics_ppu.log" 2>&1
 echo "rc=$?"
@@ -61,7 +69,7 @@ cp -a "$HO"/stream_semantics_full_result*.json "$HO/t5_stream_semantics_full_res
 echo
 echo "===== T6 D2 流优先级「调度效果」（含正对照 + 分辨力判据）====="
 date "+[%H:%M:%S] start"
-docker exec -e DC_BACKEND=ppu -e DC_ROOT=$P -e DC_OUT_DIR=$O -e CUDA_VISIBLE_DEVICES=$DEV -e PYTHONDONTWRITEBYTECODE=1 \
+docker exec -e DC_BACKEND=ppu -e DC_ROOT="$DC_ROOT" "${PYTHON_FLAGS[@]}" -e DC_OUT_DIR=$O -e CUDA_VISIBLE_DEVICES=$DEV -e PYTHONDONTWRITEBYTECODE=1 \
     "$C" bash -lc "cd $P && $PY -u probes/probe_stream_priority_sched_effect.py --dev 0 --out $O/t6_sched_effect_ppu.json" \
     > "$HO/t6_sched_effect_ppu.log" 2>&1
 echo "rc=$?"

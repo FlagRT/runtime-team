@@ -11,20 +11,34 @@
      能力相关项按 `supports()` 如实 SKIP
      （2026-09-14 新增：昆仑芯接入时暴露「smoke 只覆盖昇腾、不覆盖其他后端」的缺口）
 
-用法：
-    python3 smoke_runtime.py                     # 第 5 节自动挑选可用真实后端
-    python3 smoke_runtime.py --backend kunlun    # 指定后端
+用法（2026-12-22 起两种都可；安装版推荐第一种）：
+    python3 -m runtime.smoke_runtime              # 安装版 / 源码根目录均可用（**不碰 sys.path**，走包内相对导入）
+    python3 runtime/smoke_runtime.py              # 源码树直接脚本（兼容老用法；父目录仅 append 到 sys.path 末尾）
+    ... --backend kunlun                          # 指定第 [6] 节要自检的后端
 """
 
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+# ⚠️ **2026-12-22（平头哥推理验收暴露，已修）**：原实现
+#     `sys.path.insert(0, str(Path(__file__).resolve().parents[1]))`
+#    把**父目录（安装目录 / 源码树根）插到 sys.path 最前** ⇒ 若该目录里同时装有旧版第三方包
+#    （PPU 验收机上是 **`dataclasses 0.6`**），它会**抢在标准库之前**被 `from dataclasses import …`
+#    加载，冒烟在进入用例前就报 `typing._ClassVar`（标准库 `dataclasses` 被遮蔽）。
+#    修复：安装态（`python3 -m runtime.smoke_runtime` 或包内调用）**完全不碰 sys.path**，
+#    全部改用**包内相对导入**；仅保留「源码树里当作脚本直接跑」的老用法兼容：
+#    `python3 runtime/smoke_runtime.py` ⇒ 把父目录 **append 到末尾**（不是 insert(0)）——
+#    标准库与已安装包优先级不变，旧版第三方包无法再顶替标准库。
+if __package__ in (None, ""):                # 仅直接以脚本运行（__main__）时进入
+    _pkg_parent = str(Path(__file__).resolve().parents[1])
+    if _pkg_parent not in sys.path:
+        sys.path.append(_pkg_parent)
+    __package__ = "runtime"
 
-import runtime
-from runtime.api.errors import ErrorCategory, FlagosError
-from runtime.backends.base import RuntimeBackend
-from runtime.backends.registry import BackendNotFound, available, clear, use
+import runtime  # noqa: E402  —— 包对象（安装态/源码态都解析到同一个 runtime 包）
+from .api.errors import ErrorCategory, FlagosError  # noqa: E402
+from .backends.base import RuntimeBackend  # noqa: E402
+from .backends.registry import BackendNotFound, available, clear, use  # noqa: E402
 
 passed, failed = 0, 0
 
@@ -254,7 +268,7 @@ def main(argv=None):
     print("\n[6] 真实后端通用自检（后端无关）")
     clear()
     try:
-        from runtime.backends.registry import _KNOWN_BACKENDS as _known
+        from .backends.registry import _KNOWN_BACKENDS as _known
     except Exception:
         _known = ("ascend", "kunlun", "cambricon")
     loaded = runtime.discover(names=_known, verbose=False)

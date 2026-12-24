@@ -1,0 +1,134 @@
+== e2e-vllm-kv-offload-ascend 2026-12-19T10:20:46+08:00 host=npu1-11 log=/tmp/e2e-vllm-kv-offload-ascend-stage6-round2/full
+== [0] 前置核对（E2E_WAIT_IDLE_SECS=0）
+== [0] 前置核对 第 1 次 2026-12-19T10:20:46+08:00
+[INFO] npu-smi 各 die 占用（die = Phy-ID = /dev/davinci<N> 的 N）：
+  die 0  AICore=0   HBM已用=6591  MB 进程数=1 1658285(3372MB)
+  die 1  AICore=0   HBM已用=2892  MB 进程数=0 
+  die 2  AICore=0   HBM已用=3137  MB 进程数=0 
+  die 3  AICore=0   HBM已用=2883  MB 进程数=0 
+  die 4  AICore=0   HBM已用=3128  MB 进程数=0 
+  die 5  AICore=0   HBM已用=2892  MB 进程数=0 
+  die 6  AICore=0   HBM已用=3114  MB 进程数=0 
+  die 7  AICore=0   HBM已用=2889  MB 进程数=0 
+  die 8  AICore=0   HBM已用=3123  MB 进程数=0 
+  die 9  AICore=0   HBM已用=2890  MB 进程数=0 
+  die 10 AICore=0   HBM已用=3115  MB 进程数=0 
+  die 11 AICore=0   HBM已用=2891  MB 进程数=0 
+  die 12 AICore=0   HBM已用=3133  MB 进程数=0 
+  die 13 AICore=0   HBM已用=2880  MB 进程数=0 
+  die 14 AICore=0   HBM已用=3139  MB 进程数=0 
+  die 15 AICore=0   HBM已用=2881  MB 进程数=0 
+[INFO] 机器上在跑的带卡容器（整机清单，只记录、不单独作判据）：
+  nano-prof-baseline	/dev/davinci6 /dev/davinci_manager /dev/devmm_svm /dev/hisi_hdc 
+  nano-kv-quality-pair	/dev/davinci8 /dev/davinci9 /dev/davinci_manager /dev/devmm_svm /dev/hisi_hdc 
+  nano-prof-infra-pair	/dev/davinci4 /dev/davinci5 /dev/davinci_manager /dev/devmm_svm /dev/hisi_hdc 
+  nano-prof-infra	/dev/davinci4 /dev/davinci_manager /dev/devmm_svm /dev/hisi_hdc 
+  flagos-op-ascend-daizijian	/dev/davinci0 /dev/davinci1 /dev/davinci_manager /dev/devmm_svm /dev/hisi_hdc 
+  归属（dev/memory/container_who.sh --table，OWNER/NAME/IMAGE/DEVICES 列）：
+  OWNER      NAME                        IMAGE                                     DEVICES                      CPU    MEM       UPTIME  ID
+  daizijian  flagos-op-ascend-daizijian  ….5-routeA-cann9.0-py311-torch2.10-arm64  davinci0,davinci1,devmm_svm  1.78%  33GiB     8d11h   7e7ac01038e5
+  daizijian  nano-kv-quality-pair        …085e0da6871871eb5299ca29e3b2712dc91e106  davinci8,davinci9,devmm_svm  0.00%  604KiB    2d9h    54a62892bd31
+  daizijian  nano-prof-baseline          …085e0da6871871eb5299ca29e3b2712dc91e106  davinci6,devmm_svm           0.00%  5.645MiB  1d21h   3716e4c014e5
+  daizijian  nano-prof-infra             …085e0da6871871eb5299ca29e3b2712dc91e106  davinci4,devmm_svm           0.00%  96KiB     2d12h   2695b5aedc5f
+  daizijian  nano-prof-infra-pair        …085e0da6871871eb5299ca29e3b2712dc91e106  davinci4,davinci5,devmm_svm  0.00%  96KiB     2d11h   c05cf9c45cf0
+[INFO] 选用 die=2（未被别的在跑容器映射；门禁第 1 条通过）
+[INFO] 镜像自证: ref=flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64
+[INFO] 基线 id=sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581
+[INFO] 本地 id=sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581
+[PASS] 镜像 id 与 env 基线一致
+[INFO] 固化包预期版本（镜像基线 baked_packages）: {"flagos-device-context": "0.4.0", "flagmemory": "0.3.0", "flagrt-framework-adapter": "0.4.0"}
+[INFO] 端口 8100 空闲
+[INFO] 下发 kv-transfer-config = RUNBOOK §3 原文 + kv_role=kv_both：{"kv_connector":"NpuSimpleCPUOffloadConnector","kv_connector_module_path":"flagmemory.tiering.offload.npu","kv_role":"kv_both","kv_connector_extra_config":{"cpu_bytes_to_use":8589934592}}
+[INFO] 模型 /tgm_rent_data/data/xliu969/home-migration/910c-11/models/Qwen2.5-1.5B（容器内 /workspace/models/Qwen2.5-1.5B），只读挂载
+== [0e] die=2 开卡实测 2026-12-19T10:20:55+08:00
+open /dev/davinci2: OK (O_RDWR)
+can not use command: npu-smi info
+device_count=1
+[PASS] 门禁第 2 条通过：die=2 设备节点可打开、设备枚举数为 1
+== [1] 起环境：up.sh --strict（die=2）2026-12-19T10:21:00+08:00
+[PASS] image: flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64 -> sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581
+check 结果 -> dev/images/ascend-infer-vllm/v2/env/v0/.last-check.json
+ Container flagrt-infer-v2-env-v0-910c  Creating
+ Container flagrt-infer-v2-env-v0-910c  Created
+ Container flagrt-infer-v2-env-v0-910c  Starting
+ Container flagrt-infer-v2-env-v0-910c  Started
+[INFO] 基线未登记 env_packages，无需安装
+[PASS] image: flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64 -> sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581
+check 结果 -> dev/images/ascend-infer-vllm/v2/env/v0/.last-check.json
+[PASS] up.sh --strict
+[INFO] 容器 /flagrt-infer-v2-env-v0-910c 启动于 2026-12-19T02:21:00.765439554Z，映射设备：/dev/davinci2 /dev/davinci_manager /dev/devmm_svm /dev/hisi_hdc 
+/usr/local/Ascend/driver false
+/workspace/models false
+
+[INFO] 容器状态 running/healthy
+== [2a] aclInit 最小探针 2026-12-19T10:21:12+08:00
+can not use command: npu-smi info
+npu_device_count=1
+matmul_max_abs_diff=2.289e-05
+npu_mem_free_GiB=60.88 total_GiB=61.27
+PROBE_ACLINIT_OK
+[PASS] 探针 2a：设备可初始化、matmul 与 CPU 参考一致
+== [2b] connector import 探针 2026-12-19T10:21:21+08:00
+can not use command: npu-smi info
+[PASS] before_collection flagos-device-context: /usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py version=0.4.0
+[PASS] before_collection flagmemory: /usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/__init__.py version=0.3.0
+[PASS] before_collection flagrt-framework-adapter: /usr/local/python3.11.15/lib/python3.11/site-packages/flagrt_adapter/__init__.py version=0.4.0
+[PASS] before_collection: interpreter=/usr/local/python3.11.15/bin/python3 safe_path=True shadow_paths=[]
+INFO 12-19 02:21:26 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-19 02:21:26 [__init__.py:46] - ascend -> vllm_ascend:register
+INFO 12-19 02:21:26 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-19 02:21:26 [__init__.py:238] Platform plugin ascend is activated
+module_file=/usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/tiering/offload/npu/__init__.py
+connector_class=flagmemory.tiering.offload.npu.connector.NpuSimpleCPUOffloadConnector
+factory_signature=kv_cache_config
+worker_class=flagmemory.tiering.offload.npu.npu_worker.NpuSimpleCPUOffloadWorker bases=['SimpleCPUOffloadWorker']
+copy_backend_class=flagmemory.tiering.offload.npu.npu_copy_backend.NpuDmaCopyBackend
+[PASS] before_tests flagos-device-context: /usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py version=0.4.0
+[PASS] before_tests flagmemory: /usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/__init__.py version=0.3.0
+[PASS] before_tests flagrt-framework-adapter: /usr/local/python3.11.15/lib/python3.11/site-packages/flagrt_adapter/__init__.py version=0.4.0
+[PASS] before_tests: interpreter=/usr/local/python3.11.15/bin/python3 safe_path=True shadow_paths=[]
+PROBE_IMPORT_OK
+[PASS] 探针 2b：connector 模块可导入、导出类在位
+== [3] serve_standard.sh 起服务 2026-12-19T10:21:30+08:00（STOP_AFTER=0 保持运行）
+     EXTRA_ARGS=--enable-prefix-caching --kv-transfer-config {"kv_connector":"NpuSimpleCPUOffloadConnector","kv_connector_module_path":"flagmemory.tiering.offload.npu","kv_role":"kv_both","kv_connector_extra_config":{"cpu_bytes_to_use":8589934592}}
+[launch] 取证钩子=on（/tmp/e2e_kv_offload/pyhook/sitecustomize.py：flagmemory.* logger 的 INFO → stderr）
+[launch] serve_standard.sh=/tmp/e2e_kv_offload/serve_standard.sh
+[launch] MODEL=/workspace/models/Qwen2.5-1.5B SERVED_NAME=qwen2.5-1.5b PORT=8100 TP=1 READY_BUDGET=600 DC_OUT_DIR=/tmp/e2e_kv_offload
+[launch] PYTHONPATH=/usr/local/Ascend/ascend-toolkit/latest/python/site-packages:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe:/usr/local/Ascend/cann-9.0.0/python/site-packages:/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe::/tmp/e2e_kv_offload/pyhook
+[launch] EXTRA_ARGS=--enable-prefix-caching --kv-transfer-config {"kv_connector":"NpuSimpleCPUOffloadConnector","kv_connector_module_path":"flagmemory.tiering.offload.npu","kv_role":"kv_both","kv_connector_extra_config":{"cpu_bytes_to_use":8589934592}}
+[PASS] 服务就绪：GET /v1/models → 200（2026-12-19T10:23:00+08:00）
+== [4] 发真实请求 2026-12-19T10:23:00+08:00
+[PASS] chat1 /v1/chat/completions http=200 prompt_tokens=33 completion_tokens=16 finish=length 0.47s content_ok=False text='What is the capital of Japan? Answer with just the city name.处置'
+[PASS] chat2 /v1/chat/completions http=200 prompt_tokens=33 completion_tokens=16 finish=length 0.46s content_ok=False text='Geile Geile Geile Geile Geile Geile Geile Geile'
+[PASS] c1 /v1/completions http=200 prompt_tokens=5 completion_tokens=16 finish=length 0.46s content_ok=True text='Paris. The capital of France is also the capital of the European Union. The'
+[PASS] c1b /v1/completions http=200 prompt_tokens=5 completion_tokens=16 finish=length 0.47s content_ok=True text='Paris. The capital of France is also the capital of the European Union. The'
+[PASS] c2 /v1/completions http=200 prompt_tokens=4 completion_tokens=17 finish=stop 0.52s content_ok=None text='jumps over the lazy dog. The quick brown fox jumps over the lazy dog.'
+[PASS] long-a /v1/completions http=200 prompt_tokens=606 completion_tokens=32 finish=length 0.96s content_ok=None text='The passage is mainly about the history and development of telescopes, their use in astronomy, and t'
+[PASS] long-b /v1/completions http=200 prompt_tokens=606 completion_tokens=32 finish=length 0.98s content_ok=None text='The passage is mainly about the history and development of telescopes, their use in astronomy, and t'
+[PASS] 请求腿：全部 HTTP 200 且输出非空（finish_reason 等逐条判据与 content_ok 的记录见 summary.json）
+== [5] 摘 RUNBOOK §4 检查点原文 2026-12-19T10:23:04+08:00
+  (EngineCore pid=438) 2026-12-19 02:22:41,758 INFO [flagmemory:flagmemory.tiering.offload.npu.npu_worker:161] NpuSimpleCPUOffloadWorker: 56 unique GPU KV tensors, allocating 2340 CPU blocks (8.00 GB), per-layer page 3.50 MiB
+  (EngineCore pid=438) 2026-12-19 02:22:41,758 - INFO - NpuSimpleCPUOffloadWorker: 56 unique GPU KV tensors, allocating 2340 CPU blocks (8.00 GB), per-layer page 3.50 MiB
+  (EngineCore pid=438) 2026-12-19 02:22:42,640 INFO [flagmemory:flagmemory.tiering.offload.npu.npu_worker:179] NpuSimpleCPUOffloadWorker: host memory mode: pinned
+  (EngineCore pid=438) 2026-12-19 02:22:42,640 - INFO - NpuSimpleCPUOffloadWorker: host memory mode: pinned
+  --- w2_marker_swap.txt
+  swap done pid=438 handler=NpuSimpleCPUOffloadWorker
+  --- w2_marker_register.txt
+  register entered pid=438 n_entries=28
+  dedup done n_unique=56 total_bpb=3670016 cpu_blocks=2340
+  backend init done pin_modes=['pinned']
+  register COMPLETED
+  --- w2_marker_transfers.txt（NpuDmaCopyBackend 每个真正提交的 D2H/H2D DMA 批次一行；前 40 行）
+  1797646982.730 store n_blocks=4 event=0
+== 主体流程结束 2026-12-19T10:23:05+08:00，进入收尾
+== [6] 收尾 2026-12-19T10:23:05+08:00（无论成败都执行：拷日志 → 清 vLLM 进程 → compose down → 清本方探针容器 → 复核）
+ Container flagrt-infer-v2-env-v0-910c  Stopping
+ Container flagrt-infer-v2-env-v0-910c  Stopped
+ Container flagrt-infer-v2-env-v0-910c  Removing
+ Container flagrt-infer-v2-env-v0-910c  Removed
+[INFO] 容器 flagrt-infer-v2-env-v0-910c 已不存在（docker ps -a）
+[INFO] 本次运行的探针容器无残留
+[INFO] 停机前容器内的进程无残留
+[INFO] 收尾后 npu-smi die=2：AICore=0% HBM已用=3136MB 进程数=0 
+result: PASS  完整日志: /tmp/e2e-vllm-kv-offload-ascend-stage6-round2/full
+overall: PASS
