@@ -1,29 +1,131 @@
 # RAG 当前状态
 
-更新日期：2026-12-07（北京时间）。默认配置：Milvus/Elasticsearch请求级选择＋双die OneRec vLLM完整RAG链路，默认Elasticsearch。
-容器`rag-ljy-vllm-910c`已应用统一启动入口，8088/8089/8090均已接入；主容器当前保持停止。
-BGE-M3作为可选向量化组件，已通过独立容器和独立索引验证，不替换默认Qwen配置。
+更新日期为 2026-12-24（北京时间）。三个平台共用 8088 RAG API、8089 向量化与 8090 OneRec 生成服务。标准入口按请求选择 Milvus 或 Elasticsearch，默认 Elasticsearch。可独立启用 FAISS。BGE-M3 为可选向量模型，需配套索引。
 
-本文件只记录当前能力、运行规则、有效验证结果与待完成事项，固定保留在`dev/rag_ljy/status.md`。
+## FAISS 三平台实测（2026-12-24）
 
-## Ascend 910C 可选向量模型 Qwen3-VL-Embedding-8B
+[FAISS 配置与运行](docs/faiss.md)使用 API 独立 Python 路径下的 `faiss-cpu==1.12.0`。SQLite 持久化分块和向量，加载时在主机内存建立 `IndexFlatIP` 余弦检索和 FTS5 BM25 索引。沿用 RRF、Qwen3 向量化及精排、OneRec vLLM 生成。未重建镜像，未改变 `./start.sh` 的双库默认值。
+
+三台物理卡 0，各用独立 18088 API，仅启用 FAISS。NFCorpus 3,633 篇文档、6,543 个 1,024 维分块，重放同一组 50 条查询，4 并发，循环分配三级优先级，最多生成 256 token。150 条均返回 HTTP 200，响应头与正文后端均为 faiss，每条最终精排结果都包含向量召回候选。显存准入保持 85%／75% 及 5 GiB 余量，本轮未压测水位。昇腾容器回归 358 项通过。
+
+| 平台 | 完整生成 | CPU 向量检索中位数 | 端到端 P50 | 高优先级超越 | 达输出上限 |
+|---|---:|---:|---:|---:|---:|
+| 昇腾 910C | 50/50 | 2.979 ms | 10.21 秒 | 21 | 21 |
+| 昆仑芯 P800 | 50/50 | 3.941 ms | 16.45 秒 | 24 | 50 |
+| 平头哥 PPU | 50/50 | 2.420 ms | 20.03 秒 | 19 | 14 |
+
+- 昇腾采用与原部署一致的特权模式，两个 die 分工，OneRec 显存比例 0.55，未启用 sleep。P800、PPU 复用已有 vLLM 服务，额外加载测试精排进程。测试 API 已停止。分块向量来自既有导出，查询实时编码。PPU 的分块 ID、标题和正文一致，向量与昇腾有差异，不能据此判定平台精度差异。
+- P800 有 11 条回答出现同一单词连续至少 5 次，另有短语循环现象。换用 FAISS 后异常仍在，根因待查。其余两端未做回答正确性验收。
+- [运行摘要](experiment_outputs/evidence/faiss-20261224/FAISS-20261224.txt) 和 [三平台逐请求证据](experiment_outputs/evidence/faiss-20261224/FAISS-20261224.zip) 含查询、回答、请求 ID、召回排名、采样与配置。12 月 14 日的[双库证据包](experiment_outputs/evidence/20261214-complete-20261224/RAG-evidence-20261214.zip)已补齐 PPU 原始记录。
+
+## 部署入口
+
+在目标机的 `dev/rag_ljy/` 运行 [`./start.sh`](start.sh) 选择平台和物理卡。加 `--smoke` 可验证两库的完整链路。也可指定 `./start.sh ascend --card 0 --smoke`，平台参数支持 `ascend`、`p800`、`ppu`。镜像、目录和容器要求见[三平台部署指南](scripts/runtime/README.md)。
+
+- [ascend/](scripts/runtime/ascend/) 管理双 die 前台进程。旧容器的 Python 入口继续可用。共享盘加载 OneRec 曾超过 240 秒，每项服务的就绪等待上限现为 600 秒。
+- [p800/](scripts/runtime/p800/) 与 [ppu/](scripts/runtime/ppu/) 分别处理 PCI 设备定位与路线②镜像。两者共用 [common/](scripts/runtime/common/) 中的单卡启动、向量化兼容处理与健康检查。
+- 根入口复用现有数据库及索引，启动前检查容器。不同物理卡的配置不自动覆盖。测试只验证工作流和响应结构，未重新开展高低水位压力验收。
+
+### 三平台入口复测（2026-12-14）
+
+三台主机均选择物理卡 0，使用同一版本的 `./start.sh --smoke`。Milvus、Elasticsearch 各处理一次膳食纤维问题，经过向量化、混合检索、精排和 OneRec 生成。最终 6 次请求均返回 5 条精排结果、来源及非空回答，生成上限为 32 token。下表按 Milvus、Elasticsearch 顺序列出输出长度。
+
+| 平台 | 启动方式 | 输出 token | 回答检查 |
+|---|---|---:|---|
+| 昇腾 910C | 从已停止的容器启动，使用兼容入口 | 32 / 32 | 两库回答一致，均在上限处截断 |
+| 昆仑芯 P800 | 复用在线服务 | 32 / 32 | 两库均重复输出 `and`，生成质量未通过 |
+| 平头哥 PPU | 复用路线②在线服务 | 32 / 27 | 两库均回答了食物来源，Milvus 输出截断 |
+
+昇腾首次连续发请求时，生成 die 0 实测占用 53,453 / 62,740 MiB（85.20%），第二条请求收到 HTTP 503 `memory_pressure`。生成端释放后占用降至 1.37%，准入恢复。最终版本发请求前会等待准入恢复，最多轮询健康接口 90 秒，不重发 503 请求。线上阈值和 5 GiB 余量保持不变。
+
+三个容器各通过 8 项入口测试。此次未从空环境重建容器，也未重跑每库 50 条的负载测试。复测证据位于各自宿主机。
+
+- 昇腾 [deployment-smoke.json](experiment_outputs/runtime/vllm_workflow/20261214T080944.116488Z/deployment-smoke.json) 含首次拒绝、最终响应及恢复后的健康状态。
+- P800 的 `/data1/jliu171/experiments/rag/reorg-38A5bRXY/` 和 PPU 的 `/bmcp_lvm_fs/jliu171/experiments/rag/reorg-xSedEen9/` 下，`checked-smoke.log` 保存实际回答，`checked-launchers.log` 保存入口测试结果。
+
+## 平头哥 PPU 路线②（2026-12-14）
+
+在 `.112` 单张 PPU-ZW810E 物理卡 0 上，Qwen3-Embedding-0.6B 和 OneRec-8B 由 vLLM 服务，Qwen3-Reranker-0.6B 通过 Transformers 精排。使用 `harbor.baai.ac.cn/flagrelease-public/flagrelease_ppu_vllm024_gems_540:1012`（镜像 ID 前缀 `6cd05dcdcf30`），实测 torch 2.11.0、vLLM 0.24.0、Triton 3.5.0、Transformers **5.19.0**，与选型表中 4.57.0 有差异。
+
+- 适配范围包括单卡可见性核验、共享显存采样及优先级测试。Embedding 进程使用独立的 FL 插件副本，补齐对 vLLM 异步 pooling 输出的处理。原插件在首条向量请求上触发 `IntermediateTensors` 断言。数据库客户端独立安装于容器的 `/opt/rag-db`。
+- Milvus 3.0.0 和 Elasticsearch 9.5.2 各恢复 NFCorpus 3,633 篇文档、6,543 个分块及已有 1,024 维向量，均通过 BM25 和向量检索。在线查询在 PPU 上实时向量化。两库同时提交 `dietary scoring`，均返回 HTTP 200、5 条精排结果及 32 个生成 token。
+- `DC_BACKEND=ppu`，三个模型共享一份 `runtime.memory_stats()` 读数。实测占用 ≥85% 暂停新请求，≤75% 恢复，另查准入后的 5 GiB 余量。OneRec 的 KV 池由 vLLM 管理。空卡初次探针曾返回负的已用显存，现有校验会拒绝该读数。FlagMemory 卸载尚未验收。
+- 现有容器重启后，运行 `sudo ./start.sh ppu --card 0`。已验证该入口可复用在线服务及生成相同的兼容副本。首次部署分步启动，尚未验证此脚本整套冷启动。
+
+固定 NFCorpus 50 条查询，每库分批 4 并发，每条最多生成 256 token。按低、中、高循环指定优先级，同级先进先出，等待 30 秒提升一级。两库均无遥测错误，未观察到老化提升，常规负载未触发高水位。容器内回归 340 项通过。
+
+| 检索后端 | 完整生成 | 高优先级超越次数 | PPU 实测显存峰值 | 客户端 P50 | 达到输出上限 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Milvus | 50/50 | 15 | 56.27% | 22.86 秒 | 15 |
+| Elasticsearch | 50/50 | 16 | 56.53% | 21.00 秒 | 17 |
+
+Milvus 的 `PLAIN-1496` 只重复了查询词 `leeks`。上述完整生成统计检查请求执行、来源、非空回答、耗时及调度记录，未评估回答正确性。证据保存在 `.112` 的 `/bmcp_lvm_fs/jliu171/experiments/rag/ppu112-20261214-131636/`，汇总见 `ppu-validation.json`，两库的 `summary.json`、`generated_responses.txt`、`requests.jsonl` 和 `memory.jsonl` 位于 `priority_generation_50/<后端>/<时间戳>/`。
+
+### PPU 显存准入专项（2026-12-14）
+
+单卡 98,304 MiB，交替向两库发送合成文本，实际执行向量化、检索、精排和生成。正文从 160 个英文单词起，每次增加 64 个，候选 32，精排批量 8，生成上限 16 token。未额外分配占位显存。两轮均有已接收请求跨过高水位并完成，两库探测结果一致。暂停期间均为 HTTP 503、`memory_pressure`、`Retry-After: 1`，恢复后均为 HTTP 200 且生成非空。
+
+| 实测配置 | 加压请求完成 | 高位暂停 | 回落仍暂停 | 自动恢复 |
+| --- | ---: | ---: | ---: | ---: |
+| 常规单 API | 14/14 | 87.47% | 回收过快，未采到 | 54.55% |
+| 同卡临时增加一个 API，共用两项 vLLM 服务，分别回收精排缓存 | 主 12/12，辅助 1/1 | 86.94% | 82.73% | 56.13% |
+
+- 实测占用 63.35% 时，空闲 36,025 MiB，已有预留 13,385 MiB，新请求估算 18,447 MiB，预计仅剩 4,193 MiB，按 `request_budget` 返回 503。PPU 精排缓存抵扣已限制，保留输出投影、KV 和工作区预算，避免高估可复用缓存导致低水位仍被估算故障拦截。估算尚未全面校准。
+- 独立 HTTP 边界测试使用模拟读数，验证上升时 83,558 MiB 放行、83,559 MiB 暂停，下降时 73,729 MiB 仍暂停、73,728 MiB 恢复，过期读数不解锁，余量 5,119 MiB 拒绝、5,120 MiB 放行。
+- 本次实机负载为逐条加压和双库并发探测，未覆盖三种到达模式的分别验收。临时 API 已退出。证据在上述实验目录的 `watermarks-140916/`，见 `verified.json`、`b/`（单 API）、`c/`（分时回收）内的 `events.jsonl`、`driver.py`、`manifest.json`，以及 `synthetic-http.log` 和 `regression2.log`。目录 `a/` 为修复前恢复失败的样本。
+
+## 可选向量模型 Qwen3-VL-Embedding-8B
+
+使用 [多模态检索检查脚本](scripts/checks/check_qwen3_vl_embeddings.py) 对 3 条文本建独立索引。文本查询法国首都，PNG 输入为 128 × 128 的红色方块。图片通过向量适配器输入，RAG API 只接收文本。本项未测试 OneRec 生成或 NFCorpus 50 条负载。
+
+三平台共 16 次检索首位命中、8 次文本精排通过。昇腾测两库，昆仑芯和平头哥各测三库。详见[多模态汇总](experiment_outputs/evidence/qwen3-vl-20261224/Qwen3-VL-20261224.txt)和[原始证据](experiment_outputs/evidence/qwen3-vl-20261224/Qwen3-VL-20261224.zip)。以下周报快照生成于平头哥验证前。
+
+### 平头哥 PPU（2026-12-24）
+
+物理卡 0 使用 vLLM BF16 推理。模型从昇腾同步，23 个文件的 SHA-256 一致。FAISS、Elasticsearch、Milvus 的文本和 PNG 查询共 6 次命中预期首位，3 次文本精排均返回 HTTP 200，Paris 文档均为第一。测试服务已停止，原 API 就绪。原 Milvus 启动时内嵌 etcd 切换主节点，重启恢复后实查 NFCorpus 原集合仍有 6,543 条分块。
+
+[三库结果](experiment_outputs/evidence/qwen3-vl-20261224/ppu/run1/summary.json) · [精排响应](experiment_outputs/evidence/qwen3-vl-20261224/ppu/api-results.json) · [Milvus 启动日志](experiment_outputs/evidence/qwen3-vl-20261224/milvus/milvus-startup.txt) · [恢复查询](experiment_outputs/evidence/qwen3-vl-20261224/milvus/milvus-recovery.txt)
+
+### 昆仑芯 P800（2026-12-24）
+
+物理卡 0 使用 vLLM BF16 推理，FAISS、Elasticsearch 和 Milvus 各执行一次文本检索和一次图搜文，6 次均命中预期首条文档。另经 RAG 文本接口逐库精排，3 次均返回 HTTP 200，Paris 文档均排第一。选择 FAISS 时需用 `--output-dir` 指定新目录，保存独立索引、输入图片和检索分数。
+
+[三库首位及分数](experiment_outputs/evidence/rag-week-20261224/Qwen3-VL/p800/run1/summary.json) · [精排原始响应](experiment_outputs/evidence/rag-week-20261224/Qwen3-VL/p800/api-results.json) · [本周汇总](experiment_outputs/evidence/rag-week-20261224/RAG-20261224.txt) · [三平台 FAISS 150 条回答](experiment_outputs/evidence/rag-week-20261224/answers-150.csv) · [证据包](experiment_outputs/evidence/rag-week-20261224/rag-week-20261224.zip)
+
+### 昇腾 910C（2026-12-01）
 
 模型位于 `/home/jliu171/jliu171_data/models/Qwen/Qwen3-VL-Embedding-8B`，固定版本为 `2c4565515e0f265c6511776e7193b22c0968ddc7`。使用 `RAG_EMBEDDING_FAMILY=qwen3-vl` 选择该模型。vLLM 在物理卡 0 的 die 1 上运行 BF16 推理。适配器将 4096 维输出截取到 1024 维并归一化；切换模型时需要用同一模型重新编码文档并使用独立索引。
 
 - 以 3 条文本建立独立测试索引。法国首都文本查询和红色方块 PNG 查询在 Milvus、Elasticsearch 中均命中预期首条文档。[向量和检索验证](experiment_outputs/checks/qwen3-vl-ascend-UiIek48D/adapter.log)
 - 经 RAG 文本接口分别向两库各发送 1 条查询，开启显存准入，使用 Qwen3-Reranker-0.6B 精排。两次均返回 HTTP 200，Paris 文档均排第一。本次范围为向量化、检索与精排，OneRec 生成和 NFCorpus 50 条负载未纳入。[实际请求结果](experiment_outputs/checks/qwen3-vl-ascend-UiIek48D/api-results.json)
 
+## 昆仑芯 P800 显存准入专项（2026-12-14）
+
+在 `.189` 物理卡 0（98,304 MiB，tele4）上，Qwen3 向量化、精排和 OneRec-8B 生成共享同一张卡。以 `device-context.runtime.memory_stats()` 的实测占用判定水位。交替向 Milvus、Elasticsearch 提交合成长文本，每次增加 64 个英文单词，候选 32，精排批量 8。全部显存压力来自实际 RAG 工作负载，未添加占位分配。
+
+| 配置 | 加压请求成功 | 暂停 | 回落仍暂停 | 自动恢复 |
+| --- | ---: | ---: | ---: | ---: |
+| 单 API，向量化输入 181–1,013 token，最多生成 16 token | 14/14 | 87.02% | 采样未覆盖 | 53.79% |
+| 同卡双 API，主接口向量化输入 181–885 token，最多生成 32 token | 主 12/12，辅助 1/1 | 86.72% | 82.17% | 55.30% |
+
+两库暂停时均返回 HTTP 503、`memory_pressure` 和 `Retry-After: 1`，恢复后均返回 HTTP 200。两轮各有已接收请求在暂停期间继续完成。临时 API 与主 API 共用 vLLM，精排缓存分开自然回收，预算独立。测试结束后已关闭临时 API。此次为逐条加压与双库并发探测，未分别验收三种到达模式。
+
+- 实测占用 62.90% 时，36,468 MiB 空闲减去 13,100 MiB 预留和 18,447 MiB 新预算后只剩 4,921 MiB，按 5 GiB 余量规则返回 `request_budget`。模拟读数另测了高低水位相邻 MiB、恰好 75%、过期读数与 5 GiB 边界。P800 容器回归 336 项通过。
+- P800 精排预算已限制缓存抵扣，保留输出投影、KV 和工作区预算。修复前的样本中，实测增量 3,078 MiB 超过估算 2,987 MiB，在 83.74% 触发估算故障。当前估算仍未全面校准。
+- 生成质量待查。纯重复词输入曾有 3 次生成响应校验失败，均单独记为 `generation_service_unavailable`。上表使用附明确问题的输入，部分 HTTP 200 回答仅含短片段或重复词。显存准入验证不代表生成质量通过。
+- 证据在 `.189` 的 `/data1/jliu171/experiments/rag/189-card0/p800-watermarks-20261214-152735/`，见 `verified.json`、`e/`、`c2/`、`boundaries.log`、`regression3.log` 和 `reproduction.txt`。失败样本与未捕获滞回的轮次保留在各自目录。
+
 ## 昆仑芯 P800 完整链路与 Ascend 对照（2026-12-07）
 
 在 P800 宿主机的仓库 `dev/rag_ljy/` 下运行：
 
 ```bash
-bash scripts/runtime/p800/start_workflow.sh --card 0
+./start.sh p800 --card 0
 docker exec -e RAG_WORKFLOW_P800_CARD=0 rag-ljy-p800-card0 /root/miniconda/envs/python310_torch29_cuda/bin/python scripts/checks/check_generation_50.py --backend elasticsearch --priority-cycle --require-vllm-generation --parallel 4 --output-root /results --run
 docker exec -e RAG_WORKFLOW_P800_CARD=0 rag-ljy-p800-card0 /root/miniconda/envs/python310_torch29_cuda/bin/python scripts/checks/check_generation_50.py --backend milvus --priority-cycle --require-vllm-generation --parallel 4 --output-root /results --run
 ```
 
-入口按 PCI 地址映射物理卡，依次启动并检查 OneRec、embedding 和 RAG API，复用在线服务。已有两库须在同一 Docker 网络可达，且已建立 NFCorpus 索引。新建容器默认使用 `/data1/$USER` 下的模型、数据、`deploy/db.env` 和离线客户端依赖 `deploy/wheels/`；可用 `P800_DATA_ROOT`、`P800_DB_ENV`、`P800_WHEELS`、`P800_NETWORK` 和 `P800_API_PORT` 指定对应位置。复用已有容器时沿用其挂载和端口。启动脚本及 tele4 pooling 兼容处理均位于仓库的 [scripts/runtime/p800](scripts/runtime/p800/)。
+入口按 PCI 地址映射物理卡，依次启动并检查 OneRec、embedding 和 RAG API，复用在线服务。两库须在同一 Docker 网络可达，且已有 NFCorpus 索引。模型、网络和离线依赖配置见[部署指南](scripts/runtime/README.md)。[P800 启动脚本](scripts/runtime/p800/) 使用[共用的 pooling 兼容处理](scripts/runtime/common/align_pooling.py)。
 
 新入口已在 .189 物理卡 0 验证在线复用和已有容器停止后的启动。冷启动后两库各 1 条完整请求均返回 HTTP 200、5 条精排结果和 32 个生成 token。原始响应位于 .189 的 `/data1/jliu171/experiments/rag/p800-repo-launch-CLMHSATA/`。本次未从空白镜像新建容器。
 
@@ -229,7 +331,7 @@ die6峰值57.093%、最低空闲26,920MiB。无遥测错误，结束两颗die准
 | --- | --- |
 | Elasticsearch固定50条完整RAG | 已通过：50/50生成成功、4并发、0个503，详见上节 |
 | 优先级调度 | 已实现；向量化、检索、精排取得真实优先出队证据；生成阶段优先出队及真实老化提升已在2026-11-25专项中取得证据，见末节 |
-| 双die显存准入 | 已实现；高低水位、余量、过期采样及在途完成有模拟回归覆盖；die1向量化/精排已通过两库三模式真实85%/75%验收；die0生成未达85% |
+| 双die显存准入 | 2026-11-25 已通过两库、三种到达模式、两颗 die 的 12 项独立验收。生成端采用预分配与释放恢复配置，详见[统一验收报告](experiment_outputs/checks/dual_memory_acceptance/20261125T092500Z/report.md) |
 | 完整回归 | 308项通过，实际执行于2026-11-18；包含双库并发路由、结果隔离、共享模型及50条后端核验 |
 | Milvus＋当前vLLM完整工作流 | 50/50完整生成通过、0个503；同端口两库混合4并发实测通过 |
 | 回答质量与输出完整性 | 待评估；本次14条达到输出上限、1条复述查询，HTTP成功不代表质量通过 |
@@ -271,7 +373,7 @@ bash scripts/checks/run_priority_generation_50.sh --backend milvus --run
 | 可读回答 | 对应运行目录的`generated_responses.txt` |
 | 输入、HTTP结果、显存及汇总 | `queries.jsonl`、`requests.jsonl`、`memory.jsonl`、`summary.json` |
 | 运行日志 | `experiment_outputs/runtime/vllm_workflow/<UTC时间>/` |
-| 统一启动代码 | `scripts/runtime/start_vllm_workflow.py` |
+| 统一启动代码 | `start.sh`，Ascend 容器进程管理见 `scripts/runtime/ascend/supervisor.py` |
 | Compose配置 | `docker_compose/compose.onerec.yml` |
 
 当前统一入口管理服务生命周期；冷启动压力实验需要适配该入口，不能直接套用独立API重启方式。

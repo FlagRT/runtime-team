@@ -1,5 +1,7 @@
 # 脚本入口
 
+完整部署从项目根目录运行 `./start.sh`。详见[三平台部署入口](runtime/README.md)与[当前状态](../status.md)。
+
 所有命令从 `dev/rag_ljy` 项目根目录执行。Python脚本通过共享 `_bootstrap.py`
 读取本地 `.env` 并加载 `src/`；模型与数据库配置不需要写入脚本。
 

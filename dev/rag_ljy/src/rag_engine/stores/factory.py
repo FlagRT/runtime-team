@@ -7,6 +7,10 @@ from .base import RetrievalStore
 
 
 def create_retrieval_store(settings: Settings) -> RetrievalStore:
+    if settings.retrieval_backend == "faiss":
+        from .faiss_store import FaissStore
+
+        return FaissStore(settings)
     if settings.retrieval_backend == "elasticsearch":
         from .elasticsearch import ElasticsearchStore
 

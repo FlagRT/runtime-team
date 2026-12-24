@@ -1,3 +1,5 @@
+完整部署入口为 `./start.sh`。平台选择和当前配置见[部署指南](../scripts/runtime/README.md)及 [status.md](../status.md)。下文保留各阶段的独立测试说明。
+
 ## 请求级数据库选择
 
 同一个8088同时接入Milvus与Elasticsearch，模型及阶段队列共享。
@@ -19,7 +21,7 @@ docker exec -w /workspace/dev/rag_ljy rag-ljy-vllm-910c \
 
 # 当前启动与OneRec vLLM完整接入
 
-当前8088 RAG调用die6上的8090 OneRec vLLM；die7运行8089 embedding及本地精排。
+Ascend 的 8088 RAG API 调用 8090 OneRec vLLM 和 8089 向量化服务。物理卡 0 上 die 0 用于生成，die 1 用于向量化和精排。
 生成不做每请求大额预留，vLLM管理KV池；两颗die独立检查85%/75%水位、5GiB余量和3秒采样年龄。
 `/health`可见`generation.execution_profile.backend=vllm`及两个`device_memory_by_stage`。
 
@@ -31,7 +33,7 @@ docker logs -f rag-ljy-vllm-910c
 ```
 
 看到`WORKFLOW=ready`表示三个服务均就绪。数据库容器须保持运行；本入口不创建或重建数据库。
-启动配置固定物理卡3的die6、die7；日志保存在`experiment_outputs/runtime/vllm_workflow/<UTC>/`。
+卡号由宿主机启动入口选择，已有容器沿用创建时的映射。日志保存在`experiment_outputs/runtime/vllm_workflow/<UTC>/`。
 不要同时手动重复启动模型服务。停止容器时先排空API，再停止模型服务。
 
 真实Elasticsearch固定50条测试：
@@ -268,35 +270,8 @@ docker exec -w /workspace/dev/rag_ljy rag-ljy-vllm-910c \
 5/5生成请求通过：`experiment_outputs/checks/onerec_vllm_smoke/20261118T074224.796969Z/`，
 含原始请求响应、可读回答及设备/服务健康快照；不作为语义质量或优先级验证通过的证据。
 
-### 随容器自动启动OneRec vLLM
+### Ascend 完整工作流
 
-`docker_compose/compose.onerec.yml`现已将容器默认命令改为
-`serve_generation_vllm.py --physical-die ${RAG_GENERATION_DIE:-6} --run`，
-保留镜像原CANN/ATB初始化入口，启用init进程及8090健康检查。
-Compose配置校验通过；目前只改了文件，没有重建正在运行的容器。
+`docker_compose/compose.onerec.yml` 保留镜像的 CANN/ATB 初始化入口，随后由 `scripts/runtime/ascend/start_services.sh` 启动前台管理进程。它依次启动生成服务 8090、向量化服务 8089 和 RAG API 8088。旧容器使用的 `scripts/runtime/start_vllm_workflow.py` 仍可调用同一管理进程。
 
-现有容器需应用配置一次：
-
-```bash
-cd /home/jliu171/runtime-team/dev/rag_ljy
-docker compose --env-file .env \
-  -f ../compose.base.yml \
-  -f docker_compose/compose.vllm.yml \
-  -f docker_compose/compose.onerec.yml \
-  up -d --no-deps --force-recreate runtime-dev
-```
-
-**重建会终止该容器中的现有8088、8089、8090进程；新入口只自动启动8090 OneRec，
-embedding和RAG API暂未纳入自动启动。** 现有挂载模型、数据、实验输出保持原路径。
-此后`docker stop rag-ljy-vllm-910c`再`docker start rag-ljy-vllm-910c`会自动加载OneRec。
-这不等于主机开机自启：restart策略仍为no。可用`docker logs -f rag-ljy-vllm-910c`查看模型加载日志。
-若未先应用Compose配置，旧容器的docker start仍只启动原bash入口。
-
-
-### 移除生成入口预留（2026-11-18）
-
-入口估算及精排批量规划不再附加按4096输入上限计算的生成预算，
-返回`generation.reserved_mib=0`明确表示“不预留”，不表示实际显存需求为0。
-embedding/精排预算及85%/75%和5GiB检查保持不变。
-独立vLLM服务继续自行管理KV缓存和生成调度；旧Transformers实际执行检查保留。
-这项修改不自动将8088路由到8090，不应当作双die准入接入已完成。
+完整工作流使用独立的 vLLM 生成服务，入口估算只预留向量化和精排的动态预算。`generation.reserved_mib=0` 表示生成由 vLLM 自行管理 KV 池。生成设备仍参与实测显存水位和安全余量检查。
