@@ -4,8 +4,12 @@
 
 2026-10-20补充：根目录 [status.md](../status.md) 是必须保留并持续更新的当前状态入口。
 
+完整部署从 [start.sh](../start.sh) 进入，平台与依赖说明见[三平台部署指南](../scripts/runtime/README.md)。下表前两项保留旧入口。
+
 | 原路径 | 当前路径 |
 |---|---|
+| `scripts/runtime/start_vllm_workflow.py` | [scripts/runtime/ascend/supervisor.py](../scripts/runtime/ascend/supervisor.py) |
+| `scripts/runtime/p800/align_pooling.py` | [scripts/runtime/common/align_pooling.py](../scripts/runtime/common/align_pooling.py) |
 | `scripts/serve_embeddings.py` | [scripts/runtime/serve_embeddings.py](../scripts/runtime/serve_embeddings.py) |
 | `scripts/serve_queries.py` | [scripts/runtime/serve_queries.py](../scripts/runtime/serve_queries.py) |
 | `scripts/query.py` | [scripts/runtime/query.py](../scripts/runtime/query.py) |

@@ -35,6 +35,25 @@ def ready_health():
                       'safety_margin_mib':5120,'high_watermark':.85,'low_watermark':.75}}}
 
 
+@pytest.mark.parametrize('backend,variable', [('ppu', 'RAG_WORKFLOW_PPU_CARD'),
+                                               ('kunlun', 'RAG_WORKFLOW_P800_CARD')])
+def test_shared_device_telemetry(checker, monkeypatch, backend, variable):
+    monkeypatch.delenv('RAG_WORKFLOW_PPU_CARD', raising=False)
+    monkeypatch.setenv(variable, '0')
+    health = ready_health()
+    health['generation']['execution_profile']['backend'] = 'vllm'
+    health['device_memory'].update(backend=backend, device='cuda:0')
+    health.update(memory_topology='shared_device', physical_card=0,
+                  scheduling=dict(policy='priority_with_aging', dispatch_evidence=True),
+                  device_memory_by_stage={s: dict(health['device_memory'])
+                                          for s in ('embedding_rerank', 'generation')})
+    checker.validate_priority_service(health)
+    checker.validate_vllm_workflow(health)
+    health['device_memory_by_stage']['generation']['backend'] = 'ascend'
+    with pytest.raises(RuntimeError, match='assignment'):
+        checker.validate_vllm_workflow(health)
+
+
 @contextmanager
 def fake_service(*, reject_first=False, broken_generation=False, fault=False, priority_evidence=False):
     state={'posts':[],'health':ready_health()}

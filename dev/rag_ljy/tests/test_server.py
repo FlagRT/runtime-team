@@ -433,6 +433,59 @@ def memory_admission_app(monkeypatch, pipeline, monitor, *, request_budget_mib=3
             safety_margin_mib=150, high_watermark=.85, low_watermark=.75), **options)
 
 
+def test_96gib_http_watermark_boundaries(monkeypatch):
+    """Synthetic readings only. Both adjacent high-water samples round to 85.00%."""
+    from rag_engine.admission import MemoryAdmissionConfig
+
+    monitor, pipeline = ControlledMemoryMonitor(), FakePipeline()
+    monkeypatch.setattr("rag_engine.server.DeviceMemoryMonitor", lambda *a, **kw: monitor)
+    config = MemoryAdmissionConfig(enabled=True, estimate_requests=True, safety_margin_mib=5120)
+
+    class Estimator:
+        version = "synthetic-boundary"
+
+        def estimate(self, request):
+            return {"estimated_incremental_mib": int(request.query)}
+
+    app = create_app(pipeline_factory=lambda _: pipeline, memory_probe_enabled=True,
+                     memory_admission=config, memory_estimator_factory=lambda _: Estimator(),
+                     max_inflight=0)
+    with TestClient(app) as client:
+        def check(used, reason=None, *, budget=1024, age=0):
+            monitor.refresh(used, age_seconds=age,
+                            stats={"total_mb": 98304, "used_mb": used, "free_mb": 98304-used})
+            monitor.on_sample(monitor.snapshot())
+            calls = len(pipeline.calls)
+            response = client.post("/query", json={"query": str(budget)})
+            print("synthetic", used, "MiB", "budget", budget, "age", age,
+                  response.status_code, reason or "accepted")
+            if reason:
+                assert response.status_code == 503
+                assert response.json()["detail"]["reason"] == reason
+                assert response.headers["retry-after"] == "1"
+                assert len(pipeline.calls) == calls
+            else:
+                assert response.status_code == 200
+                assert len(pipeline.calls) == calls + 1
+
+        check(83558)
+        check(83559, "memory_pressure")
+        check(83558, "memory_pressure")
+        check(78643, "memory_pressure")
+        check(73729, "memory_pressure")
+        check(73728, "stale_telemetry", age=4)
+        check(73729, "memory_pressure")
+        check(73728)
+        check(78643)
+        check(83558, "request_budget", budget=9627)
+        check(83558, budget=9626)
+        app.state.estimator_fault = "synthetic underestimate"
+        check(73728, "memory_estimator_fault")
+        state = client.get("/health").json()["memory_admission"]
+        assert state["status"] == "unavailable"
+        assert state["reason"] == "memory_estimator_fault"
+
+
 def test_http_memory_pressure_rejects_then_recovers_below_low_watermark(monkeypatch, caplog):
     import logging
     caplog.set_level(logging.INFO, logger="rag_engine.server")
@@ -595,9 +648,11 @@ def test_simultaneous_burst_admits_only_requests_whose_budgets_fit(monkeypatch):
                        for _ in range(8)]
             try:
                 assert await asyncio.to_thread(pipeline.started.wait, 5)
-                async with asyncio.timeout(3):
+                async def wait_for_rejections():
                     while sum(task.done() for task in callers) < 6:
                         await asyncio.sleep(.001)
+
+                await asyncio.wait_for(wait_for_rejections(), timeout=3)
                 state = app.state.memory_admission.snapshot(monitor.snapshot())
                 assert len(app.state.tasks) == state["reserved_requests"] == 2
                 assert state["active_reserved_mib"] == 400

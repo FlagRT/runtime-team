@@ -125,8 +125,9 @@ def test_checkpoint_rejects_truncated_or_misindexed_shards(tmp_path):
 
 
 def test_real_onerec_chat_template_produces_flat_integer_ids_when_checkpoint_available():
+    import os
     from pathlib import Path
-    path = Path('/mnt/onerec/OneRec-8B')
+    path = Path(os.getenv('RAG_GENERATION_MODEL_PATH', '/mnt/onerec/OneRec-8B')).expanduser()
     if not path.is_dir():
         pytest.skip('Optional downloaded OneRec tokenizer is not mounted')
     transformers = pytest.importorskip('transformers')

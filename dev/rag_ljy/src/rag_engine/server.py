@@ -35,7 +35,7 @@ class QueryRequest(BaseModel):
     fine_top_k: int = Field(default=5, ge=3, le=5)
     embedding_batch_size: int = Field(default=8, ge=1, le=8)
     reranker_batch_size: int = Field(default=4, ge=1, le=50)
-    retrieval_backend: Literal["milvus", "elasticsearch"] | None = None
+    retrieval_backend: Literal["milvus", "elasticsearch", "faiss"] | None = None
     priority: Literal["high", "normal", "low"] = "normal"
     generate: bool = False
     max_new_tokens: int = Field(default=256, ge=1, le=8192)
@@ -243,6 +243,8 @@ def create_app(
         estimator_fault = app.state.estimator_fault or getattr(app.state.memory_estimator, 'fault', None)
         generation = getattr(app.state.pipeline, 'generator', None)
         admission_state = app.state.memory_admission.snapshot(memory)
+        if estimator_fault and admission_state.get('reason') in ('memory_available', 'request_budget'):
+            admission_state.update(status='unavailable', reason='memory_estimator_fault')
         extra = {}
         if hasattr(app.state.pipeline, 'stores'):
             extra['retrieval_backends'] = sorted(app.state.pipeline.stores)

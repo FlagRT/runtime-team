@@ -15,6 +15,20 @@ class GenerationServiceError(RuntimeError):
     pass
 
 
+SHARED_BACKENDS = {"kunlun", "ppu"}
+
+
+def _verify_ppu(card, dev_root=Path("/dev")):
+    import runtime
+
+    nodes = [p for p in dev_root.glob("alixpu_ppu[0-9]*")
+             if p.name.removeprefix("alixpu_ppu").isdigit() and p.is_char_device()]
+    if (nodes != [dev_root / f"alixpu_ppu{card}"] or
+            os.environ.get("CUDA_VISIBLE_DEVICES") != str(card) or
+            runtime.current_name() != "ppu" or runtime.device_count() != 1):
+        raise ValueError("OneRec requires exactly the configured PPU card in the RAG container")
+
+
 def call_json(url, body=None, timeout=300):
     request = Request(url, data=json.dumps(body).encode() if body is not None else None,
                       headers={'Content-Type': 'application/json'})
@@ -31,8 +45,9 @@ def verify_engine(model_path, url, physical_die, *, proc_root=Path('/proc'), bac
     parsed = urlparse(url)
     if parsed.hostname not in ('localhost', '127.0.0.1') or parsed.scheme != 'http':
         raise ValueError('Generation requires a local HTTP vLLM service')
-    kunlun = backend == "kunlun"
-    if kunlun:
+    if backend == "ppu":
+        _verify_ppu(physical_die)
+    elif backend == "kunlun":
         import runtime
         nodes = [node for node in Path("/dev").glob("xpu[0-9]*")
                  if node.name[3:].isdigit() and node.is_char_device()]
@@ -52,8 +67,9 @@ def verify_engine(model_path, url, physical_die, *, proc_root=Path('/proc'), bac
             if flag('--port') != str(parsed.port or 80):
                 continue
             env = dict(v.split('=', 1) for v in (path.parent/'environ').read_bytes().decode().rstrip('\0').split('\0'))
-            if kunlun:
-                device_matches = (env.get("DC_BACKEND") == "kunlun" and
+            if backend in SHARED_BACKENDS:
+                device_matches = (env.get("DC_BACKEND") == backend and
+                                  (backend != "ppu" or env.get("CUDA_VISIBLE_DEVICES") == str(physical_die)) and
                                   (path.parent/"ns/mnt").samefile(proc_root/"self/ns/mnt"))
             else:
                 device_matches = (env.get("ASCEND_RT_VISIBLE_DEVICES") == str(physical_die) and
@@ -79,16 +95,17 @@ class VLLMOneRecGenerator:
     def __init__(self, model_path, *, url='http://127.0.0.1:8090', physical_die=6, limits=None):
         if physical_die not in range(16):
             raise ValueError('Physical die must be in 0..15')
-        if os.getenv('DC_BACKEND') != 'kunlun' and str(physical_die) == os.getenv('RAG_ASCEND_PINNED_DIE'):
+        backend = os.getenv('DC_BACKEND', 'ascend')
+        if backend not in SHARED_BACKENDS and str(physical_die) == os.getenv('RAG_ASCEND_PINNED_DIE'):
             raise ValueError('Remote generation must use its dedicated die, separate from reranking')
         self.model_path = Path(model_path)
         self.url, self.physical_die = url.rstrip('/'), physical_die
         self.device = 'remote-vllm'
         self.limits = limits or GenerationLimits()
-        engine = verify_engine(self.model_path, self.url, physical_die, backend=os.getenv('DC_BACKEND', 'ascend'))
+        engine = verify_engine(self.model_path, self.url, physical_die, backend=backend)
         if engine['max_model_len'] < self.limits.max_input_tokens + self.limits.max_new_tokens:
             raise ValueError('Generation token limits exceed vLLM context length')
-        self.shared_device = os.getenv("DC_BACKEND") == "kunlun"
+        self.shared_device = backend in SHARED_BACKENDS
         self.sleep_enabled = engine['sleep_mode']
         self._power_lock = threading.Lock()
         self._active_generations = 0

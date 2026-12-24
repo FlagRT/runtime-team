@@ -39,6 +39,25 @@ def test_single_query_embedding_does_not_multiply_by_api_batch_hint():
     assert e.estimate(req())['embedding']['batch'] == 1
 
 
+@pytest.mark.parametrize("backend", ["ppu", "kunlun"])
+def test_fragmented_cache_keeps_projection_and_kv_budget(monkeypatch, backend):
+    import math
+    monkeypatch.setenv('DC_BACKEND', backend)
+    e = estimator()
+    request = req(928, 8)
+    full = e.plan(request, 40000)
+    warm = e.plan(request, 40000, cache_credit_mib=30000)
+    parts = full['rerank']['components']
+    floor = math.ceil(parts['output_mib'] + parts['kv_cache_mib'] + e.workspace_mib)
+    assert warm['estimated_incremental_mib'] >= full['embedding']['estimated_mib'] + floor
+    assert warm['estimated_incremental_mib'] + warm['cache_credit_mib'] == full['estimated_incremental_mib']
+    assert 0 < warm['cache_credit_mib'] < 30000
+    smaller = e.plan(request, full['embedding']['estimated_mib'] + floor - 1, cache_credit_mib=30000)
+    assert smaller['planned_reranker_batch_size'] < 8
+    monkeypatch.setenv('DC_BACKEND', 'ascend')
+    assert estimator().plan(request, 40000, cache_credit_mib=30000)['cache_credit_mib'] > warm['cache_credit_mib']
+
+
 def test_truncation_candidate_cap_and_known_bad_large_request():
     e = estimator()
     result = e.estimate(req(12000, 32, 20))
