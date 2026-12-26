@@ -1,0 +1,25 @@
+{
+  "scope": "Prior run rechecked against both rank receipts; full T2Ranking triplet-15 training input, capped evaluation",
+  "verified_input_shards": 11,
+  "eval_max_samples": 256,
+  "validation_loss_by_epoch": [
+    1.49709,
+    1.574073,
+    1.627327
+  ],
+  "world_size": 2,
+  "backend": "hccl",
+  "chip": "Ascend910_9382",
+  "task": "embedding",
+  "optimizer": "AdamW",
+  "steps": 7191,
+  "trainable_parameters": 595776512,
+  "initial_sha256": "ea41ffa2d19d0322970370b432005bd7d4cfbdf3d592cf16b42ccccf3f64a4cf",
+  "final_sha256": "1e143250d0d28c6dbb880805e335a16a759ccac3cc2b3554d889a3167726abc2",
+  "launcher_exit": 0,
+  "equal_replicas": true,
+  "epochs": 3,
+  "train_loss": 0.27445622946652065,
+  "validation_loss": 1.6273269653320312,
+  "test_loss": 1.6556134223937988
+}
