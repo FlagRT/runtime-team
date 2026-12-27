@@ -132,6 +132,23 @@ class QwenSampleTests(unittest.TestCase):
                         q.select_device(command)
                 bind.assert_called_once_with(0)
 
+    def test_real_context_registry_without_device_calls(self):
+        import runtime
+
+        for backend, device in (("ascend", "npu"), ("kunlun", "cuda"), ("ppu", "cuda")):
+            runtime.use(backend)
+            module = torch.nn.SiLU()
+            with (patch.object(runtime, "synchronize", side_effect=AssertionError),
+                  patch.object(runtime, "current", wraps=runtime.current) as current,
+                  q.fa.attach(module, runtime=runtime) as run):
+                module(torch.ones(2, 3))
+                current.assert_called_once_with()
+            data = run.report()
+            self.assertEqual((data["backend"], data["device"]), (backend, device))
+            self.assertEqual(data["summary"]["native_reasons"], {"no_capability": 1})
+            if "device_context" in data:
+                self.assertEqual(data["device_context"], runtime.__component_version__)
+
     def test_force_native_does_not_schedule_a_third_run(self):
         routes, policy = q.route_plan(args("--force-native", "silu"))
         self.assertEqual(policy["candidate_skipped"], "native")
