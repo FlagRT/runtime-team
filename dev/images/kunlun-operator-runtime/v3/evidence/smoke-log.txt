@@ -1,0 +1,19 @@
+# cmd: python3 <repo>/dev/images/kunlun-operator-runtime/v3/smoke.py
+# cwd: <repo>
+# run_id: 20261227T135457Z
+# started: 2026-12-27 21:54:57 +0800
+[image] sha256:c7f5fae7901279096d0df971222564b86b8133a342929179a54f3b28dc0d2d5d  (baseline sha256:c7f5fae7901279096d0df971222564b86b8133a342929179a54f3b28dc0d2d5d)
+[parent] sha256:cac5ddae5f62b356622858dd4f0ea0f82d489cf0cb71e7230f0f97797c25605a  (pinned sha256:cac5ddae5f62b356622858dd4f0ea0f82d489cf0cb71e7230f0f97797c25605a)
+[containers] before=80
+$ docker run --rm --network=none --pull=never --env=TORCH_DEVICE_BACKEND_AUTOLOAD=0 --env=PYTHONSAFEPATH=1 --name flagrt-smoke-parent-20261227T135457Z --label flagrt.smoke.run=20261227T135457Z --env FLAGRT_SMOKE_EXPECTED={"wheels":[{"distribution":"flagos-device-context","module":"runtime","version_attr":"__component_version__","version":"0.5.0","wheel_sha256":"ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835","wheel_filename":"flagos_device_context-0.5.0-py3-none-any.whl"},{"distribution":"flagmemory","module":"flagmemory","version_attr":"__version__","version":"0.3.0","wheel_sha256":"38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665","wheel_filename":"flagmemory-0.3.0-py3-none-any.whl"},{"distribution":"flagrt-framework-adapter","module":"flagrt_adapter","version_attr":null,"version":"0.4.0","wheel_sha256":"11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166","wheel_filename":"flagrt_framework_adapter-0.4.0-py3-none-any.whl"}]} -i --entrypoint /root/miniconda/envs/python310_torch29_cuda/bin/python3 sha256:cac5ddae5f62b356622858dd4f0ea0f82d489cf0cb71e7230f0f97797c25605a -I - parent
+[rc] 0
+[result] overall=PASS
+$ docker run --rm --network=none --pull=never --env=TORCH_DEVICE_BACKEND_AUTOLOAD=0 --env=PYTHONSAFEPATH=1 --name flagrt-smoke-installed-20261227T135457Z --label flagrt.smoke.run=20261227T135457Z --env FLAGRT_SMOKE_EXPECTED={"wheels":[{"distribution":"flagos-device-context","module":"runtime","version_attr":"__component_version__","version":"0.5.0","wheel_sha256":"ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835","wheel_filename":"flagos_device_context-0.5.0-py3-none-any.whl"},{"distribution":"flagmemory","module":"flagmemory","version_attr":"__version__","version":"0.3.0","wheel_sha256":"38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665","wheel_filename":"flagmemory-0.3.0-py3-none-any.whl"},{"distribution":"flagrt-framework-adapter","module":"flagrt_adapter","version_attr":null,"version":"0.4.0","wheel_sha256":"11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166","wheel_filename":"flagrt_framework_adapter-0.4.0-py3-none-any.whl"}]} -i --entrypoint /root/miniconda/envs/python310_torch29_cuda/bin/python3 sha256:c7f5fae7901279096d0df971222564b86b8133a342929179a54f3b28dc0d2d5d -I - installed
+[rc] 0
+[container stderr]
+  | XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded
+  | [35mSYMBOL_REWRITE [0m[32mtorch success[0m
+[result] overall=PASS
+[containers] after=80 added=0 removed=0 probe_residue=0
+# exit_code: 0
+# ended: 2026-12-27 21:55:01 +0800
