@@ -14,7 +14,7 @@
 现行锁定声明：
 
 - [`../stack.lock.910c.v4.yaml`](../stack.lock.910c.v4.yaml)（昇腾 910C，两腿分栈）
-- [`../stack.lock.kunlunxin.v1.yaml`](../stack.lock.kunlunxin.v1.yaml)（昆仑芯 P800，两腿）
+- [`../stack.lock.kunlunxin.v2.yaml`](../stack.lock.kunlunxin.v2.yaml)（昆仑芯 P800，两腿）
 - [`../stack.lock.cambricon.v2.yaml`](../stack.lock.cambricon.v2.yaml)（寒武纪 MLU590，两腿分栈）
 - [`../stack.lock.thead-ppu.v1.yaml`](../stack.lock.thead-ppu.v1.yaml)（平头哥 PPU）
 
@@ -23,8 +23,8 @@
 - [`../ENV-SPEC.md`](../ENV-SPEC.md) —— 环境基线唯一规范（概念、判定规则、文件形态、工具与用法）
 - [`../_template/README.md`](../_template/README.md) —— 自建运行环境目录模板
 - 各镜像 `v<N>/README.md` 与其现行运行环境目录（现行是哪版见 §1 两锚点）：
-  [昇腾 910C 训练镜像](image_list.md#昇腾-910c)｜[`ascend-infer-vllm/v1/`](ascend-infer-vllm/v1/)｜[`kunlun-operator-runtime/v2/`](kunlun-operator-runtime/v2/)｜[`kunlun-infer-vllm/v1/`](kunlun-infer-vllm/v1/)｜[`cambricon-mlu-runtime/v2/`](cambricon-mlu-runtime/v2/)｜[`cambricon-infer-vllm/v2/`](cambricon-infer-vllm/v2/)｜[`thead-ppu-runtime/v2/`](thead-ppu-runtime/v2/)
-- 发版事实与限制清单（发版说明）：[`../../docs/基座发版说明-20261014.md`](../../docs/基座发版说明-20261014.md)（910C）｜[`../../docs/基座发版说明-20261227-寒武纪训练.md`](../../docs/基座发版说明-20261227-寒武纪训练.md)｜[`../../docs/基座发版说明-20261227-寒武纪推理.md`](../../docs/基座发版说明-20261227-寒武纪推理.md)｜[`../../docs/基座发版说明-20261015-PPU.md`](../../docs/基座发版说明-20261015-PPU.md)
+  [昇腾 910C 训练镜像](image_list.md#昇腾-910c)｜[`ascend-infer-vllm/v1/`](ascend-infer-vllm/v1/)｜[`kunlun-operator-runtime/v3/`](kunlun-operator-runtime/v3/)｜[`kunlun-infer-vllm/v1/`](kunlun-infer-vllm/v1/)｜[`cambricon-mlu-runtime/v2/`](cambricon-mlu-runtime/v2/)｜[`cambricon-infer-vllm/v2/`](cambricon-infer-vllm/v2/)｜[`thead-ppu-runtime/v2/`](thead-ppu-runtime/v2/)
+- 发版事实与限制清单（发版说明）：[`../../docs/基座发版说明-20261014.md`](../../docs/基座发版说明-20261014.md)（910C）｜[`../../docs/基座发版说明-20261227-寒武纪训练.md`](../../docs/基座发版说明-20261227-寒武纪训练.md)｜[`../../docs/基座发版说明-20261227-寒武纪推理.md`](../../docs/基座发版说明-20261227-寒武纪推理.md)｜[`../../docs/基座发版说明-20261227-昆仑芯训练.md`](../../docs/基座发版说明-20261227-昆仑芯训练.md)｜[`../../docs/基座发版说明-20261015-PPU.md`](../../docs/基座发版说明-20261015-PPU.md)
 - 起容器：`dev/lib/up.sh <env-dir> [--strict]`（机制见 ENV-SPEC §4.3）；服务起法以各腿锁定声明与各 `v<N>/README.md` 为准
 
 ## 3. 历史版本与过程

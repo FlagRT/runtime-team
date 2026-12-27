@@ -40,8 +40,15 @@ python -c "import gemm_compat; import flag_gems, torch; print('ok')"
 
 ## 自证与验收
 
+**`compat/legacy_sdnn/` 与自证脚本（`verify-env.sh` / `baked_origins.py` / `env_checks.py` /
+`enable-gemm-compat.sh`）是验收期投放物，不是运行期依赖。** 容器只靠本目录的 `docker-compose.yml`
+与锁定镜像即可起来并使用三个固化组件，这两样一个都不在运行期加载路径上。需要它们的只有两种场合：
+复现本环境的验收，以及显式启用 GEMM 修复（启用脚本要把 compat 目录加进 `PYTHONPATH`，故启用前也须
+先投放）。
+
 本目录的 `compat/legacy_sdnn/` 与自证脚本是仓内普通子目录，按 `dev/ENV-SPEC.md` §3.4 红线**不作正式
-挂载声明**；用时把本目录投放到容器内再执行：
+挂载声明**；用时把本目录投放到容器内再执行（投放用 `docker cp`，一次投放在该容器生命周期内有效，
+容器重建后须重新投放）：
 
 ```bash
 C=flagrt-kunlun-v3-env-v0-p800

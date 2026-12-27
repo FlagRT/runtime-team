@@ -1,64 +1,66 @@
 # kunlun-operator-runtime v3 —— 离线归档
 
-> 机器无关清单。实体不在仓库；本机实体的绝对路径见同目录 `BACKUP.local`（不追踪）。
+> 机器无关清单。实体不在仓库（`dev/images/.gitignore` 挡大二进制）；本机实体的绝对路径见同目录
+> `BACKUP.local`（不追踪）。
 
-## 现状：尚未制作离线包
+## 压缩包
 
-本版本当前**没有已制作的离线包**；可还原途径为按 [`REBUILD.md`](REBUILD.md) 从父镜像重建
-（父镜像在本机时为分钟级：本层只装三个纯 Python wheel）。离线包制作完成后，压缩包文件名、
-字节数、SHA-256 与独立回读结果登记在本文件。
+| 文件 | 大小 | sha256 | 内容 |
+|---|---|---|---|
+| `kunlun-operator-runtime-components-v3-x86_64.image.tar.gz` | 37,139,881,247 字节 = **34.59 GiB**（`docker save` + `pigz -p 24`） | `7c9c825d4a10fbea8817da62768b71f86ba155853742e668b5b8b929d2671dfb` | `flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-components-v3-x86_64`（image id `sha256:c7f5fae79012…`）完整镜像（OCI 布局，含全部 layer blob 与元数据） |
 
-## ⚠️ 还原方式是 `docker import`，不是 `docker load`
-
-与 [`../v2/ARCHIVE.md`](../v2/ARCHIVE.md) 同理，这是**本血统的既有事实**：本机 Docker Engine 使用
-containerd snapshotter 存储后端（`docker info` → `Storage Driver: overlayfs` /
-`driver-type: io.containerd.snapshotter.v1`）。该后端下 `docker save` 对本血统的镜像只导出
-manifest blob 一个，`docker load` 无法重建镜像，且与「镜像是不是 `docker commit` 产物」无关
-（v2 是正规 `docker build` 产物、同样失败）。
-
-因此本血统的离线包用 `docker export`（导出容器展平后的 rootfs 为单层 tar）+ `docker import --change`
-重放 `ENV`/`CMD`/`WORKDIR`/`LABEL` 元数据。代价：镜像 layer 历史丢失（`docker history` 只会显示
-一层），rootfs 内容与运行行为与原镜像一致。目标机器的 Docker 不使用 containerd snapshotter 后端时
-`docker save`/`docker load` 应正常工作，可按 [`REBUILD.md`](REBUILD.md) + `build.sh` 重新构建后
-另存一份标准 `docker save` tar。
-
-**元数据重放须覆盖本层打出的标签**：`org.opencontainers.image.title` /
-`org.opencontainers.image.version` / `org.opencontainers.image.base.name` /
-`io.flagrt.release.stage`，以及自父镜像继承的 `io.flagrt.python.version` /
-`io.flagrt.flagtree.version` / `io.flagrt.flag_gems.commit` —— 后三者是
-`baseline.py check --image` 的核对项，丢失即核对失败。
-
-## 制作方法（本血统口径）
+产出方式（本机 P800-C 昆仑芯共享机）：
 
 ```bash
-REF=flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-components-v3-x86_64
-# 专用容器，docker create 后不启动 —— 导出的是镜像层展平后的 rootfs，不含任何运行痕迹
-docker create --name flagrt-kunlun-v3-export-src "$REF" bash
-docker export flagrt-kunlun-v3-export-src | pigz -p 32 > kunlun-operator-runtime-v3-rootfs.tar.gz
-docker rm flagrt-kunlun-v3-export-src            # 用完即删
-sha256sum kunlun-operator-runtime-v3-rootfs.tar.gz
+A=/data2/xliu969/flagrt-image-backup/20261227
+IMG=flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-components-v3-x86_64
+docker save "$IMG" -o "$A/save.tar"                 # 约 12 分钟，37,239,495,680 字节
+pigz -p 24 < "$A/save.tar" > "$A/kunlun-operator-runtime-components-v3-x86_64.image.tar.gz"
 ```
 
-归档盘位：P800-C 的 `/data1`（5.4T 可用）或 `/data2`（2.4T 可用，docker 根在此）。
-**不要往 P800-D 的根盘写大文件**（根盘余量约 5.6G）。
+输出落**数据盘** `/data2`（docker 根亦在该盘，归档全程该盘余量 2.3T），根盘零占用。
+中间 tar 在压缩包定名后删除。layer blob 本已是压缩内容，故压缩率不到 0.3%。
 
-## 载入与核对方法
+## 四项核验（本机实测，全部 rc=0）
+
+| # | 核验项 | 命令 | 读数 |
+|---|---|---|---|
+| 1 | 内容指纹 | `sha256sum <tar.gz>` | `7c9c825d4a10…1dfb`（本文件登记值） |
+| 2 | 压缩完整 | `pigz -t <tar.gz>` | `pigz_t_rc=0`（无损坏） |
+| 3 | 包内容可完整列表 | `tar -tvzf <tar.gz>` | `tar_rc=0`；32 个 blob + `index.json` + `manifest.json` + `oci-layout`，含 14.94 GB 的最大 layer，以及等于该镜像完整镜像 ID 的 manifest blob `c7f5fae7…` |
+| 4 | **可还原** | `docker load -i <tar.gz>` | `load_rc=0` ⇒ `Loaded image: flagrt/kunlun-operator-runtime:2.0.0-…-components-v3-x86_64`；**回读后 image id 与发布物逐字相同**（`sha256:c7f5fae7901279096d0df971222564b86b8133a342929179a54f3b28dc0d2d5d`） |
+
+**限制：没有做过独立还原回读。** 第 4 项在构建机本机执行，该机本就有同一镜像，所以这一次没有证明
+在一台没有该镜像的机器上能从零载入。该限制登记为现行昆仑芯锁定声明的限制条目 `K-10`
+（`dev/stack.lock.kunlunxin.v2.yaml` 的 `known_issues` 段，昆仑芯方向内部命名空间），解除条件是
+在一台没有该镜像的同平台机器（或独立的镜像存储）上从零载入并核对镜像 ID 与固化件、把结果归档。
+
+## 还原
 
 ```bash
-pigz -dc kunlun-operator-runtime-v3-rootfs.tar.gz | docker import \
-  --change 'WORKDIR /root' \
-  --change 'CMD ["bash"]' \
-  <各 ENV 与 LABEL 的 --change，取自原镜像 docker image inspect 的 .Config> \
-  - "$REF-imported"
+# 目标机需 ≥ ~40 GB 空闲（解包后的镜像层）
+docker load -i kunlun-operator-runtime-components-v3-x86_64.image.tar.gz
+docker image inspect \
+  flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-components-v3-x86_64 \
+  --format '{{.Id}}'      # 期望 sha256:c7f5fae79012…；若不符则归档被改过
 ```
 
-载入后必须核对，核对通过才算回读成功：
+还原后按镜像目录的 [`smoke.py`](smoke.py) 复核固化形态（三个固化包的发行包身份、版本、镜像内加载
+位置、遮蔽路径为空），并跑 `python3 dev/lib/baseline.py check --image dev/images/kunlun-operator-runtime/v3`。
 
-1. 目标解释器读三个固化包的版本与加载位置（`site-packages` 内、发行包记录拥有）；
-2. `baseline.py check --image dev/images/kunlun-operator-runtime/v3`（镜像 ID 会因 `docker import`
-   而改变，故回读核对以包面与标签为准，镜像 ID 不一致属 `docker import` 机制使然，须在回读记录中
-   写明实测值）；
-3. `smoke.py` 的固化形态检查（需把其中的镜像身份判据对准回读出的镜像）。
+## 本机存储后端与 `docker save` 的适用性
+
+本机 Docker Engine 使用 containerd snapshotter 存储后端（`docker info` → `Storage Driver: overlayfs` /
+`driver-type: io.containerd.snapshotter.v1`）。该后端下 `docker save` 对本血统的巨型镜像**在本次归档中
+工作正常**：产出 37.2 GB tar、32 个 blob 齐全、`docker load` 回读得到逐字相同的 image id（见上表）。
+
+历史上在该后端、且 docker 根所在盘接近写满时，`docker save` 曾对本血统的镜像只导出 manifest 一个
+blob 而 `docker load` 无法重建镜像（父镜像 v2 的归档即据此走 `docker export` + `docker import --change`
+替代路径，见 [`../v2/ARCHIVE.md`](../v2/ARCHIVE.md)）。两种读数并存，判定顺序是**先实测**：
+`docker save` 后核对包内 blob 数与 `docker load` 回读的 image id，核对通过即标准包可用；只在实测
+失效时才走 `docker export` + `docker import --change` 的替代路径（该替代路径把镜像压成单层，
+`docker history` 只剩一层，还原得到的 image id 必然与发布物不同）。缺陷登记见
+[`../../TODO.md`](../../TODO.md) 待办 #21。
 
 ## 重建依赖资产
 
@@ -68,7 +70,10 @@ pigz -dc kunlun-operator-runtime-v3-rootfs.tar.gz | docker import \
   发布页直链可取回）。
 
 <!-- changelog:
-2026-12-27 首版建立：记录本血统「还原走 docker import 不走 docker load」的既有事实及其原因、
-本层制作与回读方法、元数据重放须覆盖的标签清单、归档盘位纪律；本版本的离线包尚未制作，
-制作后在本文件登记压缩包字节数与 SHA-256。
+2026-12-27 首版建立并随发版落实体：本版本的离线包以标准 `docker save` + `pigz` 产出并定名，
+登记字节数、SHA-256 与四项核验读数（指纹 / 压缩完整 / 包内容可完整列表 / docker load 回读 image id
+逐字相同）；「未做独立还原回读」作为限制写明并对应锁定声明的 K-10。
+建立时曾按父镜像 v2 的既有事实写作「本血统还原走 docker import 不走 docker load」，本轮在本机实测
+`docker save` 正常（37.2 GB、32 blob、load 回读 id 逐字相同）后，本文改按实测现状写标准包口径，
+并把「先实测再决定是否走替代路径」的判定顺序留在「本机存储后端」一节；TODO #21 已追加该数据点。
 -->

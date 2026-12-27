@@ -85,6 +85,7 @@ memory、device-context 两个子方向已各自验证该组合可用，理由�
 |---|---|---|---|
 | v1 | `flagrt/kunlun-operator-runtime:1.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-x86_64`（`466ee5c61793`） | 🟡 配方在手，未实机验证 | `kunlun-operator-runtime/v1/` |
 | v2 | `flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-x86_64`（`cac5ddae5f62`） | 🟢 functional-repro（实机 docker build 重建 + 带卡自判定 `overall: PASS`） | `kunlun-operator-runtime/v2/` |
+| v3 | `flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-components-v3-x86_64`（`c7f5fae79012`） | 🟡 partial-repro（**训练腿发布物**，本组派生：v2 底座 + 固化运行时三件） | [镜像说明](kunlun-operator-runtime/v3/README.md) · [发版说明](../../docs/基座发版说明-20261227-昆仑芯训练.md) · [env/v0](kunlun-operator-runtime/v3/env/v0/docker-compose.yml) |
 
 > v1 2026-10-11 由 🟢 降为 🟡：归档镜像经查实是 `docker commit` 产物，不是其
 > `Dockerfile.repro` 的构建产物，🟢 的定义（README §5）不成立；镜像本身可用，其运行时
@@ -94,10 +95,15 @@ memory、device-context 两个子方向已各自验证该组合可用，理由�
 > v1 未接入环境基线机制（无 `image.baseline.yaml` 与 demo 运行环境目录）；v2 已接入
 > （`kunlun-operator-runtime/v2/image.baseline.yaml` + `kunlun-operator-runtime/v2/demo/`）。
 >
-> **现行运行环境（昆仑芯）**：`kunlun-operator-runtime/v2/env/v1/`（2026-10-28 起，
-> ADR-0010）—— GEMM 编译修复接入（挂载补丁版 FlagGems + 编译组 compat 包，显式
-> opt-in）；K-1 编译维度已修、数值缺口 K-5 见发版说明。`demo/` 为冻结的第 0 版验收
-> 记录，不再承担推荐用法。
+> v3 起为本组派生固化镜像（以 v2 为父镜像，三个运行时组件以发行 wheel 固化入镜像），
+> 训练腿现行生效版本 = v3；v2 仍是 v3 的父镜像层，可按完整镜像 ID 核对与使用。
+> 分发走仓内配方重建与离线包（见该目录 `ARCHIVE.md`）；两者均未推镜像仓，更上游的
+> 厂商基座可按 Harbor digest 公开匿名拉取。
+>
+> **现行运行环境（昆仑芯训练腿）**：`kunlun-operator-runtime/v3/env/v0/` —— 环境层包为空
+> （三组件已在镜像内），GEMM 编译修复经挂载补丁版 FlagGems + 编译组 compat 包显式 opt-in
+> （ADR-0010）；K-1 编译维度已修、数值缺口 K-5 见发版说明。v2 的 `env/v1/` 与 `demo/` 为
+> 冻结的历史运行环境记录，不再承担推荐用法。
 
 ---
 
@@ -203,7 +209,7 @@ flagtree 线号理解；其模块树在 `/opt/triton`，经镜像 `BASH_ENV` 在
 # 当前生效版本
 
 > 2026-10-14 发版后口径。锁定声明见 [`../stack.lock.910c.v4.yaml`](../stack.lock.910c.v4.yaml)
-> 与 [`../stack.lock.kunlunxin.v1.yaml`](../stack.lock.kunlunxin.v1.yaml)；平头哥 PPU 见
+> 与 [`../stack.lock.kunlunxin.v2.yaml`](../stack.lock.kunlunxin.v2.yaml)；平头哥 PPU 见
 > [`../stack.lock.thead-ppu.v1.yaml`](../stack.lock.thead-ppu.v1.yaml)；寒武纪 MLU590 见
 > [`../stack.lock.cambricon.v2.yaml`](../stack.lock.cambricon.v2.yaml)；限制清单、规避配置与
 > 删除条件见 [`../../docs/基座发版说明-20261014.md`](../../docs/基座发版说明-20261014.md)。
@@ -213,7 +219,7 @@ flagtree 线号理解；其模块树在 `/opt/triton`，经镜像 `BASH_ENV` 在
 | 昇腾 910C | ascend-operator-runtime | `flagrt/ascend-operator-runtime:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-arm64`（**基座镜像：内部构建层，不对外发布**） | `ascend-operator-runtime/v3/` |
 | 昇腾 910C（训练腿） | ascend-operator-runtime-comm | `flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64`（**训练腿发布物**，🟡） | [镜像说明](ascend-train-comm/v4/README.md) · [发版说明](../../docs/基座发版说明-20261218-昇腾训练.md) · [env/v0](ascend-train-comm/v4/env/v0/docker-compose.yml) |
 | 昇腾 910C（推理腿） | ascend-infer-vllm | `flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64`（**推理腿发布物**，🟡，父镜像 = 华为官方 vllm-ascend） | [镜像说明](ascend-infer-vllm/v2/README.md) · [env/v0](ascend-infer-vllm/v2/env/v0/docker-compose.yml) |
-| 昆仑芯 P800 | kunlun-operator-runtime | `flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-x86_64`（🟢） | `kunlun-operator-runtime/v2/` |
+| 昆仑芯 P800（训练腿） | kunlun-operator-runtime | `flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-components-v3-x86_64`（**训练腿发布物**，🟡，`c7f5fae7…`，父镜像 = 本组自构建底座 v2 `cac5ddae…`；内置 vllm 0.13.0 缺 simple_cpu_offload_connector，推理与 KV connector 场景见现行锁定声明的 `lock.infer`） | [镜像说明](kunlun-operator-runtime/v3/README.md) · [发版说明](../../docs/基座发版说明-20261227-昆仑芯训练.md) · [env/v0](kunlun-operator-runtime/v3/env/v0/docker-compose.yml) |
 | 平头哥 PPU | thead-ppu-runtime | **训练腿生效版本 = v2**（`flagrt/thead-ppu-runtime:1.0.0-ppu3.6-py312-torch2.10.0-flagtree0.7.0-triton3.6.0-x86_64`，`1ba7ead1…`，🟢 官方基座 + 单 wheel 固化 triton/flagtree；分发 = 离线包 + 配方重建）；**推理腿生效版本 = v3**（`flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64`，`12186e4d…`，🟢 厂商 vLLM 0.24 系基座 + 固化运行时三件与 vllm-plugin-FL 池化修复；分发 = 配方重建）—— 与 `stack.lock.thead-ppu.v1.yaml` 的 `lock:` 两个条目一致；v1 = 训练腿基座层（`@sha256:50a906e6…`，Harbor digest 可拉，`superseded_by: v2` 非废弃） | [`thead-ppu-runtime/v2/`](thead-ppu-runtime/v2/README.md)（训练腿生效）+ [`thead-ppu-runtime/v3/`](thead-ppu-runtime/v3/README.md)（推理腿生效）+ `thead-ppu-runtime/v1/`（基座层） |
 | 寒武纪 MLU590（训练腿） | cambricon-mlu-runtime | `flagrt/cambricon-mlu-runtime:2.3.0-neuware4.7.2-py312-torch2.11-torchmlu1.33.1-triton3.4.0mlu2.1.1-components-v2-x86_64`（**训练腿发布物**，🟡，`c96c30ab…`，父镜像 = FlagOS 官方 4.7.2 档运行时基座；不含 vLLM） | [镜像说明](cambricon-mlu-runtime/v2/README.md) · [发版说明](../../docs/基座发版说明-20261227-寒武纪训练.md) · [env/v0](cambricon-mlu-runtime/v2/env/v0/docker-compose.yml) |
 | 寒武纪 MLU590（推理腿） | cambricon-infer-vllm | `flagrt/cambricon-infer-vllm:2.3.0-0.3.0-neuware4.7.2-py312-vllm0.24.0-pluginfl0.3.0-torch2.11-torchmlu1.33.1-components-v2-x86_64`（**推理腿发布物**，🟡，`7a36b768…`，父镜像 = FlagOS 官方 4.7.2 档 vLLM 应用镜像） | [镜像说明](cambricon-infer-vllm/v2/README.md) · [发版说明](../../docs/基座发版说明-20261227-寒武纪推理.md) · [env/v0](cambricon-infer-vllm/v2/env/v0/docker-compose.yml) |
@@ -261,3 +267,7 @@ ascend-train-comm v3 行同步修正已知限制计数口径（A-1 已退出，A
 <!-- changelog: 2026-12-19 —— 推理腿换锁：ascend-infer-vllm 版本索引追加 v2 行（本组派生固化镜像，
      真卡验收两项样例已归档）；v1 行标 superseded_by: v2（非废弃，仍是 v2 父镜像层）。「当前生效版本」
      表推理腿行换 v2；系列表头、版本线句、表下两腿分栈与分发方式说明按现行口径同步。 -->
+
+<!-- changelog: 2026-12-27 —— 昆仑芯 P800 新增 v3（在本组自构建底座 v2 之上固化运行时三件的发行 wheel），
+     版本索引表加 v3 行（🟡 partial-repro，训练腿发布物）、表注改写现行运行环境为 v3/env/v0；
+     「当前生效版本」表昆仑芯行按腿标注并改指 v3，该段锁定声明指针由 kunlunxin.v1 改指 v2。 -->
