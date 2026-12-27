@@ -1,0 +1,62 @@
+{
+  "issue": "FA-006",
+  "date": "2026-12-26",
+  "experiment": "665906cdea21",
+  "backend": "kunlun",
+  "chip": "P800",
+  "image_id": "sha256:cac5ddae5f62b356622858dd4f0ea0f82d489cf0cb71e7230f0f97797c25605a",
+  "driver": "5.41.0.0",
+  "smi_index": 7,
+  "node": "/dev/xpu6",
+  "pci_bus": "0000:bb:00.0",
+  "component": "0.5.0",
+  "device_context": "0.4.0",
+  "launcher_sha256": "bb49d855fb562b752ee291469a37d5efe1c615ce1906f669ea4e7e459d989204",
+  "input_sha256": {
+    "flagrt_framework_adapter-0.5.0-py3-none-any.whl": "2e98c497e3351918a2422c4943f651697569bf4cebf71b70260b31ff79bef24e",
+    "tabular_ab.py": "6b67ea820629053c1a75c330d9d908e818059c9007192da4c6259542f8f1d582",
+    "tabular_case.py": "cf3447f4cf9598da7b45522ef94114ff464718667137a0e6e5db3dcf13fc3a7a",
+    "tabular_validation.py": "9a41a4e31cc7ea2ee92430459ad572ed38b4fe1ec531a593cdf1c7b516267467",
+    "esmm-ali-ccp-small.txt": "71ff8163daf53d67b3d5a5f62cef739af285d336efc026578d949fa732597bb8",
+    "criteo_sample.txt": "08b84f12a22438fb534e989a5e4fa245726b2bda001983556bc2aea2f094f724"
+  },
+  "task": "ESMM",
+  "stage": "Task(args.model).to(device)",
+  "file": "tabular_ab.py:222",
+  "status": "stopped_before_training",
+  "runtime_code": 299,
+  "error": "wait for noc idle timeout",
+  "kernel_event": {
+    "time_host": "20:12:45",
+    "xid": 0,
+    "classification": "KL_XID_KERNEL_EXCEPTION",
+    "matched_host_pid": true,
+    "matched_bus": true
+  },
+  "esmm_training_started": false,
+  "dlrm_started": false,
+  "adapter_attached": false,
+  "trial_started": false,
+  "return_code": 1,
+  "container_removed": true,
+  "card_reset": false,
+  "observation": "The stack shows where the asynchronous error surfaced, not necessarily the failing kernel.",
+  "recent_xid_counts": {
+    "source": "kernel journal KLRM Xid lines, per PCI address",
+    "since_host": "19:10:00",
+    "before_host": "20:10:45",
+    "until_host": "20:13:00",
+    "before": {
+      "0000:84:00": 4,
+      "0000:9c:00": 11,
+      "0000:b6:00": 46,
+      "0000:bb:00": 28
+    },
+    "total": {
+      "0000:84:00": 6,
+      "0000:9c:00": 12,
+      "0000:b6:00": 50,
+      "0000:bb:00": 30
+    }
+  }
+}
