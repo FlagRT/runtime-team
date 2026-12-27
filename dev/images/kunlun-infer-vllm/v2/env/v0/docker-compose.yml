@@ -1,0 +1,123 @@
+# kunlun-infer-vllm v2 的首发运行环境（环境修订 v0，规范见 dev/ENV-SPEC.md §3.2）。
+# 本目录 = 一套完备运行环境：本文件（启动与装配）+ env.baseline.yaml（由 baseline.py 生成的
+# 版本事实，不手工编辑）+ README.md。装配文件按 §3.2 显式从头撰写，不以 compose extends /
+# include 继承任何既有环境。
+#
+# 【定位】只管容器生命周期（起容器 / 停容器 / 环境核对）。推理腿的运行时三组件与那一行插件
+# 修复都已固化进镜像（见镜像基线 baked_packages 与 baked_resources），本环境不以源码挂载或
+# 环境层包覆盖它们。
+#
+# 【挂载口径（ENV-SPEC §3.4）】按组件仓根逐个显式声明，不把协作仓整根 bind 进容器。
+# 本环境**零组件仓挂载**：三个固化组件都在镜像内 site-packages，挂进来即构成源码遮蔽
+# （§3.3 规则 1）。模型目录为宿主数据目录、只读，不属挂载声明口径。
+# 验收期若确实需要协作仓根，用同目录的 overlay 文件追加，不改本文件、不另建环境目录。
+#
+# 【勿把仓根（或任何别的目录）挂到 /workspace】镜像 /workspace 自带 vllm-plugin-FL /
+# FlagCX / vllm 等源树，vllm_fl 以可编辑方式指向 /workspace/vllm-plugin-FL —— 那正是本镜像
+# 固化插件修复的那棵树。宿主目录若挂上来会把它整个遮蔽掉：修复随之失效，import 链还会断在
+# `Vendor kunlunxin not found`（2026-11-15 二分实测，见 ../../v1/env/v1/docker-compose.yml 头注）。
+#
+# 【昆仑芯实情（勿照抄昇腾 / 寒武纪 / PPU）】
+#   · docker daemon 无 default runtime、无容器 toolkit ⇒ 必须显式声明 /dev/xpu* 与
+#     /dev/xpuctrl；不用 --runtime，不需要 --privileged。
+#   · 映射全部 8 张卡的节点 ⇒ 容器内逻辑号 == 宿主物理号；实际用卡由 CUDA_VISIBLE_DEVICES
+#     授予（昆仑芯经 torch_xmlir 走 cuda 设备类型，不是 XPU_VISIBLE_DEVICES）。
+#   · 无带卡容器独占（同寒武纪 / PPU，与昇腾相反）。
+#   · 基座为 conda 多环境，目标 env 解释器为
+#     /root/miniconda/envs/python310_torch29_cuda/bin/python（PATH 上的是 miniconda base
+#     的 3.13.11，不是目标 env）；该解释器为 Python 3.10，无 PYTHONSAFEPATH（3.11 起才有），
+#     搜索路径收紧用 -I（隔离模式）或 -s。
+#   · 镜像 ENTRYPOINT=/bin/bash 且不带 -c ⇒ 容器命令必须以 -c 开头，或显式覆盖 entrypoint；
+#     不给 -c 时 bash 会把第一个参数当脚本文件执行，报 126。本文件的 command 已给 -c。
+#   · 不要设置 XPU_EVENT_KL3_ENABLE（限制条目 K-3，登记处 dev/stack.lock.kunlunxin.v2.yaml
+#     的 rules 段，昆仑芯方向内部命名空间）。
+#
+# 【网络】network_mode: none（生产隔离，同本腿既有环境口径）。容器内仍有 lo，单机服务与
+# 集合通信绑回环即可；三个回环变量钉在 environment 里，不靠调用方 export —— vLLM 的
+# EngineCore 走 spawn 子进程，进程内 setdefault 不被子进程继承，漏设会看到
+# `Unable to find address for: eth0`。
+#
+# 【设备纪律】起容器前 xpu-smi 挑 0% 利用率 / 0MiB 显存的空闲卡，跑负载以
+# CUDA_VISIBLE_DEVICES=<物理卡号> 自律；共享机先 docker ps，不动他人容器、不用他人占用的卡。
+#
+# 从仓根启动（先按上述要求确认空闲卡与模型目录）：
+#   docker ps; xpu-smi | head -45
+#   FLAGRT_MODELS_DIR=<宿主模型目录> bash dev/lib/up.sh \
+#     dev/images/kunlun-infer-vllm/v2/env/v0 --strict
+# 收尾（确认自己的进程已结束，不操作其他容器）：
+#   FLAGRT_MODELS_DIR=<宿主模型目录> docker compose \
+#     -f dev/images/kunlun-infer-vllm/v2/env/v0/docker-compose.yml down
+# 正式发版时冻结，后续修订使用新的环境目录。
+
+name: flagrt-kunlun-infer-v2-env-v0
+
+x-flagrt:
+  image_baseline: ../../image.baseline.yaml
+  # 零组件仓挂载：三个运行时组件与插件修复都在镜像内（见镜像基线 baked_packages /
+  # baked_resources），挂任何同名源树即构成遮蔽（ENV-SPEC §2.1、§3.3 规则 1）。
+  mounted_repos: {}
+  # 三个运行时组件已固化进镜像 ⇒ 环境层不加装任何包（ENV-SPEC §3.3 规则 1：只加新包、
+  # 不覆盖镜像内 baked 包；要改镜像内的包走 §2.3 晋升重建）。
+  env_packages: []
+
+services:
+  runtime-xpu-infer:
+    container_name: flagrt-kunlun-infer-v2-env-v0-p800
+    image: flagrt/kunlun-infer-vllm:tele4-vllm0.20.2-gems5.0.0-triton3.0.0-plugin0.2.0-poolingfix-components-v2-x86_64
+    pull_policy: never
+    network_mode: none
+    shm_size: 32g
+    ulimits:
+      # 锁页：KV 卸载判据的 pin_memory 池超容器默认 memlock，口径同本腿 env/v1（同机先例）
+      memlock: -1
+      stack: 67108864
+    cap_add:
+      - SYS_PTRACE
+    tty: true
+    stdin_open: true
+    devices:
+      # 全部 8 张卡 + xpuctrl：保证容器内逻辑号 == 宿主物理号
+      - /dev/xpu0:/dev/xpu0
+      - /dev/xpu1:/dev/xpu1
+      - /dev/xpu2:/dev/xpu2
+      - /dev/xpu3:/dev/xpu3
+      - /dev/xpu4:/dev/xpu4
+      - /dev/xpu5:/dev/xpu5
+      - /dev/xpu6:/dev/xpu6
+      - /dev/xpu7:/dev/xpu7
+      - /dev/xpuctrl:/dev/xpuctrl
+    volumes:
+      # 宿主模型目录，只读；须为现有宿主绝对路径，缺省不给值即拒绝启动。
+      # 组件仓根一个都不挂，见文件头「挂载口径」。
+      - type: bind
+        source: ${FLAGRT_MODELS_DIR:?set_host_models_dir}
+        target: /workspace/models
+        read_only: true
+        bind:
+          create_host_path: false
+    working_dir: /workspace
+    environment:
+      # 宿主工作副本不出现 root 属主的 __pycache__ / .git 锁文件
+      PYTHONDONTWRITEBYTECODE: '1'
+      GIT_OPTIONAL_LOCKS: '0'
+      DO_NOT_TRACK: '1'
+      # 缓存钉进容器内临时目录，不写宿主工作副本
+      XDG_CACHE_HOME: /tmp/flagrt-cache
+      TRITON_CACHE_DIR: /tmp/flagrt-cache/triton
+      TORCHINDUCTOR_CACHE_DIR: /tmp/flagrt-cache/torchinductor
+      HF_HOME: /tmp/flagrt-cache/huggingface
+      HF_HUB_CACHE: /tmp/flagrt-cache/huggingface/hub
+      # 单机回环（network none）：见文件头「网络」
+      GLOO_SOCKET_IFNAME: lo
+      NCCL_SOCKET_IFNAME: lo
+      VLLM_HOST_IP: 127.0.0.1
+      # 刻意不预设：PYTHONPATH（预设即等于给镜像外源树开门）、CUDA_VISIBLE_DEVICES（选卡是
+      # 每次运行的纪律）、XPU_EVENT_KL3_ENABLE（K-3）、VLLM_FL_PREFER（K-2 只适用于训练腿）。
+    healthcheck:
+      test: [CMD, grep, -qx, sleep, /proc/1/comm]
+      interval: 2s
+      timeout: 2s
+      retries: 3
+    restart: 'no'
+    # 镜像 ENTRYPOINT=/bin/bash 且不带 -c，命令须以 -c 开头
+    command: ['-c', 'sleep infinity']
