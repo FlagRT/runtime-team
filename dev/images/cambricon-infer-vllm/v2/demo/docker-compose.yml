@@ -1,0 +1,128 @@
+# cambricon-infer-vllm v2 的 demo 运行环境 —— 镜像验收期专用（规范见 dev/ENV-SPEC.md §3.2）。
+# 本目录 = 一套完备运行环境：本文件（启动与装配）+ env.baseline.yaml（由 baseline.py 生成的版本事实）。
+# 装配文件按 §3.2 显式从头撰写，不以 compose extends / include 继承任何既有环境
+# （也不继承 ../../v1/ 登记式基线那套含整仓挂载的旧装配）。
+#
+# 【定位】demo 只在镜像验收期使用：跑服务化两段（sv1 服务标品 / sv2 消费方腿），固化物口径。
+# 正式首发运行环境是同镜像的 env/v0，两者装配差一项 —— 本文件额外把协作仓根挂到 /workspace
+# 供验收探针与统一服务入口取用。只管容器生命周期（起容器 / 停容器 / 环境核对）：服务起停一律走
+# prototype/scripts/serve_standard.sh（DC_BACKEND=cambricon），本环境不另设第二服务入口。
+# 父镜像默认 CMD 是 `vllm-serve …`（直接起服务），本文件用 `command: sleep infinity` 顶掉它。
+#
+# 【寒武纪实情（勿照抄昇腾 / 昆仑芯 / PPU）】
+#   · 档位由宿主驱动决定，不是「取最新线」；现行档位与镜像见现行锁定声明。
+#   · 宿主无 /usr/local/neuware（只有驱动）⇒ 全部 MLU 软件栈在镜像内；cnmon 是宿主工具，
+#     必须挂进容器才能在容器内查卡。
+#   · 无容器 toolkit（不像昇腾的 Ascend-docker-runtime）⇒ 直接声明式授予设备节点，
+#     不用 --runtime，不需要 --privileged。
+#   · 选卡变量 MLU_VISIBLE_DEVICES（不是 CUDA_VISIBLE_DEVICES / ASCEND_RT_VISIBLE_DEVICES）；
+#     无带卡容器独占（同 P800 / PPU，与昇腾相反）。
+#   · 基座解释器为 /flagos/bin/python3（不在 /usr/bin）；/opt/triton 经镜像 BASH_ENV
+#     只在 shell 启动时进 PYTHONPATH ⇒ 容器内核对一律走 bash -lc。
+#   · 厂商推理插件经镜像环境变量 VLLM_PLUGINS=fl 启用，在寒武纪线为必需组件
+#     （勿套用 910C 推理腿「unset VLLM_PLUGINS」的纪律）；本文件不覆盖该变量。
+#
+# 【宿主目录】MLU_MODELS_DIR 指定的模型目录为只读，须为现有宿主绝对路径，其下须有样例
+# 引用的模型子目录。缺省不给值即拒绝启动。
+#
+# 【运行环境层包】无（env_packages: []）。父镜像自带 transformers / tokenizers /
+# safetensors，样例的模型加载依赖已齐 ⇒ 不按 ENV-SPEC §3.3 加装任何包。
+#
+# 【设备纪律】映射全部 8 卡的节点 ⇒ 容器内逻辑号 == 宿主物理号；实际用卡由
+# MLU_VISIBLE_DEVICES 授予。每次起容器前用 cnmon 复核：所选卡零计算进程、显存处于驱动基线。
+#
+# 从仓根启动（先按上述要求确认空闲卡与模型目录）：
+#   cnmon | head -40
+#   WORKSPACE_ROOT=$PWD MLU_MODELS_DIR=<宿主模型目录> \
+#     bash dev/lib/up.sh dev/images/cambricon-infer-vllm/v2/demo --strict
+# 收尾（确认自己的进程已结束，不操作其他容器）：
+#   WORKSPACE_ROOT=$PWD MLU_MODELS_DIR=<宿主模型目录> docker compose \
+#     -f dev/images/cambricon-infer-vllm/v2/demo/docker-compose.yml down
+# 镜像验收结束即冻结，不作为新建运行环境的起点（§3.2）。
+
+name: flagrt-mlu-infer-v2-demo
+
+x-flagrt:
+  image_baseline: ../image.baseline.yaml
+  # 三个运行时组件已固化进镜像（见镜像基线 baked_packages）⇒ 本环境不挂载任何 repo，
+  # 也不得以源码挂载或环境层包覆盖镜像内的三个 wheel。
+  mounted_repos: {}
+  # 环境层包为空：父镜像已自带样例所需的模型加载依赖（transformers / tokenizers /
+  # safetensors），按 ENV-SPEC §3.3 第 1 条「只加新包、不覆盖镜像内 baked 包」⇒ 无条目。
+  env_packages: []
+
+services:
+  runtime-mlu-infer:
+    container_name: flagrt-mlu-infer-v2-demo-mlu2
+    image: flagrt/cambricon-infer-vllm:2.3.0-0.3.0-neuware4.7.2-py312-vllm0.24.0-pluginfl0.3.0-torch2.11-torchmlu1.33.1-components-v2-x86_64
+    pull_policy: never
+    network_mode: host
+    shm_size: 64g
+    tty: true
+    stdin_open: true
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - seccomp=unconfined
+    devices:
+      # cambricon_ctl 是设备访问前提（缺 ctl 则 cnmon / 设备枚举失效）；gdr = GDR 直通；
+      # ipcmN = 卡间 IPC 通道（CNCL 用）。共 18 个节点。
+      - /dev/cambricon_ctl:/dev/cambricon_ctl
+      - /dev/cambricon_gdr:/dev/cambricon_gdr
+      - /dev/cambricon_dev0:/dev/cambricon_dev0
+      - /dev/cambricon_dev1:/dev/cambricon_dev1
+      - /dev/cambricon_dev2:/dev/cambricon_dev2
+      - /dev/cambricon_dev3:/dev/cambricon_dev3
+      - /dev/cambricon_dev4:/dev/cambricon_dev4
+      - /dev/cambricon_dev5:/dev/cambricon_dev5
+      - /dev/cambricon_dev6:/dev/cambricon_dev6
+      - /dev/cambricon_dev7:/dev/cambricon_dev7
+      - /dev/cambricon_ipcm0:/dev/cambricon_ipcm0
+      - /dev/cambricon_ipcm1:/dev/cambricon_ipcm1
+      - /dev/cambricon_ipcm2:/dev/cambricon_ipcm2
+      - /dev/cambricon_ipcm3:/dev/cambricon_ipcm3
+      - /dev/cambricon_ipcm4:/dev/cambricon_ipcm4
+      - /dev/cambricon_ipcm5:/dev/cambricon_ipcm5
+      - /dev/cambricon_ipcm6:/dev/cambricon_ipcm6
+      - /dev/cambricon_ipcm7:/dev/cambricon_ipcm7
+    volumes:
+      # cnmon 是宿主工具（宿主无 neuware，容器内也不自带）；不挂则容器内无法查卡
+      - type: bind
+        source: /usr/bin/cnmon
+        target: /usr/bin/cnmon
+        read_only: true
+        bind:
+          create_host_path: false
+      # 验收期专用：仓根整体挂到 /workspace 只使验收探针与统一服务入口的代码可见、不使其生效
+      # （ENV-SPEC §2.1；固化物口径下由 PYTHONSAFEPATH=1 与 PYTHONPATH= 保证加载的是镜像内制品）。
+      # 父镜像的 /workspace 为空目录，挂载不盖住任何镜像内固化内容（§3.4 第一条）。
+      # 正式运行环境 env/v0 不作此声明（§3.4：不把协作仓整根 bind 进正式环境）。
+      - type: bind
+        source: ${WORKSPACE_ROOT:?set_repo_root}
+        target: /workspace
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${MLU_MODELS_DIR:?set_host_models_dir}
+        target: /root/models
+        read_only: true
+        bind:
+          create_host_path: false
+    working_dir: /workspace
+    environment:
+      DO_NOT_TRACK: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      XDG_CACHE_HOME: /tmp/flagrt-cache
+      VLLM_CACHE_ROOT: /tmp/flagrt-cache/vllm
+      VLLM_ASSETS_CACHE: /tmp/flagrt-cache/vllm/assets
+      TRITON_CACHE_DIR: /tmp/flagrt-cache/triton
+      TORCHINDUCTOR_CACHE_DIR: /tmp/flagrt-cache/torchinductor
+      HF_HOME: /tmp/flagrt-cache/huggingface
+      HF_HUB_CACHE: /tmp/flagrt-cache/huggingface/hub
+    healthcheck:
+      test: [CMD, grep, -qx, sleep, /proc/1/comm]
+      interval: 2s
+      timeout: 2s
+      retries: 3
+    restart: 'no'
+    command: sleep infinity

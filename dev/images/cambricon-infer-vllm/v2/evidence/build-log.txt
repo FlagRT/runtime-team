@@ -1,0 +1,50 @@
+/home/xliu969/runtime-team/dev/images/cambricon-infer-vllm/v2/assets/wheels/flagos_device_context-0.5.0-py3-none-any.whl: OK
+/home/xliu969/runtime-team/dev/images/cambricon-infer-vllm/v2/assets/wheels/flagmemory-0.3.0-py3-none-any.whl: OK
+/home/xliu969/runtime-team/dev/images/cambricon-infer-vllm/v2/assets/wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl: OK
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0
+            environment-variable.
+
+Sending build context to Docker daemon  455.2kB
+Step 1/8 : ARG PARENT_IMAGE=harbor.baai.ac.cn/flagos-app/vllm0.24.0-cambricon-neuware4.7.2:2.3.0-0.3.0
+Step 2/8 : FROM ${PARENT_IMAGE}
+ ---> b9e29a59ee62
+Step 3/8 : ARG PARENT_IMAGE
+ ---> Running in 46976cbf0221
+ ---> Removed intermediate container 46976cbf0221
+ ---> b74b984f9e1e
+Step 4/8 : ARG PYTHON_BIN=/flagos/bin/python3
+ ---> Running in ddf3bfb1c288
+ ---> Removed intermediate container ddf3bfb1c288
+ ---> 906fba464380
+Step 5/8 : LABEL org.opencontainers.image.title="FlagRT Cambricon MLU vLLM inference runtime with baked components"       org.opencontainers.image.version="v2"       org.opencontainers.image.base.name="${PARENT_IMAGE}"       org.opencontainers.image.base.digest="sha256:6fcf225e966107e6616aefcace6a3e2240ded49b6b619c6203f194fe6507805a"       io.flagrt.release.stage="release"
+ ---> Running in 09d1d34df177
+ ---> Removed intermediate container 09d1d34df177
+ ---> 88c57771626d
+Step 6/8 : COPY assets/wheels/flagos_device_context-0.5.0-py3-none-any.whl      assets/wheels/flagmemory-0.3.0-py3-none-any.whl      assets/wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl      /opt/flagrt/runtime-wheels/
+ ---> 004f883d48c7
+Step 7/8 : RUN "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagos_device_context-0.5.0-py3-none-any.whl     && "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagmemory-0.3.0-py3-none-any.whl     && "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl
+ ---> Running in 23b58c6c13f8
+Processing /opt/flagrt/runtime-wheels/flagos_device_context-0.5.0-py3-none-any.whl
+Installing collected packages: flagos-device-context
+Successfully installed flagos-device-context-0.5.0
+Processing /opt/flagrt/runtime-wheels/flagmemory-0.3.0-py3-none-any.whl
+Installing collected packages: flagmemory
+Successfully installed flagmemory-0.3.0
+Processing /opt/flagrt/runtime-wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl
+Installing collected packages: flagrt-framework-adapter
+Successfully installed flagrt-framework-adapter-0.4.0
+ ---> Removed intermediate container 23b58c6c13f8
+ ---> 323ccc181ef4
+Step 8/8 : RUN "$PYTHON_BIN" -P -c 'import importlib.metadata as m, importlib.util as u, pathlib, sysconfig; site = pathlib.Path(sysconfig.get_path("purelib")).resolve(); want = {"flagos-device-context": ("runtime", "0.5.0"), "flagmemory": ("flagmemory", "0.3.0"), "flagrt-framework-adapter": ("flagrt_adapter", "0.4.0")}; carried = {"vllm": "0.24.0+flagos", "vllm-plugin-fl": "0.3.0"}; rows = [(name, module, version, m.distribution(name).version, str(pathlib.Path(u.find_spec(module).origin).resolve())) for name, (module, version) in want.items()]; bad = [row for row in rows if row[2] != row[3] or not pathlib.Path(row[4]).is_relative_to(site / row[1])]; kept = [(name, version, m.distribution(name).version) for name, version in carried.items()]; moved = [row for row in kept if row[1] != row[2]]; print(*rows, *kept, sep="\n"); assert not bad, bad; assert not moved, moved'
+ ---> Running in e6f220b11e6d
+('flagos-device-context', 'runtime', '0.5.0', '0.5.0', '/flagos/lib/python3.12/site-packages/runtime/__init__.py')
+('flagmemory', 'flagmemory', '0.3.0', '0.3.0', '/flagos/lib/python3.12/site-packages/flagmemory/__init__.py')
+('flagrt-framework-adapter', 'flagrt_adapter', '0.4.0', '0.4.0', '/flagos/lib/python3.12/site-packages/flagrt_adapter/__init__.py')
+('vllm', '0.24.0+flagos', '0.24.0+flagos')
+('vllm-plugin-fl', '0.3.0', '0.3.0')
+ ---> Removed intermediate container e6f220b11e6d
+ ---> 7a36b76811b2
+Successfully built 7a36b76811b2
+Successfully tagged flagrt/cambricon-infer-vllm:2.3.0-0.3.0-neuware4.7.2-py312-vllm0.24.0-pluginfl0.3.0-torch2.11-torchmlu1.33.1-components-v2-x86_64
+构建后验收、基线导出和归档操作见 REBUILD.md。
