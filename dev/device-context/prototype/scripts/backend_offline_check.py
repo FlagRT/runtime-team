@@ -567,7 +567,7 @@ def fresh_import(proto_dir, backend, stub_fn, mode="full", with_vendor=True, **s
     """
     _install_blocker()
     for m in [k for k in list(sys.modules)
-              if (proto_dir is not None and k.startswith("runtime"))
+              if k.startswith("runtime")
               or k.split(".")[0] in ("torch", "torch_mlu", "torch_npu", "torch_fl", "acl",
                                      "torch_br")]:  # torch_fl / torch_br 同属阻断清单，见 VENDOR_ROOTS 注释
         del sys.modules[m]
