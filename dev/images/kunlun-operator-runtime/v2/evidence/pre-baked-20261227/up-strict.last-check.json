@@ -1,0 +1,23 @@
+{
+  "checked_at": "2026-12-27T21:19:15+08:00",
+  "env_dir": "dev/images/kunlun-operator-runtime/v2/env/v1",
+  "baseline": "env.baseline.yaml",
+  "report": [
+    {
+      "status": "PASS",
+      "item": "image",
+      "detail": "flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-x86_64 -> sha256:cac5ddae5f62b356622858dd4f0ea0f82d489cf0cb71e7230f0f97797c25605a"
+    },
+    {
+      "status": "PASS",
+      "item": "FlagGems",
+      "detail": "commit=4a00b8451e41"
+    },
+    {
+      "status": "INFO",
+      "item": "FlagGems",
+      "detail": "覆盖镜像内固化版本 73c5aff1e304，生效方式 pythonpath-source"
+    }
+  ],
+  "result": "PASS"
+}
