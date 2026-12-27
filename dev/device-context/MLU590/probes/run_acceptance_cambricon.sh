@@ -68,6 +68,21 @@
 #      ⚠️ 单卡口径下 S13「多设备流绑定」判**不适用** ⇒ 整体回读 `STREAM_SEMANTICS_PARTIAL`
 #      （12-16 实测即如此）。因此 s10 的 T5 默认用 **双可见卡 $DEV2**，与 s07b 同口径。
 #
+# 固化物口径（`R=baked`，2026-12-27 补齐；平头哥 `run_acceptance_ppu.sh` 的同名能力）
+#   发版验收必须验**镜像里的制品**，不是仓内源码副本。缺这一层，验的是 /workspace 下的
+#   `prototype/runtime/`，与镜像内 `site-packages/runtime` 无关 —— 发布形态 ≠ 验证形态。
+#   用法：`R=baked bash run_acceptance_cambricon.sh`（也可 `R=<容器内 runtime 包绝对路径>`）。
+#   `R=baked` 时脚本在容器内实读目标解释器的 purelib，解析出 `<site-packages>/runtime`。
+#   三处随之改变（与 PPU 同口径）：
+#     · `DC_ROOT` 由 `$P`（仓内 prototype）改为 `<site-packages>` ⇒ 组件包从镜像内取。
+#     · 每个 docker exec 追加 `PYTHONSAFEPATH=1` 与 `PYTHONPATH=` ⇒ 工作目录与仓内副本
+#       都不进搜索路径（即便 `cd $P` 也不会把 `$P/runtime` 挂上来）。
+#     · `s01`/`s02` 两个无设备段改经 `MLU590/probes/baked_acceptance.py` 跑
+#       `backend_offline_check.py --installed`：先断言三个包都来自镜像内 site-packages、
+#       无同名遮蔽路径，再跑契约检查，加载证据落 `$O/<段>-imports.json`。
+#   ⚠️ 探针脚本本身（`probes/*.py`、`scripts/*.py`）仍来自仓内 —— 固化的是被测组件，
+#      不是判据代码；判据代码必须与历史轮次同源才可比。
+#
 # 两处必改（2026-12-26 硬要求）
 #   ① `s02` **显式传 `--backends ascend kunlun cambricon ppu`**。
 #      现行寒武纪两份脚本写的是 `backend_offline_check.py --all`，而 `_STUBS` 自 2026-11-11
@@ -126,7 +141,21 @@ C=${C:-flagrt-mlu-v1-env-v1-mlu2}          # 运行时容器（env/v1）
 CV=${CV:-flagrt-mlu-infer-v1-env-v1-mlu2}  # 服务化容器（vLLM 应用镜像，env/v1）
 PY=${PY:-python3}                          # 官方镜像自带；必须经 bash -lc 启动
 P=${P:-/workspace/dev/device-context/prototype}   # 代码（容器视角；仓根 = /workspace）
-R=${R:-runtime}                            # 包目录；固化物口径须另给（见文件头）
+R=${R:-runtime}                            # 包目录；固化物口径见文件头「固化物口径」
+# 固化物口径：R=baked 时在容器内实读目标解释器的 purelib，得到 <site-packages>/runtime。
+DC_ROOT=$P
+PYTHON_FLAGS=()
+BAKED=0
+if [ "$R" != runtime ]; then
+  BAKED=1
+  if [ "$R" = baked ]; then
+    R=$(docker exec "$C" bash -lc "$PY -c 'import sysconfig,pathlib;print(pathlib.Path(sysconfig.get_path(\"purelib\")).resolve() / \"runtime\")'" 2>/dev/null | tr -d '\r')
+    [ -n "$R" ] || { echo "❌ R=baked：容器 $C 内解析 site-packages 失败" >&2; exit 2; }
+  fi
+  DC_ROOT=$(dirname "$R")
+  # 工作目录与仓内副本都不进搜索路径（ENV-SPEC §3.4 第二条：加载位置断言这一头）
+  PYTHON_FLAGS=(-e PYTHONSAFEPATH=1 -e PYTHONPATH=)
+fi
 O_BASE=${O_BASE:-/workspace/dev/device-context/MLU590/probes/acceptance_cambricon_out}
 DEV=${DEV:-6}                              # 单卡段 / 服务化（宿主物理号；容器内映射为 0）
 DEV2=${DEV2:-6,7}                          # 两腿 / 双卡流语义
@@ -181,6 +210,11 @@ echo "# 寒武纪 MLU590 全量验收 · 单入口  $(date '+%F %T')"
 echo "# 容器=$C ｜ 服务容器=$CV ｜ 解释器=$PY ｜ RUNID=$RUNID"
 echo "# 选卡：单卡段 MLU_VISIBLE_DEVICES=$DEV ｜ 两腿/双卡 $DEV2 ｜ 服务 PORT=$PORT"
 echo "# 代码（容器）=$P ｜ 代码（宿主，反推）=$HP"
+if [ "$BAKED" = 1 ]; then
+  echo "# 口径=固化物（镜像内制品）｜ R=$R ｜ DC_ROOT=$DC_ROOT ｜ PYTHONSAFEPATH=1 且 PYTHONPATH 置空"
+else
+  echo "# 口径=仓内副本（R=runtime，相对 \$P）—— 发版验收须改用 R=baked，见文件头"
+fi
 echo "# 证据（容器）=$O"
 echo "# 证据（宿主，反推）=$HO"
 echo "############################################################"
@@ -202,8 +236,8 @@ step() {
   local id="$1" log="$2" cmd="$3" vis="${4:-$DEV}" rc v
   want "$id" || return 0
   echo "===== [$id] $(date '+%H:%M:%S')  (MLU_VISIBLE_DEVICES=$vis) ====="
-  docker exec -e MLU_VISIBLE_DEVICES="$vis" -e DC_BACKEND=cambricon -e DC_ROOT="$P" \
-      -e DC_OUT_DIR="$O" -e PYTHONDONTWRITEBYTECODE=1 "$C" \
+  docker exec -e MLU_VISIBLE_DEVICES="$vis" -e DC_BACKEND=cambricon -e DC_ROOT="$DC_ROOT" \
+      "${PYTHON_FLAGS[@]}" -e DC_OUT_DIR="$O" -e PYTHONDONTWRITEBYTECODE=1 "$C" \
       bash -lc "cd $P && $cmd" > "$HO/$id-$log.log" 2>&1
   rc=$?
   v=$(grep -aoE "$VPAT" "$HO/$id-$log.log" 2>/dev/null | tail -1)
@@ -215,12 +249,24 @@ step() {
 }
 
 # ---------------------------------------------------------------- 无设备段
+# 无设备段：固化物口径下改经 baked_acceptance.py（断言三个包都从镜像内 site-packages 加载，
+# 再跑同一份 backend_offline_check.py --installed），仓内副本口径下保持原样。
+offline_step() {
+  local id="$1" log="$2"
+  shift 2
+  if [ "$BAKED" = 0 ]; then
+    step "$id" "$log" "$PY scripts/backend_offline_check.py $*"
+  else
+    step "$id" "$log" "cd / && MLU_VISIBLE_DEVICES= TORCH_DEVICE_BACKEND_AUTOLOAD=0 $PY -P $P/../MLU590/probes/baked_acceptance.py $O/$id-imports.json --installed $*"
+  fi
+}
+
 # @step s01 离线契约自检（无设备）
-step s01 offline "$PY scripts/backend_offline_check.py --backend cambricon"
+offline_step s01 offline --backend cambricon
 
 # @step s02 跨后端对称性自检（**显式限四家**，期望 7 通过 / 0 失败）
 # ⚠️ 必须显式 --backends：`--all` 会把壁仞桩算进硬判据（见文件头「两处必改 ①」）
-step s02 symmetry "$PY scripts/backend_offline_check.py --all --backends ascend kunlun cambricon ppu"
+offline_step s02 symmetry --all --backends ascend kunlun cambricon ppu
 
 # ---------------------------------------------------------------- 能力 / 契约
 # @step c01 能力矩阵探针（厂商扫描 + 统一 API 面）
@@ -256,8 +302,8 @@ if want s10; then
   mkdir -p "$HO/s10"
   s10_rc=0; s10_v=""
   # ── T4 错误闭环四类注入（历史基线：闭环 5 / 跳过 0 / 失败 0）
-  docker exec -e MLU_VISIBLE_DEVICES="$DEV" -e DC_BACKEND=cambricon -e DC_ROOT="$P" \
-      -e DC_OUT_DIR="$O/s10" -e PYTHONDONTWRITEBYTECODE=1 "$C" \
+  docker exec -e MLU_VISIBLE_DEVICES="$DEV" -e DC_BACKEND=cambricon -e DC_ROOT="$DC_ROOT" \
+      "${PYTHON_FLAGS[@]}" -e DC_OUT_DIR="$O/s10" -e PYTHONDONTWRITEBYTECODE=1 "$C" \
       bash -lc "cd $P && $PY -u $R/proto/proto_error_recovery_loop.py --backend cambricon --out $O/s10/t4_errorloop_cambricon.json" \
       > "$HO/s10-t4_errorloop.log" 2>&1
   rc=$?; [ "$rc" != 0 ] && s10_rc=$rc
@@ -267,8 +313,8 @@ if want s10; then
   grep -aE "闭环|closed_loops|skipped|failed|如实跳过" "$HO/s10-t4_errorloop.log" 2>/dev/null | tail -3 | sed 's/^/      /'
   # ── T5 多流语义 8 项（默认双可见卡，理由见文件头；`--rounds 5` 与 PPU 日志逐字可比）
   if [ "$S10_T5" = 1 ]; then
-    docker exec -e MLU_VISIBLE_DEVICES="$DEV2" -e DC_BACKEND=cambricon -e DC_ROOT="$P" \
-        -e DC_OUT_DIR="$O/s10" -e DC_TAG=_cambricon -e PYTHONDONTWRITEBYTECODE=1 "$C" \
+    docker exec -e MLU_VISIBLE_DEVICES="$DEV2" -e DC_BACKEND=cambricon -e DC_ROOT="$DC_ROOT" \
+        "${PYTHON_FLAGS[@]}" -e DC_OUT_DIR="$O/s10" -e DC_TAG=_cambricon -e PYTHONDONTWRITEBYTECODE=1 "$C" \
         bash -lc "cd $P && $PY -u probes/probe_stream_semantics_full.py --rounds 5" \
         > "$HO/s10-t5_stream_semantics.log" 2>&1
     rc=$?; [ "$rc" != 0 ] && s10_rc=$rc
@@ -281,8 +327,8 @@ if want s10; then
     echo "  T5 多流 8 项  已按 S10_T5=0 关闭（结论见 s07/s07b）"
   fi
   # ── T6 流优先级「调度效果」（MLU590 是三家里唯一出实质效应的，NOT_APPLICABLE 算失败）
-  docker exec -e MLU_VISIBLE_DEVICES="$DEV" -e DC_BACKEND=cambricon -e DC_ROOT="$P" \
-      -e DC_OUT_DIR="$O/s10" -e PYTHONDONTWRITEBYTECODE=1 "$C" \
+  docker exec -e MLU_VISIBLE_DEVICES="$DEV" -e DC_BACKEND=cambricon -e DC_ROOT="$DC_ROOT" \
+      "${PYTHON_FLAGS[@]}" -e DC_OUT_DIR="$O/s10" -e PYTHONDONTWRITEBYTECODE=1 "$C" \
       bash -lc "cd $P && $PY -u probes/probe_stream_priority_sched_effect.py --dev 0 --out $O/s10/t6_sched_effect_cambricon.json" \
       > "$HO/s10-t6_sched_effect.log" 2>&1
   rc=$?; [ "$rc" != 0 ] && s10_rc=$rc
@@ -326,6 +372,7 @@ if want l1; then
     mkdir -p "$HWK"
     # ⚠️ 核心脚本在**宿主**上执行 ⇒ 必须给宿主视角路径（HP），不能用容器视角的 /workspace/…
     C="$C" PY="$PY" PROTO="$P" WORK="$WK" HOST_WORK="$HWK" MODEL="$MODEL" \
+      R="$R" LEG_DC_ROOT="$DC_ROOT" \
       VIS_VAR=MLU_VISIBLE_DEVICES DC_BACKEND=cambricon DC_DIST_BT=cncl \
       DEVS="$DEV2" MAX_STEPS=50 RUNID="leg_$RUNID" \
       bash "$HP/scripts/run_legparity_dcmodel.sh" > "$HO/l1-legparity.log" 2>&1
