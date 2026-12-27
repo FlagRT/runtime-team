@@ -1,0 +1,16 @@
+baked package isolation verified at before_import: /tmp/case-evidence/imports-backend.json
+XCCL /opt/kunlun/lib/libbkcl.so loaded
+[35mSYMBOL_REWRITE [0m[32mtorch success[0m
+baked package isolation verified at before_checks: /tmp/case-evidence/imports-backend.json
+============================= test session starts ==============================
+platform linux -- Python 3.10.18, pytest-9.0.2, pluggy-1.6.0 -- /root/miniconda/envs/python310_torch29_cuda/bin/python
+rootdir: /case-src/FlagMemory
+configfile: pyproject.toml
+plugins: anyio-4.9.0, repeat-0.9.4, timeout-2.4.0, xdist-3.8.0, typeguard-4.3.0
+collecting ... collected 1 item
+
+../case-src/FlagMemory/tests/tiering/test_xpu_backend_realcard.py::test_真connector懒加载与全链路搬运闭环 PASSED [100%]
+
+----------- generated xml file: /tmp/case-evidence/junit-backend.xml -----------
+============================== 1 passed in 6.06s ===============================
+baked package isolation assertion failed at after_checks: /tmp/case-evidence/imports-backend.json

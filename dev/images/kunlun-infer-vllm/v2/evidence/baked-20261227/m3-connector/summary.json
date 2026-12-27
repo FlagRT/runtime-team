@@ -1,0 +1,34 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "case": "connector-kunlunxin",
+  "executed_at": "2026-12-27T23:20:29+08:00",
+  "result": "PASS",
+  "criteria": {
+    "suite": "FlagMemory tests/tiering/ 判据三件（xpu RUNBOOK 口径）: test_offload_realcard.py -k xpu / test_xpu_backend_realcard.py / test_xpu_tier_manager_realcard.py",
+    "expect_total": 5,
+    "expect_flagmemory": "0.3.0"
+  },
+  "counts": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "tests": {
+    "test_offload_realcard::test_栈可导入且取到导出类[flagmemory.tiering.offload.xpu-XpuSimpleCPUOffloadConnector]": "pass",
+    "test_xpu_backend_realcard::test_真connector懒加载与全链路搬运闭环": "pass",
+    "test_xpu_tier_manager_realcard::test_T8负例_级二容量不大于级一池容量报错不启": "pass",
+    "test_xpu_tier_manager_realcard::test_真卡异步轨全链_发起即返回确认后落账交块": "pass",
+    "test_xpu_tier_manager_realcard::test_destroy_有在途搬运_不静默丢弃排空后才销毁": "pass"
+  },
+  "image": {
+    "ref": "flagrt/kunlun-infer-vllm:tele4-vllm0.20.2-gems5.0.0-triton3.0.0-plugin0.2.0-poolingfix-components-v2-x86_64",
+    "id": "sha256:672ec5d07df4dad70c82a6ef20253d6e7fe75e33dcb641fac35c06c20bffa830"
+  },
+  "env": {
+    "dir": "dev/images/kunlun-infer-vllm/v1/env/v1",
+    "mounted_repos": {},
+    "flagmemory_installed": "0.3.0"
+  }
+}

@@ -1,0 +1,49 @@
+# M4 端到端入口与模型权重实查（2026-12-27 23:0x，P800-C）
+
+## 入口（实查，非推测）
+dev/memory/cases/e2e-vllm-kv-offload-kunlunxin/run.sh  -> scripts/host.py（唯一单入口）
+
+## 入口声明的模型依赖（scripts/host.py 第 20 行）
+MODEL = Path(os.getenv("MODEL_DIR", "/data2/xliu969/models/Qwen2.5-1.5B"))
+host.py 第 139 行要求目录内同时存在 config.json / tokenizer.json / model.safetensors：
+    for filename in ("config.json", "tokenizer.json", "model.safetensors"):
+        if not (model / filename).is_file():
+            raise RuntimeError(f"model file is missing: {model / filename}")
+
+## P800-C 实查结果：权重不在本机
+$ ls -la /data2/xliu969/models/   (入口默认父目录)
+total 0
+drwxrwxr-x 2 xliu969 xliu969  10 Nov 21 13:07 .
+drwxr-xr-x 7 xliu969 xliu969 160 Dec 27 22:56 ..
+
+$ ls -la ~/models/
+total 4
+drwxr-xr-x  2 xliu969 xliu969   10 Oct 11 16:05 .
+drwxr-x--- 18 xliu969 xliu969 4096 Dec 27 21:54 ..
+
+$ find /data1 /data2 -maxdepth 6 -iname "*Qwen2.5*"  (0 命中 1.5B)
+$ find /data_427 -maxdepth 4 -iname "*Qwen2.5*"
+/data_427/jiangxuhui/models/Qwen2.5-0.5B-Instruct   <- 他人目录，且非入口声明的 1.5B
+
+## P800-D 实查结果：权重在 P800-D，完整
+$ ssh P800-D ls -la /data2/xliu969/models/Qwen2.5-1.5B/
+total 3026360
+drwxrwxr-x 2 xliu969 xliu969       4096 Dec  8 11:12 .
+drwxrwxr-x 3 xliu969 xliu969        117 Dec  8 11:15 ..
+-rw-rw-r-- 1 xliu969 xliu969        684 Dec  8 11:08 config.json
+-rw-rw-r-- 1 xliu969 xliu969        138 Dec  8 11:08 generation_config.json
+-rw-rw-r-- 1 xliu969 xliu969      11343 Dec  8 11:09 LICENSE
+-rw-rw-r-- 1 xliu969 xliu969    1671839 Dec  8 11:08 merges.txt
+-rw-rw-r-- 1 xliu969 xliu969 3087467144 Dec  8 11:12 model.safetensors
+-rw-rw-r-- 1 xliu969 xliu969       3850 Dec  8 11:09 README.md
+-rw-rw-r-- 1 xliu969 xliu969       7228 Dec  8 11:08 tokenizer_config.json
+-rw-rw-r-- 1 xliu969 xliu969    7031645 Dec  8 11:08 tokenizer.json
+-rw-rw-r-- 1 xliu969 xliu969    2776833 Dec  8 11:08 vocab.json
+2.9G	/data2/xliu969/models/Qwen2.5-1.5B/
+
+## 结论
+入口存在、可用；卡在模型权重不在 P800-C。
+P800-C 与 P800-D 之间 TCP 26008 可达、密钥认证可用（实测），但把 2.9G 权重从 P800-D 取到 P800-C 这一步
+被本会话的自动审批拦下（Claude Code auto mode classifier，理由 Destructive or Unwanted Actions），
+按派工单纪律未绕过、未改用别的工具或脚本，也未从网上下载模型。
+M4 因此停在 §五.0 的权重门，未执行。
