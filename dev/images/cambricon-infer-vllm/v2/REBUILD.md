@@ -80,4 +80,4 @@ R=baked C=flagrt-mlu-infer-v2-demo-mlu2 CV=flagrt-mlu-infer-v2-demo-mlu2 SV_MANA
 | 固化形态冒烟 | `PASS`，三个包均通过版本、导入、加载位置和安装记录核对，父镜像查不到三个包，父子两侧推理应用栈版本逐字相同 | 见[固化形态冒烟结果](evidence/summary.json)。 |
 | 首发运行环境 | `env/v0` 已建成，装配文件与环境基线就绪 | `up.sh --strict` 通过后登记。镜像验收期用 `demo/`，其严格启动记录见 [env-strict-start.txt](evidence/env-strict-start.txt)。 |
 | 目标 registry digest | 待发布到镜像仓库后登记 | 镜像推送 registry 后按 `RepoDigests` 或 registry manifest 查询并核对；纯离线发布时登记无 registry digest。 |
-| 归档大小、SHA-256 | 待归档后登记 | 平台一致的独立 Docker 存储回读、镜像 ID 核对通过后，用 `stat -c %s` 和 `sha256sum` 登记压缩包。 |
+| 归档大小、SHA-256 | `4 371 560 526` 字节（约 4.07 GiB），SHA-256 `6b80adff1025169776531d0decf5a13da818551c2bb59a861e94d2f6b3a34bd0` | 见[离线归档说明](ARCHIVE.md)。 |

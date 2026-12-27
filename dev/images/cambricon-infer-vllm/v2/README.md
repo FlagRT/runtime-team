@@ -8,7 +8,7 @@
 - 镜像 tag 为 `flagrt/cambricon-infer-vllm:2.3.0-0.3.0-neuware4.7.2-py312-vllm0.24.0-pluginfl0.3.0-torch2.11-torchmlu1.33.1-components-v2-x86_64`。
 - 父镜像 image ID 为 `sha256:b9e29a59ee629068740a6344d21e448079fd4c6788a6317aeb857e9ca21a471f`，registry digest 为 `sha256:6fcf225e966107e6616aefcace6a3e2240ded49b6b619c6203f194fe6507805a`。
 - 本镜像的完整 image ID、构建时间与固化形态冒烟结果按[产物登记时点](REBUILD.md#产物登记时点)登记。
-- registry digest 待镜像推送至镜像仓库并核对后登记。当前分发方式为本目录配方重建。
+- registry digest 待镜像推送至镜像仓库并核对后登记。当前分发方式为本目录配方重建，或按[离线归档说明](ARCHIVE.md)从构建机取离线包。
 - 版本事实以镜像基线 `image.baseline.yaml` 为准，由 `dev/lib/baseline.py export` 生成。首发运行环境目录为 `env/v0`，由镜像基线的 `image.env_current` 指向；镜像验收期所用配置为 `demo/`，由 `image.demo` 指向。
 - 本血统的前一版 `../v1/` 为登记式基线（`recipe: []`，FlagOS 官方镜像无仓内配方），按「追加不改写」原样保留，本目录不回改它。
 

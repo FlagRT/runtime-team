@@ -8,7 +8,7 @@
 - 镜像 tag 为 `flagrt/cambricon-mlu-runtime:2.3.0-neuware4.7.2-py312-torch2.11-torchmlu1.33.1-triton3.4.0mlu2.1.1-components-v2-x86_64`。
 - 父镜像 image ID 为 `sha256:585e101ee766ebccdc1b3567214a943bda2efb13309cfc06f1b67df78d9cc34a`，registry digest 为 `sha256:2686149baef38a87cf2db0eb5072e26c419ad3cb8a74e891f62cfd68881c3f43`。
 - 本镜像的完整 image ID、构建时间与固化形态冒烟结果按[产物登记时点](REBUILD.md#产物登记时点)登记。
-- registry digest 待镜像推送至镜像仓库并核对后登记。当前分发方式为本目录配方重建。
+- registry digest 待镜像推送至镜像仓库并核对后登记。当前分发方式为本目录配方重建，或按[离线归档说明](ARCHIVE.md)从构建机取离线包。
 - 版本事实以镜像基线 `image.baseline.yaml` 为准，由 `dev/lib/baseline.py export` 生成。首发运行环境目录为 `env/v0`，由镜像基线的 `image.env_current` 指向；镜像验收期所用配置为 `demo/`，由 `image.demo` 指向。
 - 本目录的前一版 `../v1/` 为登记式基线（`recipe: []`，FlagOS 官方镜像无仓内配方），按「追加不改写」原样保留。
 

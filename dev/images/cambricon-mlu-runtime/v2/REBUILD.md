@@ -68,4 +68,4 @@ R=baked C=flagrt-mlu-v2-demo-mlu2 DEV=<空闲卡> DEV2=<空闲卡,空闲卡> \
 | 固化形态冒烟 | `PASS`，三个包均通过版本、导入、加载位置和安装记录核对，父镜像查不到三个包 | 见[固化形态冒烟结果](evidence/summary.json)。 |
 | 首发运行环境 | `env/v0` 已建成，装配文件与环境基线就绪 | `up.sh --strict` 通过后登记。镜像验收期用 `demo/`，其严格启动记录见 [env-strict-start.txt](evidence/env-strict-start.txt)。 |
 | 目标 registry digest | 待发布到镜像仓库后登记 | 镜像推送 registry 后按 `RepoDigests` 或 registry manifest 查询并核对；纯离线发布时登记无 registry digest。 |
-| 归档大小、SHA-256 | 待归档后登记 | 平台一致的独立 Docker 存储回读、镜像 ID 核对通过后，用 `stat -c %s` 和 `sha256sum` 登记压缩包。 |
+| 归档大小、SHA-256 | `3 901 195 685` 字节（约 3.63 GiB），SHA-256 `bd80143b6885f9b803e9d6df4d45620b2c7580733b49b062f75b1d42469a8a00` | 见[离线归档说明](ARCHIVE.md)。 |
