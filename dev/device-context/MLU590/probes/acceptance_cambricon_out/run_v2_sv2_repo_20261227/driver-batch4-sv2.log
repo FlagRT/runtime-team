@@ -1,0 +1,66 @@
+############################################################
+# 寒武纪 MLU590 全量验收 · 单入口  2026-12-27 14:15:33
+# 容器=flagrt-mlu-v2-demo-mlu2 ｜ 服务容器=flagrt-mlu-v2-serve-accept-mlu2 ｜ 解释器=python3 ｜ RUNID=v2_sv2_repo_20261227
+# 选卡：单卡段 MLU_VISIBLE_DEVICES=6 ｜ 两腿/双卡 6,7 ｜ 服务 PORT=8105
+# 代码（容器）=/workspace/dev/device-context/prototype ｜ 代码（宿主，反推）=/home/xliu969/runtime-team/dev/device-context/prototype
+# 口径=仓内副本（R=runtime，相对 $P）—— 发版验收须改用 R=baked，见文件头
+# 证据（容器）=/workspace/dev/device-context/MLU590/probes/acceptance_cambricon_out/run_v2_sv2_repo_20261227
+# 证据（宿主，反推）=/home/xliu969/runtime-team/dev/device-context/MLU590/probes/acceptance_cambricon_out/run_v2_sv2_repo_20261227
+############################################################
+flagrt-mlu-v2-serve-accept-mlu2|Up 10 minutes
+flagrt-mlu-v2-demo-mlu2|Up 25 minutes (healthy)
+  torch 2.11.0+cpu torch_mlu 1.33.1+torch2.11.0 mlu_cnt 8
+--- cnmon 当次用卡复核（卡 3/4 为他人作业，禁用）---
+  | Card  VF  Name       Firmware |               Bus-Id | Util        Ecc-Error |
+  | Module-Id Temp  Pwr:Usage/Cap |         Memory-Usage | Mode     Compute-Mode |
+  |===============================+======================+=======================|
+  | 0     /   MLU590-M9    v1.5.0 |         0000:4F:00.0 | 0%                  0 |
+  | 1         36C    103 W/ 550 W |     0 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  | 1     /   MLU590-M9    v1.5.0 |         0000:53:00.0 | 0%                  0 |
+  | 0         34C    102 W/ 550 W |     0 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  | 2     /   MLU590-M9    v1.5.0 |         0000:6F:00.0 | 0%                  0 |
+  | 2         36C    101 W/ 550 W |     0 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  | 3     /   MLU590-M9    v1.5.0 |         0000:73:00.0 | 99%                 0 |
+  | 3         35C    129 W/ 550 W |  2050 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  | 4     /   MLU590-M9    v1.5.0 |         0000:AF:00.0 | 98%                 0 |
+  | 5         40C    124 W/ 550 W |  2050 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  | 5     /   MLU590-M9    v1.5.0 |         0000:B3:00.0 | 0%                  0 |
+  | 4         34C    107 W/ 550 W |     0 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  | 6     /   MLU590-M9    v1.5.0 |         0000:CF:00.0 | 0%                  0 |
+  | 6         37C    104 W/ 550 W |     0 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  | 7     /   MLU590-M9    v1.5.0 |         0000:D3:00.0 | 0%                  0 |
+  | 7         35C    116 W/ 550 W |     0 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  
+
+===== [sv2] 14:15:47  消费方腿（消费方同卡 6）=====
+  就绪：第 70 s（http 200）
+  预热轮 rc=0 SERVE_LEG_PASS | 10/10
+  计时轮 rc=0  verdict=SERVE_LEG_PASS | 10/10
+    [4] 语义: 同主题 0.6975 / 异主题 0.2884 / 区分度 0.4091
+    [5] 吞吐: 12.20 句/s | p50 246.1ms | max 246.7ms
+    === SERVE_LEG_PASS | 10/10 ===
+  清理后残留进程数=0
+
+=== [cli] 收尾复核（卡 6,7 显存回读 + cnmon）===
+    dev0 free=94.79 GiB / total=94.79 GiB
+    dev1 free=94.79 GiB / total=94.79 GiB
+  cnmon | Card  VF  Name       Firmware |               Bus-Id | Util        Ecc-Error |
+  cnmon | Module-Id Temp  Pwr:Usage/Cap |         Memory-Usage | Mode     Compute-Mode |
+  cnmon |===============================+======================+=======================|
+  cnmon | 0     /   MLU590-M9    v1.5.0 |         0000:4F:00.0 | 0%                  0 |
+  cnmon | 1         37C    103 W/ 550 W |     0 MiB/ 98304 MiB | FULL          Default |
+  cnmon +-------------------------------+----------------------+-----------------------+
+
+=========== 汇总（/home/xliu969/runtime-team/dev/device-context/MLU590/probes/acceptance_cambricon_out/run_v2_sv2_repo_20261227/summary.tsv）===========
+step  rc  verdict
+sv2   0   SERVE_LEG_PASS | 10/10
+
+overall: PASS（1 段 rc=0 且 verdict 均为 PASS、无 FAIL/PARTIAL/no-verdict/NOT_APPLICABLE）

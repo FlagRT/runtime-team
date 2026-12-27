@@ -1,0 +1,124 @@
+############################################################
+# 寒武纪 MLU590 全量验收 · 单入口  2026-12-27 13:52:16
+# 容器=flagrt-mlu-v2-demo-mlu2 ｜ 服务容器=flagrt-mlu-infer-v1-env-v1-mlu2 ｜ 解释器=python3 ｜ RUNID=v2_baked_20261227
+# 选卡：单卡段 MLU_VISIBLE_DEVICES=6 ｜ 两腿/双卡 6,7 ｜ 服务 PORT=8105
+# 代码（容器）=/workspace/dev/device-context/prototype ｜ 代码（宿主，反推）=/home/xliu969/runtime-team/dev/device-context/prototype
+# 口径=固化物（镜像内制品）｜ R=/flagos/lib/python3.12/site-packages/runtime ｜ DC_ROOT=/flagos/lib/python3.12/site-packages ｜ PYTHONSAFEPATH=1 且 PYTHONPATH 置空
+# 证据（容器）=/workspace/dev/device-context/MLU590/probes/acceptance_cambricon_out/run_v2_baked_20261227
+# 证据（宿主，反推）=/home/xliu969/runtime-team/dev/device-context/MLU590/probes/acceptance_cambricon_out/run_v2_baked_20261227
+############################################################
+flagrt-mlu-v2-demo-mlu2|Up 2 minutes (healthy)
+  torch 2.11.0+cpu torch_mlu 1.33.1+torch2.11.0 mlu_cnt 8
+--- cnmon 当次用卡复核（卡 3/4 为他人作业，禁用）---
+  | Card  VF  Name       Firmware |               Bus-Id | Util        Ecc-Error |
+  | Module-Id Temp  Pwr:Usage/Cap |         Memory-Usage | Mode     Compute-Mode |
+  |===============================+======================+=======================|
+  | 0     /   MLU590-M9    v1.5.0 |         0000:4F:00.0 | 0%                  0 |
+  | 1         37C    103 W/ 550 W |     0 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  | 1     /   MLU590-M9    v1.5.0 |         0000:53:00.0 | 0%                  0 |
+  | 0         34C    101 W/ 550 W |     0 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  | 2     /   MLU590-M9    v1.5.0 |         0000:6F:00.0 | 0%                  0 |
+  | 2         37C    101 W/ 550 W |     0 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  | 3     /   MLU590-M9    v1.5.0 |         0000:73:00.0 | 98%                 0 |
+  | 3         35C    129 W/ 550 W |  2050 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  | 4     /   MLU590-M9    v1.5.0 |         0000:AF:00.0 | 98%                 0 |
+  | 5         40C    124 W/ 550 W |  2050 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  | 5     /   MLU590-M9    v1.5.0 |         0000:B3:00.0 | 0%                  0 |
+  | 4         34C    107 W/ 550 W |     0 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  | 6     /   MLU590-M9    v1.5.0 |         0000:CF:00.0 | 0%                  0 |
+  | 6         37C    104 W/ 550 W |     0 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  | 7     /   MLU590-M9    v1.5.0 |         0000:D3:00.0 | 0%                  0 |
+  | 7         35C    116 W/ 550 W |     0 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  
+
+===== [s01] 13:52:30  (MLU_VISIBLE_DEVICES=6) =====
+  rc=1⚠️rc=1  verdict=95 通过 / 1 失败 / 0 跳过（含 1 条因未预期异常判失败）  （日志 s01-offline.log）
+            RuntimeError: cambricon 后端需要 torch_mlu（MLU 厂商 PyTorch 扩展）但导入失败：[offline-check] 已阻断真实厂商运行时 `torch_mlu` 的导入（本自检必须离线运行）。请确认当前容器是含 torch_mlu 的寒武纪镜像（定档：harbor.baai.ac.cn/flagos-runtime/flagos-runtime-cambricon-neuware4.4.3:2.2.0），并确认已激活正确的
+    离线自检结果: 95 通过 / 1 失败 / 0 跳过（含 1 条因未预期异常判失败）
+    ⚠️ 结论边界：本结果只证明实现逻辑与契约形态。
+
+===== [s02] 13:52:33  (MLU_VISIBLE_DEVICES=6) =====
+  rc=0  verdict=7 通过 / 0 失败  （日志 s02-symmetry.log）
+    [差异清单] 允许存在，但每处都应有理由（不计失败）
+    对称性自检结果: 7 通过 / 0 失败
+    ⚠️ 结论边界：同上 —— 仅证明可观测形态的一致性，不证明真机可用。
+
+===== [c01] 13:52:36  (MLU_VISIBLE_DEVICES=6) =====
+  rc=0  verdict=MLU_CAPABILITY_MATRIX_PASS  （日志 c01-capability_matrix.log）
+    MLU_CAPABILITY_MATRIX_PASS: 7/7 子项通过
+
+===== [c02] 13:52:49  (MLU_VISIBLE_DEVICES=6) =====
+  rc=0  verdict="PASS": true  （日志 c02-bc_contract.log）
+      "PASS": true
+
+===== [s03] 13:53:31  (MLU_VISIBLE_DEVICES=6) =====
+  rc=0  verdict=46 通过 / 0 失败 ===  （日志 s03-smoke.log）
+      [PASS] info.capabilities 与 supports() 自洽 []
+      [PASS] info.supports 与 supports() 一致 []
+    === 结果: 46 通过 / 0 失败 ===
+
+===== [s04] 13:53:46  (MLU_VISIBLE_DEVICES=6) =====
+  rc=0  verdict=CONFORMANCE_PASS  （日志 s04-conf13.log）
+      [PASS   ] t3_topology_path             单设备：跳过跨设备传输（拓扑路径不适用）
+    === 汇总: 13/13 通过 ===
+    结论: CONFORMANCE_PASS
+
+===== [s05] 13:54:00  (MLU_VISIBLE_DEVICES=6) =====
+  rc=0  verdict=CONFORMANCE_PASS  （日志 s05-confinfer6.log）
+      [PASS   ] i6_pipeline_overlap          流水线依赖链: 末轮数据正确(rel_err=1.03e-07)=True | 观测: pipe=0.004s serial=0.001s 重叠率=-226.3
+    === 汇总: 6/6 通过 ===
+    结论: CONFORMANCE_PASS
+
+===== [s06] 13:54:15  (MLU_VISIBLE_DEVICES=6) =====
+  rc=0  verdict=CONTRACT_INVARIANTS_PASS  （日志 s06-invariants.log）
+      [PASS   ] i4_degradation_observable    ② .native 计数 0→1、退化保持 0 ✓；④ 声明 record_stream ⇒ 原生路径、零退化 ✓；④ 无原生 record_stream ⇒ 
+    === 汇总: 4/4 通过 ===
+    结论: CONTRACT_INVARIANTS_PASS
+
+===== [s07] 13:54:29  (MLU_VISIBLE_DEVICES=6) =====
+  rc=0  verdict=STREAM_SEMANTICS_PASS  （日志 s07-stream_sem.log）
+    STREAM_SEMANTICS_PASS: 8/8 子项通过
+
+===== [s07b] 13:54:43  (MLU_VISIBLE_DEVICES=6,7) =====
+  rc=0  verdict=STREAM_SEMANTICS_PASS  （日志 s07b-stream_sem_2card.log）
+    STREAM_SEMANTICS_PASS: 8/8 子项通过
+
+===== [s11] 13:54:58  (MLU_VISIBLE_DEVICES=6) =====
+  rc=0  verdict=GRAPH_CAPTURE_PASS  （日志 s11-graphcapture.log）
+    GRAPH_CAPTURE_PASS: graph capture 流语义（契约内）4/4 通过（capture / replay 确定性 / 输入更新 / 显式 stream）；另附宽容度观察项 1 项（契约外用法，不计入判定）
+
+===== [s12] 13:55:11  (MLU_VISIBLE_DEVICES=6) =====
+  rc=0  verdict=STREAM_QUOTA_PASS  （日志 s12-quota.log）
+    STREAM_QUOTA_PASS: 3/3 子项通过
+
+===== [s13] 13:55:25  (MLU_VISIBLE_DEVICES=6) =====
+  rc=0  verdict=DUTY_RESPONSE_PASS  （日志 s13-duty.log）
+    DUTY_RESPONSE_AUDIT cambricon: OK 68 / FAIL 0 / SKIP 10（共 78 项）
+    verdict: DUTY_RESPONSE_PASS
+
+=========== 汇总（/home/xliu969/runtime-team/dev/device-context/MLU590/probes/acceptance_cambricon_out/run_v2_baked_20261227/summary.tsv）===========
+step  rc      verdict
+s01   1⚠️rc=1  95 通过 / 1 失败 / 0 跳过（含 1 条因未预期异常判失败）
+s02   0       7 通过 / 0 失败
+c01   0       MLU_CAPABILITY_MATRIX_PASS
+c02   0       "PASS": true
+s03   0       46 通过 / 0 失败 ===
+s04   0       CONFORMANCE_PASS
+s05   0       CONFORMANCE_PASS
+s06   0       CONTRACT_INVARIANTS_PASS
+s07   0       STREAM_SEMANTICS_PASS
+s07b  0       STREAM_SEMANTICS_PASS
+s11   0       GRAPH_CAPTURE_PASS
+s12   0       STREAM_QUOTA_PASS
+s13   0       DUTY_RESPONSE_PASS
+
+overall: FAIL（1/13 段 rc≠0 或 verdict 含 FAIL/PARTIAL/no-verdict/not-ready/NOT_APPLICABLE 或缺 PASS）
+  s01	1⚠️rc=1	95 通过 / 1 失败 / 0 跳过（含 1 条因未预期异常判失败）

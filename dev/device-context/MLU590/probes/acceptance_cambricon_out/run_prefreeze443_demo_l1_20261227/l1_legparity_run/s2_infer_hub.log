@@ -1,0 +1,8 @@
+[model] DC_MODEL=/workspace/dev/device-context/MLU590/probes/acceptance_cambricon_out/work/legparity_hub/models--Qwen--Qwen3-Embedding-0.6B（来源=DC_MODEL）→ 解析 /workspace/dev/device-context/MLU590/probes/acceptance_cambricon_out/work/legparity_hub/models--Qwen--Qwen3-Embedding-0.6B/snapshots/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
+[1] 设备上下文: backend=cambricon dev=mlu:0 count=1 mem={'total_mb': 97060, 'used_mb': 0, 'free_mb': 97060, 'allocat
+Traceback (most recent call last):
+  File "/workspace/dev/device-context/prototype/runtime/proto/proto_infer_leg.py", line 279, in <module>
+    main()
+  File "/workspace/dev/device-context/prototype/runtime/proto/proto_infer_leg.py", line 135, in main
+    from transformers import AutoModel, AutoTokenizer
+ModuleNotFoundError: No module named 'transformers'

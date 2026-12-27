@@ -58,16 +58,16 @@ ENVIRONMENTS = {
         "stack_lock": "dev/stack.lock.kunlunxin.v1.yaml",
     },
     "cambricon-train": {
-        "baseline": "dev/images/cambricon-mlu-runtime/v1/image.baseline.yaml",
-        "env_dir": "dev/images/cambricon-mlu-runtime/v1/env/v1",
+        "baseline": "dev/images/cambricon-mlu-runtime/v2/image.baseline.yaml",
+        "env_dir": "dev/images/cambricon-mlu-runtime/v2/env/v0",
         "env_form": "up-sh",
-        "stack_lock": "dev/stack.lock.cambricon.v1.yaml",
+        "stack_lock": "dev/stack.lock.cambricon.v2.yaml",
     },
     "cambricon-infer": {
-        "baseline": "dev/images/cambricon-infer-vllm/v1/image.baseline.yaml",
-        "env_dir": "dev/images/cambricon-infer-vllm/v1/env/v1",
+        "baseline": "dev/images/cambricon-infer-vllm/v2/image.baseline.yaml",
+        "env_dir": "dev/images/cambricon-infer-vllm/v2/env/v0",
         "env_form": "up-sh",
-        "stack_lock": "dev/stack.lock.cambricon.v1.yaml",
+        "stack_lock": "dev/stack.lock.cambricon.v2.yaml",
     },
     "thead-ppu-train": {
         "baseline": "dev/images/thead-ppu-runtime/v2/image.baseline.yaml",

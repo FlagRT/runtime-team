@@ -1,0 +1,84 @@
+############################################################
+# 寒武纪 MLU590 全量验收 · 单入口  2026-12-27 13:59:50
+# 容器=flagrt-mlu-v2-demo-mlu2 ｜ 服务容器=flagrt-mlu-infer-v1-env-v1-mlu2 ｜ 解释器=python3 ｜ RUNID=v2_baked_20261227_fix
+# 选卡：单卡段 MLU_VISIBLE_DEVICES=6 ｜ 两腿/双卡 6,7 ｜ 服务 PORT=8105
+# 代码（容器）=/workspace/dev/device-context/prototype ｜ 代码（宿主，反推）=/home/xliu969/runtime-team/dev/device-context/prototype
+# 口径=固化物（镜像内制品）｜ R=/flagos/lib/python3.12/site-packages/runtime ｜ DC_ROOT=/flagos/lib/python3.12/site-packages ｜ PYTHONSAFEPATH=1 且 PYTHONPATH 置空
+# 证据（容器）=/workspace/dev/device-context/MLU590/probes/acceptance_cambricon_out/run_v2_baked_20261227_fix
+# 证据（宿主，反推）=/home/xliu969/runtime-team/dev/device-context/MLU590/probes/acceptance_cambricon_out/run_v2_baked_20261227_fix
+############################################################
+flagrt-mlu-v2-demo-mlu2|Up 9 minutes (healthy)
+  torch 2.11.0+cpu torch_mlu 1.33.1+torch2.11.0 mlu_cnt 8
+--- cnmon 当次用卡复核（卡 3/4 为他人作业，禁用）---
+  | Card  VF  Name       Firmware |               Bus-Id | Util        Ecc-Error |
+  | Module-Id Temp  Pwr:Usage/Cap |         Memory-Usage | Mode     Compute-Mode |
+  |===============================+======================+=======================|
+  | 0     /   MLU590-M9    v1.5.0 |         0000:4F:00.0 | 0%                  0 |
+  | 1         37C    103 W/ 550 W |     0 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  | 1     /   MLU590-M9    v1.5.0 |         0000:53:00.0 | 0%                  0 |
+  | 0         34C    102 W/ 550 W |     0 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  | 2     /   MLU590-M9    v1.5.0 |         0000:6F:00.0 | 0%                  0 |
+  | 2         36C    101 W/ 550 W |     0 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  | 3     /   MLU590-M9    v1.5.0 |         0000:73:00.0 | 99%                 0 |
+  | 3         35C    129 W/ 550 W |  2050 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  | 4     /   MLU590-M9    v1.5.0 |         0000:AF:00.0 | 98%                 0 |
+  | 5         40C    124 W/ 550 W |  2050 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  | 5     /   MLU590-M9    v1.5.0 |         0000:B3:00.0 | 0%                  0 |
+  | 4         34C    107 W/ 550 W |     0 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  | 6     /   MLU590-M9    v1.5.0 |         0000:CF:00.0 | 0%                  0 |
+  | 6         37C    104 W/ 550 W |     0 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  | 7     /   MLU590-M9    v1.5.0 |         0000:D3:00.0 | 0%                  0 |
+  | 7         35C    116 W/ 550 W |     0 MiB/ 98304 MiB | FULL          Default |
+  +-------------------------------+----------------------+-----------------------+
+  
+
+===== [s10] 14:00:04  三子项连跑（T4/T5/T6 都要独占设备）=====
+  T4 错误闭环   rc=0  ERROR_RECOVERY_LOOP_PASS | 闭环 5 / 跳过 0 / 失败 0 ===
+      === ERROR_RECOVERY_LOOP_PASS | 闭环 5 / 跳过 0 / 失败 0 ===
+  T5 多流 8 项  rc=0  STREAM_SEMANTICS_PASS  (MLU_VISIBLE_DEVICES=6,7)
+  T6 调度效果   rc=0  STREAM_PRIORITY_SCHED_EFFECT_PASS
+        [PASS] D1_measurement_resolution: 一趟扫描 3.75 µs = 工作量级（14.162 ms）的 0.026%（阈值 ≤ 5.0%）⇒ 分辨力足够
+        [PASS] G9_gated_large_vs_mid_crosscheck: gated 场景 取值 7 vs 取值 1（均为非 0）：取值 7 那条流先完成 8/8 有效轮（平局 0）；中位差 0.2278 ms ⇒ 较大取值稳定领先 ⇒ 偏斜随**数值大小**（与『非 0』无关）
+        [PASS] G10_ungated_effect_summary: 未 gated 场景汇总：G4（取值 7 先提交）= 3.4564 ms / 8/8；G8（取值 0 先提交）= 4.839 ms / 8/8；同序同取值对照 G7 = -1.8432 ms ⇒ 未达到「两向一致 ∧ 幅度阈值 ∧ 与对照可区分」⇒ 如实标 False
+  → s10 汇总 rc=0  verdict=T4=ERROR_RECOVERY_LOOP_PASS | 闭环 5 / 跳过 0 / 失败 0 === T5=STREAM_SEMANTICS_PASS T6=STREAM_PRIORITY_SCHED_EFFECT_PASS ALL_PASS
+
+===== [l1] 14:00:51  两腿（DEVS=6,7 · MAX_STEPS=50）=====
+  rc=0  verdict=VERDICT: LEGPARITY_PASS
+        [rank0] INFER_LEG_PASS 13/13 | backend=cambricon dev=mlu:0 | dim 1024 | 44.24 句/s p50 67.31ms | 区分度 0.6391 -> /workspace/dev/device-context/MLU590/probes/acceptance_cambricon_out/work/legparity_out/leg_v2_baked_20261227_fix/infer_hub.json
+      [PASS] P2-a 推理腿（缓存根）INFER_LEG_PASS
+        [rank1] TRAIN_LEG_PASS 6/6 | backend=cambricon dist=cncl | loss 15.4498→11.1479 | 3109.4 tok/s(两卡合计) -> /workspace/dev/device-context/MLU590/probes/acceptance_cambricon_out/work/legparity_out/leg_v2_baked_20261227_fix/train_leg_result_rank1.json
+        [rank0] TRAIN_LEG_PASS 6/6 | backend=cambricon dist=cncl | loss 15.4498→11.1479 | 3108.0 tok/s(两卡合计) -> /workspace/dev/device-context/MLU590/probes/acceptance_cambricon_out/work/legparity_out/leg_v2_baked_20261227_fix/train_leg_result_rank0.json
+      [PASS] P2-b 训练腿（缓存根）TRAIN_LEG_PASS
+        [rank0] INFER_LEG_PASS 13/13 | backend=cambricon dev=mlu:0 | dim 1024 | 44.44 句/s p50 67.35ms | 区分度 0.6391 -> /workspace/dev/device-context/MLU590/probes/acceptance_cambricon_out/work/legparity_out/leg_v2_baked_20261227_fix/infer_plain.json
+      [PASS] P4-a 推理腿（普通目录）INFER_LEG_PASS
+        [rank1] TRAIN_LEG_PASS 6/6 | backend=cambricon dist=cncl | loss 15.4498→11.1479 | 3087.5 tok/s(两卡合计) -> /workspace/dev/device-context/MLU590/probes/acceptance_cambricon_out/work/legparity_out/leg_v2_baked_20261227_fix/train_leg_result_rank1.json
+        [rank0] TRAIN_LEG_PASS 6/6 | backend=cambricon dist=cncl | loss 15.4498→11.1479 | 3086.2 tok/s(两卡合计) -> /workspace/dev/device-context/MLU590/probes/acceptance_cambricon_out/work/legparity_out/leg_v2_baked_20261227_fix/train_leg_result_rank0.json
+      [PASS] P4-b 训练腿（普通目录）TRAIN_LEG_PASS
+      [PASS] P2 缓存根：两腿解析同一 snapshot 且=refs/main 指向的真 hash
+      [PASS] P3 未选中诱饵 snapshot
+      [PASS] P4 普通目录：两腿解析同一路径
+      |Δloss| = 0.000000  （逐字相同 ⇒ 两条传法喂的是同一份权重）
+
+=== [cli] 收尾复核（卡 6,7 显存回读 + cnmon）===
+    dev0 free=94.79 GiB / total=94.79 GiB
+    dev1 free=94.79 GiB / total=94.79 GiB
+  cnmon | Card  VF  Name       Firmware |               Bus-Id | Util        Ecc-Error |
+  cnmon | Module-Id Temp  Pwr:Usage/Cap |         Memory-Usage | Mode     Compute-Mode |
+  cnmon |===============================+======================+=======================|
+  cnmon | 0     /   MLU590-M9    v1.5.0 |         0000:4F:00.0 | 0%                  0 |
+  cnmon | 1         36C    103 W/ 550 W |     0 MiB/ 98304 MiB | FULL          Default |
+  cnmon +-------------------------------+----------------------+-----------------------+
+
+=========== 汇总（/home/xliu969/runtime-team/dev/device-context/MLU590/probes/acceptance_cambricon_out/run_v2_baked_20261227_fix/summary.tsv）===========
+step  rc  verdict
+s10   0   T4=ERROR_RECOVERY_LOOP_PASS | 闭环 5 / 跳过 0 / 失败 0 === T5=STREAM_SEMANTICS_PASS T6=STREAM_PRIORITY_SCHED_EFFECT_PASS ALL_PASS
+l1    0   VERDICT: LEGPARITY_PASS
+
+overall: PASS（2 段 rc=0 且 verdict 均为 PASS、无 FAIL/PARTIAL/no-verdict/NOT_APPLICABLE）

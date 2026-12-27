@@ -1,0 +1,12 @@
+[W1227 13:54:27.404161560 version.cpp:210] Torch MLU version: 1.33.1+torch2.11.0. Compiled at: Jun 25 2026 20:19:59. CNToolkit compile version: 4.7.1. CNNL compile version: 2.2.11. CNNLExtra compile version: 2.4.0. CNCL compile version: 1.30.6. MLU-OPS compile version: 1.11.1
+[W1227 13:54:27.404189970 version.cpp:220] Current runtime lib versions: CNRT: 7.7.2, CNNL: 2.2.14, CNNLExtra: 2.4.0, CNCL: 1.30.8, MLU-OPS: 1.12.0, Driver: 6.5.52
+=== 统一运行时 conformance: backend=cambricon, chip=cambricon, 用例数=4 ===
+[env] runtime:cambricon=0.1.0 devices=1
+  [PASS   ] i1_honest_declaration        ④ 入口存在性覆盖 13/17 项能力
+  [PASS   ] i2_no_fabrication            陌生消息 → L3_EXECUTION/replay（mapped=False, graded_by='default'）
+  [PASS   ] i3_invalidated_governed      A 二次释放 → ValueError ✓
+  [PASS   ] i4_degradation_observable    ② .native 计数 0→1、退化保持 0 ✓；④ 声明 record_stream ⇒ 原生路径、零退化 ✓；④ 无原生 record_stream ⇒ 
+
+=== 汇总: 4/4 通过 ===
+结论: CONTRACT_INVARIANTS_PASS
+结果已写入 /workspace/dev/device-context/MLU590/probes/acceptance_cambricon_out/run_v2_baked_20261227/s06_invariants.json
