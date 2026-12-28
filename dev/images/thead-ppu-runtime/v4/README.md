@@ -7,8 +7,8 @@
 
 - 镜像 tag 为 `flagrt/thead-ppu-runtime:1.0.0-ppu3.6-py312-torch2.10.0-flagtree0.7.0-triton3.6.0-components-v4-x86_64`。
 - 父镜像 image ID 为 `sha256:1ba7ead15378160ba9aa1dafcfb77686de6b16732590ffab062bab19c60c32b8`。父镜像在本组内构建、未推送镜像仓库，没有 registry digest；其身份以该完整 image ID 为准，构建入口按此核对。
-- 本镜像的完整 image ID、构建时间、固化形态冒烟结果与离线包校验值按[产物登记时点](REBUILD.md#产物登记时点)登记。
-- registry digest 待镜像推送至镜像仓库并核对后登记。当前分发方式为[离线归档](ARCHIVE.md)与本目录配方重建。
+- 本镜像的完整 image ID、构建时间与固化形态冒烟结果按[产物登记时点](REBUILD.md#产物登记时点)登记；离线包尚未产出，口径见[归档清单](ARCHIVE.md)「当前状态」。
+- registry digest 待镜像推送至镜像仓库并核对后登记。当前分发方式为本目录配方重建；[离线归档](ARCHIVE.md)尚未产出。
 - 版本事实以镜像基线 `image.baseline.yaml` 为准，由 `dev/lib/baseline.py export` 生成。首发运行环境目录为 `env/v0`，由镜像基线的 `image.env_current` 指向。
 
 ### 入档门槛与资产来源
@@ -71,11 +71,11 @@ PPU_CARD0=<同上> PPU_CARD1=<同上> FLAGRT_MODELS_DIR=<同上> \
 | 入口 | 类别 | 通过判据 | 当前状态 |
 |---|---|---|---|
 | `./build.sh --prepare-only` | 输入校验 | 三个 wheel 的 SHA-256 均为 `OK`，退出码为 0 | 三个输入均通过 |
-| `./build.sh` 的父镜像核对 | 输入校验 | 父镜像 image ID 与登记值逐字一致；不一致或镜像缺失时在开建前退出 | 待构建窗口执行并登记 |
-| [配方内的构建期自检](Dockerfile.repro) | 验证 | 三个发行包的版本等于登记值，三个顶层模块都自镜像内 `site-packages` 加载，进程内 `sys.flags.safe_path` 为真；任一不满足即构建失败 | 待构建后登记 |
-| [无卡验证命令](REBUILD.md#构建后验证和基线导出) | 验证 | 版本匹配、镜像内记录的 wheel SHA-256 与基线一致、模块可导入并从镜像内 `site-packages` 加载、包归属和安装记录匹配、搜索路径上无同名模块、父镜像查不到三个包 | 待构建后登记 |
-| [运行环境严格启动](env/v0/docker-compose.yml) | 运行环境核对 | 装前与装后两次 `[PASS] image` 指向同一 image ID，退出码为 0；容器健康检查为 `healthy`；模型目录在容器内为只读；宿主被挂载路径与工作副本在装配前后无 root 属主产物 | 待环境建成后登记 |
-| `python3 dev/lib/baseline.py check --image dev/images/thead-ppu-runtime/v4`（仓根） | 版本核对 | 退出码为 0，镜像 ID、wheel 版本及 SHA-256 核对通过 | 待镜像基线导出后核对并登记 |
-| [平头哥验收入口](../../../device-context/PPU/probes/run_acceptance_ppu.sh) | 真卡验收 | 沿用该入口各段的原有判据 | 待执行并登记 |
+| `./build.sh` 的父镜像核对 | 输入校验 | 父镜像 image ID 与登记值逐字一致；不一致或镜像缺失时在开建前退出 | 通过（构建日志见 [`evidence/build-log.txt`](evidence/build-log.txt)） |
+| [配方内的构建期自检](Dockerfile.repro) | 验证 | 三个发行包的版本等于登记值，三个顶层模块都自镜像内 `site-packages` 加载，进程内 `sys.flags.safe_path` 为真；任一不满足即构建失败 | 随构建通过 |
+| [无卡验证命令](REBUILD.md#构建后验证和基线导出) | 验证 | 版本匹配、镜像内记录的 wheel SHA-256 与基线一致、模块可导入并从镜像内 `site-packages` 加载、包归属和安装记录匹配、搜索路径上无同名模块、父镜像查不到三个包 | 通过，[固化形态冒烟结果](evidence/summary.json)总判定为 `PASS` |
+| [运行环境严格启动](env/v0/docker-compose.yml) | 运行环境核对 | 装前与装后两次 `[PASS] image` 指向同一 image ID，退出码为 0；容器健康检查为 `healthy`；模型目录在容器内为只读；宿主被挂载路径与工作副本在装配前后无 root 属主产物 | 通过，退出码 0（[严格启动记录](evidence/env-strict-start.txt)、[宿主属主对照](evidence/host-root-ownership.txt)） |
+| `python3 dev/lib/baseline.py check --image dev/images/thead-ppu-runtime/v4`（仓根） | 版本核对 | 退出码为 0，镜像 ID、wheel 版本及 SHA-256 核对通过 | 通过，退出码 0（[核对记录](evidence/baseline-check.txt)；`--online` 在本镜像上等同离线复核，三个固化包的索引页均为空、制品来源为构建上下文文件） |
+| [平头哥验收入口](../../../device-context/PPU/probes/run_acceptance_ppu.sh) | 真卡验收 | 沿用该入口各段的原有判据 | 总退出码 0、总判定通过，十三段各段判定均为通过（[本轮证据目录](evidence/baked-20261228-r22/)）；跳过分支与边界读数见发版说明的验收覆盖节 |
 
-本镜像其余的已知限制与解除条件登记在平头哥 PPU 训练腿的发版说明。
+本镜像其余的已知限制与解除条件登记在[平头哥 PPU 训练腿发版说明](../../../../docs/基座发版说明-20261228-平头哥训练.md)与[现行锁定声明](../../../stack.lock.thead-ppu.v2.yaml)的限制清单。

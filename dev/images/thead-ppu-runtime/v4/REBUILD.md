@@ -61,11 +61,11 @@ docker run --rm --network none --runtime runc --entrypoint /usr/local/bin/python
 | 字段 | 当前值 | 何时填写 |
 |---|---|---|
 | 镜像 tag | `flagrt/thead-ppu-runtime:1.0.0-ppu3.6-py312-torch2.10.0-flagtree0.7.0-triton3.6.0-components-v4-x86_64` | 依据构建配方和 Docker 本机登记。 |
-| 构建时间（UTC） | 待构建后登记 | 读取 `docker image inspect` 的 `.Created`。 |
-| 完整 image ID | 待构建后登记 | 核对 Docker 本机 ID 与镜像基线 `image.baseline.yaml`。 |
-| 固化形态冒烟 | 待构建后登记 | 见[固化形态冒烟结果](evidence/summary.json)。 |
-| 首发运行环境 | 待建成并经严格启动核对后登记 | `env/v0` 的装配文件与环境基线就绪、`up.sh --strict` 通过后登记。 |
+| 构建时间（UTC） | `2026-12-28T06:48:14.69546896Z` | 读取 `docker image inspect` 的 `.Created`。 |
+| 完整 image ID | `sha256:4b323eb773e5eca08c7c74958d715005449ea5b3b1c7eac4d1dd40439df3e03b`（平台 `amd64/linux`，未压缩体量 41,747,796,395 字节，`RepoDigests` 为空） | 核对 Docker 本机 ID 与镜像基线 `image.baseline.yaml`。 |
+| 固化形态冒烟 | 总判定 `PASS` | 见[固化形态冒烟结果](evidence/summary.json)。 |
+| 首发运行环境 | `env/v0`，严格启动装前装后两轮核对通过、退出码 0 | `env/v0` 的装配文件与环境基线就绪、`up.sh --strict` 通过后登记。 |
 | 目标 registry digest | `待发布到镜像仓库后登记` | 镜像推送 registry 后按 `RepoDigests` 或 registry manifest 查询并核对；纯离线发布时登记无 registry digest。 |
-| 归档大小、SHA-256 | 见[归档清单](ARCHIVE.md) | 平台一致的独立 Docker 存储回读、镜像 ID 核对通过后，用 `stat -c %s` 和 `sha256sum` 登记压缩包。 |
+| 归档大小、SHA-256 | 离线包尚未产出，见[归档清单](ARCHIVE.md)「当前状态」 | 平台一致的独立 Docker 存储回读、镜像 ID 核对通过后，用 `stat -c %s` 和 `sha256sum` 登记压缩包。 |
 
 归档方式与文件名见[离线归档清单](ARCHIVE.md)。

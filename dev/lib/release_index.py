@@ -70,16 +70,16 @@ ENVIRONMENTS = {
         "stack_lock": "dev/stack.lock.cambricon.v2.yaml",
     },
     "thead-ppu-train": {
-        "baseline": "dev/images/thead-ppu-runtime/v2/image.baseline.yaml",
-        "env_dir": "dev/images/thead-ppu-runtime/v2/env/v1",
+        "baseline": "dev/images/thead-ppu-runtime/v4/image.baseline.yaml",
+        "env_dir": "dev/images/thead-ppu-runtime/v4/env/v0",
         "env_form": "up-sh",
-        "stack_lock": "dev/stack.lock.thead-ppu.v1.yaml",
+        "stack_lock": "dev/stack.lock.thead-ppu.v2.yaml",
     },
     "thead-ppu-infer": {
         "baseline": "dev/images/thead-ppu-runtime/v3/image.baseline.yaml",
         "env_dir": "dev/images/thead-ppu-runtime/v3/env/v0",
         "env_form": "up-sh",
-        "stack_lock": "dev/stack.lock.thead-ppu.v1.yaml",
+        "stack_lock": "dev/stack.lock.thead-ppu.v2.yaml",
     },
 }
 
