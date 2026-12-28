@@ -52,9 +52,9 @@ ENVIRONMENTS = {
         "stack_lock": "dev/stack.lock.kunlunxin.v2.yaml",
     },
     "kunlunxin-infer": {
-        "baseline": "dev/images/kunlun-infer-vllm/v1/image.baseline.yaml",
-        "env_dir": None,
-        "env_form": "registered-only",
+        "baseline": "dev/images/kunlun-infer-vllm/v2/image.baseline.yaml",
+        "env_dir": "dev/images/kunlun-infer-vllm/v2/env/v0",
+        "env_form": "up-sh",
         "stack_lock": "dev/stack.lock.kunlunxin.v2.yaml",
     },
     "cambricon-train": {

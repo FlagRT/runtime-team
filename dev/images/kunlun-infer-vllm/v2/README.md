@@ -106,8 +106,15 @@ python3 dev/images/kunlun-infer-vllm/v2/smoke.py      # 固化形态冒烟（无
   文件及其哈希；**另核插件补丁那一行的原文**。同样的检查在父镜像上跑一遍作对照（三个包在父镜像中
   查不到，插件那一行在父镜像中是未修原文）。结果落 [`evidence/summary.json`](evidence/summary.json)、
   加载证据落 `evidence/imports.json`、原始日志落 `evidence/smoke-log.txt`。
-- **真卡验收**：本版本尚未做真卡全量验收（KV 卸载五判据重跑与真实 vLLM 服务端到端）。同机同卡的
-  固化前基准见 [`../v1/evidence/pre-baked-20261227/`](../v1/evidence/pre-baked-20261227/)。
+- **真卡验收**：已完成，原始读数见 [`evidence/baked-20261227/`](evidence/baked-20261227/) —— KV 卸载
+  五判据固化前后各 5/5、池化修复功能级双向实证（本镜像未复现 / 父镜像复现）、真实 vLLM 服务端到端
+  六段全过。固化前基准见 [`../v1/evidence/pre-baked-20261227/`](../v1/evidence/pre-baked-20261227/)。
+  **四项读数落在三张不同物理卡上**（设备节点名与 `xpu-smi` 监控索引不是同一套编号，映射与影响面见
+  [`../../TODO.md`](../../TODO.md) 待办 #26，卡身份证据见
+  [`evidence/baked-20261227/card-identity/`](evidence/baked-20261227/card-identity/)）⇒ 按「同机不同卡」
+  理解，定性见现行锁定声明限制条目 `K-14`；端到端那一段的历史读数还另在 P800-D 取得。
+- **限制**：本腿命中 `K-3`、`K-12`~`K-17`，清单与解除条件见
+  [发版说明](../../../../docs/基座发版说明-20261227-昆仑芯推理.md)。
 
 <!-- changelog:
 2026-12-27 首版建立（ADR-0038 §9.2 / §3.4 / §3.5 / §9.6）：以厂商 FlagRelease 发布镜像为父镜像

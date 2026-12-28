@@ -5,8 +5,16 @@
 
 ## 压缩包
 
-**本版本当前没有离线包。** 镜像已构建并通过基线核对与固化形态冒烟，离线包随发版收口产出，
-产出后在本节登记文件名、字节数、sha256 与内容说明。
+| 项 | 值 |
+|---|---|
+| 文件名 | `kunlun-infer-vllm-components-v2-x86_64.image.tar.gz` |
+| 字节数 | **15,494,618,521 字节**（= 14.43 GiB） |
+| sha256 | **`17e0d018642217fbedda0420b0271e57cc5b839488ca485cc040c58cbee94c14`** |
+| 内容 | 标准 `docker save` 包：`blobs/sha256/` 下 **32 个 blob** ＋ `index.json` ＋ `manifest.json` ＋ `oci-layout`，含等于本镜像完整镜像 ID 的 manifest blob `672ec5d0…` |
+| 落盘 | 构建节点数据盘的镜像归档目录（本机实体绝对路径记在同目录 `BACKUP.local`，不追踪）；根盘零占用 |
+| 定名 | 先写 `.partial`，三项完整性核验通过后才改定名；中间 tar 已删除 |
+
+layer blob 本已是压缩内容，压缩率极低（15,570,413,056 字节 tar → 15,494,618,521 字节）。
 
 ## 产出方式
 
@@ -22,12 +30,19 @@ layer blob 本已是压缩内容，压缩率极低。镜像约 15.6 GB，归档�
 
 ## 四项核验（产出后逐项执行并在此登记读数）
 
-| # | 核验项 | 命令 |
-|---|---|---|
-| 1 | 内容指纹 | `sha256sum <tar.gz>` |
-| 2 | 压缩完整 | `pigz -t <tar.gz>` |
-| 3 | 包内容可完整列表 | `tar -tvzf <tar.gz>`（核 blob 数与 manifest） |
-| 4 | 可还原 | `docker load -i <tar.gz>`，回读 image id 与发布物逐字比对 |
+| # | 核验项 | 命令 | 实测读数（2026-12-28，构建节点 P800-C） |
+|---|---|---|---|
+| 1 | 内容指纹 | `sha256sum <tar.gz>` | `17e0d018642217fbedda0420b0271e57cc5b839488ca485cc040c58cbee94c14`（`.partial` 与定名后两次计算一致） |
+| 2 | 压缩完整 | `pigz -t <tar.gz>` | rc=**0** |
+| 3 | 包内容可完整列表 | `tar -tvzf <tar.gz>`（核 blob 数与 manifest） | rc=**0**，36 个条目 = 32 blob ＋ `blobs/` 两级目录 ＋ `index.json` ＋ `manifest.json` ＋ `oci-layout`；含等于本镜像完整镜像 ID 的 manifest blob |
+| 4 | 可还原 | `docker load -i <tar.gz>`，回读 image id 与发布物逐字比对 | rc=**0**，`Loaded image: …components-v2-x86_64`；回读 `docker image inspect --format '{{.Id}}'` = `sha256:672ec5d07df4dad70c82a6ef20253d6e7fe75e33dcb641fac35c06c20bffa830`，与发布物**逐字相同** |
+
+本机实测 `docker save` 用时 298.37 s、产出 15,570,413,056 字节 tar（32 个 blob 齐全），不是历史记录里
+的 14 KB 级空壳 ⇒ 按本文下节的判定顺序走标准包路径，未用 `docker export` 替代路径，故不存在「压成
+单层、image id 必变」的情形；第 4 项回读 id 与发布 id 逐字相同是实测读数，不是推断。
+
+**仍存的限制**（限制条目 `K-15`）：第 4 项在构建机本机执行，该机本就有同一镜像，**没有证明在一台
+没有该镜像的机器上能从零载入**；未为这一格单独补做异机还原演练。
 
 ## 还原
 
@@ -62,6 +77,8 @@ docker image inspect \
   随仓分发，sha256 由镜像基线的 `baked_resources` 登记。
 
 <!-- changelog:
+2026-12-28 发版收口：补登离线包实体读数（14.43 GiB / sha256 17e0d018… / 32 blob）与四项核验的实测
+结果（全部 rc=0，docker load 回读 image id 与发布物逐字相同）。原「本版本当前没有离线包」一节作废。
 2026-12-27 首版建立：登记归档的产出方式、四项核验口径、还原与复核步骤、本机存储后端的适用性判定
 顺序与重建依赖资产。本版本尚无离线包实体，产出后补登「压缩包」与「四项核验」两节的读数。
 -->

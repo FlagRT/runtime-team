@@ -11,7 +11,7 @@
 #
 # 现行生效分两腿：
 #   · 训练腿（lock.runtime）= kunlun-operator-runtime v3（本组 v2 底座 + 配方固化运行时三件）；
-#   · 推理腿（lock.infer）  = kunlun-infer-vllm v1（上游 xVLLM 发布线镜像，登记式基线）。
+#   · 推理腿（lock.infer）  = kunlun-infer-vllm v2（厂商 FlagRelease 发布镜像 + 配方固化运行时三件与一行插件修复）。
 # 各腿血统、证据与重建配方见 dev/images/<name>/v<N>/；限制清单与解除条件见各腿当次发版说明。
 # 与昇腾侧的根本差异（自 v1 起的分叉点，仍成立）：无 git commit 式 FlagTree 构建，只有索引 wheel pin
 # （xpu3.6 线）；无带卡容器独占（实测 9 容器并存仍可用）。
@@ -33,6 +33,9 @@ flagtree_line: |
   https://github.com/flagos-ai/FlagTree/wiki/User-manual-for-xpu
   训练腿在该底座之上以发行 wheel 固化设备上下文 0.5.0、FlagMemory 0.3.0、框架接入 0.4.0
   三件，固化物在镜像内目标 env 的 site-packages，不经挂载。
+  推理腿不在这条线上：其父镜像为厂商 FlagRelease 发布镜像，自带通用 PyPI 版 triton
+  3.0.0+f69a5406（镜像 tag 明示 treenone，镜像内 triton.__version__ 自报 3.0.0），无 flagtree；
+  推理腿的固化三件与训练腿为同一批 wheel 文件。
   版本事实（image id、各 repo commit、wheel sha256、资源 sha256）以各腿 base_image_entry
   所指目录的 image.baseline.yaml 为准。
 
@@ -86,12 +89,44 @@ lock:
       docker commit 产物而非其 Dockerfile.repro 的构建产物（dev/images/kunlun-operator-runtime/
       docs/裁定备忘-20261014-总组.md）。
 
-  infer:                               # 推理腿（vLLM 服务化 + KV connector 宿主栈），ADR-0026 定档（选项 A）
+  infer:                               # 推理腿（vLLM 服务化 + KV connector 宿主栈）；血统定档依据 ADR-0026，固化形态依据 ADR-0038
     # 版本事实（ref/id/digest）以 base_image_entry 所指目录 image.baseline.yaml 为准（ADR-0030）
-    notes: "= 推理腿运行环境（上游 xVLLM 发布线镜像，登记式基线）：vllm 0.20.2+empty（自带 simple_cpu_offload_connector，FlagMemory xpu KV connector 宿主栈）/ vllm-plugin-FL 0.2.0+g38e7dbc / torch 2.9.0+cu129 / xmlir 1.0.0.1 / flag_gems 5.0.0 / flagcx 0.13.0 / triton 3.5.0（通用版，treenone）。与训练腿两腿并存（同 910C ADR-0007、寒武纪 T-041 两腿分栈口径）：训练/设备上下文仍用 runtime 腿。定档依据 ADR-0026——训练腿镜像内置 vllm 0.13.0 缺 simple_cpu_offload_connector（import 链断，环境性），本镜像 2026-11-09 P800-A 真卡三件验证通过。版本事实与验收记录见 dev/images/kunlun-infer-vllm/v1"
-    container_name: "flagmem-train-p800a（本机在跑容器，取证与验证宿主；命名沿用历史，实际承担 FlagMemory connector 真卡验证）"
-    base_image_entry: "dev/images/kunlun-infer-vllm/v1"        # 登记式基线（digest 锚、版本清单、验证记录）
-    registry_status: "公开 Harbor registry（harbor.baai.ac.cn/flagrelease-public），匿名可按 digest 拉取。digest 与 image id 见 image.baseline.yaml（双向核对记录 2026-11-09）｜ 约 15.6 GB｜ repro_status 🟢 上游发布镜像（不可重建是设计边界，官方产物）"
+    notes: |
+      kunlun-infer-vllm v2：父镜像为厂商 FlagRelease 发布镜像
+      harbor.baai.ac.cn/flagrelease-public/kunlunxin001-gems5.0.0-treenone-triton3.0.0-cx0.13.0-plugin0.2.0-vllm0.20.2-cp310-pt29-x64-v5.0.21.43:tele4
+      （按镜像仓摘要锁定，公开匿名可按摘要拉取；XTDK 3.8.0.1 / XRE 5.13.0.0 / XCCL 3.1.0.2 /
+      py3.10.18 / torch 2.9.0+cu129 / xmlir 1.0.0.1 / vllm 0.20.2+empty（自带
+      simple_cpu_offload_connector，FlagMemory xpu KV connector 宿主栈）/ vllm-plugin-FL
+      0.2.0+g38e7dbc / flag_gems 5.0.0 / flagcx 0.13.0 / transformers 4.57.6 /
+      triton 3.0.0+f69a5406）。配方在其上固化设备上下文 0.5.0、FlagMemory 0.3.0、框架接入 0.4.0
+      三个纯 Python 发行 wheel（与训练腿、寒武纪、平头哥各腿为同一批文件），装入目标解释器
+      /root/miniconda/envs/python310_torch29_cuda/bin/python，运行期自镜像内 site-packages
+      加载、不经挂载；并把池化分派修复烤进基座自带的 /workspace/vllm-plugin-FL 源码树
+      （总组阻塞号 B26，登记处 = 指挥台仓 state/anchors.yaml 的 blockers 台账；一句话释义：
+      我方 vLLM 插件在 execute_model() 里的输出类型判断漏判异步输出类型，在本芯片上跑
+      embedding/pooling 任务必崩）。
+      插件树的版本锚须两条合读：baked_repos.vllm_plugin_fl 的 commit 是厂商提交
+      38e7dbc20197e2db742c4e4c9687d36ea4df9900（可编辑安装，基线工具按镜像内 .git HEAD 自证），
+      我方那一行补丁登记在 baked_resources 的 vllm-plugin-fl-pooling-dispatch.patch
+      （sha256 7dec461e22e47df41f21fcff2634c1466663ec008d1c6e2965680ee39e4fea14）——
+      厂商提交加我方补丁合起来才是这棵树的真实状态，基线工具没有把二者合进一个字段的表达方式，
+      读法见 dev/images/kunlun-infer-vllm/v2/REBUILD.md「插件树的版本锚」。
+      底座的 torch / xmlir / vllm / flag_gems / flagcx / triton 等资产原样保留，固化层不改底座
+      任何其它内容；底座层自带的 worker.py.before_npu / worker.py.commit_bak 两个厂商备份文件
+      不在 import 路径上，其中那处判断仍是未修原文。
+      现行运行环境 = dev/images/kunlun-infer-vllm/v2/env/v0/（首发正式环境：零组件仓挂载、
+      env_packages 为空、映射全部 8 张卡的设备节点与 /dev/xpuctrl、network_mode: none、
+      宿主模型目录只读挂入）。带 6 条本腿已知限制（K-12~K-17），清单、规避方式与解除条件见
+      docs/基座发版说明-20261227-昆仑芯推理.md。
+      版本事实以 dev/images/kunlun-infer-vllm/v2/image.baseline.yaml 为准。
+    container_name: "flagrt-kunlun-infer-v2-env-v0-p800（运行环境容器：dev/images/kunlun-infer-vllm/v2/env/v0/）"
+    base_image_entry: "dev/images/kunlun-infer-vllm/v2"        # 血统 / 内置版本 / 重建配方 / 离线归档指针
+    registry_status: "本层自建标签、未推镜像仓（身份以 image.baseline.yaml 的完整镜像 ID 核对）⇒ 分发 = 仓内配方重建（Dockerfile.repro + build.sh：父镜像摘要构建前核对，三个 wheel 按 assets/wheels.lock 逐项校验 SHA-256，插件补丁随仓分发；父镜像在本机时为分钟级，本层只装三个纯 Python wheel 加一行补丁）+ 离线包（dev/images/kunlun-infer-vllm/v2/ARCHIVE.md，标准 docker save 包，还原走 docker load，回读 image id 与发布物逐字相同）；父镜像仍可从公开 Harbor 按摘要匿名拉取（约 15.6 GB）。跨机 image id 不同属预期，版本锚 = image.baseline.yaml 的 image.id + 三个 wheel sha256 + 补丁 sha256 ｜ repro_status 🟡 partial-repro（配方与构建输入齐备，重建等价性未验证；末轮构建产物即交付镜像）"
+    superseded: |
+      v1（同血统的登记式基线，无仓内配方；父镜像即本腿父镜像，按公开 Harbor 摘要匿名可拉取）
+      已 superseded_by: v2。其 2026-11-09 在 P800-A 的真卡三件验证结论仍成立；其运行环境
+      v1/env/v1（单卡授予 + 挂 FlagMemory 源树 + PYTHONPATH 激活）保留为固化前基准与缺陷复现
+      用环境，不是现行交付形态 —— 该形态对固化物口径即源码遮蔽，结论性验证不得用它。
 
 # ---------------------------------------------------------------
 # 候选血统（当前无在途候选。流程：方向按入档门槛入 dev/images/<name>/vN/ 后在此登记候选，
@@ -188,11 +223,74 @@ known_issues:
     workaround: "查 flagtree 版本锚读父镜像目录的 image.baseline.yaml；本腿镜像基线的 image.recipe 给出追溯路径"
     removal_condition: "基线工具支持继承自建父镜像的 baked_packages（属公共线改动，会牵动已发版各腿口径，须总组裁定后统一改）⇒ 本条删除"
     ref: "dev/images/TODO.md 待办 #25；dev/images/kunlun-operator-runtime/v3/REBUILD.md「踩坑」"
+  - id: "K-12"
+    what: "推理腿固化镜像未推送镜像仓，没有可供他人直接拉取的 registry digest"
+    detail: "本层自建标签只在构建机本地；父镜像不受影响，仍可从公开 Harbor 按摘要匿名拉取。分发走两条路：按 ARCHIVE.md 从构建机取离线包，或按仓内配方重建（父镜像在本机时为分钟级）"
+    workaround: "见 lock.infer.registry_status 与镜像目录 ARCHIVE.md / REBUILD.md"
+    removal_condition: "推送到镜像仓后，把 registry digest 登记进镜像基线与归档说明 ⇒ 本条删除"
+    ref: "docs/基座发版说明-20261227-昆仑芯推理.md"
+  - id: "K-13"
+    what: "推理腿镜像未做过二次重建的逐字比对，不能保证照配方重建会得到逐字相同的镜像（repro_status 🟡）"
+    detail: "重建配方（Dockerfile.repro 与 build.sh）、构建输入锁定清单与全部输入校验值均已登记，构建入口的输入校验与构建期自检全部通过，本次发布的镜像即末轮构建产物；在另一台同平台机器上重建并与发布基线逐字比对没有实际执行过"
+    workaround: "以 image.baseline.yaml 的 image.id、三个 wheel sha256 与补丁 sha256 作版本锚；跨机 image id 不同属预期"
+    removal_condition: "在同平台另行完整重建一次，与发布基线逐字比较并归档结果 ⇒ repro_status 升 🟢，本条删除"
+    ref: "docs/基座发版说明-20261227-昆仑芯推理.md"
+  - id: "K-14"
+    what: "推理腿真卡验收是跨卡对照，不是同机同卡对照；端到端那一段还跨机"
+    detail: |
+      本机设备节点名与 xpu-smi 监控索引不是同一套编号（映射见 dev/images/TODO.md 待办 #26）。
+      四项真卡读数实际落在三张不同的物理卡上：KV 卸载五判据的固化前一轮与池化修复的父镜像一侧
+      走单卡授予 /dev/xpu7 ⇒ PCI 0000:9c:00.0（监控索引 5）；固化后一轮的设备探针按
+      CUDA_VISIBLE_DEVICES=7 在八卡全映射环境里枚举 ⇒ PCI 0000:bb:00.0（监控索引 7）；
+      池化修复的新镜像一侧在同一八卡环境内未设该变量 ⇒ 取枚举首卡 PCI 0000:03:00.0（监控索引 0）；
+      端到端六段按 PCI 匹配单卡授予 ⇒ PCI 0000:bb:00.0。端到端的历史读数另在 P800-D 于
+      PCI 0000:b6:00.0 取得，且出自样例入口的更早一版（字段集不同），逐字段对照本就不成立。
+      固化后一轮三件判据执行时该变量的取值没有留档，不可考。
+    workaround: "读这批读数时按「同机不同卡」理解；需要同机同卡基准时在同一运行环境、同一授卡方式下重取，并把 PCI 地址写进证据"
+    removal_condition: "在同一张卡（按 PCI 地址核对）上重取固化前后两轮与端到端，并把授卡方式与 PCI 地址逐项落档 ⇒ 本条按结论改写或删除"
+    ref: "docs/基座发版说明-20261227-昆仑芯推理.md；dev/images/kunlun-infer-vllm/v2/evidence/baked-20261227/card-identity/；dev/images/TODO.md 待办 #26"
+  - id: "K-15"
+    what: "推理腿离线包未做独立还原回读"
+    detail: "归档以标准 docker save + pigz 产出，核验四项全过——sha256 登记、pigz -t 通过、包内容可完整列表、docker load 回读 image id 与发布物逐字相同。但第四项在构建机执行，该机本就有同一镜像，未证明在没有该镜像的机器上能从零载入"
+    workaround: "按 ARCHIVE.md 登记的 SHA-256 与压缩包完整性测试核验归档件；还原后核对 image id 与固化包面，并跑镜像目录的固化形态冒烟"
+    removal_condition: "在一台没有该镜像的同平台机器（或独立镜像存储）上从零载入并核对镜像 id 与固化件，把结果归档 ⇒ 本条删除"
+    ref: "docs/基座发版说明-20261227-昆仑芯推理.md；dev/images/kunlun-infer-vllm/v2/ARCHIVE.md"
+  - id: "K-16"
+    what: "推理腿真卡验收覆盖 KV 卸载五判据与端到端六段，不含分段验收套件"
+    detail: "已覆盖：KV 卸载五判据（固化前后各 5/5）、池化修复功能级双向实证、真实 vLLM 服务端到端六段（卡可用、严格容器、服务就绪、真实生成、KV 卸载闭环、收尾回落）。未覆盖：运行时冒烟、契约不变式、多流语义、错误恢复闭环、图捕获、职责响应审计、跨后端接口对称性这类分段套件在本腿不存在；服务质量、精度与吞吐、跨节点分布式不在本批判据内"
+    workaround: "需要这些面的结论时按腿取其他芯片的结论，或在本腿另建套件"
+    removal_condition: "本腿建立分段验收套件并取得真卡结论 ⇒ 本条按结论改写或删除"
+    ref: "docs/基座发版说明-20261227-昆仑芯推理.md"
+  - id: "K-17"
+    what: "KV 卸载判据套件自己的 conftest 会把被测仓仓根插进模块搜索路径，与固化物纯净口径互斥"
+    detail: "判据套件 tests/conftest.py 有一行 sys.path.insert(0, 仓根)（为允许未安装直接 pytest），在 collection 阶段生效，使执行后时点出现一条遮蔽路径。不是固化引入的，也不能靠改判据消除。验收按两段跑并都落档：纯净口径段两个必需时点遮蔽路径为空；判据执行口径段收集前、执行前两个时点同样为空且三个包的加载位置逐字是镜像内 site-packages，只有执行后时点记到那一条"
+    workaround: "读证据时以收集前、执行前两个时点为准；次序可自证——执行前时点已完成 import，sys.modules 里已是固化包"
+    removal_condition: "判据套件上游去掉那行自插路径（属被测方仓改动）⇒ 本条删除"
+    ref: "docs/基座发版说明-20261227-昆仑芯推理.md；dev/images/kunlun-infer-vllm/v2/evidence/baked-20261227/README.md"
 
 # ---------------------------------------------------------------
 # 变更记录
 # ---------------------------------------------------------------
 changelog:
+  - date: "2026-12-28"
+    who: "总组（指挥台 ADR-0038）"
+    what: |
+      补齐推理腿那半：lock.infer 由 kunlun-infer-vllm v1（上游发布镜像的登记式基线）改指 v2
+      （以同一厂商 FlagRelease 发布镜像为父镜像，固化设备上下文 0.5.0、FlagMemory 0.3.0、
+      框架接入 0.4.0 三个发行 wheel，并把池化分派修复 B26 烤进基座自带插件树），运行环境由
+      v1/env/v1 改指 v2/env/v0（首发正式环境，零组件仓挂载、env_packages 为空）。
+      repro_status 由上游发布镜像的 🟢 变为本层的 🟡 partial-repro。
+      订正一处登记偏差：v1 期 lock.infer.notes 写的 triton 3.5.0 与实际不符，镜像内实读为
+      3.0.0+f69a5406（镜像 tag 自身亦写 triton3.0.0），本版按实测写；transformers 同时由
+      4.57.1 订正为实读 4.57.6，XTDK / XCCL 按父镜像基线 provides 实值写入。
+      插件树版本锚改为两条合读（厂商 commit + 我方补丁 sha256），不再只记一条。
+      新增本腿限制 K-12（未推镜像仓）、K-13（重建等价性未验证）、K-14（真卡读数为跨卡对照、
+      端到端那段还跨机）、K-15（离线包未独立回读）、K-16（无分段验收套件）、K-17（判据套件
+      自插仓根路径）。发版事实、限制清单与解除条件见
+      docs/基座发版说明-20261227-昆仑芯推理.md。
+      同步 dev/lib/release_index.py 声明表（kunlunxin-infer 改指 v2 与 env/v0，env_form 由
+      registered-only 转 up-sh）、dev/images/RELEASE_INDEX.yaml（工具重生成）、
+      USAGE_MATRIX.md 推理腿各格、dev/images/image_list.md 与 dev/images/README.md。
   - date: "2026-12-27"
     who: "总组（指挥台 ADR-0038 / ADR-0045）"
     what: |
