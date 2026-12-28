@@ -1,0 +1,5 @@
+6  [S9] 流错误隔离(API级): 流A rc=RuntimeError 流B=6.0000 ✅  ⚠️设备级错误为语义推断
+10  [S13] 可见设备数=1<2，跳过（若需验证请放开两张卡）
+12  STREAM_SEMANTICS_PASS: 8/8 子项通过
+20    S13_multidevice_stream_bind      ✅ 可见设备数=1 < 2，多设备流绑定不适用（单设备环境跳过）——注意：这是**可见设备数**，多卡验证需放开可见卡（如 CUDA_VISIBLE_DEVICES=6,7）
+22  结果已写入 /out/parent-02-t456/stream_semantics_full_result_ppu.json

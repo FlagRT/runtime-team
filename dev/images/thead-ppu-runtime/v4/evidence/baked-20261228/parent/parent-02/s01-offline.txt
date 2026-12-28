@@ -1,0 +1,28 @@
+4  ℹ️ 本家 stub 的能力边界（以下判据会被显式 SKIP）：stub_vendor_extension=False
+8    [PASS] 未以真实文件形式加载任何厂商运行时 []
+12    [PASS] registry.discover 能发现该后端 ['ppu']
+13    [PASS] build() 可实例化（ABC 已强制 13 个抽象方法全部实现）
+14    [PASS] device_type == 'cuda' cuda
+[...]
+133    [PASS] context_query 返回固定 6 键（跨后端可比） ['flags', 'managed_by', 'ordinal', 'present', 'queryable', 'reason']
+134    [PASS] 声明 context_query ⇒ queryable 为 True {'queryable': True, 'present': False, 'ordinal': None, 'flags': None, 'managed_by': None, 'reason': '此刻无生效上下文（厂商侧尚未建立，或本进程尚未触碰设备）'}
+135    [PASS] context_query 的 present 为 bool 或 None（不得用 0/1 冒充） False
+136    [PASS] context_query 的 managed_by ∈ {unified, external, None} None
+137    [PASS] 有上下文时 ⇒ present=True 且 ordinal/flags 原样透传（不臆造） {'queryable': True, 'present': True, 'ordinal': 3, 'flags': 8, 'managed_by': 'external', 'reason': ''}
+138    [PASS] 有上下文时 ⇒ managed_by ∈ {unified, external}（差异写进字段，不给上层留分支） {'queryable': True, 'present': True, 'ordinal': 3, 'flags': 8, 'managed_by': 'external', 'reason': ''}
+139    [PASS] context_create ⇒ 计数 +1，句柄含公共字段且**不含厂商上下文对象** ['backend', 'handle_id', 'kind', 'ordinal']
+140    [PASS] context_set ⇒ 可切换到本层创建的上下文 ok
+141    [PASS] context_destroy ⇒ 计数回落 0
+142    [PASS] 销毁上下文后使用其流必须如实报错（不得静默成功） RuntimeError: 该流创建于已销毁的设备上下文（context_id=1）⇒ 不可继续使用。厂商栈在此处**不会立刻报错**（实测：直到进程退出清理阶段才暴露 107003），本
+143    [PASS] 销毁后重复销毁必须报错 ValueError: 上下文句柄 1 不属于本后端或**已被释放**（重复释放/跨后端误用）—— 如实报错，不静默接受。
+144    [PASS] 非本层句柄必须报错（不得误毁他人/默认上下文） ValueError: 上下文句柄 1000000000 不属于本后端或**已被释放**（重复释放/跨后端误用）—— 如实报错，不静默接受。
+145    [PASS] 跨种类误用（内存句柄当上下文）必须报错 ValueError: 上下文句柄种类不匹配：拿到 kind='memory'，期望 'context'—— **内存句柄与上下文句柄不得互相误用**（如实报错，不静默接受）。
+146    [PASS] 跨种类误用（上下文句柄当内存）必须报错 ValueError: 内存句柄种类不匹配：拿到 kind='context'，期望 'memory'—— **内存句柄与上下文句柄不得互相误用**（如实报错，不静默接受）。
+147    [PASS] recover_device 增补 context 三键（契约五键保持不变） ['context_count', 'context_recreated', 'context_supported', 'detail', 'mode', 'ordinal', 'recovered', 'state']
+150    [PASS] [10] 契约不变式模块可加载 CHECKS=4 条
+151    [PASS] [10] I1_honest_declaration（诚实声明） ④ 入口存在性覆盖 15/17 项能力
+152    [PASS] [10] I2_no_fabrication（禁止伪造） 陌生消息 → L3_EXECUTION/replay（mapped=False, graded_by='default'）
+153    [PASS] [10] I3_invalidated_governed（失效受管） A 二次释放 → ValueError ✓；A 跨种类误用 → ValueError ✓；B 二次销毁 → ValueError ✓；B 销毁后使用其流 → RuntimeError ✓；B 未登记句柄 → ValueError ✓
+154    [PASS] [10] I4_degradation_observable（降级可观测） ② .native 计数 0→1、退化保持 1 ✓；④ 声明 record_stream ⇒ 原生路径、零退化 ✓；④ 无原生 record_stream ⇒ 保守路径 + 退化 +1 ✓
+157  离线自检结果: 118 通过 / 0 失败 / 1 跳过（stub 能力边界，非失败）
+161  ==========================================================================

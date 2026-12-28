@@ -1,0 +1,12 @@
+69    [SKIP] D5 L1–L4 处置映射符合处置约定表
+89    [SKIP] F1 错误隔离分层：芯片级 → device_recovery；API 级 → 非 device_recovery
+153    [SKIP] K2 未声明 stream_priority ⇒ 范围**如实为 None**（不假装可读）
+154           本后端已声明 stream_priority（范围可读）⇒ 该分支不适用
+155    [SKIP] K3 未声明 stream_priority_control ⇒ create_stream(priority=int) ⇒ **契约级 NotImplementedError**
+156           本后端已声明 stream_priority_control ⇒ 该分支不适用
+165    [SKIP] K8 单点区间：请求**唯一档位**成功且回读一致（等价放行）；非单点 ⇒ 如实 SKIP
+166           本机区间 (-3, 0) 非单点 ⇒ 「等价放行」分支不适用（由 K6 覆盖）
+178           经**A 统一面 create_stream(priority=…)**行使，验证方式 = 包装的 synchronize()（内部先走使用点拦截）；RuntimeError: 该流已被 `release_stream()` 释放（厂商句柄 0x5579aa083f90）⇒ 不可继
+191  DUTY_RESPONSE_AUDIT ppu: OK 73 / FAIL 0 / SKIP 5（共 78 项）
+192  verdict: DUTY_RESPONSE_PASS
+193  结果已写入 /out/baked-01/s13_duty.json
