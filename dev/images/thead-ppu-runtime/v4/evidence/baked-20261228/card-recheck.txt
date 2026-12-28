@@ -1,0 +1,66 @@
+PTG_0 / CST. Selected devices only. Original source paths relative to RAW.
+
+ parent-02/before.smi c8836b9a54b48ee7cad2706e52e955dc4df1ad1240df3560350586b9da036cd7
+Mon Dec 28 15:04:55 2026
+| 10  PPU-ZW810E        N/A       | 00000001:0A:00.0     |                    0 |
+| N/A  32C   N/A       82W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+| 11  PPU-ZW810E        N/A       | 00000001:0B:00.0     |                    0 |
+| N/A  30C   N/A       81W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+
+ parent-02/preflight.smi 173ed7ccdb679553c51b58caf0370d4e344f58b22b8f2d47feb8f5301ff3bfd6
+Mon Dec 28 15:04:58 2026
+| 10  PPU-ZW810E        N/A       | 00000001:0A:00.0     |                    0 |
+| N/A  37C   N/A      120W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+| 11  PPU-ZW810E        N/A       | 00000001:0B:00.0     |                    0 |
+| N/A  34C   N/A      127W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+
+ parent-02/after.smi b4eae656730cf17da9420d5b3bbd6857e1af3890036b66bfdc71d3883668fc5a
+Mon Dec 28 15:09:23 2026
+| 10  PPU-ZW810E        N/A       | 00000001:0A:00.0     |                    0 |
+| N/A  34C   N/A       82W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+| 11  PPU-ZW810E        N/A       | 00000001:0B:00.0     |                    0 |
+| N/A  29C   N/A       81W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+
+ baked-01/before.smi 87c761eff21c7192903786a17ea1b83fd74a7466fe2d97cd0130fee0c392c898
+Mon Dec 28 15:09:25 2026
+| 10  PPU-ZW810E        N/A       | 00000001:0A:00.0     |                    0 |
+| N/A  34C   N/A       82W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+| 11  PPU-ZW810E        N/A       | 00000001:0B:00.0     |                    0 |
+| N/A  29C   N/A       81W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+
+ baked-01/preflight.smi 45417e885d869b49cfabc9c3f3c3deaf5b3bcc357736c1c7434667262bc81708
+Mon Dec 28 15:09:28 2026
+| 10  PPU-ZW810E        N/A       | 00000001:0A:00.0     |                    0 |
+| N/A  38C   N/A      132W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+| 11  PPU-ZW810E        N/A       | 00000001:0B:00.0     |                    0 |
+| N/A  33C   N/A      126W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+
+ baked-01/after.smi c98a572e9622cc590bffb8e8c77e9a3e6501ca22438ce16ae3a02eed86ecdb3a
+Mon Dec 28 15:13:40 2026
+| 10  PPU-ZW810E        N/A       | 00000001:0A:00.0     |                    0 |
+| N/A  34C   N/A       82W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+| 11  PPU-ZW810E        N/A       | 00000001:0B:00.0     |                    0 |
+| N/A  30C   N/A       81W / 400W | 726MiB / 98304MiB    |   0%        Default  |
+| 11     N/A  N/A  3137891  C     <external-process>    724MiB |
+
+ final.smi 6ea57a3fbb2efcf86f37058b2bee2d0fbeba00252b6a3e3fc3c3a441af9f1f18
+Mon Dec 28 15:14:04 2026
+| 10  PPU-ZW810E        N/A       | 00000001:0A:00.0     |                    0 |
+| N/A  33C   N/A       86W / 400W | 42MiB / 98304MiB     |   0%        Default  |
+| 11  PPU-ZW810E        N/A       | 00000001:0B:00.0     |                    0 |
+| N/A  29C   N/A       81W / 400W | 726MiB / 98304MiB    |   0%        Default  |
+| 10     N/A  N/A  3149050  C     <external-process>     40MiB |
+| 11     N/A  N/A  3137891  C     <external-process>    724MiB |
+
+ final-process-times.txt a4337ef8c869a9c401c4d8a2ca39ca982fabf33017a92d64a45d994b1ae46b94
+    PID                  STARTED     ELAPSED COMMAND
+3137891 Mon Dec 28 15:12:01 2026       02:19 python
+3149050 Mon Dec 28 15:13:54 2026       00:26 python
+
+Parent after stop: both at baseline. Baked after stop: idle check FAILED for card 11.
+The process later listed on card 11 started at 15:12:01, after dual-card training
+had completed (single-card inference began at 15:10:14). The consumer bound device 0.
+Card 10 had a different process at 15:14:04, started at 15:13:54 after container removal.
+Process start is not proof of exact device acquisition time. No action on either process.
+Own two acceptance containers absent by ID, no listener on 8100, repository root-owned
+entries before/after: 0/0. No claim of final machine-wide idleness.

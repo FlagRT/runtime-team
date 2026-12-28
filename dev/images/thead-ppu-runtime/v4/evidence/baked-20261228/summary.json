@@ -1,0 +1,486 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "source_commit": "6ff21e01046d679c29c93d91fc3a74bfe2b914f1",
+  "machine": "PTG_0",
+  "cards": [
+    10,
+    11
+  ],
+  "single_card": 10,
+  "model": "Qwen3-Embedding-0.6B",
+  "entry": "dev/device-context/PPU/probes/run_acceptance_ppu.sh",
+  "env": "dev/images/thead-ppu-runtime/v4/env/v0",
+  "runs": {
+    "parent": {
+      "run_id": "parent-02",
+      "image": "sha256:1ba7ead15378160ba9aa1dafcfb77686de6b16732590ffab062bab19c60c32b8",
+      "overall": "PASS",
+      "rc": 0,
+      "steps": [
+        {
+          "step": "s01",
+          "rc": 0,
+          "verdict": "PASS"
+        },
+        {
+          "step": "s02",
+          "rc": 0,
+          "verdict": "PASS"
+        },
+        {
+          "step": "s03",
+          "rc": 0,
+          "verdict": "PASS"
+        },
+        {
+          "step": "s04",
+          "rc": 0,
+          "verdict": "CONFORMANCE_PASS"
+        },
+        {
+          "step": "s05",
+          "rc": 0,
+          "verdict": "CONFORMANCE_PASS"
+        },
+        {
+          "step": "s06",
+          "rc": 0,
+          "verdict": "CONTRACT_INVARIANTS_PASS"
+        },
+        {
+          "step": "s07",
+          "rc": 0,
+          "verdict": "TRAIN_LEG_PASS 6/6"
+        },
+        {
+          "step": "s08",
+          "rc": 0,
+          "verdict": "INFER_LEG_PASS"
+        },
+        {
+          "step": "s09",
+          "rc": 0,
+          "verdict": "SERVE_STANDARD_PASS SERVE_LEG_PASS | 10/10 SERVE_STANDARD_PASS"
+        },
+        {
+          "step": "s10",
+          "rc": 0,
+          "verdict": "SCHED_EFFECT_PASS（applicable=True · i ERROR_RECOVERY_LOOP_PASS | 闭环 5 / 跳过 0 / 失败 0 === STREAM_SEMANTICS_PASS: 8/8 子项通过 STREAM_PRIORITY_SCHED_EFFECT_PASS（applicable=True · i"
+        },
+        {
+          "step": "s11",
+          "rc": 0,
+          "verdict": "GRAPH_CAPTURE_PASS"
+        },
+        {
+          "step": "s12",
+          "rc": 0,
+          "verdict": "STREAM_QUOTA_PASS"
+        },
+        {
+          "step": "s13",
+          "rc": 0,
+          "verdict": "DUTY_RESPONSE_PASS"
+        }
+      ],
+      "results": {
+        "parent-02/graph_capture_stream_result.json": {
+          "verdict": "GRAPH_CAPTURE_PASS",
+          "passed": 4,
+          "total": 4
+        },
+        "parent-02/s04_conf13.json": {
+          "verdict": "CONFORMANCE_PASS",
+          "passed": 13,
+          "total": 13
+        },
+        "parent-02/s05_confinfer6.json": {
+          "verdict": "CONFORMANCE_PASS",
+          "passed": 6,
+          "total": 6
+        },
+        "parent-02/s06_invariants.json": {
+          "verdict": "CONTRACT_INVARIANTS_PASS",
+          "passed": 4,
+          "total": 4
+        },
+        "parent-02/s08_infer_leg.json": {
+          "verdict": "INFER_LEG_PASS",
+          "passed": 13,
+          "total": 13,
+          "skipped": [
+            "vendor_code_map"
+          ],
+          "perf": {
+            "batch": 3,
+            "rounds": 5,
+            "avg_latency_ms": 22.13,
+            "p50_latency_ms": 22.12,
+            "p90_latency_ms": 22.46,
+            "throughput_sent_per_s": 135.53
+          }
+        },
+        "parent-02/s13_duty.json": {
+          "verdict": "DUTY_RESPONSE_PASS",
+          "total": 78,
+          "ok": 73,
+          "fail": 0,
+          "skip": 5
+        },
+        "parent-02/stream_quota_result.json": {
+          "verdict": "STREAM_QUOTA_PASS",
+          "passed": 3,
+          "total": 3
+        },
+        "parent-02/train_leg_result_rank0.json": {
+          "verdict": "TRAIN_LEG_PASS",
+          "passed": 6,
+          "total": 6,
+          "perf": {
+            "steps": 50,
+            "batch": 4,
+            "seq": 128,
+            "tokens_per_s_per_rank": 2146.9,
+            "tokens_per_s_total": 4293.9,
+            "elapsed_s": 11.92
+          }
+        },
+        "parent-02/train_leg_result_rank1.json": {
+          "verdict": "TRAIN_LEG_PASS",
+          "passed": 6,
+          "total": 6,
+          "perf": {
+            "steps": 50,
+            "batch": 4,
+            "seq": 128,
+            "tokens_per_s_per_rank": 2139.9,
+            "tokens_per_s_total": 4279.8,
+            "elapsed_s": 11.96
+          }
+        },
+        "parent-02-t3/consumer/proto_infer_serve_result.json": {
+          "verdict": "SERVE_LEG_PASS",
+          "passed": 10,
+          "total": 10,
+          "perf": {
+            "qps": 99.08,
+            "latency_ms_p50": 29.0,
+            "latency_ms_max": 38.1,
+            "rounds": 5,
+            "batch": 3
+          }
+        },
+        "parent-02-t456/stream_semantics_full_result_ppu.json": {
+          "verdict": "STREAM_SEMANTICS_PASS",
+          "passed": 8,
+          "total": 8
+        },
+        "parent-02-t456/t4_errorloop_ppu.json": {
+          "verdict": "ERROR_RECOVERY_LOOP_PASS",
+          "skipped": 0,
+          "failed": 0,
+          "closed_loops": 5
+        },
+        "parent-02-t456/t5_stream_semantics_full_result.json": {
+          "verdict": "STREAM_SEMANTICS_PASS",
+          "passed": 8,
+          "total": 8
+        },
+        "parent-02-t456/t6_sched_effect_ppu.json": {
+          "verdict": "STREAM_PRIORITY_SCHED_EFFECT_PASS",
+          "applicable": true,
+          "instrument_valid": true,
+          "effect_observed": false
+        },
+        "delegated_rc": {
+          "form": [
+            "0"
+          ],
+          "consumer": [
+            "0"
+          ],
+          "service_processes_remaining_excluding_defunct": [
+            "0"
+          ],
+          "error_stream_schedule": [
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "literal_metrics": {
+          "train": [
+            "15.4498→11.1530",
+            "15.4498→11.1530"
+          ],
+          "infer": [
+            "0.6391"
+          ],
+          "service": [
+            "0.4118"
+          ]
+        }
+      },
+      "origin_checks": {
+        "counts": {
+          "at_exit": 35,
+          "before_collection": 39,
+          "before_execution": 39,
+          "loaded_before_probe": 1
+        },
+        "failed": [],
+        "missing_pairs": [],
+        "no_exit_snapshot": [
+          "1402-1798441574989953601",
+          "2047-1798441602820042572",
+          "3359-1798441652641117348",
+          "3682-1798441663439600254"
+        ]
+      }
+    },
+    "baked": {
+      "run_id": "baked-01",
+      "image": "sha256:4b323eb773e5eca08c7c74958d715005449ea5b3b1c7eac4d1dd40439df3e03b",
+      "overall": "FAIL",
+      "rc": 1,
+      "steps": [
+        {
+          "step": "s01",
+          "rc": 1,
+          "verdict": "(no-verdict)"
+        },
+        {
+          "step": "s02",
+          "rc": 1,
+          "verdict": "(no-verdict)"
+        },
+        {
+          "step": "s03",
+          "rc": 0,
+          "verdict": "PASS"
+        },
+        {
+          "step": "s04",
+          "rc": 0,
+          "verdict": "CONFORMANCE_PASS"
+        },
+        {
+          "step": "s05",
+          "rc": 0,
+          "verdict": "CONFORMANCE_PASS"
+        },
+        {
+          "step": "s06",
+          "rc": 0,
+          "verdict": "CONTRACT_INVARIANTS_PASS"
+        },
+        {
+          "step": "s07",
+          "rc": 0,
+          "verdict": "TRAIN_LEG_PASS 6/6"
+        },
+        {
+          "step": "s08",
+          "rc": 0,
+          "verdict": "INFER_LEG_PASS"
+        },
+        {
+          "step": "s09",
+          "rc": 0,
+          "verdict": "SERVE_STANDARD_PASS SERVE_LEG_PASS | 10/10 SERVE_STANDARD_PASS"
+        },
+        {
+          "step": "s10",
+          "rc": 0,
+          "verdict": "SCHED_EFFECT_PASS（applicable=True · i ERROR_RECOVERY_LOOP_PASS | 闭环 5 / 跳过 0 / 失败 0 === STREAM_SEMANTICS_PASS: 8/8 子项通过 STREAM_PRIORITY_SCHED_EFFECT_PASS（applicable=True · i"
+        },
+        {
+          "step": "s11",
+          "rc": 0,
+          "verdict": "GRAPH_CAPTURE_PASS"
+        },
+        {
+          "step": "s12",
+          "rc": 0,
+          "verdict": "STREAM_QUOTA_PASS"
+        },
+        {
+          "step": "s13",
+          "rc": 0,
+          "verdict": "DUTY_RESPONSE_PASS"
+        }
+      ],
+      "results": {
+        "baked-01/graph_capture_stream_result.json": {
+          "verdict": "GRAPH_CAPTURE_PASS",
+          "passed": 4,
+          "total": 4
+        },
+        "baked-01/s01-imports.json": {
+          "before_import": {
+            "passed": false,
+            "errors": {
+              "vllm-plugin-fl": "PackageNotFoundError: No package metadata was found for vllm-plugin-fl"
+            }
+          }
+        },
+        "baked-01/s02-imports.json": {
+          "before_import": {
+            "passed": false,
+            "errors": {
+              "vllm-plugin-fl": "PackageNotFoundError: No package metadata was found for vllm-plugin-fl"
+            }
+          }
+        },
+        "baked-01/s04_conf13.json": {
+          "verdict": "CONFORMANCE_PASS",
+          "passed": 13,
+          "total": 13
+        },
+        "baked-01/s05_confinfer6.json": {
+          "verdict": "CONFORMANCE_PASS",
+          "passed": 6,
+          "total": 6
+        },
+        "baked-01/s06_invariants.json": {
+          "verdict": "CONTRACT_INVARIANTS_PASS",
+          "passed": 4,
+          "total": 4
+        },
+        "baked-01/s08_infer_leg.json": {
+          "verdict": "INFER_LEG_PASS",
+          "passed": 13,
+          "total": 13,
+          "skipped": [
+            "vendor_code_map"
+          ],
+          "perf": {
+            "batch": 3,
+            "rounds": 5,
+            "avg_latency_ms": 22.42,
+            "p50_latency_ms": 22.44,
+            "p90_latency_ms": 22.87,
+            "throughput_sent_per_s": 133.78
+          }
+        },
+        "baked-01/s13_duty.json": {
+          "verdict": "DUTY_RESPONSE_PASS",
+          "total": 78,
+          "ok": 73,
+          "fail": 0,
+          "skip": 5
+        },
+        "baked-01/stream_quota_result.json": {
+          "verdict": "STREAM_QUOTA_PASS",
+          "passed": 3,
+          "total": 3
+        },
+        "baked-01/train_leg_result_rank0.json": {
+          "verdict": "TRAIN_LEG_PASS",
+          "passed": 6,
+          "total": 6,
+          "perf": {
+            "steps": 50,
+            "batch": 4,
+            "seq": 128,
+            "tokens_per_s_per_rank": 2280.7,
+            "tokens_per_s_total": 4561.4,
+            "elapsed_s": 11.22
+          }
+        },
+        "baked-01/train_leg_result_rank1.json": {
+          "verdict": "TRAIN_LEG_PASS",
+          "passed": 6,
+          "total": 6,
+          "perf": {
+            "steps": 50,
+            "batch": 4,
+            "seq": 128,
+            "tokens_per_s_per_rank": 2268.5,
+            "tokens_per_s_total": 4537.1,
+            "elapsed_s": 11.28
+          }
+        },
+        "baked-01-t3/consumer/proto_infer_serve_result.json": {
+          "verdict": "SERVE_LEG_PASS",
+          "passed": 10,
+          "total": 10,
+          "perf": {
+            "qps": 101.24,
+            "latency_ms_p50": 29.2,
+            "latency_ms_max": 33.4,
+            "rounds": 5,
+            "batch": 3
+          }
+        },
+        "baked-01-t456/stream_semantics_full_result_ppu.json": {
+          "verdict": "STREAM_SEMANTICS_PASS",
+          "passed": 8,
+          "total": 8
+        },
+        "baked-01-t456/t4_errorloop_ppu.json": {
+          "verdict": "ERROR_RECOVERY_LOOP_PASS",
+          "skipped": 0,
+          "failed": 0,
+          "closed_loops": 5
+        },
+        "baked-01-t456/t5_stream_semantics_full_result.json": {
+          "verdict": "STREAM_SEMANTICS_PASS",
+          "passed": 8,
+          "total": 8
+        },
+        "baked-01-t456/t6_sched_effect_ppu.json": {
+          "verdict": "STREAM_PRIORITY_SCHED_EFFECT_PASS",
+          "applicable": true,
+          "instrument_valid": true,
+          "effect_observed": false
+        },
+        "delegated_rc": {
+          "form": [
+            "0"
+          ],
+          "consumer": [
+            "0"
+          ],
+          "service_processes_remaining_excluding_defunct": [
+            "0"
+          ],
+          "error_stream_schedule": [
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "literal_metrics": {
+          "train": [
+            "15.4498→11.1530",
+            "15.4498→11.1530"
+          ],
+          "infer": [
+            "0.6391"
+          ],
+          "service": [
+            "0.4118"
+          ]
+        }
+      },
+      "origin_checks": {
+        "counts": {
+          "at_exit": 35,
+          "before_collection": 39,
+          "before_execution": 39,
+          "loaded_before_probe": 1
+        },
+        "failed": [],
+        "missing_pairs": [],
+        "no_exit_snapshot": [
+          "1378-1798441835310844985",
+          "2008-1798441860000760469",
+          "3323-1798441908052860972",
+          "3646-1798441918473595393"
+        ]
+      }
+    }
+  },
+  "overall": "FAIL"
+}

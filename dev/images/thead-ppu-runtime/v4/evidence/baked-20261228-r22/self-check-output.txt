@@ -1,0 +1,50 @@
+root_read_only=true devices=[] /usr/local/bin/python3 /usr/local/lib/python3.12/site-packages True ''
+train 3 {'flagos-device-context': 'runtime', 'flagmemory': 'flagmemory', 'flagrt-framework-adapter': 'flagrt_adapter'}
+infer 4 {'flagos-device-context': 'runtime', 'flagmemory': 'flagmemory', 'flagrt-framework-adapter': 'flagrt_adapter', 'vllm-plugin-fl': 'vllm_fl'}
+train /train.yaml rc= 0 baked package isolation verified at before_import: /tmp/train.json
+baked package isolation verified at before_checks: /tmp/train.json
+
+{"before_import": {"pid": 7, "interpreter": "/usr/local/bin/python3", "cwd": "/root", "prototype": "/check/prototype", "safe_path": true, "sys_path": ["/usr/local/lib/python312.zip", "/usr/local/lib/python3.12", "/usr/local/lib/python3.12/lib-dynload", "/usr/local/lib/python3.12/site-packages", "/usr/local/lib/python3.12/site-packages/nvidia_cutlass_dsl/python_packages"], "shadow_paths": [], "site_packages": "/usr/local/lib/python3.12/site-packages", "packages": {"flagos-device-context": {"module": "runtime", "distribution": "flagos-device-context", "version": "0.5.0", "distribution_location": "/usr/local/lib/python3.12/site-packages", "origin": "/usr/local/lib/python3.12/site-packages/runtime/__init__.py"}, "flagmemory": {"module": "flagmemory", "distribution": "flagmemory", "version": "0.3.0", "distribution_location": "/usr/local/lib/python3.12/site-packages", "origin": "/usr/local/lib/python3.12/site-packages/flagmemory/__init__.py"}, "flagrt-framework-adapter": {"module": "flagrt_adapter", "distribution": "flagrt-framework-adapter", "version": "0.4.0", "distribution_location": "/usr/local/lib/python3.12/site-packages", "origin": "/usr/local/lib/python3.12/site-packages/flagrt_adapter/__init__.py"}}, "runtime_modules": {}, "passed": true}, "before_checks": {"pid": 7, "interpreter": "/usr/local/bin/python3", "cwd": "/root", "prototype": "/check/prototype", "safe_path": true, "sys_path": ["/usr/local/lib/python312.zip", "/usr/local/lib/python3.12", "/usr/local/lib/python3.12/lib-dynload", "/usr/local/lib/python3.12/site-packages", "/usr/local/lib/python3.12/site-packages/nvidia_cutlass_dsl/python_packages"], "shadow_paths": [], "site_packages": "/usr/local/lib/python3.12/site-packages", "packages": {"flagos-device-context": {"module": "runtime", "distribution": "flagos-device-context", "version": "0.5.0", "distribution_location": "/usr/local/lib/python3.12/site-packages", "origin": "/usr/local/lib/python3.12/site-packages/runtime/__init__.py", "loaded_file": "/usr/local/lib/python3.12/site-packages/runtime/__init__.py", "package_paths": ["/usr/local/lib/python3.12/site-packages/runtime"]}, "flagmemory": {"module": "flagmemory", "distribution": "flagmemory", "version": "0.3.0", "distribution_location": "/usr/local/lib/python3.12/site-packages", "origin": "/usr/local/lib/python3.12/site-packages/flagmemory/__init__.py", "loaded_file": "/usr/local/lib/python3.12/site-packages/flagmemory/__init__.py", "package_paths": ["/usr/local/lib/python3.12/site-packages/flagmemory"]}, "flagrt-framework-adapter": {"module": "flagrt_adapter", "distribution": "flagrt-framework-adapter", "version": "0.4.0", "distribution_location": "/usr/local/lib/python3.12/site-packages", "origin": "/usr/local/lib/python3.12/site-packages/flagrt_adapter/__init__.py", "loaded_file": "/usr/local/lib/python3.12/site-packages/flagrt_adapter/__init__.py", "package_paths": ["/usr/local/lib/python3.12/site-packages/flagrt_adapter"]}}, "runtime_modules": {"runtime.api.errors": "/usr/local/lib/python3.12/site-packages/runtime/api/errors.py", "runtime.api": "/usr/local/lib/python3.12/site-packages/runtime/api/__init__.py", "runtime.api.stream": "/usr/local/lib/python3.12/site-packages/runtime/api/stream.py", "runtime.backends.base": "/usr/local/lib/python3.12/site-packages/runtime/backends/base.py", "runtime.backends.registry": "/usr/local/lib/python3.12/site-packages/runtime/backends/registry.py", "runtime.backends": "/usr/local/lib/python3.12/site-packages/runtime/backends/__init__.py", "runtime.backends.ascend.backend": "/usr/local/lib/python3.12/site-packages/runtime/backends/ascend/backend.py", "runtime.backends.ascend": "/usr/local/lib/python3.12/site-packages/runtime/backends/ascend/__init__.py", "runtime.backends.kunlun.backend": "/usr/local/lib/python3.12/site-packages/runtime/backends/kunlun/backend.py", "runtime.backends.kunlun": "/usr/local/lib/python3.12/site-packages/runtime/backends/kunlun/__init__.py", "runtime.backends.cambricon.backend": "/usr/local/lib/python3.12/site-packages/runtime/backends/cambricon/backend.py", "runtime.backends.cambricon": "/usr/local/lib/python3.12/site-packages/runtime/backends/cambricon/__init__.py", "runtime.backends.ppu.backend": "/usr/local/lib/python3.12/site-packages/runtime/backends/ppu/backend.py", "runtime.backends.ppu": "/usr/local/lib/python3.12/site-packages/runtime/backends/ppu/__init__.py", "runtime.backends.biren.backend": "/usr/local/lib/python3.12/site-packages/runtime/backends/biren/backend.py", "runtime.backends.biren": "/usr/local/lib/python3.12/site-packages/runtime/backends/biren/__init__.py"}, "passed": true}}
+declared-missing /infer.yaml rc= 1  baked package isolation assertion failed at before_import: /tmp/declared-missing.json
+
+{"before_import": {"pid": 71, "interpreter": "/usr/local/bin/python3", "cwd": "/root", "prototype": "/check/prototype", "safe_path": true, "sys_path": ["/usr/local/lib/python312.zip", "/usr/local/lib/python3.12", "/usr/local/lib/python3.12/lib-dynload", "/usr/local/lib/python3.12/site-packages", "/usr/local/lib/python3.12/site-packages/nvidia_cutlass_dsl/python_packages"], "shadow_paths": [], "site_packages": "/usr/local/lib/python3.12/site-packages", "packages": {"flagos-device-context": {"module": "runtime", "distribution": "flagos-device-context", "version": "0.5.0", "distribution_location": "/usr/local/lib/python3.12/site-packages", "origin": "/usr/local/lib/python3.12/site-packages/runtime/__init__.py"}, "flagmemory": {"module": "flagmemory", "distribution": "flagmemory", "version": "0.3.0", "distribution_location": "/usr/local/lib/python3.12/site-packages", "origin": "/usr/local/lib/python3.12/site-packages/flagmemory/__init__.py"}, "flagrt-framework-adapter": {"module": "flagrt_adapter", "distribution": "flagrt-framework-adapter", "version": "0.4.0", "distribution_location": "/usr/local/lib/python3.12/site-packages", "origin": "/usr/local/lib/python3.12/site-packages/flagrt_adapter/__init__.py"}, "vllm-plugin-fl": {"module": "vllm_fl", "error": "PackageNotFoundError: No package metadata was found for vllm-plugin-fl"}}, "runtime_modules": {}, "passed": false}}
+absent /missing.yaml rc= 1  Traceback (most recent call last):
+  File "/check/PPU/probes/baked_acceptance.py", line 119, in <module>
+    main()
+  File "/check/PPU/probes/baked_acceptance.py", line 103, in main
+    required = required_packages(Path(sys.argv[2]))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/check/PPU/probes/baked_acceptance.py", line 23, in required_packages
+    data = yaml.safe_load(baseline.read_text(encoding="utf-8"))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/missing.yaml'
+
+unknown /tmp/unknown.yaml rc= 1  Traceback (most recent call last):
+  File "/check/PPU/probes/baked_acceptance.py", line 119, in <module>
+    main()
+  File "/check/PPU/probes/baked_acceptance.py", line 103, in main
+    required = required_packages(Path(sys.argv[2]))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/check/PPU/probes/baked_acceptance.py", line 33, in required_packages
+    return {name: MODULES[name] for name in names}
+                  ~~~~~~~^^^^^^
+KeyError: 'unmapped'
+
+unknown-plugin /tmp/other.yaml rc= 1  Traceback (most recent call last):
+  File "/check/PPU/probes/baked_acceptance.py", line 119, in <module>
+    main()
+  File "/check/PPU/probes/baked_acceptance.py", line 103, in main
+    required = required_packages(Path(sys.argv[2]))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/check/PPU/probes/baked_acceptance.py", line 33, in required_packages
+    return {name: MODULES[name] for name in names}
+                  ~~~~~~~^^^^^^
+KeyError: 'vllm-plugin-unknown'
+
+SELF_CHECK_PASS
