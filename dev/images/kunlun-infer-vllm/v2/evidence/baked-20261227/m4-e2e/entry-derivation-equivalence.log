@@ -1,0 +1,143 @@
+FlagMemory HEAD（两边同样放行）: 58e60a94929e8920166fe634b1709290fef1bf4f
+[IDENTICAL] ENV
+[IDENTICAL] image
+[IDENTICAL] compose_yml
+[IDENTICAL] baseline_yaml
+[IDENTICAL] compose_config
+[IDENTICAL] exec_argv
+改后 evidence 落点（source 口径，应等于样例自己的 evidence/）: /data2/xliu969/code/runtime-team/dev/memory/cases/e2e-vllm-kv-offload-kunlunxin/evidence == /data1/home/xliu969/runtime-team/dev/memory/cases/e2e-vllm-kv-offload-kunlunxin/evidence False
+
+=== 改后生成的 docker-compose.yml（source 口径）===
+name: xliu969-fm-kv-e2e-equiv
+x-flagrt:
+  image_baseline: /data2/xliu969/code/runtime-team/dev/images/kunlun-infer-vllm/v1/image.baseline.yaml
+  mounted_repos:
+    FlagMemory:
+      activation: pythonpath-source
+services:
+  runtime-xpu-infer:
+    container_name: xliu969-fm-kv-e2e-equiv
+    image: harbor.baai.ac.cn/flagrelease-public/kunlunxin001-gems5.0.0-treenone-triton3.0.0-cx0.13.0-plugin0.2.0-vllm0.20.2-cp310-pt29-x64-v5.0.21.43:tele4
+    network_mode: none
+    ulimits:
+      memlock: -1
+      stack: 67108864
+    tty: true
+    stdin_open: true
+    devices:
+    - /dev/xpu${XPU_CARD:?set_XPU_CARD}:/dev/xpu${XPU_CARD}
+    - /dev/xpuctrl:/dev/xpuctrl
+    volumes:
+    - type: bind
+      source: /data2/xliu969/code/runtime-team/FlagMemory
+      target: /workspace/FlagMemory
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: /data2/xliu969/models/Qwen2.5-1.5B
+      target: /case-model
+      read_only: true
+      bind:
+        create_host_path: false
+    environment:
+    - DO_NOT_TRACK=1
+    - PYTHONDONTWRITEBYTECODE=1
+    - PYTHONPATH=/workspace/FlagMemory
+    working_dir: /workspace/FlagMemory
+    restart: 'no'
+    command:
+    - -c
+    - sleep infinity
+    pull_policy: never
+
+=== 改后生成的 env.baseline.yaml（source 口径）===
+schema: flagrt.baseline/v1
+kind: container
+generated_by: dev/lib/baseline.py export dev/images/kunlun-infer-vllm/v1/env/v1
+generated_at: 2026-11-15 07:14:30+08:00
+compose: docker-compose.yml
+image:
+  ref: harbor.baai.ac.cn/flagrelease-public/kunlunxin001-gems5.0.0-treenone-triton3.0.0-cx0.13.0-plugin0.2.0-vllm0.20.2-cp310-pt29-x64-v5.0.21.43:tele4
+  id: sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1
+  baseline: /data2/xliu969/code/runtime-team/dev/images/kunlun-infer-vllm/v1/image.baseline.yaml
+mounted_repos:
+  FlagMemory:
+    host_path: /data2/xliu969/code/runtime-team/FlagMemory
+    remote: git@github.com:FlagRT/FlagMemory.git
+    container_path: /workspace/FlagMemory
+    activation: pythonpath-source
+    commit: 58e60a94929e8920166fe634b1709290fef1bf4f
+    dirty: false
+    pushed: true
+
+=== docker exec argv（source 口径）===
+["docker", "exec", "-i", "<cid>", "/root/miniconda/envs/python310_torch29_cuda/bin/python", "-"]
+=== docker compose config 展开（source 口径，已把 name 归一）===
+{
+  "name": "<project>",
+  "services": {
+    "runtime-xpu-infer": {
+      "command": [
+        "-c",
+        "sleep infinity"
+      ],
+      "container_name": "xliu969-fm-kv-e2e-equiv",
+      "devices": [
+        {
+          "permissions": "rwm",
+          "source": "/dev/xpu7",
+          "target": "/dev/xpu7"
+        },
+        {
+          "permissions": "rwm",
+          "source": "/dev/xpuctrl",
+          "target": "/dev/xpuctrl"
+        }
+      ],
+      "entrypoint": null,
+      "environment": {
+        "DO_NOT_TRACK": "1",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONPATH": "/workspace/FlagMemory"
+      },
+      "image": "harbor.baai.ac.cn/flagrelease-public/kunlunxin001-gems5.0.0-treenone-triton3.0.0-cx0.13.0-plugin0.2.0-vllm0.20.2-cp310-pt29-x64-v5.0.21.43:tele4",
+      "network_mode": "none",
+      "pull_policy": "never",
+      "restart": "no",
+      "stdin_open": true,
+      "tty": true,
+      "ulimits": {
+        "memlock": -1,
+        "stack": 67108864
+      },
+      "volumes": [
+        {
+          "bind": {},
+          "read_only": true,
+          "source": "/data2/xliu969/code/runtime-team/FlagMemory",
+          "target": "/workspace/FlagMemory",
+          "type": "bind"
+        },
+        {
+          "bind": {},
+          "read_only": true,
+          "source": "/data2/xliu969/models/Qwen2.5-1.5B",
+          "target": "/case-model",
+          "type": "bind"
+        }
+      ],
+      "working_dir": "/workspace/FlagMemory"
+    }
+  },
+  "x-flagrt": {
+    "image_baseline": "/data2/xliu969/code/runtime-team/dev/images/kunlun-infer-vllm/v1/image.baseline.yaml",
+    "mounted_repos": {
+      "FlagMemory": {
+        "activation": "pythonpath-source"
+      }
+    }
+  }
+}
+
+VERDICT: ALL_IDENTICAL

@@ -1,0 +1,65 @@
+schema: flagrt.baseline/v1
+kind: image
+generated_by: dev/lib/baseline.py export --image dev/images/kunlun-infer-vllm/v2
+generated_at: 2026-12-27T22:59:32+08:00
+
+image:
+  ref: flagrt/kunlun-infer-vllm:tele4-vllm0.20.2-gems5.0.0-triton3.0.0-plugin0.2.0-poolingfix-components-v2-x86_64
+  id: sha256:672ec5d07df4dad70c82a6ef20253d6e7fe75e33dcb641fac35c06c20bffa830                 # check 项
+  recipe: [dev/images/kunlun-infer-vllm/v2/Dockerfile.repro]
+  env_current: dev/images/kunlun-infer-vllm/v2/env/v0/          # 现行推荐运行环境（check 项）
+
+base_image:                                    # L1
+  # 厂商基座：被动继承、按 digest 锁定、本组无法重建 —— 这是设计边界，不是缺陷（§3.1）。
+  ref: harbor.baai.ac.cn/flagrelease-public/kunlunxin001-gems5.0.0-treenone-triton3.0.0-cx0.13.0-plugin0.2.0-vllm0.20.2-cp310-pt29-x64-v5.0.21.43@sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1
+  digest: sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1
+  provides: {xtdk: 3.8.0.1, xre: 5.13.0.0, xccl: 3.1.0.2, python: 3.10.18, torch: 2.9.0+cu129, torchvision: 0.24.0+cu129, torchaudio: 2.9.0+cu129, vllm: 0.20.2, xmlir: 1.0.0.1, xtorch_ops: 0.1.2935+50a5d6a4}
+
+baked_repos:
+  # ──────────────── 厂商基座自带（被动继承，不可重建） ────────────────
+  # 本组配方未声明这些资产，只能记录其版本事实；要变更须按 §2.2 在运行环境挂载覆盖。
+  FlagCX:
+    layer: L3
+    from: base_image
+    commit: 0beba7aa7e76cc0885a9929f1975857bcd310d5e
+    version: 0.13.0
+    source_path: /workspace/FlagCX/plugin/torch
+    install: editable-in-image
+    info: {committed_at: '2026-06-11 00:06:16 +0800'}
+  vllm_plugin_fl:
+    layer: L3
+    from: base_image
+    commit: 38e7dbc20197e2db742c4e4c9687d36ea4df9900
+    version: 0.2.0+g38e7dbc
+    source_path: /workspace/vllm-plugin-FL
+    install: editable-in-image
+    info: {committed_at: '2026-08-19 15:16:40 +0800'}
+
+baked_packages:                                # 预编译发行包：版本 pin，无 commit
+  # wheel.source 为构建上下文文件路径时，check 离线复核版本与 sha256。
+  # wheel.source 为索引页时，check --online 核对索引公布的 sha256。
+  - name: flagos-device-context
+    layer: L3
+    version: 0.5.0
+    index_url: null
+    install: pip (local wheel, --no-deps)
+    pin: version + wheel sha256 (构建上下文，由 check 离线核对)
+    wheel: {filename: flagos_device_context-0.5.0-py3-none-any.whl, sha256: ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835, source: dev/images/kunlun-infer-vllm/v2/assets/wheels/flagos_device_context-0.5.0-py3-none-any.whl}
+  - name: flagmemory
+    layer: L3
+    version: 0.3.0
+    index_url: null
+    install: pip (local wheel, --no-deps)
+    pin: version + wheel sha256 (构建上下文，由 check 离线核对)
+    wheel: {filename: flagmemory-0.3.0-py3-none-any.whl, sha256: 38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665, source: dev/images/kunlun-infer-vllm/v2/assets/wheels/flagmemory-0.3.0-py3-none-any.whl}
+  - name: flagrt-framework-adapter
+    layer: L3
+    version: 0.4.0
+    index_url: null
+    install: pip (local wheel, --no-deps)
+    pin: version + wheel sha256 (构建上下文，由 check 离线核对)
+    wheel: {filename: flagrt_framework_adapter-0.4.0-py3-none-any.whl, sha256: 11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166, source: dev/images/kunlun-infer-vllm/v2/assets/wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl}
+
+baked_resources:
+  # 恒为本组配方带入（§4.2 模式 4）：改配方 + 重新构建即可变更。
+  - {name: vllm-plugin-fl-pooling-dispatch.patch, layer: L3, path: dev/images/kunlun-infer-vllm/v2/assets/vllm-plugin-fl-pooling-dispatch.patch, sha256: 7dec461e22e47df41f21fcff2634c1466663ec008d1c6e2965680ee39e4fea14}

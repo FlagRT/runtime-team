@@ -1,0 +1,29 @@
+### A) 不给 -c（历史被记为「新起容器必崩 ENOEXEC/126」）
+-- sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1
+/usr/bin/echo: /usr/bin/echo: cannot execute binary file
+   rc=126
+-- sha256:672ec5d07df4dad70c82a6ef20253d6e7fe75e33dcb641fac35c06c20bffa830
+/usr/bin/echo: /usr/bin/echo: cannot execute binary file
+   rc=126
+
+### B) 给 -c（镜像 Entrypoint=[/bin/bash] 无 -c，补上即正常）
+-- sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1
+HELLO from bash -c
+   rc=0
+-- sha256:672ec5d07df4dad70c82a6ef20253d6e7fe75e33dcb641fac35c06c20bffa830
+HELLO from bash -c
+   rc=0
+
+### C) 显式覆盖 entrypoint
+-- sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1
+HELLO via entrypoint
+   rc=0
+-- sha256:672ec5d07df4dad70c82a6ef20253d6e7fe75e33dcb641fac35c06c20bffa830
+HELLO via entrypoint
+   rc=0
+
+### Entrypoint/Cmd
+
+template parsing error: template: :1:65: executing "" at <.Config.Cmd>: map has no entry for key "Cmd"
+
+template parsing error: template: :1:65: executing "" at <.Config.Cmd>: map has no entry for key "Cmd"

@@ -1,0 +1,49 @@
+# 在昆仑芯 P800 推理腿厂商底座（FlagRelease 上游发布镜像，按 digest 锁定）之上固化：
+#   ① 运行时三组件的发行 wheel —— 设备执行上下文、显存池管理器、框架接入。三个 wheel 均为
+#      纯 Python（py3-none-any），以 --no-index --no-deps 装入底座目标 env 的解释器，底座的
+#      torch / xmlir / vllm / flag_gems / flagcx 等资产原样保留。
+#   ② 一行插件修复 —— 底座自带的 vllm-plugin-FL 源码树（以可编辑方式安装，源码在
+#      /workspace/vllm-plugin-FL）在 execute_model() 的输出类型判断里漏判异步输出类型，
+#      在本芯片上跑 embedding/pooling 任务必崩（总组阻塞号 B26，登记处见本目录 README.md）。
+#      补丁施加在**底座自带的那棵树**上，不换成别的插件仓：那棵树带着厂商的昆仑芯后端支持提交。
+# 本层不改底座任何其它已有内容。
+ARG PARENT_IMAGE=harbor.baai.ac.cn/flagrelease-public/kunlunxin001-gems5.0.0-treenone-triton3.0.0-cx0.13.0-plugin0.2.0-vllm0.20.2-cp310-pt29-x64-v5.0.21.43@sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1
+FROM ${PARENT_IMAGE}
+
+ARG PARENT_IMAGE
+# conda 多环境底座：PATH 上的 python3 是 miniconda base 的 3.13.11，不是目标 env。
+# 目标 env 解释器绝对路径（镜像内实查）：Python 3.10.18。
+ARG PYTHON_BIN=/root/miniconda/envs/python310_torch29_cuda/bin/python
+
+LABEL org.opencontainers.image.title="FlagRT Kunlun inference vLLM runtime with baked components" \
+      org.opencontainers.image.version="tele4-vllm0.20.2-gems5.0.0-triton3.0.0-plugin0.2.0-poolingfix-components-v2-x86_64" \
+      org.opencontainers.image.base.name="${PARENT_IMAGE}" \
+      io.flagrt.vllm_plugin_fl.ref="38e7dbc20197e2db742c4e4c9687d36ea4df9900" \
+      io.flagrt.release.stage="release"
+
+COPY assets/wheels/flagos_device_context-0.5.0-py3-none-any.whl \
+     assets/wheels/flagmemory-0.3.0-py3-none-any.whl \
+     assets/wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl \
+     /opt/flagrt/runtime-wheels/
+COPY assets/vllm-plugin-fl-pooling-dispatch.patch /opt/flagrt/patches/vllm-plugin-fl-pooling-dispatch.patch
+
+# 使用父镜像的目标解释器。只从上下文装指定文件，跳过依赖解析，保留父镜像的 torch 等依赖。
+# 每条 pip install 只写一个 wheel 路径，便于基线工具从 COPY 追溯到原文件。
+RUN "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagos_device_context-0.5.0-py3-none-any.whl \
+    && "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagmemory-0.3.0-py3-none-any.whl \
+    && "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl
+
+# 插件补丁与构建期自检写在同一条 RUN 内，任一断言不满足即构建失败：
+#   1) 父镜像身份：底座自带插件树的 .git HEAD 等于本组登记的厂商提交（也是 LABEL
+#      io.flagrt.vllm_plugin_fl.ref 的值）—— 厂商换了底座内容即在此炸，不静默跟随；
+#   2) 补丁已生效：那处 isinstance 判断已纳入异步输出类型，且修复前原文已不存在，
+#      且异步输出类型确已 import；
+#   3) 三个发行包：版本等于登记值，三个顶层模块都自镜像内 site-packages 加载（不被遮蔽）；
+#      底座关键包面版本未被本层改动。
+# 自检写成单行 -c：基线工具按行解析 Dockerfile。目标解释器为 Python 3.10，无 -P /
+# PYTHONSAFEPATH（3.11 起才有）：等效办法用 -I（隔离模式），进程内由 sys.flags.isolated 自证。
+RUN test "$(git -C /workspace/vllm-plugin-FL rev-parse HEAD)" = 38e7dbc20197e2db742c4e4c9687d36ea4df9900 \
+    && patch -p1 --fuzz=0 --no-backup-if-mismatch -d /workspace/vllm-plugin-FL < /opt/flagrt/patches/vllm-plugin-fl-pooling-dispatch.patch \
+    && "$PYTHON_BIN" -I -c 'import importlib.metadata as m, importlib.util as u, pathlib, re, sys, sysconfig; assert sys.flags.isolated == 1, sys.flags; site = pathlib.Path(sysconfig.get_path("purelib")).resolve(); want = {"flagos-device-context": ("runtime", "0.5.0"), "flagmemory": ("flagmemory", "0.3.0"), "flagrt-framework-adapter": ("flagrt_adapter", "0.4.0")}; rows = [(name, module, version, m.distribution(name).version, str(pathlib.Path(u.find_spec(module).origin).resolve())) for name, (module, version) in want.items()]; bad = [row for row in rows if row[2] != row[3] or not pathlib.Path(row[4]).is_relative_to(site / row[1])]; print(*rows, sep="\n"); assert not bad, bad; parent = {"vllm": "0.20.2+empty", "triton": "3.0.0+f69a5406", "flag_gems": "5.0.0", "transformers": "4.57.6", "xmlir": "1.0.0.1", "vllm-plugin-fl": "0.2.0+g38e7dbc"}; seen = {name: m.distribution(name).version for name in parent}; print(seen); assert seen == parent, seen; src = pathlib.Path("/workspace/vllm-plugin-FL/vllm_fl/worker/worker.py").read_text(); fixed = re.findall(r"^ *if isinstance\(output, \(ModelRunnerOutput, AsyncModelRunnerOutput, NoneType\)\):$", src, re.M); print(fixed); assert len(fixed) == 1, fixed; assert "isinstance(output, (ModelRunnerOutput, NoneType))" not in src, "pre-fix form still present"; assert re.search(r"^from vllm\.v1\.outputs import .*AsyncModelRunnerOutput", src, re.M), "AsyncModelRunnerOutput not imported"'
+
+WORKDIR /workspace

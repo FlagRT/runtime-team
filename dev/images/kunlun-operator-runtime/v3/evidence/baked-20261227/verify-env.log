@@ -1,0 +1,13 @@
+[gemm-compat] 环境已就绪：FlagGems=补丁版源树；脚本内请先 import gemm_compat 再 import torch/flag_gems。
+[A+B] PYTHONPATH=/workspace/FlagGems/src:/opt/flagrt/env-v0/compat/legacy_sdnn
+[gemm_compat] enabled: installed_compiler=7133710c0153… copy_sha256=ba58858fa8f86023ff6c6c61a44142b833545163424fb97485236c6e9614e8d3 flaggems_src=/workspace/FlagGems/src
+baked package isolation verified at before_import: /opt/flagrt/env-v0/out/imports.json
+XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/xccl//so/libbkcl.so loaded
+[35mSYMBOL_REWRITE [0m[32mtorch success[0m
+baked package isolation verified at before_checks: /opt/flagrt/env-v0/out/imports.json
+[1] KLX_USE_AUTOTUNE=0
+[1] XMLIR_MATMUL_FAST_MODE=1
+[1] XPU_SDNN_PRESERVE_TTXIR_ERRORS=1
+[4] flag_gems -> /workspace/FlagGems/src/flag_gems/__init__.py
+[PASS] env/v0 装置自证 4 项全过（enable / 版本锁 / 副本挂载 / 补丁版 FlagGems）
+baked package isolation verified at after_checks: /opt/flagrt/env-v0/out/imports.json

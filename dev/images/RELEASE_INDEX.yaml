@@ -2,7 +2,7 @@
 # 互锁校验：python3 dev/lib/check_release.py；导航入口：dev/images/README.md §1。
 schema: flagrt.release-index/v1
 generated_by: dev/lib/release_index.py export
-generated_at: '2026-12-27T19:52:34+08:00'
+generated_at: '2026-12-28T09:24:53+08:00'
 environments:
   ascend910c-train:
     image:
@@ -26,23 +26,24 @@ environments:
     stack_lock: dev/stack.lock.910c.v4.yaml
   kunlunxin-train:
     image:
-      ref: flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-x86_64
-      id: sha256:cac5ddae5f62b356622858dd4f0ea0f82d489cf0cb71e7230f0f97797c25605a
-      baseline: dev/images/kunlun-operator-runtime/v2/image.baseline.yaml
+      ref: flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-components-v3-x86_64
+      id: sha256:c7f5fae7901279096d0df971222564b86b8133a342929179a54f3b28dc0d2d5d
+      baseline: dev/images/kunlun-operator-runtime/v3/image.baseline.yaml
     env_current:
-      dir: dev/images/kunlun-operator-runtime/v2/env/v1
-      baseline: dev/images/kunlun-operator-runtime/v2/env/v1/env.baseline.yaml
+      dir: dev/images/kunlun-operator-runtime/v3/env/v0
+      baseline: dev/images/kunlun-operator-runtime/v3/env/v0/env.baseline.yaml
     env_form: up-sh
-    stack_lock: dev/stack.lock.kunlunxin.v1.yaml
+    stack_lock: dev/stack.lock.kunlunxin.v2.yaml
   kunlunxin-infer:
     image:
-      ref: harbor.baai.ac.cn/flagrelease-public/kunlunxin001-gems5.0.0-treenone-triton3.0.0-cx0.13.0-plugin0.2.0-vllm0.20.2-cp310-pt29-x64-v5.0.21.43:tele4
-      id: sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1
-      baseline: dev/images/kunlun-infer-vllm/v1/image.baseline.yaml
-      digest: sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1
-    env_current: null
-    env_form: registered-only
-    stack_lock: dev/stack.lock.kunlunxin.v1.yaml
+      ref: flagrt/kunlun-infer-vllm:tele4-vllm0.20.2-gems5.0.0-triton3.0.0-plugin0.2.0-poolingfix-components-v2-x86_64
+      id: sha256:672ec5d07df4dad70c82a6ef20253d6e7fe75e33dcb641fac35c06c20bffa830
+      baseline: dev/images/kunlun-infer-vllm/v2/image.baseline.yaml
+    env_current:
+      dir: dev/images/kunlun-infer-vllm/v2/env/v0
+      baseline: dev/images/kunlun-infer-vllm/v2/env/v0/env.baseline.yaml
+    env_form: up-sh
+    stack_lock: dev/stack.lock.kunlunxin.v2.yaml
   cambricon-train:
     image:
       ref: flagrt/cambricon-mlu-runtime:2.3.0-neuware4.7.2-py312-torch2.11-torchmlu1.33.1-triton3.4.0mlu2.1.1-components-v2-x86_64
