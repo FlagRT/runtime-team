@@ -1,0 +1,7 @@
+3    [PASS   ] i1_honest_declaration        ④ 入口存在性覆盖 15/17 项能力
+4    [PASS   ] i2_no_fabrication            陌生消息 → L3_EXECUTION/replay（mapped=False, graded_by='default'）
+5    [PASS   ] i3_invalidated_governed      A 二次释放 → ValueError ✓；A 跨种类误用 → ValueError ✓；B 二次销毁 → ValueError ✓；B 销毁后使用其流 → R
+6    [PASS   ] i4_degradation_observable    ② .native 计数 0→1、退化保持 0 ✓；④ 声明 record_stream ⇒ 原生路径、零退化 ✓；④ 无原生 record_stream ⇒
+8  === 汇总: 4/4 通过 ===
+9  结论: CONTRACT_INVARIANTS_PASS
+10  结果已写入 /out/baked-r22/s06_invariants.json
