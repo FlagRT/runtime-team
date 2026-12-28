@@ -1,0 +1,17 @@
+base_commit 5a3fe8451d9c4d33c62d029ad28c3a142a6f0ead
+old_checker {'flagos-device-context': 'runtime', 'flagmemory': 'flagmemory', 'flagrt-framework-adapter': 'flagrt_adapter', 'vllm-plugin-fl': 'vllm_fl'}
+dev/images/thead-ppu-runtime/v4/image.baseline.yaml sha256 295a03138dae297ac527e3e2bdbae86399250e3820a9c892d93059f5fd02f0e7
+image sha256:4b323eb773e5eca08c7c74958d715005449ea5b3b1c7eac4d1dd40439df3e03b
+baked_packages ['flagos-device-context', 'flagmemory', 'flagrt-framework-adapter']
+baked_repos ['torch', 'vllm', 'transformers', 'ppu_sdk', 'flagtree']
+wheel_only_count 3 expected 3
+old_required_outside_baked_packages ['vllm-plugin-fl']
+repo_plugin_declaration None
+dev/images/thead-ppu-runtime/v3/image.baseline.yaml sha256 653f026360f4e35aca8a63c9b9db07ff378853b41ad3dbe1cfd908c5400c5d9b
+image sha256:12186e4d1773badd35d00f4af7af483f0da196450ea11ff4b43b510b081f3e31
+baked_packages ['flagos-device-context', 'flagmemory', 'flagrt-framework-adapter']
+baked_repos ['vllm', 'vllm-plugin-FL']
+wheel_only_count 3 expected 4
+old_required_outside_baked_packages ['vllm-plugin-fl']
+repo_plugin_declaration {'layer': 'L3', 'from': 'thead-ppu-runtime/v3 Dockerfile.repro(COPY 构建上下文)', 'commit': 'b15ff43d94dbe7a8ae5e8d63cf04c5daf336e977', 'install': 'pip (non-editable)', 'info': 'unavailable'}
+release_index_ref_id_match True
