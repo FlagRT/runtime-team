@@ -9,7 +9,9 @@ import runpy
 import sys
 import sysconfig
 
-PACKAGES = {
+import yaml
+
+MODULES = {
     "flagos-device-context": "runtime",
     "flagmemory": "flagmemory",
     "flagrt-framework-adapter": "flagrt_adapter",
@@ -17,17 +19,31 @@ PACKAGES = {
 }
 
 
-def record(stage, evidence, output, prototype, *, load=False):
+def required_packages(baseline):
+    data = yaml.safe_load(baseline.read_text(encoding="utf-8"))
+    wheels, repos = data["baked_packages"], data["baked_repos"]
+    if not isinstance(wheels, list) or not wheels or not isinstance(repos, dict):
+        raise ValueError("invalid baked_packages or baked_repos")
+    names = [item["name"] for item in wheels]
+    for repo, source in repos.items():
+        if repo.lower().startswith("vllm-plugin-"):
+            if not source["commit"] or source["commit"] == "unavailable":
+                raise ValueError(f"missing source commit for {repo}")
+            names.append(repo.lower())
+    return {name: MODULES[name] for name in names}
+
+
+def record(stage, evidence, output, prototype, required, *, load=False):
     site = Path(sysconfig.get_path("purelib")).resolve()
     shadow_paths = sorted({
         str(path) for entry in sys.path
         if (path := Path(entry or ".").resolve()) != site
         and (path.is_relative_to(prototype) or any(
-            PathFinder.find_spec(name, [entry]) is not None for name in PACKAGES.values()
+            PathFinder.find_spec(name, [entry]) is not None for name in required.values()
         ))
     })
     packages = {}
-    for name, module_name in PACKAGES.items():
+    for name, module_name in required.items():
         item = packages[name] = {"module": module_name}
         try:
             dist = metadata.distribution(name)
@@ -84,18 +100,19 @@ def record(stage, evidence, output, prototype, *, load=False):
 
 def main():
     output = Path(sys.argv[1])
-    checker_args = sys.argv[2:]
+    required = required_packages(Path(sys.argv[2]))
+    checker_args = sys.argv[3:]
     evidence = {}
     prototype = Path(__file__).resolve().parents[2] / "prototype"
-    record("before_import", evidence, output, prototype)
-    record("before_checks", evidence, output, prototype, load=True)
+    record("before_import", evidence, output, prototype, required)
+    record("before_checks", evidence, output, prototype, required, load=True)
     if checker_args:
         checker = prototype / "scripts/backend_offline_check.py"
         sys.argv = [str(checker), *checker_args]
         try:
             runpy.run_path(str(checker), run_name="__main__")
         finally:
-            record("after_checks", evidence, output, prototype)
+            record("after_checks", evidence, output, prototype, required)
 
 
 if __name__ == "__main__":
