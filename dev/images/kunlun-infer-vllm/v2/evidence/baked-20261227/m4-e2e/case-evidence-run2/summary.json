@@ -1,0 +1,174 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "case": "e2e-vllm-kv-offload-kunlunxin",
+  "executed_at": "2026-12-28T08:55:49+08:00",
+  "host": "VM-20-169-ubuntu",
+  "log_dir": "/tmp/e2e-vllm-kv-offload-kunlunxin-on8_0qlh",
+  "runtime_team_commit": "9a1bafd287a4c99db15a703843397b042b2dd2de",
+  "preferred_card": 7,
+  "selected_card": 7,
+  "container": "xliu969-fm-kv-e2e-on8z0qlh",
+  "model_dir": "/data2/xliu969/models/Qwen2.5-1.5B",
+  "flagmemory_target_commit": "3b7cdb1df0a59ea0dd935ab6fef0432ca7301dc6",
+  "steps": {
+    "card_available": "PASS",
+    "strict_container": "PASS",
+    "vllm_ready": "PASS",
+    "inference": "PASS",
+    "connector_offload": "PASS",
+    "cleanup": "PASS"
+  },
+  "result": "PASS",
+  "caliber": "baked",
+  "env_dir": "/data2/xliu969/code/runtime-team/dev/images/kunlun-infer-vllm/v2/env/v0",
+  "evidence_dir": "/data2/xliu969/code/runtime-team/dev/images/kunlun-infer-vllm/v2/evidence/baked-20261227/m4-e2e/case-evidence-run2",
+  "selected_pci_bus_id": "0000:bb:00.0",
+  "selected_device_node": "/dev/xpu6",
+  "image": {
+    "ref": "flagrt/kunlun-infer-vllm:tele4-vllm0.20.2-gems5.0.0-triton3.0.0-plugin0.2.0-poolingfix-components-v2-x86_64",
+    "id": "sha256:672ec5d07df4dad70c82a6ef20253d6e7fe75e33dcb641fac35c06c20bffa830",
+    "baseline": "/data2/xliu969/code/runtime-team/dev/images/kunlun-infer-vllm/v2/image.baseline.yaml"
+  },
+  "baked_imports": {
+    "before_import": {
+      "pid": 13,
+      "interpreter": "/root/miniconda/envs/python310_torch29_cuda/bin/python",
+      "python_version": "3.10.18",
+      "cwd": "/",
+      "safe_path": false,
+      "safe_path_supported": false,
+      "no_user_site": true,
+      "isolated": false,
+      "cwd_on_sys_path": false,
+      "pythonpath": "",
+      "pythonsafepath": "1",
+      "search_path_guarded": true,
+      "sys_path": [
+        "/tmp/flagrt-baked",
+        "/root/miniconda/envs/python310_torch29_cuda/lib/python310.zip",
+        "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10",
+        "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/lib-dynload",
+        "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages",
+        "__editable__.vllm_plugin_fl-0.2.0+g38e7dbc.finder.__path_hook__",
+        "/workspace/FlagCX/plugin/torch"
+      ],
+      "shadow_paths": [],
+      "site_packages": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages",
+      "packages": {
+        "flagos-device-context": {
+          "module": "runtime",
+          "distribution": "flagos-device-context",
+          "version": "0.5.0",
+          "distribution_location": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages",
+          "origin": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/runtime/__init__.py"
+        },
+        "flagmemory": {
+          "module": "flagmemory",
+          "distribution": "flagmemory",
+          "version": "0.3.0",
+          "distribution_location": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages",
+          "origin": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/flagmemory/__init__.py"
+        },
+        "flagrt-framework-adapter": {
+          "module": "flagrt_adapter",
+          "distribution": "flagrt-framework-adapter",
+          "version": "0.4.0",
+          "distribution_location": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages",
+          "origin": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/flagrt_adapter/__init__.py"
+        }
+      },
+      "passed": true
+    },
+    "before_checks": {
+      "pid": 13,
+      "interpreter": "/root/miniconda/envs/python310_torch29_cuda/bin/python",
+      "python_version": "3.10.18",
+      "cwd": "/",
+      "safe_path": false,
+      "safe_path_supported": false,
+      "no_user_site": true,
+      "isolated": false,
+      "cwd_on_sys_path": false,
+      "pythonpath": "",
+      "pythonsafepath": "1",
+      "search_path_guarded": true,
+      "sys_path": [
+        "/tmp/flagrt-baked",
+        "/root/miniconda/envs/python310_torch29_cuda/lib/python310.zip",
+        "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10",
+        "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/lib-dynload",
+        "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages",
+        "__editable__.vllm_plugin_fl-0.2.0+g38e7dbc.finder.__path_hook__",
+        "/workspace/FlagCX/plugin/torch",
+        "/tmp/tmpapa7mba7"
+      ],
+      "shadow_paths": [],
+      "site_packages": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages",
+      "packages": {
+        "flagos-device-context": {
+          "module": "runtime",
+          "distribution": "flagos-device-context",
+          "version": "0.5.0",
+          "distribution_location": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages",
+          "origin": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/runtime/__init__.py",
+          "loaded_file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/runtime/__init__.py",
+          "package_paths": [
+            "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/runtime"
+          ]
+        },
+        "flagmemory": {
+          "module": "flagmemory",
+          "distribution": "flagmemory",
+          "version": "0.3.0",
+          "distribution_location": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages",
+          "origin": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/flagmemory/__init__.py",
+          "loaded_file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/flagmemory/__init__.py",
+          "package_paths": [
+            "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/flagmemory"
+          ]
+        },
+        "flagrt-framework-adapter": {
+          "module": "flagrt_adapter",
+          "distribution": "flagrt-framework-adapter",
+          "version": "0.4.0",
+          "distribution_location": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages",
+          "origin": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/flagrt_adapter/__init__.py",
+          "loaded_file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/flagrt_adapter/__init__.py",
+          "package_paths": [
+            "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/flagrt_adapter"
+          ]
+        }
+      },
+      "passed": true
+    }
+  },
+  "service": {
+    "steps": {
+      "vllm_ready": "PASS",
+      "inference": "PASS",
+      "connector_offload": "PASS"
+    },
+    "host": "127.0.0.1",
+    "port": 8100,
+    "model": "qwen2.5-1.5b-kv-e2e",
+    "completion_http_status": 200,
+    "request_id": "cmpl-89c0d1fc16127316",
+    "usage": {
+      "prompt_tokens": 591,
+      "total_tokens": 607,
+      "completion_tokens": 16,
+      "prompt_tokens_details": null
+    },
+    "finish_reason": "length",
+    "checkpoints": {
+      "xpu_worker_swapped": true,
+      "cache_registered": true,
+      "copy_backend_started": true,
+      "request_reached_connector": true,
+      "completed_d2h_store": true
+    }
+  },
+  "created_container_attempted": true,
+  "docker_ps_names_unchanged": false,
+  "device_occupancy_unchanged": false
+}

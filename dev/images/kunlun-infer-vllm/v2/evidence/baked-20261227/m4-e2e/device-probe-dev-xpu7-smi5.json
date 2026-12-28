@@ -1,0 +1,26 @@
+XCCL /opt/kunlun/lib/libbkcl.so loaded
+[35mSYMBOL_REWRITE [0m[32mtorch success[0m
+{
+  "dev_nodes": [
+    "xpu0",
+    "xpu1",
+    "xpu2",
+    "xpu3",
+    "xpu4",
+    "xpu5",
+    "xpu6",
+    "xpu7",
+    "xpuctrl"
+  ],
+  "cuda_visible_devices": "7",
+  "open_xpu7": "ok",
+  "open_xpuctrl": "ok",
+  "torch": "2.9.0+cu129",
+  "device_count": 1,
+  "device_name": "GPU",
+  "alloc_ok": true,
+  "alloc_shape": [
+    512,
+    1024
+  ]
+}
