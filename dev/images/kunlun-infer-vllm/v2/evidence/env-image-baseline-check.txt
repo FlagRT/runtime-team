@@ -1,0 +1,12 @@
+[PASS] image: flagrt/kunlun-infer-vllm:tele4-vllm0.20.2-gems5.0.0-triton3.0.0-plugin0.2.0-poolingfix-components-v2-x86_64 -> sha256:672ec5d07df4dad70c82a6ef20253d6e7fe75e33dcb641fac35c06c20bffa830
+[PASS] env_current: dev/images/kunlun-infer-vllm/v2/env/v0/
+[INFO] FlagCX: commit=0beba7aa7e76 取自基座 pip 元数据，无 io.flagrt.flagcx.commit 标签可核对，由 image id 兜底
+[INFO] vllm_plugin_fl: commit=38e7dbc20197 取自基座 pip 元数据，未登记 commit 标签（COMMIT_LABEL），由 image id 兜底
+[PASS] flagos-device-context: wheel version=0.5.0（flagos_device_context-0.5.0-py3-none-any.whl）
+[PASS] flagos-device-context: wheel sha256 与构建上下文一致: flagos_device_context-0.5.0-py3-none-any.whl ef24fd3558be…
+[PASS] flagmemory: wheel version=0.3.0（flagmemory-0.3.0-py3-none-any.whl）
+[PASS] flagmemory: wheel sha256 与构建上下文一致: flagmemory-0.3.0-py3-none-any.whl 38fa973fae7f…
+[PASS] flagrt-framework-adapter: wheel version=0.4.0（flagrt_framework_adapter-0.4.0-py3-none-any.whl）
+[PASS] flagrt-framework-adapter: wheel sha256 与构建上下文一致: flagrt_framework_adapter-0.4.0-py3-none-any.whl 11bf3699d9c1…
+[INFO] FlagCX: 镜像内 /workspace/FlagCX/plugin/torch 无 .git，该资产只有 pip 元数据这一个 commit 来源
+[PASS] vllm_plugin_fl: /workspace/vllm-plugin-FL/.git HEAD=38e7dbc20197（镜像自证，不依赖标签）

@@ -1,0 +1,278 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "source_commit": "958e4a57c82e81369a2c38cb16f283e18a0d857d",
+  "machine": "PTG_0",
+  "cards": [
+    14,
+    15
+  ],
+  "single_card": 14,
+  "model": "Qwen3-Embedding-0.6B",
+  "entry": "dev/device-context/PPU/probes/run_acceptance_ppu.sh",
+  "env": "dev/images/thead-ppu-runtime/v4/env/v0",
+  "runs": {
+    "baked": {
+      "run_id": "baked-r22",
+      "image": "sha256:4b323eb773e5eca08c7c74958d715005449ea5b3b1c7eac4d1dd40439df3e03b",
+      "overall": "PASS",
+      "rc": 0,
+      "steps": [
+        {
+          "step": "s01",
+          "rc": 0,
+          "verdict": "PASS"
+        },
+        {
+          "step": "s02",
+          "rc": 0,
+          "verdict": "PASS"
+        },
+        {
+          "step": "s03",
+          "rc": 0,
+          "verdict": "PASS"
+        },
+        {
+          "step": "s04",
+          "rc": 0,
+          "verdict": "CONFORMANCE_PASS"
+        },
+        {
+          "step": "s05",
+          "rc": 0,
+          "verdict": "CONFORMANCE_PASS"
+        },
+        {
+          "step": "s06",
+          "rc": 0,
+          "verdict": "CONTRACT_INVARIANTS_PASS"
+        },
+        {
+          "step": "s07",
+          "rc": 0,
+          "verdict": "TRAIN_LEG_PASS 6/6"
+        },
+        {
+          "step": "s08",
+          "rc": 0,
+          "verdict": "INFER_LEG_PASS"
+        },
+        {
+          "step": "s09",
+          "rc": 0,
+          "verdict": "SERVE_STANDARD_PASS SERVE_LEG_PASS | 10/10 SERVE_STANDARD_PASS"
+        },
+        {
+          "step": "s10",
+          "rc": 0,
+          "verdict": "SCHED_EFFECT_PASS（applicable=True · i ERROR_RECOVERY_LOOP_PASS | 闭环 5 / 跳过 0 / 失败 0 === STREAM_SEMANTICS_PASS: 8/8 子项通过 STREAM_PRIORITY_SCHED_EFFECT_PASS（applicable=True · i"
+        },
+        {
+          "step": "s11",
+          "rc": 0,
+          "verdict": "GRAPH_CAPTURE_PASS"
+        },
+        {
+          "step": "s12",
+          "rc": 0,
+          "verdict": "STREAM_QUOTA_PASS"
+        },
+        {
+          "step": "s13",
+          "rc": 0,
+          "verdict": "DUTY_RESPONSE_PASS"
+        }
+      ],
+      "results": {
+        "baked-r22/graph_capture_stream_result.json": {
+          "verdict": "GRAPH_CAPTURE_PASS",
+          "passed": 4,
+          "total": 4
+        },
+        "baked-r22/s01-imports.json": {
+          "before_import": {
+            "passed": true,
+            "errors": {}
+          },
+          "before_checks": {
+            "passed": true,
+            "errors": {}
+          },
+          "after_checks": {
+            "passed": true,
+            "errors": {}
+          }
+        },
+        "baked-r22/s02-imports.json": {
+          "before_import": {
+            "passed": true,
+            "errors": {}
+          },
+          "before_checks": {
+            "passed": true,
+            "errors": {}
+          },
+          "after_checks": {
+            "passed": true,
+            "errors": {}
+          }
+        },
+        "baked-r22/s04_conf13.json": {
+          "verdict": "CONFORMANCE_PASS",
+          "passed": 13,
+          "total": 13
+        },
+        "baked-r22/s05_confinfer6.json": {
+          "verdict": "CONFORMANCE_PASS",
+          "passed": 6,
+          "total": 6
+        },
+        "baked-r22/s06_invariants.json": {
+          "verdict": "CONTRACT_INVARIANTS_PASS",
+          "passed": 4,
+          "total": 4
+        },
+        "baked-r22/s08_infer_leg.json": {
+          "verdict": "INFER_LEG_PASS",
+          "passed": 13,
+          "total": 13,
+          "skipped": [
+            "vendor_code_map"
+          ],
+          "perf": {
+            "batch": 3,
+            "rounds": 5,
+            "avg_latency_ms": 22.98,
+            "p50_latency_ms": 22.5,
+            "p90_latency_ms": 24.58,
+            "throughput_sent_per_s": 130.54
+          }
+        },
+        "baked-r22/s13_duty.json": {
+          "verdict": "DUTY_RESPONSE_PASS",
+          "total": 78,
+          "ok": 73,
+          "fail": 0,
+          "skip": 5
+        },
+        "baked-r22/stream_quota_result.json": {
+          "verdict": "STREAM_QUOTA_PASS",
+          "passed": 3,
+          "total": 3
+        },
+        "baked-r22/train_leg_result_rank0.json": {
+          "verdict": "TRAIN_LEG_PASS",
+          "passed": 6,
+          "total": 6,
+          "perf": {
+            "steps": 50,
+            "batch": 4,
+            "seq": 128,
+            "tokens_per_s_per_rank": 2135.6,
+            "tokens_per_s_total": 4271.2,
+            "elapsed_s": 11.99
+          }
+        },
+        "baked-r22/train_leg_result_rank1.json": {
+          "verdict": "TRAIN_LEG_PASS",
+          "passed": 6,
+          "total": 6,
+          "perf": {
+            "steps": 50,
+            "batch": 4,
+            "seq": 128,
+            "tokens_per_s_per_rank": 2129.7,
+            "tokens_per_s_total": 4259.5,
+            "elapsed_s": 12.02
+          }
+        },
+        "baked-r22-t3/consumer/proto_infer_serve_result.json": {
+          "verdict": "SERVE_LEG_PASS",
+          "passed": 10,
+          "total": 10,
+          "perf": {
+            "qps": 124.6,
+            "latency_ms_p50": 20.7,
+            "latency_ms_max": 32.8,
+            "rounds": 5,
+            "batch": 3
+          }
+        },
+        "baked-r22-t456/stream_semantics_full_result_ppu.json": {
+          "verdict": "STREAM_SEMANTICS_PASS",
+          "passed": 8,
+          "total": 8
+        },
+        "baked-r22-t456/t4_errorloop_ppu.json": {
+          "verdict": "ERROR_RECOVERY_LOOP_PASS",
+          "skipped": 0,
+          "failed": 0,
+          "closed_loops": 5
+        },
+        "baked-r22-t456/t5_stream_semantics_full_result.json": {
+          "verdict": "STREAM_SEMANTICS_PASS",
+          "passed": 8,
+          "total": 8
+        },
+        "baked-r22-t456/t6_sched_effect_ppu.json": {
+          "verdict": "STREAM_PRIORITY_SCHED_EFFECT_PASS",
+          "applicable": true,
+          "instrument_valid": true,
+          "effect_observed": false
+        },
+        "delegated_rc": {
+          "form": [
+            "0"
+          ],
+          "consumer": [
+            "0"
+          ],
+          "service_processes_remaining_excluding_defunct": [
+            "0"
+          ],
+          "error_stream_schedule": [
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "literal_metrics": {
+          "train": [
+            "15.4498→11.1530",
+            "15.4498→11.1530"
+          ],
+          "infer": [
+            "0.6391"
+          ],
+          "service": [
+            "0.4118"
+          ]
+        }
+      },
+      "origin_checks": {
+        "counts": {
+          "at_exit": 35,
+          "before_collection": 39,
+          "before_execution": 39,
+          "loaded_before_probe": 1
+        },
+        "failed": [],
+        "missing_pairs": [],
+        "no_exit_snapshot": [
+          "1522-1798443635134135845",
+          "2161-1798443661752505474",
+          "3484-1798443707569594070",
+          "3807-1798443717994263906"
+        ]
+      }
+    }
+  },
+  "parent_reference": {
+    "commit": "5a3fe8451d9c4d33c62d029ad28c3a142a6f0ead",
+    "summary": "../baked-20261228/summary.json",
+    "same_machine": true,
+    "same_physical_cards": false,
+    "rerun": false
+  },
+  "overall": "PASS"
+}

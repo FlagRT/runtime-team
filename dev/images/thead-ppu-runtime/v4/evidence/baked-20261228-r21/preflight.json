@@ -1,0 +1,30 @@
+{
+  "test": "baked_packages alone (declaration feasibility only, not a patched checker)",
+  "checks": [
+    {
+      "baseline": "v4",
+      "baked_packages": [
+        "flagos-device-context",
+        "flagmemory",
+        "flagrt-framework-adapter"
+      ],
+      "count": 3,
+      "expected": 3,
+      "matched": true
+    },
+    {
+      "baseline": "v3",
+      "baked_packages": [
+        "flagos-device-context",
+        "flagmemory",
+        "flagrt-framework-adapter"
+      ],
+      "count": 3,
+      "expected": 4,
+      "matched": false
+    }
+  ],
+  "inference_regression": "NOT_RUN: released image absent",
+  "training_rerun": "NOT_RUN: inference regression prerequisite unmet",
+  "checker_modified": false
+}

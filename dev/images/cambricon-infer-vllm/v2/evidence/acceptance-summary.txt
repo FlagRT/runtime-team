@@ -1,0 +1,61 @@
+寒武纪 MLU590 服务化两段复验 · cambricon-infer-vllm v2（NEUWARE 4.7.2 档 / vLLM 0.24.0 线）
+
+镜像      flagrt/cambricon-infer-vllm:2.3.0-0.3.0-neuware4.7.2-py312-vllm0.24.0-pluginfl0.3.0-torch2.11-torchmlu1.33.1-components-v2-x86_64
+image id  sha256:7a36b76811b2d8011a8927fad56c2849871b6db3168e99081d8930bb756b4883
+父镜像    harbor.baai.ac.cn/flagos-app/vllm0.24.0-cambricon-neuware4.7.2:2.3.0-0.3.0
+          image id sha256:b9e29a59ee629068740a6344d21e448079fd4c6788a6317aeb857e9ca21a471f
+          registry digest sha256:6fcf225e966107e6616aefcace6a3e2240ded49b6b619c6203f194fe6507805a
+执行机    HWJ_1（tza-0a06-ai02-em9）· 2026-12-27
+用卡      单卡段 MLU_VISIBLE_DEVICES=6；收尾回读 6,7（卡 3/4 为他人 elasticsearch 作业，未使用）
+容器      运行时与服务化同一个登记形态容器 flagrt-mlu-infer-v2-demo-mlu2（本目录 demo/，up.sh --strict）
+模型      /root/models/models--Qwen--Qwen3-Embedding-0.6B/snapshots/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
+口径      两段均为固化物口径（R=baked ⇒ 组件包取镜像内
+          /flagos/lib/python3.12/site-packages/runtime，PYTHONSAFEPATH=1 且 PYTHONPATH 置空）。
+          三个固化 wheel 已在推理底座内 ⇒ 服务容器与运行时容器合一（C=CV=同一容器，
+          SV_MANAGE_CV=0 使容器生命周期仍由 up.sh / compose down 掌管），
+          训练腿那轮 sv2 只能按仓内副本口径单列运行的成因（服务容器用的应用镜像不含三个
+          固化 wheel）在本镜像上消失。
+
+执行命令（仓根）
+  MLU_MODELS_DIR=/srv/hf_cache/models bash dev/lib/up.sh dev/images/cambricon-infer-vllm/v2/demo --strict
+  R=baked C=flagrt-mlu-infer-v2-demo-mlu2 CV=flagrt-mlu-infer-v2-demo-mlu2 SV_MANAGE_CV=0 \
+    DEV=6 DEV2=6,7 PORT=8105 RUNID=v2_infer_baked_20261227 \
+    bash dev/device-context/MLU590/probes/run_acceptance_cambricon.sh --only sv1,sv2
+
+证据目录（协作仓 dev/device-context/MLU590/probes/acceptance_cambricon_out/run_v2_infer_baked_20261227/）
+
+段     口径    rc  verdict                                   证据
+sv1    baked   0   SERVE_STANDARD_PASS (ready=1 smoke=1)     sv1-serve_driver.log、sv1/serve_standard.log、sv1/
+                   （服务就绪 t=360s · 冒烟 /v1/embeddings
+                     维度=1024 范数=1.000001 · 冒烟耗时 111s）
+sv2    baked   0   SERVE_LEG_PASS | 10/10                    sv2-consumer.log、sv2-consumer_warm.log、sv2/
+                   （区分度 0.4091 · p50 245.5 ms ·
+                     0.22 句/s · max 67531.3 ms）
+
+overall: 2/2 段 rc=0 且 verdict 为 PASS（入口自判定行：overall: PASS）。
+
+与训练腿那轮的服务化两段对照（run_v2_baked_20261227_fix/sv1 与 run_v2_sv2_repo_20261227/sv2）
+  sv1  SERVE_STANDARD_PASS      → SERVE_STANDARD_PASS      同判定（本轮为登记形态容器，非临时容器）
+  sv2  SERVE_LEG_PASS 10/10     → SERVE_LEG_PASS 10/10     逐字相同；且口径由仓内副本改为固化物
+       区分度 0.4091            → 区分度 0.4091            逐字相同
+       p50 246.1 ms             → p50 245.5 ms            同量级
+       12.20 句/s               → 0.22 句/s               读数差一个量级，成因见下
+
+吞吐读数的差异（不是判据，判据是该段 10 项全通过；qps 的判据只是 qps > 0）
+  qps = 轮数 × 批量 ÷ 总耗时，一次长尾请求即可压掉整段读数。两轮的长尾量级一致
+  （本轮 max 67531.3 ms，参照那轮 max 67869.9 ms），只是落在了不同的轮次：
+  参照那轮长尾落在预热轮（预热轮 0.09 句/s / p50 43557.9 ms，计时轮已无长尾 ⇒ 12.20 句/s），
+  本轮落在计时轮（预热轮 0.16 句/s / p50 252.4 ms，计时轮 0.22 句/s / max 67531.3 ms）。
+  稳态时延读数 p50 两轮逐字同量级（245.5 ms 对 246.1 ms），据此判定为长尾落点差异、
+  不是本镜像的性能回归。
+
+厂商推理插件（vllm-plugin-fl 0.3.0）
+  本镜像不固化该插件，沿用父镜像自带版本。两段以真模型行使 /v1/embeddings 池化路径均为 PASS，
+  即寒武纪线不命中 dev/issues/vllm-plugin-fl-pooling-dispatch 登记的池化输出类型漏判
+  （该缺陷要求 current_platform.is_cuda_alike() 为真；寒武纪走 torch_mlu 的 PrivateUse1 路线、
+  device_type=mlu，不进该分支）。判断依据另见 README.md「为什么不固化 vLLM 插件」。
+
+收尾
+  sv2 段后容器内残留 vllm / serve_standard 进程数 = 0；卡 6/7 显存回读
+  free=94.79 GiB / total=94.79 GiB（驱动基线）。本组自起的 demo 与 env/v0 两个容器
+  验收后 compose down 删除；他人 8 个容器全程未动。

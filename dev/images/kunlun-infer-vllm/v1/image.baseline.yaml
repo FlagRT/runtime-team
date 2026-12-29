@@ -13,8 +13,10 @@ image:
 # ── 与自建基线的差异（ADR-0007 / ADR-0026）──────────────────────────────
 # ① 整体 = 上游发布产物 ⇒ 全部条目 from: base_image。
 # ② 镜像内无 .git ⇒ 无自证 commit 锚；版本主锚 = Harbor digest，辅锚 = pip 版本号 + 镜像 Label。
-# ③ 版本取证方式：P800-A 对 fresh docker run/exec 已知 ENOEXEC（单机病），版本取自在跑容器
-#    flagmem-train-p800a（同一镜像，conda env python310_torch29_cuda）pip list 只读实测（2026-11-09）。
+# ③ 版本取证方式：版本取自在跑容器 flagmem-train-p800a（同一镜像，conda env
+#    python310_torch29_cuda）pip list 只读实测（2026-11-09）。容器调用形态：镜像 Entrypoint=["/bin/bash"]、
+#    Cmd 为空且入口点不带 -c ⇒ 直接追加命令会被 bash 当脚本文件执行、退出码 126；临时起容器取证
+#    须给 -c 或显式覆盖 entrypoint。
 # ④ KV connector：vllm.distributed.kv_transfer.kv_connector.v1.simple_cpu_offload_connector
 #    在本镜像 import 实测可用（2026-11-09）——这正是定档动机（operator-runtime v2 的 vllm 0.13.0 缺它）。
 
@@ -78,3 +80,9 @@ mounted_repos: {}            # 推理腿无挂载覆盖依赖
 changelog:
   - date: "2026-11-09"
     what: 首次登记（manual-registration）。定档依据 = ADR-0026（昆仑芯 KV connector 运行环境，选项 A；2026-11-09 P800-A 真卡三件验证通过）。
+  - date: "2026-12-27"
+    what: 订正注释 ③ 的容器调用形态口径。此前写的「P800-A 对 fresh docker run/exec 已知 ENOEXEC（单机病）」
+      据三态实证（不给 -c ⇒ 126；给 -c ⇒ rc=0；显式 --entrypoint ⇒ rc=0；父镜像与固化后新镜像逐字一致）
+      定性为调用姿势问题，不是镜像能力缺陷、也不是单机病；版本锁定字段与基线锚一字未改。
+      依据见 dev/images/kunlun-infer-vllm/v2/evidence/entrypoint-126-probe.txt 与
+      v1/evidence/pre-baked-20261227/enoexec-probes.log。

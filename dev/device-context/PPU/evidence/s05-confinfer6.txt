@@ -1,0 +1,16 @@
+# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/dc_t456 RUNID=stage6-v0bind bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03,s04,s05,s06,s07,s08,s09,s10,s11,s12,s13
+# cwd: <repo root>
+# 原件取回位置（执行机 PTG_1）：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/stage6-v0bind/s05-confinfer6.log
+
+=== 统一运行时 conformance: backend=ppu, chip=ppu, 用例数=6 ===
+[env] runtime:ppu=0.1.0 devices=1
+  [PASS   ] i1_device_context_after_load 加载后上下文可用: logits.shape=(4, 64)
+  [PASS   ] i2_infer_forward_stream_order 多轮前向同流顺序: 固定输入逐轮一致(误差=0.00e+00) = True
+  [PASS   ] i3_kv_buffer_visibility      KV 跨流可见性: 写入流→事件→计算流, 读回全 8 = True
+  [PASS   ] i4_d2h_sample_transfer       D2H 采样回传: logits.cpu()→topk, shape=(4, 3)
+  [PASS   ] i5_longrun_device_state      长驻 20 轮: 累计 logits=3.15e+00, 无 NaN/Inf = True
+  [PASS   ] i6_pipeline_overlap          流水线依赖链: 末轮数据正确(rel_err=6.59e-06)=True | 观测: pipe=0.004s serial=0.001s 重叠率=-467.8
+
+=== 汇总: 6/6 通过 ===
+结论: CONFORMANCE_PASS
+结果已写入 /acceptance-out/stage6-v0bind/s05_confinfer6.json

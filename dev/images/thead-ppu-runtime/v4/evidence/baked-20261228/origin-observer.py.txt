@@ -1,0 +1,75 @@
+"""Read-only startup observer for PPU acceptance. Never pre-import tested modules."""
+import atexit, base64, hashlib, json, os, sys, sysconfig, time, traceback
+from importlib import metadata, util
+from importlib.machinery import PathFinder
+from pathlib import Path
+
+root = Path('/proof')
+site = Path(sysconfig.get_path('purelib')).resolve()
+src = Path('/check/prototype')
+parent = os.getenv('PPU_RUN') == 'parent'
+pins = json.loads(Path('/pins.json').read_text())
+targets = dict(zip(('runtime','flagmemory','flagrt_adapter'),
+                   ('flagos-device-context','flagmemory','flagrt-framework-adapter')))
+token = f'{os.getpid()}-{time.time_ns()}'
+def snapshot(stage):
+    row = dict(stage=stage,pid=os.getpid(),argv=sys.argv[:4],time_ns=time.time_ns(),
+               interpreter=sys.executable,python=sys.version.split()[0],purelib=str(site),
+               safe_path=bool(getattr(sys.flags,"safe_path",0)),sys_path=sys.path[:],
+               PYTHONPATH=os.getenv('PYTHONPATH'),packages={},shadow_paths=[],passed=False)
+    try:
+        assert row['safe_path'] and row['PYTHONPATH']=='' and row['python']=='3.12.3'
+        assert Path(sys.executable).resolve()==Path('/usr/local/bin/python3').resolve()
+        for name,dist in targets.items():
+            base = src if parent and name=='runtime' else site
+            item = row['packages'][name] = {'distribution':dist}
+            for entry in sys.path:
+                if Path(entry or '.').resolve()!=base and PathFinder.find_spec(name,[entry]):
+                    row['shadow_paths'].append([entry,name])
+            spec = util.find_spec(name)
+            ds = list(metadata.distributions(name=dist))
+            if parent:
+                assert not ds
+                item['distribution_absent']=True
+                if name!='runtime':
+                    assert spec is None
+                    continue
+            origin=Path(spec.origin).resolve(strict=True)
+            item['origin']=str(origin)
+            assert origin==base/name/'__init__.py'
+            if not parent:
+                assert len(ds)==1
+                d=ds[0]
+                item.update(version=d.version,distribution_location=str(Path(d.locate_file('')).resolve()))
+                assert d.version==pins[dist] and item['distribution_location']==str(site)
+                owned={str(f):f for f in d.files or ()}
+                f=owned[str(origin.relative_to(site))]
+                item['owned_by_distribution']=True
+                h=base64.urlsafe_b64encode(hashlib.sha256(origin.read_bytes()).digest()).decode().rstrip('=')
+                assert f.hash.mode=='sha256' and f.hash.value==h
+                item['record_hash_match']=True
+            if name in sys.modules:
+                mod=sys.modules[name]
+                item['loaded_file']=str(Path(mod.__file__).resolve())
+                assert item['loaded_file']==str(origin) and [Path(x).resolve() for x in mod.__path__]==[base/name]
+                files=[Path(m.__file__).resolve() for k,m in list(sys.modules.items()) if k.startswith(name+'.') and getattr(m,'__file__',None)]
+                assert all(x.is_relative_to(base/name) and (parent or str(x.relative_to(base)) in owned) for x in files)
+                item['loaded_submodules']=len(files)
+        assert not row['shadow_paths']
+        row['passed']=True
+    except BaseException:
+        row['error']=traceback.format_exc()
+    with (root/(token+'-'+stage+'.json')).open('x') as out:
+        json.dump(row,out,ensure_ascii=False)
+    if not row['passed']:
+        print('Isolation check failed',row.get('error'),file=sys.stderr,flush=True)
+        os._exit(86)
+snapshot('before_collection')
+seen=False
+def audit(event, args):
+    global seen
+    if not seen and event in ('cpython.run_file','cpython.run_module','cpython.run_command','cpython.run_stdin','cpython.run_startup'):
+        seen=True
+        snapshot('before_execution')
+sys.addaudithook(audit)
+atexit.register(snapshot,'at_exit')

@@ -16,6 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+faiss = ["faiss-cpu==1.12.0"]
 test = ["pytest>=8,<9", "httpx>=0.27,<1", "fastapi>=0.115,<1", "pydantic>=2,<3"]
 serve = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1", "pydantic>=2,<3"]
 

@@ -1,0 +1,48 @@
+## v0.5.0 发布记录核对（2026-12-22，本机）
+
+# 一、制作者本地（macOS 14, 构建 /opt/homebrew/bin/python3.11 = 3.11.15, setuptools 82.0.0；安装验证 python3 = 3.13.12）
+$ /opt/homebrew/bin/python3.11 -m pip wheel ./src --no-deps --no-build-isolation -w dist
+Successfully built flagos-device-context
+$ python3.11 -c "from setuptools import build_meta; build_meta.build_sdist('dist')"
+flagos_device_context-0.5.0.tar.gz
+
+$ shasum -a 256 dist/*
+ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835  flagos_device_context-0.5.0-py3-none-any.whl   (213,033 B)
+490cc70dc2b7e4d6a7ddc280f8e24dddba31cb96c5eb328f748c588667447be9  flagos_device_context-0.5.0.tar.gz            (186,069 B)
+
+$ unzip -l dist/*.whl | tail -2
+36 files | json_count = 0
+
+# 二、干净 venv 安装验证
+component 0.5.0 iface 0.1.0 exports 47 HANDLE_EXT_KEYS_in_all True
+installed smoke: === 结果: 28 通过 / 0 失败 ===  rc=0
+wheel 解包 + 同目录旧 dataclasses.py：=== 结果: 28 通过 / 0 失败 ===  rc=0
+conformance/runner.py --help rc=0 ; demos/demo_unified.py --help rc=0 ;
+proto/proto_infer_serve.py --help rc=0 ; proto/proto_error_recovery_loop.py --help rc=0
+sdist 安装（python3.11 venv）：component 0.5.0 exports 47
+
+# 三、五后端离线契约自检（发包仓 main 代码，2026-12-22）
+ascend 92/0/2 · kunlun 114/0/1 · ppu 118/0/1 · cambricon 113/0/0 · biren 83/0/1
+
+# 四、GitHub 侧（Release runtime-v0.5.0, id 492160955）
+tag runtime-v0.5.0 -> 231027a0aec5f6c6fc417aab5415fb9f6f9ffc8d
+main at release: 231027a ; main after docs note: 12afb56
+release: name="runtime v0.5.0 · 增量版（biren 后端 / HANDLE_EXT_KEYS / MLU590 能力声明 / 安装版冒烟入口修复）"
+         draft=False prerelease=False body=6769 chars
+asset flagos_device_context-0.5.0-py3-none-any.whl  size=213033 state=uploaded
+  digest=sha256:ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835  (== 本地)
+asset flagos_device_context-0.5.0.tar.gz            size=186069 state=uploaded
+  digest=sha256:490cc70dc2b7e4d6a7ddc280f8e24dddba31cb96c5eb328f748c588667447be9  (== 本地)
+
+# 五、Release URL 下载核对
+$ pip download --no-deps <wheel URL>
+Successfully downloaded flagos-device-context
+shasum -a 256 piptest/flagos_device_context-0.5.0-py3-none-any.whl
+ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835  （一致）
+pip install 后：runtime.__component_version__=0.5.0 exports=47
+$ pip download --no-deps <sdist URL>
+ProxyError: HTTPSConnectionPool(host='release-assets.githubusercontent.com', port=443)
+  (Caused by ProxyError('Cannot connect to proxy.', TimeoutError('timed out')))
+curl -sSI --max-time 20 -L <wheel URL>: 302 -> release-assets.githubusercontent.com ; 直连 TCP 443 超时 (nc)
+curl（经本机代理 127.0.0.1:57531）: CONNECT tunnel failed, response 502
+⇒ sdist URL 直连本轮未成功（签发时隙内出口受限），以 GitHub 资产 digest = 本地 sha 为内容一致依据。

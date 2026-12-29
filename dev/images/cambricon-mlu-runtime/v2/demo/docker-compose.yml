@@ -1,0 +1,131 @@
+# cambricon-mlu-runtime v2 的 demo 运行环境 —— 镜像验收期专用（规范见 dev/ENV-SPEC.md §3.2）。
+# 本目录 = 一套完备运行环境：本文件（启动与装配）+ env.baseline.yaml（由 baseline.py 生成的版本事实）。
+# 装配文件按 §3.2 显式从头撰写，不以 compose extends / include 继承任何既有环境。
+#
+# 【定位】demo 只在镜像验收期使用：跑 17 段全量验收单（固化物口径）。正式首发运行环境是
+# 同镜像的 env/v0，两者装配差一项 —— 本文件额外把协作仓根挂到 /workspace 供验收探针取用。
+# 只管容器生命周期（起容器 / 停容器 / 环境核对）。本镜像为运行时层镜像、不含 vLLM，
+# 服务化须在同线应用镜像内经本组统一入口 serve_standard.sh 进行，本环境不另设第二服务入口。
+#
+# 【寒武纪实情（勿照抄昇腾 / 昆仑芯 / PPU）】
+#   · 档位由宿主驱动决定，不是「取最新线」；现行档位与镜像见现行锁定声明。
+#   · 宿主无 /usr/local/neuware（只有驱动）⇒ 全部 MLU 软件栈在镜像内；cnmon 是宿主工具，
+#     必须挂进容器才能在容器内查卡。
+#   · 无容器 toolkit（不像昇腾的 Ascend-docker-runtime）⇒ 直接声明式授予设备节点，
+#     不用 --runtime，不需要 --privileged。
+#   · 选卡变量 MLU_VISIBLE_DEVICES（不是 CUDA_VISIBLE_DEVICES / ASCEND_RT_VISIBLE_DEVICES）；
+#     无带卡容器独占（同 P800 / PPU，与昇腾相反）。
+#   · 基座解释器为 /flagos/bin/python3（不在 /usr/bin）；/opt/triton 经镜像 BASH_ENV
+#     只在 shell 启动时进 PYTHONPATH ⇒ 容器内核对一律走 bash -lc。
+#
+# 【宿主目录】MLU_MODELS_DIR 指定的模型目录为只读，须为现有宿主绝对路径，其下须有样例
+# 引用的模型子目录。缺省不给值即拒绝启动。
+#
+# 【运行环境层包】transformers 按 ENV-SPEC §3.3 在环境层加装（镜像与基座都不带）：
+# up.sh 起容器后由 baseline.py install 幂等安装，--strict 装完核对容器内已装版本。
+#
+# 【设备纪律】映射全部 8 卡的节点 ⇒ 容器内逻辑号 == 宿主物理号；实际用卡由
+# MLU_VISIBLE_DEVICES 授予。每次起容器前用 cnmon 复核：所选卡零计算进程、显存处于驱动基线。
+#
+# 从仓根启动（先按上述要求确认空闲卡与模型目录）：
+#   cnmon | head -40
+#   WORKSPACE_ROOT=$PWD MLU_MODELS_DIR=<宿主模型目录> \
+#     bash dev/lib/up.sh dev/images/cambricon-mlu-runtime/v2/demo --strict
+# 收尾（确认自己的进程已结束，不操作其他容器）：
+#   WORKSPACE_ROOT=$PWD MLU_MODELS_DIR=<宿主模型目录> docker compose \
+#     -f dev/images/cambricon-mlu-runtime/v2/demo/docker-compose.yml down
+# 镜像验收结束即冻结，不作为新建运行环境的起点（§3.2）。
+
+name: flagrt-mlu-v2-demo
+
+x-flagrt:
+  image_baseline: ../image.baseline.yaml
+  # 三个运行时组件已固化进镜像（见镜像基线 baked_packages）⇒ 本环境不挂载任何 repo，
+  # 也不得以源码挂载或环境层包覆盖镜像内的三个 wheel。
+  mounted_repos: {}
+  # 运行环境层包（ENV-SPEC §3.3）：只加新包不覆盖 baked 包；up.sh 起容器后幂等安装
+  # （pip install transformers==4.57.1 -i <index_url>），--strict 核对容器内已装版本。
+  # 为什么在环境层而不烤进镜像：它是样例侧的模型加载依赖，不是本组交付的运行时组件；
+  # 按 §2.3，要改镜像内的包才走晋升重建。
+  env_packages:
+    - name: transformers
+      version: "4.57.1"
+      index_url: https://pypi.org/simple
+      wheel:
+        filename: transformers-4.57.1-py3-none-any.whl
+        sha256: b10d05da8fa67dc41644dbbf9bc45a44cb86ae33da6f9295f5fbf5b7890bd267
+        source: https://pypi.org/simple
+      install: up.sh
+
+services:
+  runtime-mlu:
+    container_name: flagrt-mlu-v2-demo-mlu2
+    image: flagrt/cambricon-mlu-runtime:2.3.0-neuware4.7.2-py312-torch2.11-torchmlu1.33.1-triton3.4.0mlu2.1.1-components-v2-x86_64
+    pull_policy: never
+    network_mode: host
+    shm_size: 64g
+    tty: true
+    stdin_open: true
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - seccomp=unconfined
+    devices:
+      # cambricon_ctl 是设备访问前提（缺 ctl 则 cnmon / 设备枚举失效）；gdr = GDR 直通；
+      # ipcmN = 卡间 IPC 通道（CNCL 用）。共 18 个节点。
+      - /dev/cambricon_ctl:/dev/cambricon_ctl
+      - /dev/cambricon_gdr:/dev/cambricon_gdr
+      - /dev/cambricon_dev0:/dev/cambricon_dev0
+      - /dev/cambricon_dev1:/dev/cambricon_dev1
+      - /dev/cambricon_dev2:/dev/cambricon_dev2
+      - /dev/cambricon_dev3:/dev/cambricon_dev3
+      - /dev/cambricon_dev4:/dev/cambricon_dev4
+      - /dev/cambricon_dev5:/dev/cambricon_dev5
+      - /dev/cambricon_dev6:/dev/cambricon_dev6
+      - /dev/cambricon_dev7:/dev/cambricon_dev7
+      - /dev/cambricon_ipcm0:/dev/cambricon_ipcm0
+      - /dev/cambricon_ipcm1:/dev/cambricon_ipcm1
+      - /dev/cambricon_ipcm2:/dev/cambricon_ipcm2
+      - /dev/cambricon_ipcm3:/dev/cambricon_ipcm3
+      - /dev/cambricon_ipcm4:/dev/cambricon_ipcm4
+      - /dev/cambricon_ipcm5:/dev/cambricon_ipcm5
+      - /dev/cambricon_ipcm6:/dev/cambricon_ipcm6
+      - /dev/cambricon_ipcm7:/dev/cambricon_ipcm7
+    volumes:
+      # cnmon 是宿主工具（宿主无 neuware，容器内也不自带）；不挂则容器内无法查卡
+      - type: bind
+        source: /usr/bin/cnmon
+        target: /usr/bin/cnmon
+        read_only: true
+        bind:
+          create_host_path: false
+      # 验收期专用：仓根整体挂到 /workspace 只使验收探针代码可见、不使其生效
+      # （ENV-SPEC §2.1；固化物口径下由 PYTHONSAFEPATH=1 与 PYTHONPATH= 保证加载的是镜像内制品）。
+      # 正式运行环境 env/v0 不作此声明（§3.4：不把协作仓整根 bind 进正式环境）。
+      - type: bind
+        source: ${WORKSPACE_ROOT:?set_repo_root}
+        target: /workspace
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${MLU_MODELS_DIR:?set_host_models_dir}
+        target: /root/models
+        read_only: true
+        bind:
+          create_host_path: false
+    working_dir: /workspace
+    environment:
+      DO_NOT_TRACK: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      XDG_CACHE_HOME: /tmp/flagrt-cache
+      TRITON_CACHE_DIR: /tmp/flagrt-cache/triton
+      TORCHINDUCTOR_CACHE_DIR: /tmp/flagrt-cache/torchinductor
+      HF_HOME: /tmp/flagrt-cache/huggingface
+      HF_HUB_CACHE: /tmp/flagrt-cache/huggingface/hub
+    healthcheck:
+      test: [CMD, grep, -qx, sleep, /proc/1/comm]
+      interval: 2s
+      timeout: 2s
+      retries: 3
+    restart: 'no'
+    command: sleep infinity

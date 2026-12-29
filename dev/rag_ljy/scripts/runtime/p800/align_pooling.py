@@ -1,14 +1,6 @@
-"""Adapt the tele4 pooling worker to the async output type of its bundled vLLM."""
+"""Compatibility entry for pre-existing tele4 launch commands."""
 from pathlib import Path
+import runpy
 
-worker = Path("/workspace/vllm-plugin-FL/vllm_fl/worker/worker.py")
-original = worker.read_text()
-old = "            if isinstance(output, (ModelRunnerOutput, NoneType)):"
-new = (
-    "            from vllm.v1.outputs import AsyncModelRunnerOutput\n"
-    "            if isinstance(output, (ModelRunnerOutput, AsyncModelRunnerOutput, NoneType)):"
-)
-if new not in original:
-    if original.count(old) != 1:
-        raise RuntimeError("Unexpected tele4 pooling worker version")
-    worker.write_text(original.replace(old, new))
+if __name__ == "__main__":
+    runpy.run_path(str(Path(__file__).resolve().parents[1] / "common/align_pooling.py"), run_name="__main__")

@@ -1,0 +1,1349 @@
+{
+  "verdict": "STREAM_PRIORITY_SCHED_EFFECT_PASS",
+  "backend": "cambricon",
+  "device_type": "mlu",
+  "device_name": "MLU590-M9",
+  "torch": "2.11.0+cpu",
+  "dev": 0,
+  "range_raw": [
+    7,
+    0
+  ],
+  "hi_priority": 0,
+  "lo_priority": 7,
+  "supports_control": true,
+  "supports_readback": true,
+  "applicable": true,
+  "not_applicable_reason": [],
+  "instrument_valid": true,
+  "effect_observed": false,
+  "effect_observed_gated": false,
+  "effect_observed_ungated": false,
+  "wait_path": "Event.wait(Stream)",
+  "rounds": 8,
+  "pass_n": 6,
+  "work": 2048,
+  "iters": 60,
+  "slow_iters": 128,
+  "quantum_ms": 14.162,
+  "slow_ms": 30.471,
+  "backread_hi": 0,
+  "backread_lo": 7,
+  "direction_finding": {
+    "g5_value_wins": 4,
+    "g6_value1_wins": 8,
+    "g9_large_value_wins": 8
+  },
+  "queue_jump_finding": {
+    "g4_gap_ms": 3.4564,
+    "g7_equal_prio_gap_ms": -1.8432,
+    "g8_reversed_gap_ms": 4.839,
+    "interpretation": "G4（取值 lo 先提交）与 G8（取值 hi 先提交）两向都让取值 hi 大胜 ⇒ 未 gated 场景下优先级有**实质**效果；G7 用同顺序+同取值作对照，排除「恒为后提交者获胜」"
+  },
+  "gated_tilt_finding": {
+    "g1_gap_ms": -0.0002,
+    "g5_gap_ms": -0.0002,
+    "g6_gap_ms": 0.2283,
+    "g9_gap_ms": 0.2278,
+    "interpretation": "gated（同时就绪）场景下只有**一个测量步长**量级的偏斜；其方向与未 gated 场景的大效应相反 ⇒ 两个场景分开报，**不就『方向』下统一结论**"
+  },
+  "effect_criteria": {
+    "min_win_frac": 0.75,
+    "min_gap_frac": 0.25,
+    "min_res_frac": 0.05,
+    "min_slow_ms": 30.0
+  },
+  "groups": {
+    "G2": {
+      "group": "G2_positive_control",
+      "rounds": 8,
+      "decided": 8,
+      "indeterminate": 0,
+      "hi_wins": 8,
+      "hi_win_rate_decided": 1.0,
+      "median_hi_ms": 57.0478,
+      "median_lo_ms": 71.0093,
+      "median_gap_ms": 14.0586,
+      "records": [
+        {
+          "hi_ms": 57.1684,
+          "lo_ms": 71.2225,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 18082,
+          "sweep_us_median": 3.78
+        },
+        {
+          "hi_ms": 57.1664,
+          "lo_ms": 71.2248,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 18297,
+          "sweep_us_median": 3.75
+        },
+        {
+          "hi_ms": 57.1412,
+          "lo_ms": 70.9698,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 18262,
+          "sweep_us_median": 3.78
+        },
+        {
+          "hi_ms": 57.1657,
+          "lo_ms": 71.0082,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 18325,
+          "sweep_us_median": 3.75
+        },
+        {
+          "hi_ms": 56.9203,
+          "lo_ms": 70.9832,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 18327,
+          "sweep_us_median": 3.74
+        },
+        {
+          "hi_ms": 56.9413,
+          "lo_ms": 71.0104,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 18268,
+          "sweep_us_median": 3.75
+        },
+        {
+          "hi_ms": 56.9158,
+          "lo_ms": 70.9745,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 18422,
+          "sweep_us_median": 3.74
+        },
+        {
+          "hi_ms": 56.9544,
+          "lo_ms": 71.024,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 18345,
+          "sweep_us_median": 3.76
+        }
+      ]
+    },
+    "G3": {
+      "group": "G3_equal_priority_baseline",
+      "rounds": 8,
+      "decided": 8,
+      "indeterminate": 0,
+      "hi_wins": 7,
+      "hi_win_rate_decided": 0.875,
+      "median_hi_ms": 56.9146,
+      "median_lo_ms": 57.1204,
+      "median_gap_ms": 0.2261,
+      "records": [
+        {
+          "hi_ms": 57.1334,
+          "lo_ms": 57.3602,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 12561,
+          "sweep_us_median": 3.78
+        },
+        {
+          "hi_ms": 57.0832,
+          "lo_ms": 57.3094,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 12481,
+          "sweep_us_median": 3.79
+        },
+        {
+          "hi_ms": 56.9267,
+          "lo_ms": 57.1552,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 12541,
+          "sweep_us_median": 3.8
+        },
+        {
+          "hi_ms": 56.9025,
+          "lo_ms": 57.132,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 12611,
+          "sweep_us_median": 3.78
+        },
+        {
+          "hi_ms": 56.8797,
+          "lo_ms": 57.1057,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12664,
+          "sweep_us_median": 3.76
+        },
+        {
+          "hi_ms": 56.883,
+          "lo_ms": 57.1086,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 12592,
+          "sweep_us_median": 3.78
+        },
+        {
+          "hi_ms": 57.1359,
+          "lo_ms": 56.908,
+          "hi_first": false,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12733,
+          "sweep_us_median": 3.74
+        },
+        {
+          "hi_ms": 56.8829,
+          "lo_ms": 57.1088,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12608,
+          "sweep_us_median": 3.77
+        }
+      ]
+    },
+    "V1": {
+      "group": "V1_gate_validity",
+      "rounds": 3,
+      "decided": 3,
+      "indeterminate": 0,
+      "hi_wins": 0,
+      "hi_win_rate_decided": 0.0,
+      "median_hi_ms": 57.2771,
+      "median_lo_ms": 57.0459,
+      "median_gap_ms": -0.2295,
+      "records": [
+        {
+          "hi_ms": 57.3604,
+          "lo_ms": 57.1309,
+          "hi_first": false,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 12765,
+          "sweep_us_median": 3.74
+        },
+        {
+          "hi_ms": 57.2771,
+          "lo_ms": 57.0459,
+          "hi_first": false,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 12553,
+          "sweep_us_median": 3.81
+        },
+        {
+          "hi_ms": 57.07,
+          "lo_ms": 56.8419,
+          "hi_first": false,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12598,
+          "sweep_us_median": 3.78
+        }
+      ]
+    },
+    "G1": {
+      "group": "G1_gate_hi_vs_lo",
+      "rounds": 8,
+      "decided": 8,
+      "indeterminate": 0,
+      "hi_wins": 4,
+      "hi_win_rate_decided": 0.5,
+      "median_hi_ms": 57.0787,
+      "median_lo_ms": 57.08,
+      "median_gap_ms": -0.0002,
+      "records": [
+        {
+          "hi_ms": 57.0738,
+          "lo_ms": 57.3035,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12726,
+          "sweep_us_median": 3.76
+        },
+        {
+          "hi_ms": 57.2895,
+          "lo_ms": 57.0617,
+          "hi_first": false,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12757,
+          "sweep_us_median": 3.74
+        },
+        {
+          "hi_ms": 57.0886,
+          "lo_ms": 56.8632,
+          "hi_first": false,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12605,
+          "sweep_us_median": 3.78
+        },
+        {
+          "hi_ms": 57.0943,
+          "lo_ms": 56.8679,
+          "hi_first": false,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 12552,
+          "sweep_us_median": 3.81
+        },
+        {
+          "hi_ms": 56.8895,
+          "lo_ms": 57.1145,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 12689,
+          "sweep_us_median": 3.76
+        },
+        {
+          "hi_ms": 56.871,
+          "lo_ms": 57.0983,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12613,
+          "sweep_us_median": 3.77
+        },
+        {
+          "hi_ms": 57.0837,
+          "lo_ms": 56.8569,
+          "hi_first": false,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 12417,
+          "sweep_us_median": 3.85
+        },
+        {
+          "hi_ms": 56.89,
+          "lo_ms": 57.1192,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 12709,
+          "sweep_us_median": 3.76
+        }
+      ]
+    },
+    "G4": {
+      "group": "G4_naive_submit_order",
+      "rounds": 8,
+      "decided": 8,
+      "indeterminate": 0,
+      "hi_wins": 8,
+      "hi_win_rate_decided": 1.0,
+      "median_hi_ms": 24.221,
+      "median_lo_ms": 27.6917,
+      "median_gap_ms": 3.4564,
+      "records": [
+        {
+          "hi_ms": 19.4836,
+          "lo_ms": 27.7771,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 7803,
+          "sweep_us_median": 3.7
+        },
+        {
+          "hi_ms": 22.8705,
+          "lo_ms": 27.7092,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 7067,
+          "sweep_us_median": 3.75
+        },
+        {
+          "hi_ms": 24.2237,
+          "lo_ms": 27.6813,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 6825,
+          "sweep_us_median": 3.74
+        },
+        {
+          "hi_ms": 23.78,
+          "lo_ms": 27.6961,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 6876,
+          "sweep_us_median": 3.76
+        },
+        {
+          "hi_ms": 24.2184,
+          "lo_ms": 27.6736,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 6808,
+          "sweep_us_median": 3.74
+        },
+        {
+          "hi_ms": 26.2605,
+          "lo_ms": 27.6432,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 6367,
+          "sweep_us_median": 3.76
+        },
+        {
+          "hi_ms": 25.3752,
+          "lo_ms": 27.6874,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 6579,
+          "sweep_us_median": 3.75
+        },
+        {
+          "hi_ms": 25.3976,
+          "lo_ms": 27.7017,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 6548,
+          "sweep_us_median": 3.77
+        }
+      ]
+    },
+    "G7": {
+      "group": "G7_ungated_equal_prio",
+      "rounds": 8,
+      "decided": 8,
+      "indeterminate": 0,
+      "hi_wins": 0,
+      "hi_win_rate_decided": 0.0,
+      "median_hi_ms": 27.615,
+      "median_lo_ms": 25.7794,
+      "median_gap_ms": -1.8432,
+      "records": [
+        {
+          "hi_ms": 27.6144,
+          "lo_ms": 25.771,
+          "hi_first": false,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 6525,
+          "sweep_us_median": 3.72
+        },
+        {
+          "hi_ms": 27.6346,
+          "lo_ms": 25.7863,
+          "hi_first": false,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 6517,
+          "sweep_us_median": 3.73
+        },
+        {
+          "hi_ms": 27.6488,
+          "lo_ms": 25.8092,
+          "hi_first": false,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 6508,
+          "sweep_us_median": 3.74
+        },
+        {
+          "hi_ms": 27.6048,
+          "lo_ms": 25.7612,
+          "hi_first": false,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 6515,
+          "sweep_us_median": 3.73
+        },
+        {
+          "hi_ms": 27.5943,
+          "lo_ms": 25.7531,
+          "hi_first": false,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 6510,
+          "sweep_us_median": 3.72
+        },
+        {
+          "hi_ms": 27.6059,
+          "lo_ms": 25.9918,
+          "hi_first": false,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 6439,
+          "sweep_us_median": 3.75
+        },
+        {
+          "hi_ms": 27.6155,
+          "lo_ms": 25.7724,
+          "hi_first": false,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 6487,
+          "sweep_us_median": 3.72
+        },
+        {
+          "hi_ms": 27.7437,
+          "lo_ms": 25.8991,
+          "hi_first": false,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 6481,
+          "sweep_us_median": 3.74
+        }
+      ]
+    },
+    "G8": {
+      "group": "G8_ungated_reversed",
+      "rounds": 8,
+      "decided": 8,
+      "indeterminate": 0,
+      "hi_wins": 8,
+      "hi_win_rate_decided": 1.0,
+      "median_hi_ms": 22.8381,
+      "median_lo_ms": 27.6928,
+      "median_gap_ms": 4.839,
+      "records": [
+        {
+          "hi_ms": 19.7678,
+          "lo_ms": 27.8312,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 7705,
+          "sweep_us_median": 3.74
+        },
+        {
+          "hi_ms": 21.7127,
+          "lo_ms": 27.7067,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 7341,
+          "sweep_us_median": 3.71
+        },
+        {
+          "hi_ms": 23.0638,
+          "lo_ms": 27.668,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 7061,
+          "sweep_us_median": 3.73
+        },
+        {
+          "hi_ms": 21.7117,
+          "lo_ms": 27.7041,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 7328,
+          "sweep_us_median": 3.73
+        },
+        {
+          "hi_ms": 22.6124,
+          "lo_ms": 27.6814,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 7114,
+          "sweep_us_median": 3.74
+        },
+        {
+          "hi_ms": 24.0144,
+          "lo_ms": 27.7138,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 6908,
+          "sweep_us_median": 3.72
+        },
+        {
+          "hi_ms": 23.0718,
+          "lo_ms": 27.6797,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 7055,
+          "sweep_us_median": 3.73
+        },
+        {
+          "hi_ms": 23.0638,
+          "lo_ms": 27.6729,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 7062,
+          "sweep_us_median": 3.72
+        }
+      ]
+    },
+    "G5": {
+      "group": "G5_direction_swapped",
+      "rounds": 8,
+      "decided": 8,
+      "indeterminate": 0,
+      "hi_wins": 4,
+      "hi_win_rate_decided": 0.5,
+      "median_hi_ms": 57.1271,
+      "median_lo_ms": 57.0765,
+      "median_gap_ms": -0.0002,
+      "records": [
+        {
+          "hi_ms": 57.5865,
+          "lo_ms": 57.3593,
+          "hi_first": false,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12557,
+          "sweep_us_median": 3.81
+        },
+        {
+          "hi_ms": 57.1119,
+          "lo_ms": 57.3395,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12766,
+          "sweep_us_median": 3.73
+        },
+        {
+          "hi_ms": 56.8407,
+          "lo_ms": 57.0686,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 11712,
+          "sweep_us_median": 3.73
+        },
+        {
+          "hi_ms": 57.1373,
+          "lo_ms": 57.3672,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12752,
+          "sweep_us_median": 3.73
+        },
+        {
+          "hi_ms": 57.1323,
+          "lo_ms": 56.9037,
+          "hi_first": false,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12817,
+          "sweep_us_median": 3.72
+        },
+        {
+          "hi_ms": 57.1252,
+          "lo_ms": 56.896,
+          "hi_first": false,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 12752,
+          "sweep_us_median": 3.74
+        },
+        {
+          "hi_ms": 56.8576,
+          "lo_ms": 57.0844,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12678,
+          "sweep_us_median": 3.77
+        },
+        {
+          "hi_ms": 57.129,
+          "lo_ms": 56.9014,
+          "hi_first": false,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12783,
+          "sweep_us_median": 3.73
+        }
+      ]
+    },
+    "G6": {
+      "group": "G6_nonzero_vs_zero",
+      "rounds": 8,
+      "decided": 8,
+      "indeterminate": 0,
+      "hi_wins": 8,
+      "hi_win_rate_decided": 1.0,
+      "median_hi_ms": 56.9045,
+      "median_lo_ms": 57.1335,
+      "median_gap_ms": 0.2283,
+      "records": [
+        {
+          "hi_ms": 57.1091,
+          "lo_ms": 57.3368,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 12719,
+          "sweep_us_median": 3.76
+        },
+        {
+          "hi_ms": 57.0988,
+          "lo_ms": 57.3259,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12708,
+          "sweep_us_median": 3.76
+        },
+        {
+          "hi_ms": 56.8949,
+          "lo_ms": 57.1233,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 12717,
+          "sweep_us_median": 3.76
+        },
+        {
+          "hi_ms": 56.8854,
+          "lo_ms": 57.1143,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 12781,
+          "sweep_us_median": 3.74
+        },
+        {
+          "hi_ms": 56.9348,
+          "lo_ms": 57.163,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12518,
+          "sweep_us_median": 3.82
+        },
+        {
+          "hi_ms": 56.9036,
+          "lo_ms": 57.1323,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12752,
+          "sweep_us_median": 3.75
+        },
+        {
+          "hi_ms": 56.8746,
+          "lo_ms": 57.1009,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 12692,
+          "sweep_us_median": 3.76
+        },
+        {
+          "hi_ms": 56.9054,
+          "lo_ms": 57.1348,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12635,
+          "sweep_us_median": 3.77
+        }
+      ]
+    },
+    "G9": {
+      "group": "G9_gated_large_vs_mid",
+      "rounds": 8,
+      "decided": 8,
+      "indeterminate": 0,
+      "hi_wins": 8,
+      "hi_win_rate_decided": 1.0,
+      "median_hi_ms": 56.88,
+      "median_lo_ms": 57.1073,
+      "median_gap_ms": 0.2278,
+      "records": [
+        {
+          "hi_ms": 57.1589,
+          "lo_ms": 57.3873,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12774,
+          "sweep_us_median": 3.75
+        },
+        {
+          "hi_ms": 57.0942,
+          "lo_ms": 57.3236,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 12694,
+          "sweep_us_median": 3.76
+        },
+        {
+          "hi_ms": 56.923,
+          "lo_ms": 57.1515,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 12748,
+          "sweep_us_median": 3.75
+        },
+        {
+          "hi_ms": 56.8711,
+          "lo_ms": 57.099,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 12724,
+          "sweep_us_median": 3.74
+        },
+        {
+          "hi_ms": 56.8665,
+          "lo_ms": 57.094,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12695,
+          "sweep_us_median": 3.75
+        },
+        {
+          "hi_ms": 56.8509,
+          "lo_ms": 57.0771,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12712,
+          "sweep_us_median": 3.74
+        },
+        {
+          "hi_ms": 56.889,
+          "lo_ms": 57.1156,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "hi",
+          "poll_order": [
+            "hi",
+            "lo"
+          ],
+          "sweeps": 12549,
+          "sweep_us_median": 3.76
+        },
+        {
+          "hi_ms": 56.8688,
+          "lo_ms": 57.0964,
+          "hi_first": true,
+          "indeterminate": false,
+          "enqueue_first": "lo",
+          "poll_order": [
+            "lo",
+            "hi"
+          ],
+          "sweeps": 12682,
+          "sweep_us_median": 3.76
+        }
+      ]
+    }
+  },
+  "checks": {
+    "E1_range_and_applicability": {
+      "ok": true,
+      "detail": "raw=(7, 0); hi=0; lo=7; supports[control]=True; supports[readback]=True; applicable=True",
+      "range_raw": [
+        7,
+        0
+      ],
+      "hi_priority": 0,
+      "lo_priority": 7,
+      "supports_control": true,
+      "supports_readback": true,
+      "applicable": true,
+      "not_applicable_reason": []
+    },
+    "E2_setup_readback_equals_request": {
+      "ok": true,
+      "detail": "请求 hi=0 ⇒ 回读 0；请求 lo=7 ⇒ 回读 7"
+    },
+    "E3_work_quantum_calibrated": {
+      "ok": true,
+      "detail": "每流 60 次链式 2048² matmul 墙钟中位数 = 14.162 ms（单次 ≈ 0.236 ms）；gate 慢活 128 次实测 30.471 ms（下限 30.0 ms）",
+      "quantum_ms": 14.162,
+      "per_iter_ms": 0.23604,
+      "slow_iters": 128,
+      "slow_ms": 30.471,
+      "slow_tries": [
+        {
+          "iters": 128,
+          "slow_ms": 30.471
+        }
+      ],
+      "min_slow_ms": 30.0,
+      "calib_samples": [
+        14.443,
+        14.162,
+        14.14
+      ]
+    },
+    "D1_measurement_resolution": {
+      "ok": true,
+      "detail": "一趟扫描 3.75 µs = 工作量级（14.162 ms）的 0.026%（阈值 ≤ 5.0%）⇒ 分辨力足够",
+      "sweep_us": 3.75,
+      "resolution_frac": 0.000265
+    },
+    "G2_positive_control_unequal_work": {
+      "ok": true,
+      "detail": "同优先级、同一 gate、hi 工作量 = lo 的一半 ⇒ hi 先完成 8/8 有效轮（平局 0；阈值 6）；中位差 14.0586 ms ⇒ 测量**能**判出差异（仪器有效）",
+      "instrument_valid": true,
+      "group": "G2_positive_control",
+      "rounds": 8,
+      "decided": 8,
+      "indeterminate": 0,
+      "hi_wins": 8,
+      "hi_win_rate_decided": 1.0,
+      "median_hi_ms": 57.0478,
+      "median_lo_ms": 71.0093,
+      "median_gap_ms": 14.0586
+    },
+    "G3_equal_priority_baseline": {
+      "ok": true,
+      "detail": "同优先级、等量工作、同一 gate、入队顺序随机化：hi 先完成 7/8 有效轮（平局 0）；中位差 0.2261 ms ⇒ 这是**噪声基线**（G1 的读数只应与它比）",
+      "group": "G3_equal_priority_baseline",
+      "rounds": 8,
+      "decided": 8,
+      "indeterminate": 0,
+      "hi_wins": 7,
+      "hi_win_rate_decided": 0.875,
+      "median_hi_ms": 56.9146,
+      "median_lo_ms": 57.1204,
+      "median_gap_ms": 0.2261
+    },
+    "V1_gate_actually_gated": {
+      "ok": true,
+      "detail": "慢活基准 30.471 ms；3 轮的完成时刻 hi=[57.3604, 57.2771, 57.07] lo=[57.1309, 57.0459, 56.8419]（阈值 ≥ 24.377 ms）⇒ 两条流都在 gate 触发**之后**才完成 ⇒ 等待非空操作",
+      "gate_slow_ms": 30.471,
+      "threshold_ms": 24.377
+    },
+    "G1_gate_high_priority_wins": {
+      "ok": true,
+      "detail": "同一 gate 同时就绪、入队顺序随机化：高优先级取值（0）那条流先完成 4/8 有效轮（平局 0；需 ≥ 6 = 75%）；中位 hi=57.0787 ms / lo=57.08 ms、中位差 -0.0002 ms（需 ≥ 3.5405 = 25% 工作量级 14.162 ms）⇒ **未观测到实质性优先级调度效果（如实记录，非探针失败）**｜⚠️ 本组只回答『两流**同时就绪**』这一场景；「一条流已在运行、另一条才提交」的场景见 G4/G8（那里测到的是另一个量级）；噪声基线（G3）为 7/8",
+      "effect_observed": false,
+      "win_criterion_met": false,
+      "gap_criterion_met": false,
+      "win_need": 6,
+      "gap_need_ms": 3.5405,
+      "group": "G1_gate_hi_vs_lo",
+      "rounds": 8,
+      "decided": 8,
+      "indeterminate": 0,
+      "hi_wins": 4,
+      "hi_win_rate_decided": 0.5,
+      "median_hi_ms": 57.0787,
+      "median_lo_ms": 57.08,
+      "median_gap_ms": -0.0002
+    },
+    "G4_naive_submit_order_control": {
+      "ok": true,
+      "detail": "旧测法（**入队顺序固定**：取值 7 先提交、已进入运行态，随后才提交 取值 0）：取值 0（**后提交**）那条流先完成 8/8 有效轮（平局 0）；中位差 3.4564 ms（**正 = 后提交的取值 0 反超获胜；负 = 先提交者仍获胜**）⇒ 后提交者反超 3.4564 ms ⇒ 疑似**优先级插队**",
+      "group": "G4_naive_submit_order",
+      "rounds": 8,
+      "decided": 8,
+      "indeterminate": 0,
+      "hi_wins": 8,
+      "hi_win_rate_decided": 1.0,
+      "median_hi_ms": 24.221,
+      "median_lo_ms": 27.6917,
+      "median_gap_ms": 3.4564
+    },
+    "G7_ungated_equal_priority_control": {
+      "ok": true,
+      "detail": "同 G4 但两流**取值相同**（均 0）、提交顺序仍为角色 lo 先：后提交的角色 hi 先完成 0/8 有效轮（平局 0）；中位差 -1.8432 ms ⇒ 基本同速/先提交者胜 ⇒ 「恒为后者获胜」被排除，G4 的效应**可**归因于优先级差值",
+      "group": "G7_ungated_equal_prio",
+      "rounds": 8,
+      "decided": 8,
+      "indeterminate": 0,
+      "hi_wins": 0,
+      "hi_win_rate_decided": 0.0,
+      "median_hi_ms": 27.615,
+      "median_lo_ms": 25.7794,
+      "median_gap_ms": -1.8432
+    },
+    "G8_ungated_reversed_order": {
+      "ok": true,
+      "detail": "与 G4 顺序相反（取值 0 **先**提交、取值 7 **后**提交）：取值 0 那条流先完成 8/8 有效轮（平局 0）；中位差 4.839 ms ⇒ 先提交的高优先级流大胜 4.84 ms ⇒ 与 G4/G7 合并支持「取值 0 更高、争用时份额更大」",
+      "group": "G8_ungated_reversed",
+      "rounds": 8,
+      "decided": 8,
+      "indeterminate": 0,
+      "hi_wins": 8,
+      "hi_win_rate_decided": 1.0,
+      "median_hi_ms": 22.8381,
+      "median_lo_ms": 27.6928,
+      "median_gap_ms": 4.839
+    },
+    "G5_direction_crosscheck_swapped": {
+      "ok": true,
+      "detail": "**把两个取值在角色间对调**（角色 hi 用取值 7，角色 lo 用取值 0）：取值 7 那条流先完成 4/8 有效轮（平局 0）；中位差 -0.0002 ms ⇒ 与 G1（取值 0 先完成 4/8）对照，判断获胜方跟『取值』还是跟『角色』",
+      "group": "G5_direction_swapped",
+      "rounds": 8,
+      "decided": 8,
+      "indeterminate": 0,
+      "hi_wins": 4,
+      "hi_win_rate_decided": 0.5,
+      "median_hi_ms": 57.1271,
+      "median_lo_ms": 57.0765,
+      "median_gap_ms": -0.0002
+    },
+    "G6_nonzero_vs_zero_crosscheck": {
+      "ok": true,
+      "detail": "取值 1 vs 取值 0（其余相同）：取值 1 那条流先完成 8/8 有效轮（平局 0）；中位差 0.2283 ms ⇒ 用来区分「方向相反」与「非 0 值 vs 0 值的队列差异」",
+      "group": "G6_nonzero_vs_zero",
+      "rounds": 8,
+      "decided": 8,
+      "indeterminate": 0,
+      "hi_wins": 8,
+      "hi_win_rate_decided": 1.0,
+      "median_hi_ms": 56.9045,
+      "median_lo_ms": 57.1335,
+      "median_gap_ms": 0.2283
+    },
+    "G9_gated_large_vs_mid_crosscheck": {
+      "ok": true,
+      "detail": "gated 场景 取值 7 vs 取值 1（均为非 0）：取值 7 那条流先完成 8/8 有效轮（平局 0）；中位差 0.2278 ms ⇒ 较大取值稳定领先 ⇒ 偏斜随**数值大小**（与『非 0』无关）",
+      "group": "G9_gated_large_vs_mid",
+      "rounds": 8,
+      "decided": 8,
+      "indeterminate": 0,
+      "hi_wins": 8,
+      "hi_win_rate_decided": 1.0,
+      "median_hi_ms": 56.88,
+      "median_lo_ms": 57.1073,
+      "median_gap_ms": 0.2278
+    },
+    "G10_ungated_effect_summary": {
+      "ok": true,
+      "detail": "未 gated 场景汇总：G4（取值 7 先提交）= 3.4564 ms / 8/8；G8（取值 0 先提交）= 4.839 ms / 8/8；同序同取值对照 G7 = -1.8432 ms ⇒ 未达到「两向一致 ∧ 幅度阈值 ∧ 与对照可区分」⇒ 如实标 False",
+      "effect_observed_ungated": false,
+      "g4_gap_ms": 3.4564,
+      "g8_gap_ms": 4.839,
+      "g7_control_gap_ms": -1.8432,
+      "gap_need_ms": 3.5405
+    }
+  },
+  "notes": [],
+  "boundary": "单卡 · 同进程两条流 · 人为构造争用；不等于生产负载收益。「未观测到效果」≠「优先级无效」。本探针不引用厂商调度文档作机制依据。"
+}

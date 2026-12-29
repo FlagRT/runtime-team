@@ -1,0 +1,168 @@
+--- /tmp/host_orig_r8.py	2026-12-28 08:44:01.307086805 +0800
++++ dev/memory/cases/e2e-vllm-kv-offload-kunlunxin/scripts/host.py	2026-12-28 08:54:55.722810691 +0800
+@@ -15,10 +15,31 @@
+ 
+ CASE = Path(__file__).resolve().parents[1]
+ ROOT = CASE.parents[3]
+-ENV = ROOT / "dev/images/kunlun-infer-vllm/v1/env/v1"
++# 固化物口径开关。形态沿用寒武纪验收入口
++# dev/device-context/MLU590/probes/run_acceptance_cambricon.sh 的 `R=baked`：
++#   · 不带 R（或 R=source）⇒ 行为与本入口原先逐字一致：v1/env/v1、FlagMemory 源树只读挂载、
++#     PYTHONPATH=/workspace/FlagMemory 激活。
++#   · R=baked ⇒ 验镜像里的制品：v2/env/v0、零组件仓挂载、每个 docker exec 带 PYTHONSAFEPATH=1
++#     与空 PYTHONPATH，被测包在容器内实读目标解释器的 purelib 定位（加载位置断言经
++#     dev/images/kunlun-operator-runtime/v3/env/v0/baked_origins.py，判据代码不随镜像固化）。
++# 判据（单卡边界、两项清零、生成与 KV 写回检查点）一字未改；R=baked 只换运行环境与搜索路径。
++R = os.getenv("R", "source")
++if R not in ("source", "baked"):
++    raise SystemExit("R must be 'source' (repo FlagMemory tree) or 'baked' (image-internal packages)")
++BAKED = R == "baked"
++ENV = ROOT / ("dev/images/kunlun-infer-vllm/v2/env/v0" if BAKED
++              else "dev/images/kunlun-infer-vllm/v1/env/v1")
++BAKED_ORIGINS = ROOT / "dev/images/kunlun-operator-runtime/v3/env/v0/baked_origins.py"
++INTERPRETER = "/root/miniconda/envs/python310_torch29_cuda/bin/python"
+ FM_COMMIT = "3b7cdb1df0a59ea0dd935ab6fef0432ca7301dc6"
+ MODEL = Path(os.getenv("MODEL_DIR", "/data2/xliu969/models/Qwen2.5-1.5B"))
+ FM = Path(os.getenv("FLAGMEMORY_ROOT", Path.home() / "runtime-team/FlagMemory"))
++# 固化物口径的产出另存：本样例 evidence/ 里的读数是 2026-12-12 在 P800-D 取的历史证据，
++# 只许新增不许覆盖 ⇒ R=baked 必须显式给落点。
++EVIDENCE = os.getenv("CASE_EVIDENCE_DIR")
++if BAKED and not EVIDENCE:
++    raise SystemExit("R=baked requires CASE_EVIDENCE_DIR so the case's historical evidence is kept")
++EVIDENCE = Path(EVIDENCE).resolve() if EVIDENCE else CASE / "evidence"
+ LOG = Path(tempfile.mkdtemp(prefix=f"{CASE.name}-"))
+ ARTIFACTS = (
+     "vllm.log", "models.json", "request.json", "response.json", "probe.json", "checkpoints.txt",
+@@ -125,17 +146,20 @@
+     return not any(card[key] for key in ("memory_mib", "util_percent", "pids"))
+ 
+ 
+-def prepare_environment(project):
++def prepare_environment(project, device=None):
+     import yaml
+ 
+     config = yaml.safe_load((ENV / "docker-compose.yml").read_text())
+     baseline = yaml.safe_load((ENV / "env.baseline.yaml").read_text())
+-    fm = FM.resolve(strict=True)
+     model = MODEL.resolve(strict=True)
+-    commit = run("git", "-C", str(fm), "rev-parse", "HEAD", capture_output=True).stdout.strip()
+-    dirty = run("git", "-C", str(fm), "status", "--porcelain", capture_output=True).stdout
+-    if commit != FM_COMMIT or dirty:
+-        raise RuntimeError(f"requires clean FlagMemory at {FM_COMMIT}, found {commit}")
++    mounts = [(model, "/case-model")]
++    if not BAKED:
++        fm = FM.resolve(strict=True)
++        commit = run("git", "-C", str(fm), "rev-parse", "HEAD", capture_output=True).stdout.strip()
++        dirty = run("git", "-C", str(fm), "status", "--porcelain", capture_output=True).stdout
++        if commit != FM_COMMIT or dirty:
++            raise RuntimeError(f"requires clean FlagMemory at {FM_COMMIT}, found {commit}")
++        mounts.insert(0, (fm, "/workspace/FlagMemory"))
+     for filename in ("config.json", "tokenizer.json", "model.safetensors"):
+         if not (model / filename).is_file():
+             raise RuntimeError(f"model file is missing: {model / filename}")
+@@ -143,16 +167,21 @@
+     config["name"] = project
+     config["x-flagrt"]["image_baseline"] = str((ENV / baseline["image"]["baseline"]).resolve())
+     baseline["image"]["baseline"] = config["x-flagrt"]["image_baseline"]
+-    baseline["mounted_repos"]["FlagMemory"]["host_path"] = str(fm)
+-    baseline["mounted_repos"]["FlagMemory"]["commit"] = FM_COMMIT
+-    baseline["mounted_repos"]["FlagMemory"].pop("info", None)
++    if not BAKED:
++        baseline["mounted_repos"]["FlagMemory"]["host_path"] = str(fm)
++        baseline["mounted_repos"]["FlagMemory"]["commit"] = FM_COMMIT
++        baseline["mounted_repos"]["FlagMemory"].pop("info", None)
+     service = config["services"]["runtime-xpu-infer"]
+     service["container_name"] = project
+     service["pull_policy"] = "never"
++    if BAKED:
++        # v2/env/v0 映射全部 8 张卡（容器内逻辑号 == 宿主物理号）。本入口的单卡边界判据一字
++        # 未改；这里把派生环境收紧到只授予选中的那一张卡，使它满足同一条判据。
++        service["devices"] = [f"{device}:{device}", "/dev/xpuctrl:/dev/xpuctrl"]
+     service["volumes"] = [
+         {"type": "bind", "source": str(source), "target": target,
+          "read_only": True, "bind": {"create_host_path": False}}
+-        for source, target in ((fm, "/workspace/FlagMemory"), (model, "/case-model"))
++        for source, target in mounts
+     ]
+     env_dir = LOG / "env"
+     env_dir.mkdir()
+@@ -162,8 +191,8 @@
+ 
+ 
+ def write_evidence(summary, snapshots):
+-    evidence = CASE / "evidence"
+-    evidence.mkdir(exist_ok=True)
++    evidence = EVIDENCE
++    evidence.mkdir(parents=True, exist_ok=True)
+     for when, (cards, names) in snapshots.items():
+         lines = [
+             f"来源 {LOG}/xpu-smi-{when}.txt、docker-ps-{when}.txt、device-mappings-{when}.json",
+@@ -206,6 +235,10 @@
+         "steps": steps,
+         "result": "ERROR",
+     }
++    if BAKED:
++        summary["caliber"] = "baked"
++        summary["env_dir"] = str(ENV)
++        summary["evidence_dir"] = str(EVIDENCE)
+     stage = "card_available"
+     compose = None
+     compose_env = dict(os.environ)
+@@ -213,8 +246,11 @@
+                 "COMPOSE_COMPATIBILITY", "XPU_EVENT_KL3_ENABLE"):
+         compose_env.pop(key, None)
+     print(f"证据目录 {LOG}", flush=True)
++    # 落点先就位：source 口径下样例 evidence/ 本就存在（exist_ok 即原行为）；R=baked 的另存
++    # 落点可能还不存在，不先建会让后面写 checkpoints.txt 落空。
++    EVIDENCE.mkdir(parents=True, exist_ok=True)
+     for filename in ("occupancy-before.txt", "occupancy-after.txt", "checkpoints.txt"):
+-        (CASE / "evidence" / filename).unlink(missing_ok=True)
++        (EVIDENCE / filename).unlink(missing_ok=True)
+     try:
+         snapshots["before"] = snapshot("before")
+         before, _ = snapshots["before"]
+@@ -229,7 +265,7 @@
+         steps[stage] = "PASS"
+ 
+         stage = "strict_container"
+-        env_dir, summary["image"] = prepare_environment(project)
++        env_dir, summary["image"] = prepare_environment(project, device)
+         compose_env.update(XPU_CARD=device.name[3:], FLAGRT_WORKSPACE_ROOT=str(ROOT),
+                            WORKSPACE_ROOT=str(ROOT))
+         candidate_compose = ("docker", "compose", "-p", project, "--project-directory", str(env_dir),
+@@ -268,10 +304,24 @@
+         steps[stage] = "PASS"
+ 
+         stage = "vllm_ready"
+-        interpreter = "/root/miniconda/envs/python310_torch29_cuda/bin/python"
++        interpreter = INTERPRETER
++        exec_flags = ("-e", "PYTHONSAFEPATH=1", "-e", "PYTHONPATH=") if BAKED else ()
++        if BAKED:
++            # 加载位置断言：收集前（before_import）与用例执行前（before_checks）两个时点都断言
++            # 三个组件来自镜像内 site-packages、发行包 RECORD 记录拥有、无同名遮蔽路径。
++            # 判据脚本来自仓内，不随镜像固化。cwd 取 /，使脚本目录不等于工作目录。
++            run("docker", "exec", container_id, "mkdir", "-p", "/tmp/flagrt-baked")
++            run("docker", "cp", str(BAKED_ORIGINS), f"{container_id}:/tmp/flagrt-baked/baked_origins.py")
++            with (LOG / "baked-origins.log").open("w") as log:
++                run("docker", "exec", *exec_flags, "-w", "/", container_id,
++                    interpreter, "-s", "/tmp/flagrt-baked/baked_origins.py",
++                    "/tmp/flagrt-baked/imports.json", stdout=log, stderr=subprocess.STDOUT)
++            run("docker", "cp", f"{container_id}:/tmp/flagrt-baked/imports.json", str(LOG / "imports.json"))
++            summary["baked_imports"] = json.loads((LOG / "imports.json").read_text())
+         try:
+             with (CASE / "scripts/serve.py").open() as source, (LOG / "probe.log").open("w") as log:
+-                probe = subprocess.run(("docker", "exec", "-i", container_id, interpreter, "-"),
++                probe = subprocess.run(("docker", "exec", "-i", *exec_flags, container_id,
++                                        interpreter, "-"),
+                                        stdin=source, stdout=log, stderr=subprocess.STDOUT, timeout=600)
+         finally:
+             for filename in ARTIFACTS:
+@@ -285,7 +335,7 @@
+         if "reason" in observed:
+             summary["reason"] = observed["reason"]
+         if (LOG / "checkpoints.txt").is_file():
+-            (CASE / "evidence/checkpoints.txt").write_text(
++            (EVIDENCE / "checkpoints.txt").write_text(
+                 f"来源 {LOG}/checkpoints.txt。截取范围为负载脚本采集的检查点。\n"
+                 + (LOG / "checkpoints.txt").read_text())
+     except (Exception, KeyboardInterrupt) as exc:

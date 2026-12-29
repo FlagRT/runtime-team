@@ -25,11 +25,19 @@ from pathlib import Path
 #  P800 的 conda 环境没有 ⇒ 直接 ModuleNotFoundError）。
 # ⭐ 教训：**隐式依赖调用方 CWD = 不可移植**；根路径必须自己算对，
 #    可用 `DC_ROOT` 覆盖（与 runtime/proto/*.py 的规范做法一致）。
-sys.path.insert(0, os.environ.get("DC_ROOT")
-                or str(Path(__file__).resolve().parents[2]))
+#
+# ⚠️ 2026-12-22（与 `smoke_runtime.py` 同一次修复 · 平头哥推理验收暴露）：
+#   原实现把包根 **insert(0)** 到 sys.path 最前 ⇒ 安装目录里同时装有旧版第三方包
+#   （如 `dataclasses 0.6`）时会遮蔽标准库。现改为 **append**（只在未在 sys.path 时追加），
+#   安装态/源码态都不再把包根顶到标准库前面；并改用包内相对导入 `..api.errors`。
+if __package__ in (None, ""):                # 仅直接以脚本运行（__main__）时进入
+    _root = os.environ.get("DC_ROOT") or str(Path(__file__).resolve().parents[2])
+    if _root not in sys.path:
+        sys.path.append(_root)
+    __package__ = "runtime.demos"
 
-import runtime
-from runtime.api.errors import ErrorCategory
+import runtime  # noqa: E402
+from ..api.errors import ErrorCategory  # noqa: E402
 
 
 def sep(title):

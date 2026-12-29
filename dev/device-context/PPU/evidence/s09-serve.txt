@@ -1,0 +1,53 @@
+# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/dc_t456 RUNID=stage6-v0bind bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03,s04,s05,s06,s07,s08,s09,s10,s11,s12,s13
+# cwd: <repo root>
+# 原件取回位置（执行机 PTG_1）：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/stage6-v0bind/s09-serve.log
+
+证据目录（本轮，宿主观角）: /bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/dc_t3/stage6-v0bind-t3
+证据目录（本轮，容器视角）: /acceptance-out/dc_t3/stage6-v0bind-t3
+===== [0] 容器与版本 =====
+[18:21:01]
+flagrt-ppu-infer-v3-env-v0-ppu|Up 56 seconds (healthy)
+INFO 12-22 18:21:03 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-22 18:21:03 [__init__.py:46] - fl -> vllm_fl:register
+INFO 12-22 18:21:03 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-22 18:21:09 [__init__.py:237] Platform plugin fl is activated
+vllm 0.24.0 torch 2.11.0 triton 3.6.0
+cuda_cnt 2
+MODEL ✓ config.json 在
+
+===== [A] serve_standard.sh（SERVE_FORM=embed · DEV=0 · EAGER=1 · STOP_AFTER=1）=====
+[18:21:11] start
+form rc=0
+[18:23:06] end
+-- verdict 与关键行（宿主路径 /bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/dc_t3/stage6-v0bind-t3/form/serve_standard.log）--
+  ✅ 服务就绪 t=85s
+  维度=1024 范数=1.000000
+  （冒烟耗时 8s；超时上限 SMOKE_TIMEOUT=600s）
+[verdict] SERVE_STANDARD_PASS (ready=1 smoke=1)
+---- vllm 实际启动参数 ----
+(APIServer pid=1314) INFO 12-22 18:21:29 [api_utils.py:273] non-default args: {'model_tag': '/workspace/models/Qwen3-Embedding-0.6B', 'host': '127.0.0.1', 'port': 8100, 'model': '/workspace/models/Qwen3-Embedding-0.6B', 'runner': 'pooling', 'convert': 'embed', 'max_model_len': 4096, 'enforce_eager': True, 'served_model_name': ['qwen3-embedding-0.6b'], 'gpu_memory_utilization': 0.4}
+
+===== [B] proto_infer_serve.py（本层消费方）=====
+[18:23:06] start serve (detached)
+[i] 第 50 s 就绪（http 200）
+ready=1
+[18:23:56] run consumer
+[1] 设备上下文: 后端=ppu 设备数=2
+[1b] 同卡跨流计算: 3.0 ✅
+[2] 服务就绪: /v1/models 200, model=qwen3-embedding-0.6b
+[3] 向量: 维度=1024 有限=True 范数=1.000000
+[4] 语义: 同主题 0.6914 / 异主题 0.2784 / 区分度 0.4130
+[5] 吞吐: 3.56 句/s | p50 149.4ms | max 2016.2ms
+[6] 错误注入: HTTP 400 | This model's maximum context length is 4096 tokens. However, you requested 0 output tokens and your prompt contains at l → L2_PARAM / raise
+[7] 业务继续: ✅
+
+=== SERVE_LEG_PASS | 10/10 ===
+结果已写入 /acceptance-out/dc_t3/stage6-v0bind-t3/consumer/proto_infer_serve_result.json
+consumer rc=0
+  "passed": 10,
+  "total": 10,
+  "verdict": "SERVE_LEG_PASS"
+
+===== [C] 停服务（只停自己起的；判据由结果决定）=====
+残留进程数 = 0（0=已清）
+T3_DONE

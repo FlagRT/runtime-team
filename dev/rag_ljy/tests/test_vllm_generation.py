@@ -112,6 +112,39 @@ def test_verify_local_vllm_rejects_wrong_physical_die(tmp_path):
         verify_engine('/model','http://127.0.0.1:8090',7,proc_root=tmp_path)
 
 
+def test_verify_ppu_checks_visible_node_and_engine(monkeypatch, tmp_path):
+    import sys
+    from rag_engine import vllm_generation as vg
+
+    dev = tmp_path / 'dev'
+    dev.mkdir()
+    (dev / 'alixpu_ppu0').symlink_to('/dev/null')
+    monkeypatch.setitem(sys.modules, 'runtime', SimpleNamespace(
+        current_name=lambda: 'ppu', device_count=lambda: 1))
+    monkeypatch.setenv('CUDA_VISIBLE_DEVICES', '0')
+    check = vg._verify_ppu
+    monkeypatch.setattr(vg, '_verify_ppu', lambda card: check(card, dev))
+    process = tmp_path / '123'
+    (process / 'ns').mkdir(parents=True)
+    (process / 'ns/mnt').touch()
+    (tmp_path / 'self').symlink_to(process)
+    argv = ['python', '-m', 'vllm.entrypoints.openai.api_server', '--port', '8090',
+            '--model', '/model', '--dtype', 'bfloat16', '--served-model-name', 'onerec-8b',
+            '--max-model-len', '5120', '--max-num-seqs', '4']
+    (process / 'cmdline').write_bytes(('\0'.join(argv) + '\0').encode())
+    def verify():
+        return vg.verify_engine('/model', 'http://127.0.0.1:8090', 0,
+                                proc_root=tmp_path, backend='ppu')
+    (process / 'environ').write_bytes(b'DC_BACKEND=ppu\0CUDA_VISIBLE_DEVICES=0\0')
+    assert verify()['pid'] == 123
+    (process / 'environ').write_bytes(b'DC_BACKEND=ppu\0CUDA_VISIBLE_DEVICES=1\0')
+    with pytest.raises(ValueError, match='device'):
+        verify()
+    (dev / 'alixpu_ppu1').symlink_to('/dev/null')
+    with pytest.raises(ValueError, match='PPU card'):
+        verify()
+
+
 def sleeping_generator():
     g = VLLMOneRecGenerator.__new__(VLLMOneRecGenerator)
     g.url = 'http://127.0.0.1:8090'

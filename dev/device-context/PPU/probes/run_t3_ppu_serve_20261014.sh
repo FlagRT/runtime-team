@@ -11,10 +11,16 @@
 #      ⇒ 不能用 pip 装依赖，改为从共享 wheel 目录直接复制（见 T3 报告）。
 set -u
 
-C=hliu553-dc-dev
-P=/workspace/runtime-team/dev/device-context/prototype
-O=/workspace/probes_ppu/dc_t3_20261014                 # 容器视角
-HO=/bmcp_lvm_fs/hliu553/probes_ppu/dc_t3_20261014       # 宿主视角（= /workspace 的宿主侧）
+C=${C:-hliu553-dc-dev}
+P=${P:-/workspace/runtime-team/dev/device-context/prototype}
+O=${O:-/workspace/probes_ppu/dc_t3_20261014}                 # 容器视角
+HO=${HO:-/bmcp_lvm_fs/hliu553/probes_ppu/dc_t3_20261014}       # 宿主视角（= /workspace 的宿主侧）
+R=${R:-runtime}
+PY=${PY:-python3}
+PYTHON_FLAGS=()
+if [ "$R" != runtime ]; then
+  PYTHON_FLAGS=(-e PYTHONSAFEPATH=1 -e PYTHONPATH=)
+fi
 DEV=${DEV:-1}   # ⚠️ 2026-10-14 实测：容器 dev0=ppu0 被他人占 30.7 GiB ⇒ vLLM 默认 0.9 利用率要 86.4 GiB 会直接 ValueError；dev1=ppu1 完全空闲
 PORT=8100
 
@@ -49,7 +55,7 @@ docker exec "$C" bash -lc "test -f '$M/config.json' && echo 'MODEL ✓ config.js
 echo
 echo "===== [A] serve_standard.sh（SERVE_FORM=embed · DEV=$DEV · EAGER=1 · STOP_AFTER=1）====="
 date "+[%H:%M:%S] start"
-docker exec -e DC_BACKEND=ppu -e SERVE_FORM=embed -e DEV=$DEV -e EAGER=1 \
+docker exec "${PYTHON_FLAGS[@]}" -e DC_BACKEND=ppu -e SERVE_FORM=embed -e DEV=$DEV -e EAGER=1 \
     -e STOP_AFTER=1 -e READY_BUDGET=900 -e PORT=$PORT -e SMOKE_TIMEOUT=600 \
     -e MODEL="$M" -e SERVED_NAME=qwen3-embedding-0.6b \
     -e DC_OUT_DIR="$O/form" \
@@ -68,7 +74,7 @@ fi
 echo
 echo "===== [B] proto_infer_serve.py（本层消费方）====="
 date "+[%H:%M:%S] start serve (detached)"
-docker exec -d -e DC_BACKEND=ppu -e SERVE_FORM=embed -e DEV=$DEV -e EAGER=1 \
+docker exec -d "${PYTHON_FLAGS[@]}" -e DC_BACKEND=ppu -e SERVE_FORM=embed -e DEV=$DEV -e EAGER=1 \
     -e STOP_AFTER=0 -e READY_BUDGET=900 -e PORT=$PORT -e SMOKE_TIMEOUT=600 \
     -e MODEL="$M" -e SERVED_NAME=qwen3-embedding-0.6b \
     -e DC_OUT_DIR="$O/consumer" \
@@ -84,8 +90,8 @@ echo "ready=$ready"
 
 if [ "$ready" = "1" ]; then
   date "+[%H:%M:%S] run consumer"
-  docker exec -e DC_BACKEND=ppu -e SERVE_PORT=$PORT \
-      "$C" bash -lc "cd $P && python3 runtime/proto/proto_infer_serve.py --rounds 5 --out $O/consumer/proto_infer_serve_result.json"
+  docker exec "${PYTHON_FLAGS[@]}" -e DC_BACKEND=ppu -e SERVE_PORT=$PORT \
+      "$C" bash -lc "cd $P && $PY $R/proto/proto_infer_serve.py --rounds 5 --out $O/consumer/proto_infer_serve_result.json"
   echo "consumer rc=$?"
   grep -aE "verdict|passed|\"total\"" "$HO/consumer/proto_infer_serve_result.json" 2>/dev/null | tail -5
 else

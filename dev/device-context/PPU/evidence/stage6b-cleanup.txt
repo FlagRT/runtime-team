@@ -1,0 +1,312 @@
+# cmd: df -h /bmcp_lvm_fs
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:21+08:00
+# 截选规则：按下列步骤收录各命令、退出码及完整的合并标准输出与标准错误，去除行尾空白。
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121。各节列对应原始日志与 SHA-256。
+
+===== df.before =====
+# cmd: df -h /bmcp_lvm_fs
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:21+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/df.before.log
+# 原件 SHA-256：4484c374f0eb0f0aaa05fa37e430c57c55f43a7fe0a8f6119005c3d88b9b42f2
+# 退出码：0
+Filesystem                     Size  Used Avail Use% Mounted on
+/dev/mapper/cache_vg-cache_lv   11T  9.5T  391G  97% /bmcp_lvm_fs
+
+===== df.after =====
+# cmd: df -h /bmcp_lvm_fs
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:35:40+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/df.after.log
+# 原件 SHA-256：4484c374f0eb0f0aaa05fa37e430c57c55f43a7fe0a8f6119005c3d88b9b42f2
+# 退出码：0
+Filesystem                     Size  Used Avail Use% Mounted on
+/dev/mapper/cache_vg-cache_lv   11T  9.5T  391G  97% /bmcp_lvm_fs
+
+===== containers.count.before =====
+# cmd: wc -l /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/containers.all.before.log
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:21+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/containers.count.before.log
+# 原件 SHA-256：95c0189d1a750a9d0a2d799119d7d90f36717253f783b023d3eae5d33b8b0e15
+# 退出码：0
+25 /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/containers.all.before.log
+
+===== containers.count.after =====
+# cmd: wc -l /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/containers.all.after.log
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:35:40+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/containers.count.after.log
+# 原件 SHA-256：970d8abb3dd8e17fc760fb5c22b20841e7dc674846671cfd7462722fae844a57
+# 退出码：0
+25 /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/containers.all.after.log
+
+===== containers.diff =====
+# cmd: diff -u /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/containers.all.before.log /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/containers.all.after.log
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:35:41+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/containers.diff.log
+# 原件 SHA-256：e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# 退出码：0
+
+
+===== running.diff =====
+# cmd: diff -u /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/containers.running.before.log /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/containers.running.after.log
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:35:41+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/running.diff.log
+# 原件 SHA-256：e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# 退出码：0
+
+
+===== images.diff =====
+# cmd: diff -u /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/images.before.log /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/images.after.log
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:35:41+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/images.diff.log
+# 原件 SHA-256：e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# 退出码：0
+
+
+===== pre-down-pids =====
+# cmd: docker top flagrt-ppu-infer-v3-env-v0-ppu -eo pid\,ppid\,comm
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:35:30+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/pre-down-pids.log
+# 原件 SHA-256：91feda5397bbd103ace69764b882ce29c097a7c435548c4b6cb97b0f083ca197
+# 退出码：0
+PID                 PPID                COMMAND
+2770868             2770847             sleep
+
+===== down =====
+# cmd: docker compose -f dev/images/thead-ppu-runtime/v3/env/v0/docker-compose.yml -f dev/device-context/PPU/env/acceptance-overlay.yml down
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:35:30+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/down.log
+# 原件 SHA-256：388a746150939ca6c0ef030341090e79d20ca6f1e8f5e35bd233edff3a1c0c79
+# 退出码：0
+ Container flagrt-ppu-infer-v3-env-v0-ppu  Stopping
+ Container flagrt-ppu-infer-v3-env-v0-ppu  Stopped
+ Container flagrt-ppu-infer-v3-env-v0-ppu  Removing
+ Container flagrt-ppu-infer-v3-env-v0-ppu  Removed
+
+===== own-containers.after =====
+# cmd: docker ps -a --filter name=\^/flagrt-ppu-infer-v3-env-v0-ppu\$ --filter label=com.docker.compose.project=flagrt-ppu-infer-v3-env-v0 --format \{\{.ID\}\}\ \{\{.Names\}\}
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:35:41+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/own-containers.after.log
+# 原件 SHA-256：e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# 退出码：0
+
+
+===== own-pids.after =====
+# cmd: bash -c while\ read\ -r\ pid\ rest\;\ do\ case\ \"\$pid\"\ in\ \"\"\|\*\[\!0-9\]\*\)\ continue\;\;\ esac\;\ ps\ -p\ \"\$pid\"\ -o\ pid=\,ppid=\,comm=\;\ done\ \<\ \"\$1\"\;\ exit\ 0 _ /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/pre-down-pids.log
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:35:41+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/own-pids.after.log
+# 原件 SHA-256：e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# 退出码：0
+
+
+===== cards.before =====
+# cmd: ppu-smi
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:21+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/cards.before.log
+# 原件 SHA-256：c65cd611d18380c1bb2f7f581acf3be1e15bc1aa4269c39dd108a22410f73c06
+# 退出码：0
+Sun Dec 20 22:21:21 2026
++-------------------------------------------------------------------------------+
+| PPU-SMI 1.17          Driver Version: 1.5.3-5239a4  HGGC Version: N/A         |
++---------------------------------+----------------------+----------------------+
+| PPU  Name        Persistence M. | Bus-Id               | Volatile Uncorr. ECC |
+| Fan  Temp  Perf   Pwr:Usage/Cap | Memory-Usage         | PPU-Util  Compute M. |
+|                                 |                      |               MIG M. |
++=================================+======================+======================+
+| 0  PPU-ZW810E        N/A        | 00000001:C9:00.0     |                    0 |
+| N/A  32C   N/A       85W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 1  PPU-ZW810E        N/A        | 00000001:C8:00.0     |                    0 |
+| N/A  33C   N/A       83W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 2  PPU-ZW810E        N/A        | 00000001:80:00.0     |                    0 |
+| N/A  33C   N/A       86W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 3  PPU-ZW810E        N/A        | 00000001:81:00.0     |                    0 |
+| N/A  32C   N/A       84W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 4  PPU-ZW810E        N/A        | 00000000:7E:00.0     |                    0 |
+| N/A  31C   N/A       82W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 5  PPU-ZW810E        N/A        | 00000000:7F:00.0     |                    0 |
+| N/A  34C   N/A       82W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 6  PPU-ZW810E        N/A        | 00000000:C7:00.0     |                    0 |
+| N/A  34C   N/A       83W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 7  PPU-ZW810E        N/A        | 00000000:C6:00.0     |                    0 |
+| N/A  32C   N/A       80W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 8  PPU-ZW810E        N/A        | 00000001:A5:00.0     |                    0 |
+| N/A  32C   N/A       80W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 9  PPU-ZW810E        N/A        | 00000001:A4:00.0     |                    0 |
+| N/A  32C   N/A       82W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 10  PPU-ZW810E        N/A       | 00000001:0A:00.0     |                    0 |
+| N/A  34C   N/A       83W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 11  PPU-ZW810E        N/A       | 00000001:0B:00.0     |                    0 |
+| N/A  30C   N/A       83W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 12  PPU-ZW810E        N/A       | 00000000:08:00.0     |                    0 |
+| N/A  32C   N/A       81W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 13  PPU-ZW810E        N/A       | 00000000:09:00.0     |                    0 |
+| N/A  35C   N/A       82W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 14  PPU-ZW810E        N/A       | 00000000:A3:00.0     |                    0 |
+| N/A  34C   N/A       81W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 15  PPU-ZW810E        N/A       | 00000000:A2:00.0     |                    0 |
+| N/A  33C   N/A       80W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+
++-------------------------------------------------------------------------------+
+| Processes:                                                                    |
+| PPU    GI   CI   PID      Type  Process name                       PPU Memory |
+|        ID   ID                                                     Usage      |
++===============================================================================+
+| No running processes found                                                    |
++-------------------------------------------------------------------------------+
+
+===== cards.after =====
+# cmd: ppu-smi
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:35:40+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/cards.after.log
+# 原件 SHA-256：1dbf1419f273264c601c222a8d112e33c1f62afe60e595b0aadaaa9564d57f25
+# 退出码：0
+Sun Dec 20 22:35:41 2026
++-------------------------------------------------------------------------------+
+| PPU-SMI 1.17          Driver Version: 1.5.3-5239a4  HGGC Version: N/A         |
++---------------------------------+----------------------+----------------------+
+| PPU  Name        Persistence M. | Bus-Id               | Volatile Uncorr. ECC |
+| Fan  Temp  Perf   Pwr:Usage/Cap | Memory-Usage         | PPU-Util  Compute M. |
+|                                 |                      |               MIG M. |
++=================================+======================+======================+
+| 0  PPU-ZW810E        N/A        | 00000001:C9:00.0     |                    0 |
+| N/A  34C   N/A       85W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 1  PPU-ZW810E        N/A        | 00000001:C8:00.0     |                    0 |
+| N/A  35C   N/A       83W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 2  PPU-ZW810E        N/A        | 00000001:80:00.0     |                    0 |
+| N/A  33C   N/A       86W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 3  PPU-ZW810E        N/A        | 00000001:81:00.0     |                    0 |
+| N/A  32C   N/A       84W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 4  PPU-ZW810E        N/A        | 00000000:7E:00.0     |                    0 |
+| N/A  31C   N/A       82W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 5  PPU-ZW810E        N/A        | 00000000:7F:00.0     |                    0 |
+| N/A  34C   N/A       82W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 6  PPU-ZW810E        N/A        | 00000000:C7:00.0     |                    0 |
+| N/A  33C   N/A       83W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 7  PPU-ZW810E        N/A        | 00000000:C6:00.0     |                    0 |
+| N/A  32C   N/A       81W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 8  PPU-ZW810E        N/A        | 00000001:A5:00.0     |                    0 |
+| N/A  32C   N/A       80W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 9  PPU-ZW810E        N/A        | 00000001:A4:00.0     |                    0 |
+| N/A  32C   N/A       82W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 10  PPU-ZW810E        N/A       | 00000001:0A:00.0     |                    0 |
+| N/A  34C   N/A       83W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 11  PPU-ZW810E        N/A       | 00000001:0B:00.0     |                    0 |
+| N/A  30C   N/A       83W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 12  PPU-ZW810E        N/A       | 00000000:08:00.0     |                    0 |
+| N/A  32C   N/A       81W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 13  PPU-ZW810E        N/A       | 00000000:09:00.0     |                    0 |
+| N/A  35C   N/A       82W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 14  PPU-ZW810E        N/A       | 00000000:A3:00.0     |                    0 |
+| N/A  34C   N/A       81W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+| 15  PPU-ZW810E        N/A       | 00000000:A2:00.0     |                    0 |
+| N/A  33C   N/A       80W / 400W | 2MiB / 98304MiB      |   0%        Default  |
+|                                 |                      |             Disabled |
++---------------------------------+----------------------+----------------------+
+
++-------------------------------------------------------------------------------+
+| Processes:                                                                    |
+| PPU    GI   CI   PID      Type  Process name                       PPU Memory |
+|        ID   ID                                                     Usage      |
++===============================================================================+
+| No running processes found                                                    |
++-------------------------------------------------------------------------------+
+
+===== compute.before =====
+# cmd: ppu-smi --query-compute-apps=pid\,process_name\,used_memory --format=csv\,noheader\,nounits
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:22+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/compute.before.log
+# 原件 SHA-256：e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# 退出码：0
+
+
+===== compute.after =====
+# cmd: ppu-smi --query-compute-apps=pid\,process_name\,used_memory --format=csv\,noheader\,nounits
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:35:41+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/compute.after.log
+# 原件 SHA-256：e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# 退出码：0
+
+
+===== inputs.diff =====
+# cmd: diff -u /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/inputs-before.log /bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/inputs-after.log
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:35:41+08:00
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/inputs.diff.log
+# 原件 SHA-256：e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# 退出码：0

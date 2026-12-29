@@ -1,0 +1,61 @@
+/data1/home/xliu969/runtime-team/dev/images/kunlun-infer-vllm/v2/assets/wheels/flagos_device_context-0.5.0-py3-none-any.whl: OK
+/data1/home/xliu969/runtime-team/dev/images/kunlun-infer-vllm/v2/assets/wheels/flagmemory-0.3.0-py3-none-any.whl: OK
+/data1/home/xliu969/runtime-team/dev/images/kunlun-infer-vllm/v2/assets/wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl: OK
+/data1/home/xliu969/runtime-team/dev/images/kunlun-infer-vllm/v2/assets/vllm-plugin-fl-pooling-dispatch.patch: OK
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0
+            environment-variable.
+
+Sending build context to Docker daemon  416.3kB
+Step 1/10 : ARG PARENT_IMAGE=harbor.baai.ac.cn/flagrelease-public/kunlunxin001-gems5.0.0-treenone-triton3.0.0-cx0.13.0-plugin0.2.0-vllm0.20.2-cp310-pt29-x64-v5.0.21.43@sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1
+Step 2/10 : FROM ${PARENT_IMAGE}
+ ---> e180a0dd4267
+Step 3/10 : ARG PARENT_IMAGE
+ ---> Running in 964e3cfeefec
+ ---> Removed intermediate container 964e3cfeefec
+ ---> d384fe84c7a4
+Step 4/10 : ARG PYTHON_BIN=/root/miniconda/envs/python310_torch29_cuda/bin/python
+ ---> Running in 650652ad59f0
+ ---> Removed intermediate container 650652ad59f0
+ ---> f88dc3dd8464
+Step 5/10 : LABEL org.opencontainers.image.title="FlagRT Kunlun inference vLLM runtime with baked components"       org.opencontainers.image.version="tele4-vllm0.20.2-gems5.0.0-triton3.0.0-plugin0.2.0-poolingfix-components-v2-x86_64"       org.opencontainers.image.base.name="${PARENT_IMAGE}"       io.flagrt.vllm_plugin_fl.ref="38e7dbc20197e2db742c4e4c9687d36ea4df9900"       io.flagrt.release.stage="release"
+ ---> Running in 41e4d5dbda90
+ ---> Removed intermediate container 41e4d5dbda90
+ ---> 66a3d1199cd2
+Step 6/10 : COPY assets/wheels/flagos_device_context-0.5.0-py3-none-any.whl      assets/wheels/flagmemory-0.3.0-py3-none-any.whl      assets/wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl      /opt/flagrt/runtime-wheels/
+ ---> 445e3808c707
+Step 7/10 : COPY assets/vllm-plugin-fl-pooling-dispatch.patch /opt/flagrt/patches/vllm-plugin-fl-pooling-dispatch.patch
+ ---> 37ff293cedb6
+Step 8/10 : RUN "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagos_device_context-0.5.0-py3-none-any.whl     && "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagmemory-0.3.0-py3-none-any.whl     && "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl
+ ---> Running in 5656d0e0aed7
+Processing /opt/flagrt/runtime-wheels/flagos_device_context-0.5.0-py3-none-any.whl
+Installing collected packages: flagos-device-context
+Successfully installed flagos-device-context-0.5.0
+[91mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+[0mProcessing /opt/flagrt/runtime-wheels/flagmemory-0.3.0-py3-none-any.whl
+Installing collected packages: flagmemory
+Successfully installed flagmemory-0.3.0
+[91mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+[0mProcessing /opt/flagrt/runtime-wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl
+Installing collected packages: flagrt-framework-adapter
+Successfully installed flagrt-framework-adapter-0.4.0
+[91mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+[0m ---> Removed intermediate container 5656d0e0aed7
+ ---> 63dc6dbe33e1
+Step 9/10 : RUN test "$(git -C /workspace/vllm-plugin-FL rev-parse HEAD)" = 38e7dbc20197e2db742c4e4c9687d36ea4df9900     && patch -p1 --fuzz=0 --no-backup-if-mismatch -d /workspace/vllm-plugin-FL < /opt/flagrt/patches/vllm-plugin-fl-pooling-dispatch.patch     && "$PYTHON_BIN" -I -c 'import importlib.metadata as m, importlib.util as u, pathlib, re, sys, sysconfig; assert sys.flags.isolated == 1, sys.flags; site = pathlib.Path(sysconfig.get_path("purelib")).resolve(); want = {"flagos-device-context": ("runtime", "0.5.0"), "flagmemory": ("flagmemory", "0.3.0"), "flagrt-framework-adapter": ("flagrt_adapter", "0.4.0")}; rows = [(name, module, version, m.distribution(name).version, str(pathlib.Path(u.find_spec(module).origin).resolve())) for name, (module, version) in want.items()]; bad = [row for row in rows if row[2] != row[3] or not pathlib.Path(row[4]).is_relative_to(site / row[1])]; print(*rows, sep="\n"); assert not bad, bad; parent = {"vllm": "0.20.2+empty", "triton": "3.0.0+f69a5406", "flag_gems": "5.0.0", "transformers": "4.57.6", "xmlir": "1.0.0.1", "vllm-plugin-fl": "0.2.0+g38e7dbc"}; seen = {name: m.distribution(name).version for name in parent}; print(seen); assert seen == parent, seen; src = pathlib.Path("/workspace/vllm-plugin-FL/vllm_fl/worker/worker.py").read_text(); fixed = re.findall(r"^ *if isinstance\(output, \(ModelRunnerOutput, AsyncModelRunnerOutput, NoneType\)\):$", src, re.M); print(fixed); assert len(fixed) == 1, fixed; assert "isinstance(output, (ModelRunnerOutput, NoneType))" not in src, "pre-fix form still present"; assert re.search(r"^from vllm\.v1\.outputs import .*AsyncModelRunnerOutput", src, re.M), "AsyncModelRunnerOutput not imported"'
+ ---> Running in 0c8648cf4589
+patching file vllm_fl/worker/worker.py
+('flagos-device-context', 'runtime', '0.5.0', '0.5.0', '/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/runtime/__init__.py')
+('flagmemory', 'flagmemory', '0.3.0', '0.3.0', '/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/flagmemory/__init__.py')
+('flagrt-framework-adapter', 'flagrt_adapter', '0.4.0', '0.4.0', '/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/flagrt_adapter/__init__.py')
+{'vllm': '0.20.2+empty', 'triton': '3.0.0+f69a5406', 'flag_gems': '5.0.0', 'transformers': '4.57.6', 'xmlir': '1.0.0.1', 'vllm-plugin-fl': '0.2.0+g38e7dbc'}
+['            if isinstance(output, (ModelRunnerOutput, AsyncModelRunnerOutput, NoneType)):']
+ ---> Removed intermediate container 0c8648cf4589
+ ---> 487e3b1803d7
+Step 10/10 : WORKDIR /workspace
+ ---> Running in 1d054dce735c
+ ---> Removed intermediate container 1d054dce735c
+ ---> 672ec5d07df4
+Successfully built 672ec5d07df4
+Successfully tagged flagrt/kunlun-infer-vllm:tele4-vllm0.20.2-gems5.0.0-triton3.0.0-plugin0.2.0-poolingfix-components-v2-x86_64
+构建后验收、基线导出和归档操作见 REBUILD.md。

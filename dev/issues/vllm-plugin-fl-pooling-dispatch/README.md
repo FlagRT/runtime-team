@@ -9,7 +9,7 @@
 - **归属方向**：不是运行时组任何子方向的缺陷，是 FlagOS 基座组件 `vllm-plugin-FL`
   （`github.com/FlagRT/vllm-plugin-FL`，sublib，在 `dev/repos.yaml` 登记 owner=总组，
   分支模型 main 只同步 / dev-1.0 公共开发 / 个人分支；我方对该仓 dev-1.0 有写权限）的代码缺陷。
-- **状态（2026-11-22）**：**已在依赖源码层面修复**——一行 `isinstance` 判断补充，已合入
+- **状态（2026-12-27）**：**依赖源码层面已修复，且已进入昆仑芯推理腿现行发版镜像**（`kunlun-infer-vllm/v2`，形态为补丁烤入镜像内打包的插件树，见下方「版本集合」）。原状态记录如下：**已在依赖源码层面修复**——一行 `isinstance` 判断补充，已合入
   `FlagRT/vllm-plugin-FL` 自己的 `dev-1.0`（合并提交 `039fb46`，父提交含修复本体 `0c833a4`）。
   **但现行发版镜像尚未重打包**，仍命中（见下方「版本集合」）。
 
@@ -46,6 +46,7 @@ pipeline-parallel 中间张量转发。
 |---|---|---|
 | `kunlun-infer-vllm/v1`（锚点 digest `sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1`，镜像内打包 vllm-plugin-FL 为 `plugin0.2.0`） | **仍命中** | 2026-11-22 P800-C 容器 `flagrt-kunlun-infer-v1-env-v1-p800a` 实测：补丁前最小复现确认崩溃（`overall: FAIL`，报错原文见 [`assets/evidence/pooling-dispatch-20261122.txt`](assets/evidence/pooling-dispatch-20261122.txt)）。镜像内打包的 vllm-plugin-FL 版本早于修复提交 |
 | `vllm-plugin-FL` 仓自身（依赖源码层面，不是某个镜像坐标） | **已修**（形态：上游分支直接修复，非挂载覆盖、非层包） | 2026-11-22：合并提交 `FlagRT/vllm-plugin-FL@039fb46`（父含 `0c833a4`）。同一容器内 `docker exec` 手工 `sed` 改该行、不重建镜像，重跑最小复现 `overall: PASS`，`EMBED_OK, dim= 1024`（见同一份证据截选） |
+| `kunlun-infer-vllm/v2`（完整镜像 ID `sha256:672ec5d07df4dad70c82a6ef20253d6e7fe75e33dcb641fac35c06c20bffa830`，昆仑芯推理腿现行发布物） | **已修**（形态：修复烤入镜像内打包的 `vllm-plugin-FL`） | 2026-12-27 P800-C 功能级双向实证：本镜像侧按本包自带最小复现脚本跑 `overall: PASS`、`repro: NOT_REPRODUCED - EMBED_OK, dim= 1024`、退出码 0；同机父镜像侧以本包宿主侧单入口原样执行得 `overall: FAIL`、`repro: CONFIRMED`、退出码 1，崩溃栈帧逐字命中本包只认的那个断言。修复由镜像配方以补丁施加在镜像自带的 `/workspace/vllm-plugin-FL` 源码树上（补丁 sha256 `7dec461e22e47df41f21fcff2634c1466663ec008d1c6e2965680ee39e4fea14`，登记在该镜像基线的 `baked_resources`），不是挂载覆盖、不是环境层包。证据 [`../../images/kunlun-infer-vllm/v2/evidence/baked-20261227/pooling-fix/`](../../images/kunlun-infer-vllm/v2/evidence/baked-20261227/pooling-fix/)。**两侧不在同一张物理卡上**（设备节点名 ≠ 监控索引，见 `../../images/TODO.md` 待办 #26） |
 | `kunlun-operator-runtime/v2`（昆仑芯训练腿） | **未在该版测过** | 没有实测该血统是否也打包了 vllm-plugin-FL、是否同样命中；不表态 |
 | 下次 `kunlun-infer-vllm` 镜像/插件版本升级 | 待核实 | 需确认新打包的 vllm-plugin-FL commit 是否 ≥ `039fb46`，到时候补一行分版表态 |
 

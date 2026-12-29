@@ -48,7 +48,11 @@ import time
 _HERE = os.path.dirname(os.path.abspath(__file__))          # prototype/runtime/proto
 _PKG_DIR = os.path.dirname(os.path.dirname(_HERE))          # prototype
 ROOT = os.environ.get("DC_ROOT", _PKG_DIR)
-sys.path.insert(0, ROOT)
+# ⚠️ 2026-12-22（与 `smoke_runtime.py` 同一次修复 · 平头哥推理验收暴露）：原 `sys.path.insert(0, ROOT)`
+#   把安装目录 / 源码树根顶到最前 ⇒ 同目录旧版第三方包（如 `dataclasses 0.6`）会遮蔽标准库。
+#   改为 append（仅未存在时）：标准库优先级不变，仍可 `import runtime`。
+if ROOT not in sys.path:
+    sys.path.append(ROOT)
 
 import runtime  # noqa: E402  —— 我们的统一运行时原型
 
@@ -64,7 +68,8 @@ import runtime  # noqa: E402  —— 我们的统一运行时原型
 #     推理腿 ✅（自动解析到 snapshots/<hash>）、训练腿 ❌（`ValueError: Unrecognized model in …`）。
 #    不是复制一份过去（两份实现会漂移），而是抽成共用模块；
 #    `scripts/model_path_parity_check.py` 做静态守卫，任一条腿自己再定义 `resolve_model` 即 FAIL。
-sys.path.insert(0, _HERE)                       # 同目录共用模块 model_path.py
+if _HERE not in sys.path:                       # 同目录共用模块 model_path.py（append，不置顶）
+    sys.path.append(_HERE)
 from model_path import (                        # noqa: E402
     INSTANCE_LAYOUTS, pick_model, require_model)
 

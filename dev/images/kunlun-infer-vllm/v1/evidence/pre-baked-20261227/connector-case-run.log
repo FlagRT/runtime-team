@@ -1,0 +1,44 @@
+== connector-kunlunxin 2026-12-27T21:24:29+08:00 card=7 log=/tmp/connector-prebake-20261227
+[INFO] 卡 7 空闲（显存 0MiB，利用率 0%）
+[INFO] 并存容器 flagrt-kunlun-infer-v1-env-v1-p800a 亦映射卡 7（空壳可共存；若其内有活跃负载，上方占用核对会拦下）
+[INFO] 并存容器 flagrt-kunlun-v2-env-v1-p800 亦映射卡 7（空壳可共存；若其内有活跃负载，上方占用核对会拦下）
+[INFO] 并存容器 x-model-kunlunxin-v1.0-1202 亦映射卡 7（空壳可共存；若其内有活跃负载，上方占用核对会拦下）
+[INFO] 镜像自证: ref=harbor.baai.ac.cn/flagrelease-public/kunlunxin001-gems5.0.0-treenone-triton3.0.0-cx0.13.0-plugin0.2.0-vllm0.20.2-cp310-pt29-x64-v5.0.21.43:tele4
+[INFO] 基线 id=sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1
+[INFO] 本地 id=sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1
+[PASS] 镜像 id 与 env/v1 基线一致
+[PASS] image: harbor.baai.ac.cn/flagrelease-public/kunlunxin001-gems5.0.0-treenone-triton3.0.0-cx0.13.0-plugin0.2.0-vllm0.20.2-cp310-pt29-x64-v5.0.21.43:tele4 -> sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1
+[PASS] FlagMemory: commit=58e60a94929e
+check 结果 -> dev/images/kunlun-infer-vllm/v1/env/v1/.last-check.json
+ Container flagrt-kunlun-infer-v1-env-v1-p800a  Running
+[INFO] 基线未登记 env_packages，无需安装
+[PASS] image: harbor.baai.ac.cn/flagrelease-public/kunlunxin001-gems5.0.0-treenone-triton3.0.0-cx0.13.0-plugin0.2.0-vllm0.20.2-cp310-pt29-x64-v5.0.21.43:tele4 -> sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1
+[PASS] FlagMemory: commit=58e60a94929e
+check 结果 -> dev/images/kunlun-infer-vllm/v1/env/v1/.last-check.json
+FM_VERSION 0.3.0
+[PASS] 容器内 flagmemory 0.3.0（PYTHONPATH 生效）
+FM_VERSION 0.3.0
+[INFO] offload: pytest rc=0
+tests/tiering/test_offload_realcard.py::test_栈可导入且取到导出类[flagmemory.tiering.offload.xpu-XpuSimpleCPUOffloadConnector] PASSED [100%]
+
+----------- generated xml file: /tmp/case-evidence/junit-offload.xml -----------
+======================= 1 passed, 3 deselected in 7.89s ========================
+[INFO] backend: pytest rc=0
+tests/tiering/test_xpu_backend_realcard.py::test_真connector懒加载与全链路搬运闭环 PASSED [100%]
+
+----------- generated xml file: /tmp/case-evidence/junit-backend.xml -----------
+============================== 1 passed in 7.88s ===============================
+[INFO] tiermgr: pytest rc=0
+tests/tiering/test_xpu_tier_manager_realcard.py::test_destroy_有在途搬运_不静默丢弃排空后才销毁 PASSED [100%]
+
+----------- generated xml file: /tmp/case-evidence/junit-tiermgr.xml -----------
+============================== 3 passed in 7.73s ===============================
+summary -> /data1/home/xliu969/runtime-team/dev/memory/cases/connector-kunlunxin/evidence/summary.json  result=PASS  counts=5/5 passed  flagmemory=0.3.0
+ Container flagrt-kunlun-infer-v1-env-v1-p800a  Stopping
+ Container flagrt-kunlun-infer-v1-env-v1-p800a  Stopped
+ Container flagrt-kunlun-infer-v1-env-v1-p800a  Removing
+ Container flagrt-kunlun-infer-v1-env-v1-p800a  Removed
+[INFO] 收尾后卡 7: 显存 0MiB
+[PASS] 容器已删净（零残留）
+rc: env=0 ver=0 tests=0 summary=0  完整日志: /tmp/connector-prebake-20261227
+overall: PASS
