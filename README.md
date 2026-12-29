@@ -5,7 +5,7 @@
 ## 当前状态
 
 - 组织 FlagRT 已建：6 个子库（fork 自 flagos-ai，共同开发主干）+ runtime-team 公共仓，7 仓就位
-- `FlagPerf` 是 AI 硬件评测与监控诊断仓；由本仓统一 clone。其核心监控诊断包 `flagperf-inference`（`flagprof`）为纯 Python 零强依赖发行 wheel（制品锁见 `dev/performance/package.lock.json`，拟随下一版基座镜像固化，接入清单见 `dev/performance/BAKE-REQUEST.md`）；`base/`、`operation/` 等基准套件不烤入基座镜像，按 `dev/performance/README.md` 运行
+- `FlagPerf` 是 AI 硬件评测与监控诊断仓；由本仓统一 clone。FlagPerf 整体**不固化进基座镜像**（避免镜像过大且非运行必需）：核心监控诊断包 `flagperf-inference`（`flagprof`）以纯 Python 零强依赖发行 wheel 在**启动容器时安装**（制品锁见 `dev/performance/package.lock.json`，安装方式见 `dev/performance/README.md` 与 `dev/performance/BAKE-REQUEST.md`）；`base/`、`operation/` 等基准套件按 `dev/performance/README.md` 运行
 
 ## 内容规划
 

@@ -4,7 +4,7 @@
 > **数据源**：四份现行锁定声明（`dev/stack.lock.910c.v4.yaml` / `stack.lock.kunlunxin.v2.yaml` / `stack.lock.cambricon.v2.yaml` / `stack.lock.thead-ppu.v2.yaml`）＋ 各 `v<N>/image.baseline.yaml`、`env/v<M>/env.baseline.yaml`、`assets/provenance/pipfreeze-*.txt`。本表只做汇总呈现，**版本事实以各 baseline / lock 为准**。
 > **更新纪律**：任何镜像入锁 / 换锁 / 运行环境换版时，随 `image_list.md` 一并刷新本表（现状-only；过程与理由进 ADR，不写这里）。
 > **锚点职责**：本文件为人读现状锚点（锚点1）；机读锚点=RELEASE_INDEX.yaml（生成物），版本事实字段以机锚为准、经 dev/lib/check_release.py 互锁校验。
-> 更新日期：2026-12-28。
+> 更新日期：2026-12-29。
 
 **形态图例**：**基座自带**=镜像里本来就有、本组未改动；版本由厂商/上游定，镜像不变它不变（锚=digest）｜**配方带入**=本组构建镜像时打入/装入；重建镜像才会变（锚=本组 commit / wheel sha256）｜**env 覆盖**=运行环境（env/vN）挂载版优先生效；ID 行写「固化 ID → 生效 ID」｜**验证时挂载**=不在任何镜像内，验证时经挂载/pip 临时使用（方向交付仓专用）｜**宿主机侧**=宿主机驱动/固件，不入镜像、不归本组管｜**—**=此环境无此项。安装形态（wheel／conda／源码烤入）不改变版本归属，一律写进版本/ID/备注行，不进「方式」行；「显式禁用」等状态性说明写备注。
 **单元格格式**：每格四行＝`方式`（引入方式）／`版本`（直观版本号）／`ID`（commit / wheel sha256 / digest）／`备注`；缺项如实写 —。
@@ -33,8 +33,8 @@
 ## 备注
 
 - **壁仞 BR_0 未入锁定声明**（接入中，镜像 `birensupa-smartinfer-vllm:26.07.09` 走厂商官方线定档；入锁待总组收拢）。
-- **昇腾 910C 训练腿的固化 wheel**见上表。其他环境按各列登记的来源使用对应组件。`FlagPerf` 的核心监控诊断包 `flagperf-inference`（`0.3.1`）已发布纯 Python 发行 wheel 与制品锁（见[制品锁](../performance/package.lock.json)、[固化接入清单](../performance/BAKE-REQUEST.md)，拟随下一版基座镜像固化），`base/` 与 `operation/` 基准套件保持独立运行、不烤入基座镜像。
-- **自建仓发版约定（2026-11-14 总组）**：自建仓后续交付应发布版本号。现状锚：device-context **v0.5.0**（已 pip 化，[Release](https://github.com/FlagRT/flagos-device-context/releases/tag/runtime-v0.5.0)）、FlagMemory **v0.3.0**（[Release](https://github.com/FlagRT/FlagMemory/releases/tag/v0.3.0)）、FlagPerf **v0.3.1**（已发版 Tag `dev-1.0@a35bc331`，[Release](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.1)、[制品锁](../performance/package.lock.json)、[镜像固化接入清单](../performance/BAKE-REQUEST.md)，`flagperf-inference` **0.3.1** 可复现纯 Python wheel 已过 `infer-v2`/`train-v4` 固化形态冒烟）、FlagScheduler **v0.2.0**（private 仓）、framework-adapter **v0.4.0**（[Release](https://github.com/FlagRT/framework-adapter/releases/tag/framework-adapter-v0.4.0)、[制品锁](../framework-adapter/package.lock.json)、[验证范围](../framework-adapter/STATUS.md)）。
+- **昇腾 910C 训练腿的固化 wheel**见上表。其他环境按各列登记的来源使用对应组件。经与基座管理员确认（2026-12-29），`FlagPerf` 整体**不固化进基座镜像**（避免镜像过大且非运行必需）：核心监控诊断包 `flagperf-inference`（`0.3.1`）以纯 Python 发行 wheel 在**启动容器时安装**（见[制品锁](../performance/package.lock.json)、[启动安装说明](../performance/BAKE-REQUEST.md)），`base/` 与 `operation/` 基准套件保持独立运行。
+- **自建仓发版约定（2026-11-14 总组）**：自建仓后续交付应发布版本号。现状锚：device-context **v0.5.0**（已 pip 化，[Release](https://github.com/FlagRT/flagos-device-context/releases/tag/runtime-v0.5.0)）、FlagMemory **v0.3.0**（[Release](https://github.com/FlagRT/FlagMemory/releases/tag/v0.3.0)）、FlagPerf **v0.3.1**（已发版 Tag `dev-1.0@a35bc331`，[Release](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.1)、[制品锁](../performance/package.lock.json)、[容器启动安装说明](../performance/BAKE-REQUEST.md)，`flagperf-inference` **0.3.1** 纯 Python wheel 不固化进基座镜像，改为启动容器时安装，已过 `infer-v2`/`train-v4` 离线安装冒烟）、FlagScheduler **v0.2.0**（private 仓）、framework-adapter **v0.4.0**（[Release](https://github.com/FlagRT/framework-adapter/releases/tag/framework-adapter-v0.4.0)、[制品锁](../framework-adapter/package.lock.json)、[验证范围](../framework-adapter/STATUS.md)）。
 - **"固化 → 覆盖"仅两处**（①FlagCX `4e0e0cb`→`62fe615`、③FlagGems `73c5aff1`→`4a00b845`）——即镜像＋环境双版本方案（ADR-0008）的现行全部落点；其余环境生效版本=镜像字节。
 - **910C 训练腿的 FlagOS 系包 pip 无版本号**（源码路径安装：flagtree/FlagGems/Torch-FL/vllm-plugin-FL/FlagCX）——版本锚=commit＋branch 线；这是 pipfreeze 的如实事实，非登记缺口。
 - **无 commit 锚的格子**均为上游官方产物（镜像内无 .git，版本锚=Harbor digest）或索引/离线 wheel（锚=版本号＋sha256）——ENV-SPEC 登记式基线既定口径，不是缺口。
@@ -44,6 +44,7 @@
 
 <!--
 changelog:
+- 2026-12-29: 备注段更新 FlagPerf 交付口径——经与基座管理员确认，FlagPerf 不再固化进基座镜像（避免镜像过大且非运行必需），flagperf-inference 0.3.1 wheel 改为启动容器时按制品锁安装（原 BAKE-REQUEST.md 转为启动安装说明与撤回存档），现行 8 环境锚点不变。
 - 2026-12-28: ⑦ 平头哥·训练列换锁到本组派生固化镜像（thead-ppu-runtime v2→**v4**、id `4b323eb7…`、父镜像 id `1ba7ead1…`、厂商基座 digest `50a906e6…`），锚点环境格 env/v1→env/v0（零仓挂载、两卡与两共享设备节点映射、环境层包为空）；「自建仓与固化 wheel」格方式由「验证时挂载」改「配方带入」（三组件以发行 wheel 固化入镜像，设备上下文 v0.5.0）；宿主驱动格按 PTG_0 实测 1.5.1-1d747a 回填（原「未回填」），⑧ 列该格由「同⑦（同型宿主）」改为「同型宿主；该腿执行机未实测」；按镜像内实读**订正 vllm 一格备注** —— 由「/opt/vllm 无 .git」订正为「`.git` 目录存在但 `git rev-parse` 报不是仓库，取不到可用 commit 锚」；Python 格补目标解释器绝对路径，triton 与 FlagTree 格补「由父层 v2 装入」与 `pip show` 读数陷阱；表头数据源的平头哥锁定声明改指 v2；备注段新增平头哥两腿分栈一行。
 - 2026-12-28: ④ 昆仑芯·推理列换锁到本组派生固化镜像（kunlun-infer-vllm v1→**v2**、id `672ec5d0…`、父镜像 = 厂商 FlagRelease 发布镜像 digest `e180a0dd…`），锚点环境格由「—（登记式，无 env 目录）」改为 env/v0（零仓挂载、八卡+控制节点映射、network none）；「自建仓与固化 wheel」格方式由「验证时挂载」改「配方带入」（三组件以发行 wheel 固化入镜像）；按镜像内实读**订正 triton 一格** —— 由「3.5.0 通用版」订正为「3.0.0+`f69a5406`」（镜像 tag 自身即写 triton3.0.0，旧登记与实际不符）；vllm-plugin-FL 格 ID 改为厂商 commit + 我方补丁 sha256 两条合读；厂商 SDK 格按父镜像基线 provides 写 XTDK/XRE/XCCL 实值；Python 格补目标 env 解释器绝对路径。表头更新日期同步。
 - 2026-12-27: ③ 昆仑芯·训练列换锁到本组派生固化镜像（kunlun-operator-runtime v2→**v3**、id `c7f5fae7…`、父镜像 id `cac5ddae…`），锚点环境格 env/v1→env/v0（环境层包为空，GEMM compat 载体与 opt-in 口径延续）；「自建仓与固化 wheel」格方式由「验证时挂载」改「配方带入」（三组件以发行 wheel 固化入镜像，设备上下文 v0.5.0）；按镜像内实读订正两格 —— transformers 由「方式 —／未单独登记」订正为「基座自带 4.57.1」、triton 格补「无独立 dist-info，`pip show triton` 无输出」；宿主驱动格按 P800-C 实测 5.0.21.47 / XPU-RT 5.0.21 回填（原「新机未回填」）；Python 格补目标 env 解释器绝对路径；FlagTree 格补版本锚登记在父镜像基线（K-11）；表头数据源的昆仑芯锁定声明改指 v2。
