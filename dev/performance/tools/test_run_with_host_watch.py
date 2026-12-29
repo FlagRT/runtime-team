@@ -183,6 +183,34 @@ class HostWatchWrapperTests(unittest.TestCase):
             self.assertTrue(any(c[:2] == ["docker", "exec"] and "getent" in " ".join(c) for c in calls))
             self.assertTrue(any(c[:2] == ["docker", "exec"] and c[-2:] == ["echo", "hello"] for c in calls))
 
+    def test_missing_flagprof_in_container_gives_actionable_hint(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            shared = Path(tmp) / "shared"
+            shared.mkdir()
+            info = {
+                "Name": "/bare-infer",
+                "State": {"Running": True},
+                "Mounts": [
+                    {"Type": "bind", "Source": str(shared), "Destination": "/workspace/shared", "RW": True},
+                ],
+            }
+            stderr = io.StringIO()
+            with mock.patch.object(wrapper, "inspect_container", return_value=info), \
+                 mock.patch.object(wrapper, "resolve_flagprof_invocation", return_value=(["flagprof"], {})), \
+                 mock.patch.object(wrapper.subprocess, "run", return_value=subprocess.CompletedProcess([], 1)), \
+                 redirect_stderr(stderr):
+                rc = wrapper.main([
+                    "run",
+                    "--container", "bare-infer",
+                    "--vendor", "ascend",
+                    "--devices", "0",
+                    "--shared-host-dir", str(shared),
+                    "--", "python3", "-m", "flagprof", "run", "task.yaml",
+                ])
+            self.assertEqual(rc, 2)
+            self.assertIn("--ensure-flagprof", stderr.getvalue())
+            self.assertIn("install_in_container.py", stderr.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

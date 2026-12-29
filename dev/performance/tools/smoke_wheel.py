@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify flagperf-inference wheel installation and baked-form provenance on locked team images.
+"""Verify offline container-startup installation of flagperf-inference wheel on locked team images.
 
 Runs short-lived, device-free, network-isolated containers (--network=none --runtime=runc)
 against one or more locked team images and verifies:

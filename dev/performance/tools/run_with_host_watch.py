@@ -419,12 +419,52 @@ def cmd_run(args: argparse.Namespace) -> int:
         "watch_config": str(watch_cfg_path),
         "interval_ms": args.interval_ms,
         "sync_uid": not args.no_sync_uid,
+        "ensure_flagprof": bool(args.ensure_flagprof),
         "watch_command": watch_cmd,
         "exec_command": exec_cmd,
     }
     if args.dry_run:
         print(json.dumps(plan, ensure_ascii=False, indent=2))
         return 0
+
+    if args.ensure_flagprof:
+        if str(TOOLS_DIR) not in sys.path:
+            sys.path.insert(0, str(TOOLS_DIR))
+        import install_in_container as fp_installer
+        lock = fp_installer.load_package_lock()
+        if args.from_source:
+            fp_installer.install_source_in_container(
+                container_name,
+                args.flagprof_src or (REPO_ROOT / "FlagPerf" / "inference"),
+                dist_name=lock["distribution"],
+                expected_version=lock["version"],
+            )
+        else:
+            whl = fp_installer.prepare_wheel(
+                lock,
+                wheel_dir=args.wheel_dir,
+                allow_download=args.allow_download,
+            )
+            fp_installer.install_wheel_in_container(
+                container_name,
+                whl,
+                dist_name=lock["distribution"],
+                expected_version=lock["version"],
+            )
+    elif _command_uses_flagprof(user_cmd):
+        probe = subprocess.run(
+            ["docker", "exec", container_name, "python3", "-c", "import flagprof"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+        if probe.returncode != 0:
+            raise RuntimeError(
+                f"Container {container_name!r} does not have `flagprof` installed "
+                "(FlagPerf is installed on demand rather than baked into base images).\n"
+                "Re-run with `--ensure-flagprof` or install first via:\n"
+                f"  python3 dev/performance/tools/install_in_container.py install --container {container_name}"
+            )
 
     host_shared.mkdir(parents=True, exist_ok=True)
     host_node_dir.mkdir(parents=True, exist_ok=True)
@@ -534,6 +574,11 @@ def cmd_run(args: argparse.Namespace) -> int:
     return rc
 
 
+def _command_uses_flagprof(command: Sequence[str]) -> bool:
+    joined = " ".join(command)
+    return "flagprof" in joined
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
@@ -588,6 +633,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--startup-timeout", type=float, default=30.0, help="seconds to wait for watch running status")
     p_run.add_argument("--no-sync-uid", action="store_true", help="skip aligning host UID/GID in container /etc/passwd and /etc/group")
     p_run.add_argument("--skip-telemetry-check", action="store_true", help="skip `flagprof telemetry check` preflight")
+    p_run.add_argument(
+        "--ensure-flagprof", action="store_true",
+        help="idempotently install locked flagperf-inference into --container before running the workload",
+    )
+    p_run.add_argument("--wheel-dir", type=Path, default=None, help="local wheel cache directory for --ensure-flagprof")
+    p_run.add_argument("--allow-download", action="store_true", help="allow downloading locked wheel when --ensure-flagprof is set")
+    p_run.add_argument("--from-source", action="store_true", help="install flagperf-inference from FlagPerf/inference source when --ensure-flagprof is set")
     p_run.add_argument("--flagprof-python", help="explicit host Python interpreter for running flagprof")
     p_run.add_argument("--flagprof-src", type=Path, help="explicit FlagPerf/inference directory when flagprof is not installed on host")
     p_run.add_argument("--tty", action="store_true", help="pass -it to docker exec")

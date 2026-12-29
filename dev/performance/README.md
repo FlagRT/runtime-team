@@ -1,6 +1,6 @@
 # performance — 性能评测、观测与诊断
 
-最近更新：2026-12-21。总组通过 [STATUS](STATUS.md) 查看验收进度与当前阻塞。生产代码由独立仓库 [FlagRT/FlagPerf](https://github.com/FlagRT/FlagPerf) 维护，本目录提供**团队成员日常上手入口**、发行制品锁、基座固化清单、12 月 910C 阶段验收样例及多芯片实测记录。
+最近更新：2026-12-29。总组通过 [STATUS](STATUS.md) 查看验收进度与当前阻塞。生产代码由独立仓库 [FlagRT/FlagPerf](https://github.com/FlagRT/FlagPerf) 维护，本目录提供**团队成员日常上手入口**、发行制品锁、容器启动安装说明、12 月 910C 阶段验收样例及多芯片实测记录。
 
 > 2026 年 9–11 月历史研发演进（`FlagPerf_advance` / V1–V4 / `inference_v2` 快照、历史结果状态口径表与旧镜像清单）已完整归档至 [历史研发演进归档](docs/HISTORY.md)。
 
@@ -8,18 +8,27 @@
 
 ## 团队成员 3 分钟上手速查
 
-### 前置准备（在下一版基座镜像固化 `flagperf-inference` 之前）
+### 前置准备（容器启动时安装 `flagperf-inference`，不固化进基座镜像）
 
-`flagperf-inference 0.3.1`（CLI 入口 `flagprof`）是**纯 Python、零强依赖**通用 wheel（`785 KiB`，不改写 `torch`/`vllm`/`transformers` 版本，已在 `ascend-infer-vllm/v2` 与 `ascend-train-comm/v4` 断网固化冒烟通过）。
-待基座维护者按 [BAKE-REQUEST.md](BAKE-REQUEST.md) 烤入下一版镜像后，容器内将默认自带 `flagprof`；在现行镜像中可一次性离线安装：
+2026-12-29 与基座管理员确认：为避免基座镜像体积膨胀且 FlagPerf 非业务运行必需，**FlagPerf 整体（含 `flagperf-inference` wheel 与 `base/`、`operation/` 基准套件）均不固化进团队基座镜像**，改为在**启动容器时安装**（或进入容器后按需安装）。
+
+`flagperf-inference 0.3.1`（CLI 入口 `flagprof`）是**纯 Python、零强依赖**通用 wheel（`785 KiB`，不改写 `torch`/`vllm`/`transformers` 版本，已在 `ascend-infer-vllm/v2` 与 `ascend-train-comm/v4` 上完成断网离线安装兼容性冒烟）。推荐使用一键安装脚本 [`tools/install_in_container.py`](tools/install_in_container.py)（自动按 [`package.lock.json`](package.lock.json) 核验 SHA-256，断网自动从仓内 `FlagPerf/inference` 离线构建，幂等安装不污染镜像）：
 
 ```bash
-# 从 Release v0.3.1 下载或经 tools/build_wheel.sh 离线构建后安装（零外网依赖）
-python3 -m pip install --no-index --no-deps --no-build-isolation flagperf_inference-0.3.1-py3-none-any.whl
+# 方式 1（推荐）：在宿主机一键幂等装进任意运行中的团队容器（也可加 --host 同时装到宿主机，TP2 加 --with-accelerate）
+python3 dev/performance/tools/install_in_container.py install \
+  --container flagrt-infer-v2-env-v0-910c
+
+# 方式 2：生成容器启动时自动安装 wheel / 只读挂载 FlagPerf 仓根的 compose override（不修改锁定 docker-compose.yml）
+python3 dev/performance/tools/install_in_container.py compose-override \
+  --service runtime-infer --mode wheel --out /tmp/compose.flagperf.yml
+
+# 方式 3：已在容器内且手头已有 wheel 时直接离线 pip 安装
+python3 -m pip install --no-index --no-deps --no-cache-dir flagperf_inference-0.3.1-py3-none-any.whl
 flagprof --version   # flagprof 0.3.1
 ```
 
-> `base/` 与 `operation/` 为基准/算子评测套件，不烤入基座镜像；按下方场景 4 直接在宿主机或容器内从仓内 `FlagPerf/` 目录运行。
+> `base/` 与 `operation/` 为基准/算子评测套件，同样不入基座镜像；按下方场景 4 直接在宿主机或容器内从仓内 `FlagPerf/` 目录运行。
 
 ---
 
@@ -89,16 +98,16 @@ python3 dev/performance/tools/run_with_host_watch.py compose-override \
   --shared-container-dir /workspace/shared \
   --out /tmp/compose.watch.yml
 
-# 在宿主机一键拉起 watch + 容器内执行负载（可先加 --dry-run 预览完整命令）
+# 在宿主机一键拉起 watch + 容器内执行负载（加 --ensure-flagprof 自动按锁补装容器内 flagprof；可先加 --dry-run 预览）
 python3 dev/performance/tools/run_with_host_watch.py run \
   --container flagrt-infer-v2-env-v0-910c \
   --vendor ascend --devices <空闲宿主die> \
   --shared-host-dir /tmp/fp-shared \
-  --visible-devices 0 \
+  --visible-devices 0 --ensure-flagprof \
   -- python3 -m flagprof run /workspace/shared/task.yaml --out /workspace/shared/job
 ```
 
-脚本在负载结束或 `Ctrl-C` 时自动向 `watch` 发送 `SIGTERM` 优雅落盘，并在终端打印宿主机节点遥测目录与日志路径。
+脚本在负载结束或 `Ctrl-C` 时自动向 `watch` 发送 `SIGTERM` 优雅落盘，并在终端打印宿主机节点遥测目录与日志路径。完整端到端参考样例见 [910C 标准 vLLM 服务轻量化观测报告](cases/vllm-serve-ascend910c/REPORT.md)（启动期按锁安装 `0.3.1` + 团队 `serve_standard.sh` + 宿主机 DCMI `watch`，9/9 通过）。
 
 ---
 
@@ -139,14 +148,15 @@ python3 FlagPerf/operation/run.py diagnose --source-task <task-dir> [--replay]
 
 ---
 
-## 发行制品锁与基座镜像固化入口
+## 发行制品锁与容器安装入口
 
 | 文件 | 用途 |
 | --- | --- |
-| [`package.lock.json`](package.lock.json) | `flagperf-inference 0.3.1` 制品锁（Release [`v0.3.1`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.1)，`published: true`，wheel/sdist SHA-256、零强依赖及伴随包说明） |
-| [`BAKE-REQUEST.md`](BAKE-REQUEST.md) | 供基座镜像维护者直接复制的 `wheels.lock`、`Dockerfile.repro`、`smoke.py` 与 `baked_provenance.py` 固化接入清单 |
+| [`package.lock.json`](package.lock.json) | `flagperf-inference 0.3.1` 制品锁（Release [`v0.3.1`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.1)，`published: true`，`delivery_mode: container-startup-install`，wheel/sdist SHA-256、零强依赖及伴随包说明） |
+| [`BAKE-REQUEST.md`](BAKE-REQUEST.md) | 容器启动时安装说明及原镜像固化申请撤回记录（保留原文件名防断链；含 compose 启动安装示例、伴随依赖说明与历史配方存档） |
+| [`tools/install_in_container.py`](tools/install_in_container.py) | 按 `package.lock.json` 校验 SHA-256 的一键容器/宿主机离线安装与 `compose-override` 生成工具（支持断网离线构建、幂等安装与可选 `--with-accelerate`，附单测 [`tools/test_install_in_container.py`](tools/test_install_in_container.py)） |
 | [`tools/build_wheel.sh`](tools/build_wheel.sh) | 断网可复现纯 Python wheel / sdist 构建脚本（固定 `SOURCE_DATE_EPOCH`，三方逐字节 SHA-256 一致） |
-| [`tools/smoke_wheel.py`](tools/smoke_wheel.py) | 现行锁定推理 `v2` 与训练 `v4` 镜像上的断网固化形态冒烟验收脚本（实测记录见 [`evidence/wheel-smoke-0.3.1.json`](evidence/wheel-smoke-0.3.1.json)） |
+| [`tools/smoke_wheel.py`](tools/smoke_wheel.py) | 现行锁定推理 `v2` 与训练 `v4` 镜像上的断网离线安装兼容性冒烟验收脚本（实测记录见 [`evidence/wheel-smoke-0.3.1.json`](evidence/wheel-smoke-0.3.1.json)） |
 | [`tools/run_with_host_watch.py`](tools/run_with_host_watch.py) | 宿主机 DCMI `watch` + 非特权容器一键跨容器包装脚本（附离线单测 [`tools/test_run_with_host_watch.py`](tools/test_run_with_host_watch.py)） |
 
 ---
@@ -161,6 +171,7 @@ python3 FlagPerf/operation/run.py diagnose --source-task <task-dir> [--replay]
 | 第二批（r2） | **F02** Oracle 逐层精度差分（19/19）、**F03** 运行时监控与停滞诊断（9/9） | Tag [`v0.3.0`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.0) / `7ea7b031` | [第二批说明](delivery/ascend910c-oracle-diag-r2/README.md) · [F02 报告](cases/oracle-ascend910c/REPORT.md) · [F03 报告](cases/runtime-diagnosis-ascend910c/REPORT.md) |
 | 第三批（r3） | **F04** 双卡 TP2 通信分析（10/10）、**F05** 宿主机 DCMI 设备遥测（9/9）、**F06** 组件对照与算子重放（10/10） | `dev-1.0@039ed9a6` + 现行团队固化镜像 `infer/v2` 与 `train/v4` | [第三批说明](delivery/ascend910c-comm-telemetry-replay-r3/README.md) · [对比解读](delivery/ascend910c-comm-telemetry-replay-r3/COMPARISON.md) · [F04](cases/comm-tp2-ascend910c/REPORT.md) · [F05](cases/telemetry-ascend910c/REPORT.md) · [F06](cases/components-replay-ascend910c/REPORT.md) |
 | 第四批（r4） | **B1** Base Benchmark（8/8，含 FlagCX 析构限制）、**B2** 宿主机非 root 厂商 Toolkit（9/9）、**O1** Operation 代表算子 + 52 算子 308 适用全矩阵（8/8） | `dev-1.0@840971be`（[PR #22](https://github.com/FlagRT/FlagPerf/pull/22) 零 shim）+ `train/v4` & 宿主机 ToolBox `26.1.0` | [第四批说明](delivery/ascend910c-base-toolkit-op-r4/README.md) · [跨模块对照](delivery/ascend910c-base-toolkit-op-r4/COMPARISON.md) · [B1](cases/base-benchmark-ascend910c/REPORT.md) · [B2](cases/toolkit-ascend910c/REPORT.md) · [O1](cases/operation-ascend910c/REPORT.md) |
+| 服务观测补充（P2） | **vLLM 标准服务观测**（`serve_standard.sh` + 启动装 `0.3.1` + 宿主 DCMI，9/9） | Release [`v0.3.1`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.1)（`a35bc331`）+ `infer/v2` 按需装包零漂移 | [服务观测报告](cases/vllm-serve-ascend910c/REPORT.md) · [机器摘要](cases/vllm-serve-ascend910c/evidence/summary.json) · [环境准备](cases/vllm-serve-ascend910c/env/README.md) |
 
 ---
 
