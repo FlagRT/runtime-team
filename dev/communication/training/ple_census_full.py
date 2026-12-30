@@ -117,6 +117,8 @@ def main():
     p.add_argument("archive", type=Path)
     p.add_argument("out", type=Path)
     p.add_argument("--device", choices=["ppu", "ascend", "kunlun", "cpu"], default="ppu")
+    p.add_argument("--trace-gradients", action="store_true",
+                   help="use explicit synchronous DDP allreduce and capture it with FlagPerf")
     a = p.parse_args()
     rank = int(os.environ["LOCAL_RANK"])
     if int(os.environ["WORLD_SIZE"]) != 2 or int(os.environ["RANK"]) != rank:
@@ -154,11 +156,16 @@ def main():
     # The locked P800 PyTorch build registers native XCCL under the nccl name.
     backend = {"ppu": "nccl", "kunlun": "nccl", "ascend": "hccl", "cpu": "gloo"}[a.device]
     dist.init_process_group(backend)
+    recorder = None
     try:
         model = nn.parallel.DistributedDataParallel(
             Model(x.shape[1]).to(dev), device_ids=[rank] if a.device != "cpu" else None
         )
         initial = sha(model.module)
+        if a.trace_gradients:
+            from ple_comm import ObservedGradients
+            recorder = ObservedGradients(model, a.out, rank)
+            recorder.probe.install()
         opt = torch.optim.Adam(model.parameters(), lr=0.001, foreach=False)
         history = []
         best = None
@@ -178,7 +185,11 @@ def main():
                     pred, y[which].to(dev), reduction="sum"
                 ) / len(batch)
                 # Two tasks and two DDP ranks: (local_sum / (2*global_rows))*2.
+                if recorder:
+                    recorder.step = steps + 1
                 loss.backward()
+                if recorder:
+                    recorder.step = 0
                 opt.step()
                 steps += 1
                 seen += len(which)
@@ -224,7 +235,11 @@ def main():
             "selected_digest": selected_hash,
         }
     finally:
+        if recorder:
+            recorder.close()
         dist.destroy_process_group()
+    if a.trace_gradients:
+        result["gradient_elements"] = sum(p.numel() for p in model.parameters() if p.requires_grad)
     with (a.out / f"rank-{rank}.json").open("x") as f:
         json.dump(result, f, indent=2)
 

@@ -22,6 +22,10 @@ rank = int(os.environ["LOCAL_RANK"])
 trainer = gate.trainer
 train, evaluate = trainer.train_epoch, trainer.evaluate_epoch
 phase = "init"
+updates = int(os.environ.get("COMM_UPDATES_PER_EPOCH", "1"))
+if not 1 <= updates <= 16:
+    raise ValueError("expected 1..16 updates per epoch")
+step = 0
 
 
 class Window:
@@ -62,21 +66,42 @@ def bounded_train(*args, **kwargs):
     b = bound.arguments
     if b["grad_accum"] != 4 or b["task"] != "vl_embedding":
         raise ValueError("use the pinned four-microbatch VL training recipe")
-    b["loader"] = Window(b["loader"], 4)
+    b["loader"] = Window(b["loader"], 4 * updates)
     clip, b["max_grad_norm"] = b["max_grad_norm"], 0.0
+    norms = []
+
+    def reset_peak():
+        torch.npu.synchronize()
+        torch.npu.reset_peak_memory_stats()
 
     def before_step(*_):
-        global phase
+        global phase, step
+        step += 1
         phase = "sync"
         norm = sync_and_clip(b["trainable"], clip)
         phase = "train"
-        print("grad norm", norm.item(), flush=True)
+        norms.append(norm.item())
+
+    def after_step(*_):
+        # Close the memory window before the diagnostic device-to-host copies.
+        torch.npu.synchronize()
+        peak = torch.npu.max_memory_allocated()
+        digest = gate.weight_digest(b["trainable"]).hex()
+        row = dict(rank=rank, step=step, epoch=b["epoch"],
+                   grad_norm=norms[-1], peak_allocated_bytes=peak, weights=digest)
+        with (root / f"steps-{rank}.jsonl").open("a") as out:
+            out.write(json.dumps(row, allow_nan=False) + "\n")
+        print(f"rank={rank} step={step} peak_bytes={peak}", flush=True)
+        reset_peak()
 
     phase = "train"
+    reset_peak()
     hook = b["optimizer"].register_step_pre_hook(before_step)
+    post = b["optimizer"].register_step_post_hook(after_step)
     try:
         return train(*bound.args, **bound.kwargs)
     finally:
+        post.remove()
         hook.remove()
         phase = "idle"
 
@@ -89,6 +114,8 @@ def bounded_eval(model, processor, loader, *args, **kwargs):
 
 def emit(event):
     event.update(rank=rank, stage=phase)
+    if phase == "sync":
+        event["step"] = step
     stream.write(json.dumps(event) + "\n")
 
 
@@ -104,6 +131,7 @@ if __name__ == "__main__":
                     patch.object(trainer, "evaluate_epoch", bounded_eval), \
                     patch.object(trainer, "save_model", lambda *a, **kw: None):
                 gate.main()
-            print("peak allocated bytes", torch.npu.max_memory_allocated(), flush=True)
+            if step != 3 * updates:
+                raise RuntimeError("unexpected optimizer step count")
         finally:
             probe.uninstall()

@@ -1,0 +1,52 @@
+{
+  "image": "kunlun-operator-runtime/v3",
+  "transport": "native XCCL",
+  "chip": "Kunlun P800",
+  "backend": "nccl",
+  "platform": "kunlun",
+  "global_train_rows": 199523,
+  "validation_rows": 49881,
+  "test_rows": 49881,
+  "epochs": 3,
+  "steps": 1170,
+  "selected_epoch": 3,
+  "validation_auc": [
+    [
+      0.9418391357674916,
+      0.9939573811157717
+    ],
+    [
+      0.943129987266052,
+      0.9943005065494401
+    ],
+    [
+      0.9437038810627061,
+      0.9944385561102704
+    ]
+  ],
+  "test_auc": [
+    0.9431906694965324,
+    0.9940538228327922
+  ],
+  "initial_digest": "c47900bf3f26b432927479cc9d9928f3c18998b052f0b8c9a5645f9ba6508a6d",
+  "final_digest": "aa8981e830ec1e67b4a1bdfaa70900502b6cece9c1d87e3515604e44fad0e34c",
+  "selected_digest": "aa8981e830ec1e67b4a1bdfaa70900502b6cece9c1d87e3515604e44fad0e34c",
+  "launcher_exits": [
+    0,
+    0
+  ],
+  "equal_replicas": true,
+  "matches_native_ddp": true,
+  "flagperf": "0.3.1",
+  "gradient_elements": 56720,
+  "communication": {
+    "paired_allreduces": 1170,
+    "events": 2340,
+    "verified_steps": 1170,
+    "gradient_input_bytes_per_rank": 265449600,
+    "trace_sha256": [
+      "2b0e0e4def27dddef590447a1780aea5f3ed0c3caa1d34ebb344b742af49e6a5",
+      "2152c32a2270babb7856030a40b47b2a2551a0628fb3468526b85e0c54deea56"
+    ]
+  }
+}

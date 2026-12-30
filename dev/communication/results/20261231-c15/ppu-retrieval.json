@@ -1,0 +1,88 @@
+{
+  "scope": "Previously launched PPU v2 training; both rank receipts and independent test losses verified this week. No v4 rerun.",
+  "text": {
+    "input": "T2Ranking triplet-15",
+    "input_shards_verified": 11,
+    "train_max_samples": null,
+    "eval_max_samples": 256,
+    "validation_loss_by_epoch": [
+      1.48959,
+      1.565015,
+      1.621347
+    ],
+    "world_size": 2,
+    "backend": "nccl",
+    "chip": "PPU-ZW810E",
+    "task": "embedding",
+    "optimizer": "AdamW",
+    "steps": 7191,
+    "trainable_parameters": 595776512,
+    "initial_sha256": "ea41ffa2d19d0322970370b432005bd7d4cfbdf3d592cf16b42ccccf3f64a4cf",
+    "final_sha256": "8b771b42b60f1aae9acfc0bce8514319287862c234896ffc695e8fe2e723cf45",
+    "launcher_exit": 0,
+    "equal_replicas": true,
+    "epochs": 3,
+    "train_loss": 0.2771160946739313,
+    "validation_loss": 1.6213473752140999,
+    "test_loss": 1.6503475848585367,
+    "config": {
+      "batch_size": 8,
+      "gradient_accumulation_steps": 8,
+      "parallel": "ddp",
+      "master_dtype": "bfloat16",
+      "num_workers": 0,
+      "shuffle_buffer": 20000,
+      "split_modulo": 20,
+      "lr": 0.00002
+    },
+    "receipt_sha256": {
+      "comm-rank-0.json": "e873010c113b8ae2423f09f1032bdc258ad244e3bc4b27023fee2eee5371e8b5",
+      "comm-rank-1.json": "0dba4b681036ed443bf3d28e89be0d0084952965a9984f9fb4199ecb795ca12f",
+      "metrics.json": "a3d40acc105d4ff31aeac6e6d0e7de19a069c3db0e6223e4d28052d6045da162",
+      "training_complete.json": "cc3f9170d56e699ceaffd89c3979133aaed29bc7f3eaf5ad60be17382e4546f6"
+    }
+  },
+  "vl": {
+    "input": "COCO",
+    "input_shards_verified": 25,
+    "train_max_samples": null,
+    "eval_max_samples": 256,
+    "validation_loss_by_epoch": [
+      0.00752,
+      0.007519,
+      0.007466
+    ],
+    "world_size": 2,
+    "backend": "nccl",
+    "chip": "PPU-ZW810E",
+    "task": "vl_embedding",
+    "optimizer": "Adafactor",
+    "steps": 4992,
+    "trainable_parameters": 7572599808,
+    "initial_sha256": "55c035e85bb100697f1b91e8be59daffc8d06ed2070dd19e7f9e9395cf9837b7",
+    "final_sha256": "093d20b206aedd83a8a8f6fa97a41b292c445c525698912bda0b26217defe23d",
+    "frozen_visual_parameters": 576388336,
+    "launcher_exit": 0,
+    "equal_replicas": true,
+    "epochs": 3,
+    "train_loss": 0.006417346932441712,
+    "validation_loss": 0.007465840899385512,
+    "test_loss": 0.005594301852397621,
+    "config": {
+      "batch_size": 8,
+      "gradient_accumulation_steps": 4,
+      "parallel": "ddp",
+      "master_dtype": "bfloat16",
+      "num_workers": 4,
+      "shuffle_buffer": 2000,
+      "split_modulo": 20,
+      "lr": 0.00001
+    },
+    "receipt_sha256": {
+      "comm-rank-0.json": "68c5db8cf2dd57002c35b05e155a1722d0291ce187425a921d349543c126aaaa",
+      "comm-rank-1.json": "96fee98a3faa75fac5bc2bbf0bebcfe19c8badd11d8875041e1770b6a9730de7",
+      "metrics.json": "b4d2735c90a29227407c6ad7db4306caeeb621472da6dbe79c8ea1d7ee0fc1d8",
+      "training_complete.json": "d1dbfcb5acefab94f6e5333210176469c78d19621e3eaccc2746192eb8f0a553"
+    }
+  }
+}
