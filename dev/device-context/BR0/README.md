@@ -2,6 +2,7 @@
 
 > 分支：`kistich/device-context` ｜ 更新：**2026-12-21（挂起）** ｜ 负责人：Kistich（hliu553）
 > ⏸ **2026-12-21 挂起归档（用户口径）**：壁仞**年底不要求接入** ⇒ 本实例**挂起、不再排期**；已完成部分（§0 判据 1–5、5b 与全部证据）保留，未做项（训练腿 / 推理腿 / 服务化 / 错误闭环 / 审计 78 项）**不再排期**。
+> 🆕 **2026-12-30 恢复后复核、收尾 A/B 与证据补正（挂起口径不变）**：机器 12-16 重启后可达，按接入手册复验判定线转绿（离线 83/0/1、smoke 46/0、conformance 13/13、推理 6/6 rc=0 40s、BC 契约 PASS）；上午受阻的 `ErrorCode: 100, no device` 未复现。14:15 轮首次跑出职责审计 78 项 OK 60 / FAIL 1 / SKIP 17、多流 7/8 PARTIAL；16:30–16:50 收尾 A/B 定性：正确环境注入（保留 SDK 的 PYTHONPATH 追加）、修后工具、以及只绑干净卡的临时容器三个坐标下，**审计 61/0/17 `DUTY_RESPONSE_PASS`、多流 8/8、C5 `[OK]`、契约不变式 4/4**；异常轮原样留档不删，且 A/B 交替不单调，不归因单一根因。补齐证据矩阵命名别名、`.gitignore !*.log`、`docs/EVIDENCE_INDEX_BR0.md` 与 `MANIFEST.md` 归档纪律。报告 `docs/BIREN_BR0_RECHECK_AND_BASELINE_20261230.md`，证据 `probes/biren_recheck_20261230_out/`。**本轮不恢复接入排期、不声明 8 卡可用 / 性能 / 服务化可用。**
 > 🆕 **2026-11-11 集合通信后端名探测（训练腿前置，16:35–16:51）**：后端名实测为 **`sccl`**（`torch_br/__init__.py:179` `register_backend("sccl", …, devices=["supa","cpu"])`），**SCCL 版本 `10.8.0`**；2-rank supa 双卡 `all_reduce` **值精确匹配**（`BIREN_DIST_ALLREDUCE_PASS`，rc=0）；错名 `bccl` → `AssertionError: Unknown backend type` ⇒ **无静默回落**。⚠️ 两条边界：`all_reduce` **拒绝 CPU 张量**（`Tensors must be SUPA and dense`）；`BIREN_VISIBLE_DEVICES` **不许进程内改**（改则设备上下文静默挂住）。报告 `docs/BIREN_BR0_DIST_BACKEND_20261111.md`，证据 `probes/biren_dist_20261111_out/`。
 > 🆕 **2026-11-11 判据推进**：真机 **conformance 13/13 + 推理 6/6**（各 `rc=0`）、多流探针 **`STREAM_SEMANTICS_PASS 8/8`**；
 > 多流 **16 项基线逐项对照** = **12 项实测通过 / 1 项实测「不具备有效优先级」/ 1 项不适用 / 2 项本轮未做**（训推两腿按裁定不做）。
