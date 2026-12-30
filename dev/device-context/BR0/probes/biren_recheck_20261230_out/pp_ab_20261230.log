@@ -1,0 +1,103 @@
+=== PYTHONPATH A/B START=2026-12-30 16:37:45 CST ===
+BASE_PP=/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/tensor-engine/python:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/tensor-engine/python/tvm/python:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/sulib/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/python
+OVERLAY_PP=/tmp/dc_proto_20261230/prototype
+APPEND_PP=/tmp/dc_proto_20261230/prototype:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/tensor-engine/python:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/tensor-engine/python/tvm/python:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/sulib/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/python
+=== 环境探针：br_generator 在两种模式下是否可导入 ===
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'br_generator'
+APPEND br_generator= <module 'br_generator' (<_frozen_importlib_external._NamespaceLoader object at 0x7f3f5a86ee90>)> _NamespacePath(['/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/sulib/lib/br_generator'])
+--- [c5_overlay1] START=2026-12-30 16:37:46 CST LIM=180s PYTHONPATH_MODE=OVERLAY CMD=python3 -u scripts/duty_response_audit.py --backend biren --only C5 --out /tmp/dc_proto_20261230/out_closeout_20261230/c5_overlay1.json
+--- [c5_overlay1] RC=0 ELAPSED=63s
+backtrace: 9: /usr/local/lib/python3.10/dist-packages/torch/lib/libtorch_cpu.so: at::_ops::matmul::redispatch(c10::DispatchKeySet, at::Tensor const&, at::Tensor const&)+0x79
+backtrace:10: /usr/local/lib/python3.10/dist-packages/torch/lib/libtorch_cpu.so: ()+0x4d154b0
+backtrace:11: /usr/local/lib/python3.10/dist-packages/torch/lib/libtorch_cpu.so: ()+0x4d15802
+backtrace:12: /usr/local/lib/python3.10/dist-packages/torch/lib/libtorch_cpu.so: at::_ops::matmul::call(at::Tensor const&, at::Tensor const&)+0xcc
+backtrace:13: /usr/local/lib/python3.10/dist-packages/torch/lib/libtorch_python.so: ()+0x3dd8da
+backtrace:14: /usr/local/lib/python3.10/dist-packages/torch/lib/libtorch_python.so: ()+0x3dd956
+backtrace:15: python3: ()+0x15e3f7
+[FAIL] C5 RuntimeError: ERROR (SUDNN):/home/jenkins/agent/workspace/BR_PACKAGE/buildSystem/on_demand/full-stack/br_pytorch/torch_br/csrc/utils/SudnnPlanBuilder.h:667 Failed to finalize engine config descriptor, ErrorCode: 6,
+--- [c5_append1] START=2026-12-30 16:38:49 CST LIM=180s PYTHONPATH_MODE=APPEND CMD=python3 -u scripts/duty_response_audit.py --backend biren --only C5 --out /tmp/dc_proto_20261230/out_closeout_20261230/c5_append1.json
+--- [c5_append1] RC=0 ELAPSED=39s
+==============================================================================
+职责响应审计：backend=biren（口径：接口约定 §1.1–§1.10 + §2 三支撑 + §3 两纪律）
+==============================================================================
+[W1230 16:39:07.802753375 GeneratorForPrivateuseone.cpp:17] Warning: REGISTER_GENERATOR_PRIVATEUSE1 is deprecated.       Please derive PrivateUse1HooksInterface to implememt getNewGenerator instead. (function _GeneratorRegister)
+/usr/local/lib/python3.10/dist-packages/torch_br/__init__.py:152: UserWarning: edgeitems of torch print options has been change to 4 for BR166. If you want to change it, please call torch.set_printoptions.Please NOTE that odd edgeitems can cause error when you print supa tensor on BR166 device.
+  warnings.warn(
+[OK] C5 有界同步（流上已有工作）返回
+--- [c5_overlay2] START=2026-12-30 16:39:27 CST LIM=180s PYTHONPATH_MODE=OVERLAY CMD=python3 -u scripts/duty_response_audit.py --backend biren --only C5 --out /tmp/dc_proto_20261230/out_closeout_20261230/c5_overlay2.json
+--- [c5_overlay2] RC=0 ELAPSED=53s
+==============================================================================
+职责响应审计：backend=biren（口径：接口约定 §1.1–§1.10 + §2 三支撑 + §3 两纪律）
+==============================================================================
+[W1230 16:39:53.768356257 GeneratorForPrivateuseone.cpp:17] Warning: REGISTER_GENERATOR_PRIVATEUSE1 is deprecated.       Please derive PrivateUse1HooksInterface to implememt getNewGenerator instead. (function _GeneratorRegister)
+/usr/local/lib/python3.10/dist-packages/torch_br/__init__.py:152: UserWarning: edgeitems of torch print options has been change to 4 for BR166. If you want to change it, please call torch.set_printoptions.Please NOTE that odd edgeitems can cause error when you print supa tensor on BR166 device.
+  warnings.warn(
+[OK] C5 有界同步（流上已有工作）返回
+--- [c5_append2] START=2026-12-30 16:40:20 CST LIM=180s PYTHONPATH_MODE=APPEND CMD=python3 -u scripts/duty_response_audit.py --backend biren --only C5 --out /tmp/dc_proto_20261230/out_closeout_20261230/c5_append2.json
+--- [c5_append2] RC=0 ELAPSED=30s
+==============================================================================
+职责响应审计：backend=biren（口径：接口约定 §1.1–§1.10 + §2 三支撑 + §3 两纪律）
+==============================================================================
+[W1230 16:40:30.020809123 GeneratorForPrivateuseone.cpp:17] Warning: REGISTER_GENERATOR_PRIVATEUSE1 is deprecated.       Please derive PrivateUse1HooksInterface to implememt getNewGenerator instead. (function _GeneratorRegister)
+/usr/local/lib/python3.10/dist-packages/torch_br/__init__.py:152: UserWarning: edgeitems of torch print options has been change to 4 for BR166. If you want to change it, please call torch.set_printoptions.Please NOTE that odd edgeitems can cause error when you print supa tensor on BR166 device.
+  warnings.warn(
+[OK] C5 有界同步（流上已有工作）返回
+--- [stream8_overlay] START=2026-12-30 16:40:50 CST LIM=600s PYTHONPATH_MODE=OVERLAY CMD=env DC_BACKEND=biren DC_TAG=_biren DC_OUT_DIR=/tmp/dc_proto_20261230/out_closeout_20261230 python3 -u probes/probe_stream_semantics_full.py --rounds 5
+--- [stream8_overlay] RC=0 ELAPSED=35s
+  S8_default_vs_named_stream       ✅ 默认流=2.0000(期望2) 命名流=4.0000(期望4)；跨流内存安全：record_stream 后复用结果=10.0000(期望10)。注：PyTorch 缓存分配器跨流
+  S9_stream_error_isolation        ✅ 【API 调用级隔离·已实测】流A 注入参数类异常（RuntimeError，shape 不匹配）（替代方式：本后端无 ACL 107015 等价错误码）后流B 仍正常执行 → 6
+  S10_stream_event_lifecycle       ✅ 1000 次创建销毁（2.24s）后仍可正常创建使用新流（新流结果=9.0000，期望9）
+  S11_cross_stream_memory          ✅ 流A分配内存在流B使用（依赖后）→ 6.0000（期望6）
+  S12_stream_priority              ✅ 优先级：未声明（参数被接收但回读恒 0，未生效） —— **未声明（实测单档/未生效）**：`Stream(priority=N)` 构造收参，但 `stream.priority
+  S13_multidevice_stream_bind      ✅ 双设备各创建独立流，结果=[2.0, 3.0]（期望 [2.0, 3.0]）
+
+结果已写入 /tmp/dc_proto_20261230/out_closeout_20261230/stream_semantics_full_result_biren.json
+--- [stream8_append] START=2026-12-30 16:41:25 CST LIM=600s PYTHONPATH_MODE=APPEND CMD=env DC_BACKEND=biren DC_TAG=_biren DC_OUT_DIR=/tmp/dc_proto_20261230/out_closeout_20261230 python3 -u probes/probe_stream_semantics_full.py --rounds 5
+/tmp/pp_ab.sh: line 20:  4351 Aborted                 timeout -k 5 "$lim" env PYTHONPATH="$pp" "$@" > "$O/$name.log" 2>&1
+--- [stream8_append] RC=134 ELAPSED=129s
+backtrace: 8: /lib/x86_64-linux-gnu/libc.so.6: ()+0x45495
+backtrace: 9: /lib/x86_64-linux-gnu/libc.so.6: on_exit()+0
+backtrace:10: /lib/x86_64-linux-gnu/libc.so.6: ()+0x29d97
+backtrace:11: /lib/x86_64-linux-gnu/libc.so.6: __libc_start_main()+0x80
+backtrace:12: python3: _start()+0x25
+terminate called after throwing an instance of 'torch_br::utils::SUPAException'
+  what():  ERROR (SUPA):/home/jenkins/agent/workspace/BR_PACKAGE/buildSystem/on_demand/full-stack/br_pytorch/torch_br/csrc/core/supa/SUPACachingAllocator.cpp:1567 ErrorCode: 46, devices are busy or unavailable
+timeout: the monitored command dumped core
+=== 四轮 C5 JSON verdict ===
+--- /tmp/dc_proto_20261230/out_closeout_20261230/c5_append1.json
+{"sid": "C5", "status": "OK", "detail": "有界同步（流上已有工作）返回"}
+--- /tmp/dc_proto_20261230/out_closeout_20261230/c5_append2.json
+{"sid": "C5", "status": "OK", "detail": "有界同步（流上已有工作）返回"}
+--- /tmp/dc_proto_20261230/out_closeout_20261230/c5_overlay1.json
+{"sid": "C5", "status": "FAIL", "detail": "RuntimeError: ERROR (SUDNN):/home/jenkins/agent/workspace/BR_PACKAGE/buildSystem/on_demand/full-stack/br_pytorch/torch_br/csrc/utils/SudnnPlanBuilder.h:667 Failed to finalize engine config descriptor, ErrorCode: 6,"}
+--- /tmp/dc_proto_20261230/out_closeout_20261230/c5_overlay2.json
+{"sid": "C5", "status": "OK", "detail": "有界同步（流上已有工作）返回"}
+=== stream8 两轮判据行 ===
+--- /tmp/dc_proto_20261230/out_closeout_20261230/stream8_append.log
+[S1] 流内顺序: 5.000000（期望 5.0）✅
+[S2] 无隐式同步: A=7.0000 B=11.0000 ✅
+[S8] 默认流 vs 命名流: 2.0000/4.0000；跨流分配器安全(record_stream)=10.0000 ✅
+[S9] 流错误隔离(API级): 流A rc=RuntimeError 流B=6.0000 ✅  ⚠️设备级错误为语义推断
+[S10] 生命周期: 1000 次创建销毁（5.95s）后新流仍可用 ✅
+[S11] 跨流内存: 6.0000（期望6）✅
+[S12] 流优先级: 未声明（参数被接收但回读恒 0，未生效） | range=None | 并发 hi=5.0000 lo=8.0000 ✅
+E20261230 16:42:18.364725  4352 DefaultLogger.cpp:87] 2026-12-30T08:42:18.364710059Z FRAMEWORK [torch_br] [ERROR] 4352 Throwing exception ERROR (SUPA):/home/jenkins/agent/workspace/BR_PACKAGE/buildSystem/on_demand/full-stack/br_pytorch/torch_br/csrc/core/supa/SUPAStream.cpp:264 ErrorCode: 46, devices are busy or unavailable
+[S13] 异常: ERROR (SUPA):/home/jenkins/agent/workspace/BR_PACKAGE/buildSystem/on_demand/full-stack/br_pytorch/torch_br/csrc/core/supa/SUPAStream.cpp:264 ErrorCode: 46, devices are busy or unavailable
+STREAM_SEMANTICS_PARTIAL: 7/8 子项通过
+E20261230 16:42:24.453819  4352 DefaultLogger.cpp:87] 2026-12-30T08:42:24.453782312Z FRAMEWORK [torch_br] [ERROR] 4352 Throwing exception ERROR (SUPA):/home/jenkins/agent/workspace/BR_PACKAGE/buildSystem/on_demand/full-stack/br_pytorch/torch_br/csrc/core/supa/SUPACachingAllocator.cpp:1567 ErrorCode: 46, devices are busy or unavailable
+  what():  ERROR (SUPA):/home/jenkins/agent/workspace/BR_PACKAGE/buildSystem/on_demand/full-stack/br_pytorch/torch_br/csrc/core/supa/SUPACachingAllocator.cpp:1567 ErrorCode: 46, devices are busy or unavailable
+--- /tmp/dc_proto_20261230/out_closeout_20261230/stream8_overlay.log
+[S1] 流内顺序: 5.000000（期望 5.0）✅
+[S2] 无隐式同步: A=7.0000 B=11.0000 ✅
+[S8] 默认流 vs 命名流: 2.0000/4.0000；跨流分配器安全(record_stream)=10.0000 ✅
+[S9] 流错误隔离(API级): 流A rc=RuntimeError 流B=6.0000 ✅  ⚠️设备级错误为语义推断
+[S10] 生命周期: 1000 次创建销毁（2.24s）后新流仍可用 ✅
+[S11] 跨流内存: 6.0000（期望6）✅
+[S12] 流优先级: 未声明（参数被接收但回读恒 0，未生效） | range=None | 并发 hi=5.0000 lo=8.0000 ✅
+[S13] 多设备流绑定: [2.0, 3.0]（期望 [2,3]）✅
+STREAM_SEMANTICS_PASS: 8/8 子项通过
+=== 残留清理（手册坑 4） ===
+=== PYTHONPATH A/B END=2026-12-30 16:43:35 CST ===
+=== DONE ===

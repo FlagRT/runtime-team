@@ -1,0 +1,37 @@
+=== SNAPSHOT 2026-12-30 14:40:20 CST ===
+=== 宿主驱动/SDK ===
+filename:       /lib/modules/5.15.0-119-generic/updates/dkms/biren.ko
+version:        1.12.0
+srcversion:     B00E10941AE6477BEDA6F05
+BRSMI Version     : 1.12.0
+BRML Version      : 1.12.0
+DRIVER Version    : 1.12.0
+SUPA Version      : 1.12
+/usr/local/birensupa/container-toolkit
+/usr/local/birensupa/driver
+/usr/local/birensupa/sudcgm
+=== 宿主 docker daemon 默认 runtime ===
+    "default-runtime": "biren",
+    "runtimes": {
+=== 镜像档案（两套口径都记） ===
+
+template parsing error: template: :7:18: executing "" at <.Config.Cmd>: map has no entry for key "Cmd"
+--- docker images 口径（磁盘占用/解压后） ---
+birensupa-smartinfer-vllm:26.07.09-py310-pt2.8.0-vllm0.21.0-c066s001t001b24145-br1xx-ssh-d-new-1 | cdbe07e9afc1 | 17.5GB | 2026-09-29 09:45:24 +0800 CST
+birensupa-smartinfer-vllm:26.07.09-py310-pt2.8.0-vllm0.21.0-c066s001t001b24145-br1xx-ssh-d-new | e55de9b301d3 | 17.5GB | 2026-09-28 19:46:59 +0800 CST
+birensupa-smartinfer-vllm:26.07.09-py310-pt2.8.0-vllm0.21.0-c066s001t001b24145-br1xx-ssh-c-env | 9547fccec5a1 | 15.1GB | 2026-09-27 16:43:29 +0800 CST
+--- 镜像 labels ---
+org.opencontainers.image.version=22.04
+
+=== 容器启动参数（当前实例） ===
+Image=birensupa-smartinfer-vllm:26.07.09-py310-pt2.8.0-vllm0.21.0-c066s001t001b24145-br1xx
+NetworkMode=host
+ShmSize=34359738368
+Privileged=false
+Devices=[]
+Binds=["/home/hliu553/hliu553_biren:/work","/share/hf_cache:/share/hf_cache:ro"]
+Restart=unless-stopped
+BIREN_VISIBLE_DEVICES=5,7
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+BASE_IMAGE_TAG=26.07.09-py310-pt2.8.0-vllm0.21.0-c066s001t001b24145-br1xx
+=== DONE_HOST ===

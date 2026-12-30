@@ -1,0 +1,48 @@
+=== CONTAINER FACTS 2026-12-30 14:40:23 CST ===
+PY 3.10.12 safe_path_attr False
+=== 关键包（pip show 名称/版本/位置） ===
+torch | Name: torch Version: 2.8.0+cpu Location: /usr/local/lib/python3.10/dist-packages 
+torch-br | Name: torch-br Version: 1.8.7.20800+br1xx Location: /usr/local/lib/python3.10/dist-packages 
+triton | Name: triton Version: 3.6.0 Location: /usr/local/lib/python3.10/dist-packages 
+vllm | Name: vllm Version: 0.21.0 Location: /usr/local/lib/python3.10/dist-packages 
+flag-gems | <无 pip 记录>
+flag_gems | <无 pip 记录>
+vllm-fl | <无 pip 记录>
+vllm_fl | <无 pip 记录>
+flagcx | <无 pip 记录>
+sccl | <无 pip 记录>
+biren-ml-py | Name: biren-ml-py Version: 1.12.0+br1xx Location: /usr/local/lib/python3.10/dist-packages 
+=== 厂商环境注入 ===
+LD_LIBRARY_PATH=/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/suairan/lib/x86_64-linux-gnu:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/deepep/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/brSimulator/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/surtc/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/tensor-engine/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/sutlass/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/surand/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/supti/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/suprofiler/sudx/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/supa/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/sulib/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/sudnn-eager/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/sufft/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/sudbg/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/succl/lib/x86_64-linux-gnu:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/sublas/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/libsufile/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/brperfworks/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/brjpegdec/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/brffmpeg/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/brcc/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/brbpp/lib/x86_64-linux-gnu:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/bevc/lib/dri:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/bevc/lib
+/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/
+/usr/local/birensupa/sdk/latest/
+=== 依赖链五判据中的第 5 条（可导入性） ===
+torch OK 2.8.0+cpu
+  torch_RC=0
+  warnings.warn(
+torch_br OK 1.8.7.20800+br1xx
+  torch_br_RC=0
+triton OK 3.6.0
+  triton_RC=0
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'flag_gems'
+  flag_gems_RC=1
+vllm OK 0.21.0
+  vllm_RC=0
+  warnings.warn(msg, ImportWarning)
+vllm_br OK <no __version__>
+  vllm_br_RC=0
+=== 平台/通信后端名（先 import torch_br 再探测，手册坑 18） ===
+    The torch.cuda.DoubleTensor is replaced with torch.supa.FloatTensor cause the double type is not supported now..
+    The backend in torch.distributed.init_process_group set to sccl now..
+    The activities torch.profiler.ProfilerActivity.CUDA in torch.profiler.profile set to
+        torch.profiler.ProfilerActivity.SUPA now ..
+    The torch.cuda.* and torch.cuda.amp.* are replaced with torch.supa.* and torch.supa.amp.* now..
+    The torch.jit.script does not work with transfer_to_supa now..
+    The device parameters have been replaced with supa.
+    *************************************************************************************************************
+    
+  warnings.warn(msg, ImportWarning)
+INFO 12-30 14:40:50 [__init__.py:238] Platform plugin biren is activated
+PLATFORM <vllm_br.platform.SUPAPlatform object at 0x7fb62cd2ff70>
+=== DONE_CONTAINER ===
