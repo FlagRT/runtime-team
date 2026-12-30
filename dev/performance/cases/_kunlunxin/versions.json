@@ -1,0 +1,61 @@
+{
+  "model_sha256": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd",
+  "inputs_sha256": "31dcd38100f43acb9da540f9ffb003f05723b29de68785cc04324b981cd1d083",
+  "flagperf": "40c52e9be5676d42d5cb1bb57bba4b48a88bed0b",
+  "runtime_team_base": "650215cf58e0c98d1f3c6f9729cc8173f5ece99b",
+  "platform": "P800",
+  "hosts": [
+    "P800-A",
+    "P800-C"
+  ],
+  "environments": {
+    "native": {
+      "dir": "dev/images/kunlun-infer-vllm/v2/env/v0",
+      "image": {
+        "ref": "flagrt/kunlun-infer-vllm:tele4-vllm0.20.2-gems5.0.0-triton3.0.0-plugin0.2.0-poolingfix-components-v2-x86_64",
+        "id": "sha256:672ec5d07df4dad70c82a6ef20253d6e7fe75e33dcb641fac35c06c20bffa830"
+      },
+      "mounted_repos": {},
+      "sha256": {
+        "dev/images/kunlun-infer-vllm/v2/env/v0/env.baseline.yaml": "fe6a585614a640f27bdbdcaa9e343eaa039227df53acfb208aabae12d2e5a61f",
+        "dev/images/kunlun-infer-vllm/v2/env/v0/docker-compose.yml": "66ac73e65a2469e158006d9575501d8e09839bf993f4bd70c334af80c3930e0a",
+        "dev/images/kunlun-infer-vllm/v2/image.baseline.yaml": "445db15c907ca5337de3e7004288868783303e2781aead4fb706025dbe9f7f17"
+      }
+    },
+    "runtime": {
+      "dir": "dev/images/kunlun-operator-runtime/v3/env/v0",
+      "image": {
+        "ref": "flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-components-v3-x86_64",
+        "id": "sha256:c7f5fae7901279096d0df971222564b86b8133a342929179a54f3b28dc0d2d5d"
+      },
+      "mounted_repos": {
+        "FlagGems": "4a00b8451e41ab9b35cff317972d39683121a4dc"
+      },
+      "sha256": {
+        "dev/images/kunlun-operator-runtime/v3/env/v0/env.baseline.yaml": "c9a788ebe81f6838223cb068bb1e7a5f6cb673ee7169388a84b79b0727fde163",
+        "dev/images/kunlun-operator-runtime/v3/env/v0/docker-compose.yml": "683c66352a2de2839563f6983cde842a75d696a0e284b7d4e5da5c39f252b565",
+        "dev/images/kunlun-operator-runtime/v3/image.baseline.yaml": "622c6882a5f90aa1f07d8206c05f2ceaa7911fc54540d1e6793f403c51cafcdf"
+      }
+    }
+  },
+  "shared": {
+    "dev/lib/baseline.py": "3d0b984031747e507ddfd186e3cdd5adbd54d36dd59612617d0467c0c0f6ec07",
+    "dev/lib/up.sh": "39aad11306881e3f5f6daa5ca66399cccafa5b9ab9fb7b45968fa4efc7bfa812",
+    "dev/stack.lock.kunlunxin.v2.yaml": "844f7d94b480f933674f3f189e5a0fce7837237cd5420c5d3990bab6e542496d",
+    "dev/performance/package.lock.json": "3fd353e72e5bb677adb5326eff01abbf9a3a7a9ea4267461eb524b9c6afb14c2"
+  },
+  "wheel": {
+    "filename": "flagperf_inference-0.3.2-py3-none-any.whl",
+    "size_bytes": 806469,
+    "url": "https://github.com/FlagRT/FlagPerf/releases/download/v0.3.2/flagperf_inference-0.3.2-py3-none-any.whl",
+    "sha256": "2da39d995ebb713e9792c1461cf5e5428631fe04d600434f398d7f846a823302"
+  },
+  "accelerate": {
+    "distribution": "accelerate",
+    "version": "1.10.1",
+    "filename": "accelerate-1.10.1-py3-none-any.whl",
+    "sha256": "3621cff60b9a27ce798857ece05e2b9f56fcc71631cfb31ccf71f0359c311f11",
+    "url": "https://files.pythonhosted.org/packages/25/18/f42c44d8f21b42654605568621c51065620c11a8431b5b4e131274e5e151/accelerate-1.10.1-py3-none-any.whl"
+  },
+  "tag": "v0.3.2"
+}

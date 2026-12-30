@@ -1,5 +1,21 @@
 # 性能验收与观测样例索引
 
+## 昆仑芯 P800 现行镜像
+
+[统一准备](_kunlunxin/README.md) · [阶段交付](../delivery/kunlunxin-p800-stage-20261230/README.md) · [验收矩阵](../delivery/MATRIX.md)
+
+| 验收格 | 结论 | 从协调仓根目录运行 |
+|---|---|---|
+| [F01 单卡推理 Profiling](profile-kunlunxin/REPORT.md) | 达标 | `bash dev/performance/cases/profile-kunlunxin/run.sh` |
+| [F02 逐层精度](oracle-kunlunxin/REPORT.md) | 达标 | `bash dev/performance/cases/oracle-kunlunxin/run.sh` |
+| [F03 停滞诊断与重放](runtime-diagnosis-kunlunxin/REPORT.md) | 达标 | `bash dev/performance/cases/runtime-diagnosis-kunlunxin/run.sh` |
+| [F04 双卡通信](comm-tp2-kunlunxin/REPORT.md) | 达标 | `BKCL_INFERENCE=1 bash dev/performance/cases/comm-tp2-kunlunxin/run.sh` |
+| [F05 设备遥测](telemetry-kunlunxin/REPORT.md) | 达标 | `bash dev/performance/cases/telemetry-kunlunxin/run.sh` |
+| [F06 组件对照与算子重放](components-replay-kunlunxin/REPORT.md) | 达标 | `bash dev/performance/cases/components-replay-kunlunxin/run.sh` |
+| [B1 Base Benchmark](base-benchmark-kunlunxin/REPORT.md) | 达标 | `bash dev/performance/cases/base-benchmark-kunlunxin/run.sh` |
+| [B2 厂商 Toolkit](toolkit-kunlunxin/REPORT.md) | 达标 | `bash dev/performance/cases/toolkit-kunlunxin/run.sh --cards 4,7` |
+| [O1 Operation](operation-kunlunxin/REPORT.md) | 部分达标 | `bash dev/performance/cases/operation-kunlunxin/run.sh --full-matrix` |
+
 > **日常使用 vs 端到端复验**：日常在已启动的团队容器内使用 FlagPerf，请直接看 [`dev/performance/README.md`](../README.md) 的 3 分钟速查，配合 [`install_in_container.py`](../tools/install_in_container.py)（按锁离线安装 `flagperf-inference`）与 [`run_with_host_watch.py`](../tools/run_with_host_watch.py)（宿主机 DCMI 遥测）即可；本目录各 `run.sh` 是自包含的**端到端锁定复验入口**。
 
 ---
