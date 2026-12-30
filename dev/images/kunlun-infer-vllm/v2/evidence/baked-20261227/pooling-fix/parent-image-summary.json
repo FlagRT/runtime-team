@@ -1,0 +1,19 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "case": "vllm-plugin-fl-pooling-dispatch",
+  "executed_at": "2026-12-27T23:33:04.461622+08:00",
+  "result": "FAIL",
+  "criteria": {
+    "script": "assets/minirepro_pooling_dispatch.py",
+    "expect_when_fixed": "overall: PASS, EMBED_OK dim=1024"
+  },
+  "exit_code": 1,
+  "image": {
+    "ref": "harbor.baai.ac.cn/flagrelease-public/kunlunxin001-gems5.0.0-treenone-triton3.0.0-cx0.13.0-plugin0.2.0-vllm0.20.2-cp310-pt29-x64-v5.0.21.43:tele4",
+    "id": "sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1"
+  },
+  "env": {
+    "dir": "dev/images/kunlun-infer-vllm/v1/env/v1"
+  },
+  "full_log": "/tmp/r7/pool/parent/repro.log（不入库，机器名见执行记录）"
+}

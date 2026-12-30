@@ -1,0 +1,28 @@
+Traceback (most recent call last):
+  File "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/xpytorch_import_hook.py", line 80, in _custom_import
+    import torch_xmlir
+  File "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/xpytorch_import_hook.py", line 141, in _custom_import
+    module = builtins.__origin__import__(
+  File "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/__init__.py", line 26, in <module>
+    from . import op_deregister_C
+  File "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/xpytorch_import_hook.py", line 141, in _custom_import
+    module = builtins.__origin__import__(
+ImportError: libtorch_python.so: cannot open shared object file: No such file or directory
+WARNING: import hook error: libtorch_python.so: cannot open shared object file: No such file or directory
+XCCL /opt/kunlun/lib/libbkcl.so loaded
+## interpreter: /root/miniconda/envs/python310_torch29_cuda/bin/python
+## purelib: /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages
+torch            2.9.0+cu129              @ /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch/__init__.py
+torch_xmlir      IMPORT-FAIL  AttributeError: module 'torch_xmlir' has no attribute '_XMLIRC'
+transformers     4.57.6                   @ /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/transformers/__init__.py
+triton           3.0.0                    @ /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/triton/__init__.py
+flagtree         IMPORT-FAIL  ModuleNotFoundError: No module named 'flagtree'
+flag_gems        5.0.0                    @ /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/flag_gems/__init__.py
+numpy            1.26.4                   @ /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/numpy/__init__.py
+flagcx           <no __version__>         @ /workspace/FlagCX/plugin/torch/flagcx/__init__.py
+vllm             0.20.2                   @ /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/__init__.py
+vllm_kunlun      IMPORT-FAIL  ModuleNotFoundError: No module named 'vllm_kunlun'
+vllm_plugin_fl   IMPORT-FAIL  ModuleNotFoundError: No module named 'vllm_plugin_fl'
+xmlir            IMPORT-FAIL  ModuleNotFoundError: No module named 'xmlir'
+[comm] torch_xmlir.xccl IMPORT-FAIL RuntimeError: Tried to register multiple backend fallbacks for the same dispatch key XLA; previous registration registered at /home/agent/xpytorch/workspace/d70b21d9-c373-41e
+[comm] flagcx -> /workspace/FlagCX/plugin/torch/flagcx/__init__.py

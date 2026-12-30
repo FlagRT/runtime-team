@@ -1,0 +1,12 @@
+运行环境: dev/images/cambricon-mlu-runtime/v2/env/v0
+镜像: flagrt/cambricon-mlu-runtime:2.3.0-neuware4.7.2-py312-torch2.11-torchmlu1.33.1-triton3.4.0mlu2.1.1-components-v2-x86_64
+id:   sha256:c96c30abca147e8917f79b3f2075a5fa44ec4ec52c4585f40a60186128151c74  (基线 ../../image.baseline.yaml)
+
+挂载 repo（mounted，check/load 的对象）:
+资产  commit  生效方式  dirty  覆盖固化  容器内路径  info（只读）
+----  ------  --------  -----  --------  ----------  ------------
+
+环境层包（env_packages，up.sh 安装、check 核对容器内版本）:
+包            version  安装方式  来源索引                 wheel sha256
+------------  -------  --------  -----------------------  ----------------
+transformers  4.57.1   up.sh     https://pypi.org/simple  b10d05da8fa67dc4

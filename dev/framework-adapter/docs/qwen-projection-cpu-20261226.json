@@ -1,0 +1,113 @@
+{
+  "adapter": "0.7.0",
+  "torch": "2.12.0",
+  "functions": [
+    "numpy.dot",
+    "scipy.linalg.blas.sgemm"
+  ],
+  "versions": {
+    "numpy": "2.2.6",
+    "scipy": "1.15.3"
+  },
+  "scope": "cpu_inference_trial_only",
+  "runs": {
+    "preferred": {
+      "ranks": [
+        1,
+        2,
+        1
+      ],
+      "max_abs_score_delta": 0.0,
+      "paths": [
+        {
+          "op": "linear",
+          "level": "implementation",
+          "provider": "framework",
+          "reason": "projection_contract",
+          "calls": 252
+        },
+        {
+          "op": "linear",
+          "level": "implementation",
+          "provider": "framework",
+          "reason": "shape",
+          "calls": 168
+        },
+        {
+          "op": "linear",
+          "level": "target",
+          "provider": "numpy_mm",
+          "reason": "target",
+          "calls": 168
+        }
+      ],
+      "skipped": {
+        "linear": {}
+      }
+    },
+    "secondary": {
+      "ranks": [
+        1,
+        2,
+        1
+      ],
+      "max_abs_score_delta": 0.0,
+      "paths": [
+        {
+          "op": "linear",
+          "level": "implementation",
+          "provider": "framework",
+          "reason": "projection_contract",
+          "calls": 252
+        },
+        {
+          "op": "linear",
+          "level": "implementation",
+          "provider": "framework",
+          "reason": "shape",
+          "calls": 168
+        },
+        {
+          "op": "linear",
+          "level": "target",
+          "provider": "scipy_mm",
+          "reason": "target",
+          "calls": 168
+        }
+      ],
+      "skipped": {
+        "linear": {
+          "numpy_mm": "no_capability"
+        }
+      }
+    },
+    "native": {
+      "ranks": [
+        1,
+        2,
+        1
+      ],
+      "max_abs_score_delta": 0.0,
+      "paths": [
+        {
+          "op": "linear",
+          "level": "implementation",
+          "provider": "framework",
+          "reason": "prefer_native",
+          "calls": 588
+        }
+      ],
+      "skipped": {
+        "linear": {
+          "numpy_mm": "prefer_native",
+          "scipy_mm": "prefer_native"
+        }
+      }
+    }
+  },
+  "bare_ranks": [
+    1,
+    2,
+    1
+  ]
+}

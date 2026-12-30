@@ -1,0 +1,13 @@
+[W1227 14:17:08.503010992 version.cpp:210] Torch MLU version: 1.33.1+torch2.11.0. Compiled at: Jun 25 2026 20:19:59. CNToolkit compile version: 4.7.1. CNNL compile version: 2.2.11. CNNLExtra compile version: 2.4.0. CNCL compile version: 1.30.6. MLU-OPS compile version: 1.11.1
+[W1227 14:17:08.503039632 version.cpp:220] Current runtime lib versions: CNRT: 7.7.2, CNNL: 2.2.14, CNNLExtra: 2.4.0, CNCL: 1.30.8, MLU-OPS: 1.12.0, Driver: 6.5.52
+[1] 设备上下文: 后端=cambricon 设备数=1
+[1b] 同卡跨流计算: 3.0 ✅
+[2] 服务就绪: /v1/models 200, model=qwen3-embedding-0.6b
+[3] 向量: 维度=1024 有限=True 范数=1.000001
+[4] 语义: 同主题 0.6975 / 异主题 0.2884 / 区分度 0.4091
+[5] 吞吐: 0.09 句/s | p50 43557.9ms | max 67869.9ms
+[6] 错误注入: HTTP 400 | This model's maximum context length is 4096 tokens. However, you requested 0 output tokens and your prompt contains at l → L2_PARAM / raise
+[7] 业务继续: ✅
+
+=== SERVE_LEG_PASS | 10/10 ===
+结果已写入 /workspace/dev/device-context/MLU590/probes/acceptance_cambricon_out/run_v2_sv2_repo_20261227/sv2/consumer_warm.json

@@ -1,0 +1,33 @@
+# 在 FlagOS 官方寒武纪 NEUWARE 4.7.2 档 vLLM 应用镜像之上固化运行时三组件的发行 wheel：
+# 设备执行上下文、显存池管理器、框架接入。三个 wheel 均为纯 Python（py3-none-any），
+# 以 --no-index --no-deps 装入基座自带解释器，基座的 vllm / vllm-plugin-fl / torch / torch_mlu
+# 等依赖原样保留 —— 本配方不触碰父镜像的推理应用栈（不固化、不卸载、不换版本）。
+ARG PARENT_IMAGE=harbor.baai.ac.cn/flagos-app/vllm0.24.0-cambricon-neuware4.7.2:2.3.0-0.3.0
+FROM ${PARENT_IMAGE}
+
+ARG PARENT_IMAGE
+# 基座解释器不在 /usr/bin：python3 为 /flagos/bin/python3（3.12.13）。
+ARG PYTHON_BIN=/flagos/bin/python3
+
+LABEL org.opencontainers.image.title="FlagRT Cambricon MLU vLLM inference runtime with baked components" \
+      org.opencontainers.image.version="v2" \
+      org.opencontainers.image.base.name="${PARENT_IMAGE}" \
+      org.opencontainers.image.base.digest="sha256:6fcf225e966107e6616aefcace6a3e2240ded49b6b619c6203f194fe6507805a" \
+      io.flagrt.release.stage="release"
+
+COPY assets/wheels/flagos_device_context-0.5.0-py3-none-any.whl \
+     assets/wheels/flagmemory-0.3.0-py3-none-any.whl \
+     assets/wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl \
+     /opt/flagrt/runtime-wheels/
+
+# 使用父镜像的目标解释器。只从上下文装指定文件，跳过依赖解析，保留父镜像的 vllm / torch 等依赖。
+# 每条 pip install 只写一个 wheel 路径，便于基线工具从 COPY 追溯到原文件。
+RUN "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagos_device_context-0.5.0-py3-none-any.whl \
+    && "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagmemory-0.3.0-py3-none-any.whl \
+    && "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl
+
+# 同一条 RUN 内自检，任一断言不满足即构建失败：三个发行包的版本等于登记值；三个顶层模块
+# 都自镜像内 site-packages 加载（不是仓内副本被遮蔽）；父镜像自带的推理应用栈版本未被本层改动
+# （vllm 与 vllm-plugin-fl 仍为基座登记值 —— 本层只加新包、不动应用栈）。
+# 自检写成单行 -c：基线工具按行解析 Dockerfile。
+RUN "$PYTHON_BIN" -P -c 'import importlib.metadata as m, importlib.util as u, pathlib, sysconfig; site = pathlib.Path(sysconfig.get_path("purelib")).resolve(); want = {"flagos-device-context": ("runtime", "0.5.0"), "flagmemory": ("flagmemory", "0.3.0"), "flagrt-framework-adapter": ("flagrt_adapter", "0.4.0")}; carried = {"vllm": "0.24.0+flagos", "vllm-plugin-fl": "0.3.0"}; rows = [(name, module, version, m.distribution(name).version, str(pathlib.Path(u.find_spec(module).origin).resolve())) for name, (module, version) in want.items()]; bad = [row for row in rows if row[2] != row[3] or not pathlib.Path(row[4]).is_relative_to(site / row[1])]; kept = [(name, version, m.distribution(name).version) for name, version in carried.items()]; moved = [row for row in kept if row[1] != row[2]]; print(*rows, *kept, sep="\n"); assert not bad, bad; assert not moved, moved'

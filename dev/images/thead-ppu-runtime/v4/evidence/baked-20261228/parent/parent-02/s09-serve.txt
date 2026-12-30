@@ -1,0 +1,15 @@
+12  form rc=0
+15    ✅ 服务就绪 t=50s
+16    维度=1024 范数=1.000000
+18  [verdict] SERVE_STANDARD_PASS (ready=1 smoke=1)
+24  [i] 第 40 s 就绪（http 200）
+25  ready=1
+29  [2] 服务就绪: /v1/models 200, model=qwen3-embedding-0.6b
+30  [3] 向量: 维度=1024 有限=True 范数=1.000000
+31  [4] 语义: 同主题 0.7000 / 异主题 0.2883 / 区分度 0.4118
+32  [5] 吞吐: 99.08 句/s | p50 29.0ms | max 38.1ms
+36  === SERVE_LEG_PASS | 10/10 ===
+38  consumer rc=0
+41    "verdict": "SERVE_LEG_PASS"
+44  残留进程数 = 0（0=已清）
+45  T3_DONE

@@ -37,7 +37,7 @@ from pathlib import Path
 
 _HERE = Path(__file__).resolve().parent
 _PKG_DIR = _HERE.parent                     # prototype/
-if not getattr(sys.flags, "safe_path", False):
+if not getattr(sys.flags, "safe_path", 0):   # py3.10 无该标志（寒武纪镜像 Python 3.10）
     sys.path.insert(0, str(_PKG_DIR))
 
 import torch  # noqa: E402

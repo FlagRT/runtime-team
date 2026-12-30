@@ -1,0 +1,11 @@
+============================= test session starts ==============================
+platform linux -- Python 3.10.18, pytest-9.0.2, pluggy-1.6.0 -- /root/miniconda/envs/python310_torch29_cuda/bin/python
+rootdir: /workspace/FlagMemory
+configfile: pyproject.toml
+plugins: anyio-4.9.0, repeat-0.9.4, timeout-2.4.0, xdist-3.8.0, typeguard-4.3.0
+collecting ... collected 1 item
+
+tests/tiering/test_xpu_backend_realcard.py::test_真connector懒加载与全链路搬运闭环 PASSED [100%]
+
+----------- generated xml file: /tmp/case-evidence/junit-backend.xml -----------
+============================== 1 passed in 7.88s ===============================

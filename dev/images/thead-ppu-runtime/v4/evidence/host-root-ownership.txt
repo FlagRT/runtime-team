@@ -1,0 +1,7 @@
+# 宿主工作副本 root 属主条目对照（容器以 root 身份运行、零仓挂载形态）
+# 工作副本: /bmcp_lvm_fs/xliu969/rt-ppu-train-20261227
+# 命令: find . -xdev \( -user root -o -group root \) | sort
+
+[before] 严格启动前，条目数 = 0
+[after] 严格启动并 down 之后，条目数 = 0
+[delta] diff 无差异，增量 = 0

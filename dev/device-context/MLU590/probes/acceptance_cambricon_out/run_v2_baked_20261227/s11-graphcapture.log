@@ -1,0 +1,15 @@
+=== probe_graph_capture_stream_v2.py: graph capture 流语义（后端无关 V2）===
+[env] backend=cambricon dev_api=mlu devices=1 torch=2.11.0+cpu
+[W1227 13:55:09.893710148 version.cpp:210] Torch MLU version: 1.33.1+torch2.11.0. Compiled at: Jun 25 2026 20:19:59. CNToolkit compile version: 4.7.1. CNNL compile version: 2.2.11. CNNLExtra compile version: 2.4.0. CNCL compile version: 1.30.6. MLU-OPS compile version: 1.11.1
+[W1227 13:55:09.893735398 version.cpp:220] Current runtime lib versions: CNRT: 7.7.2, CNNL: 2.2.14, CNNLExtra: 2.4.0, CNCL: 1.30.8, MLU-OPS: 1.12.0, Driver: 6.5.52
+[env] 图对象类: MLUGraph
+[G1] capture vs eager: val=-16536.386719 ref=-16536.386719 rel_err=0.00e+00 ✅
+[G2] replay 确定性: val1=-16536.386719 val2=-16536.386719 差=0.00e+00 ✅
+[G3] 输入更新后 replay: val3=17160.863281 eager3=17160.863281 rel_err=0.00e+00 ✅
+[G5] capture 显式 stream 参数: rel_err=0.00e+00 ✅
+/flagos/lib/python3.12/site-packages/torch_mlu/mlu/graphs.py:132: UserWarning: The MLU Graph is empty. This usually means that the graph was attempted to be captured on wrong device or stream. (Triggered internally at /home/jenkins/agent/workspace/Pytorch/ci_torch_mlu_package_archive_daily/build_workspace/torch_mlu/torch_mlu/csrc/framework/graphs/MLUGraph.cpp:214.)
+  super().capture_end()
+[G4*] capture 内切流（**契约外用法**，观察项）: val=10849.585938 ref=10849.585938 rel_err=0.00e+00 容  忍
+
+GRAPH_CAPTURE_PASS: graph capture 流语义（契约内）4/4 通过（capture / replay 确定性 / 输入更新 / 显式 stream）；另附宽容度观察项 1 项（契约外用法，不计入判定）
+结果已写入 /workspace/dev/device-context/MLU590/probes/acceptance_cambricon_out/run_v2_baked_20261227/graph_capture_stream_result.json

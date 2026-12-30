@@ -8,6 +8,7 @@ from dataclasses import dataclass, replace
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import threading
 from time import monotonic
@@ -138,6 +139,8 @@ class RequestMemoryEstimator:
         self.execution_profile = None
         self.fault = None
         self.flash_verified = False
+        backend = os.getenv("DC_BACKEND", "").strip()
+        self.cache_floor_backend = backend if backend in ("ppu", "kunlun") else None
         self.flash_candidate = False
         self.cache_snapshot = {"reclaimable_mib":0, "sampled_monotonic":float("inf")}
         self.generation_estimator = None
@@ -203,10 +206,14 @@ class RequestMemoryEstimator:
             estimator.version = 'qwen3-execution-v5-no-generation-reservation'
             estimator.execution_profile['generation'] = generator.execution_profile
             hashes['generation'] = generator.memory_estimator.fingerprint
+        if estimator.cache_floor_backend:
+            estimator.execution_profile['cache_credit_policy'] = 'retain_logits_kv_and_workspace'
         hashes['execution'] = hashlib.sha256(json.dumps(estimator.execution_profile, sort_keys=True).encode()).hexdigest()
         estimator.fingerprint = hashes
         if family == 'bge-m3':
             estimator.version = 'bge-m3-qwen3-v1-no-generation-reservation'
+        if estimator.cache_floor_backend:
+            estimator.version += f'-{estimator.cache_floor_backend}-cache-v1'
         estimator.flash_candidate = (str(reranker.device).startswith('npu') and dtype in ('torch.bfloat16', 'torch.float16')
             and estimator.execution_profile['reranker_attention'] == 'sdpa' and not reranker.model.training)
         return estimator
@@ -257,7 +264,16 @@ class RequestMemoryEstimator:
         for batch in range(result['rerank']['batch'], 0, -1):
             rerank = self.forward_estimate(result['rerank']['tokens'], batch)
             growth = max(1024, math.ceil(.1 * rerank['estimated_mib'])) if self.flash_verified else 0
-            credit = min(max(0, cache_credit_mib), rerank['estimated_mib'])
+            credit_limit = rerank['estimated_mib']
+            if self.cache_floor_backend:
+                # Inactive cache segments need not fit the next full-vocabulary
+                # projection. KV remains live during that projection. Never
+                # assume the sum of cached blocks can fund these allocations.
+                parts = rerank['components']
+                floor = math.ceil(parts['output_mib'] + parts['kv_cache_mib'] + rerank['workspace_mib'])
+                credit_limit = max(0, credit_limit - floor)
+                result['rerank_min_growth_budget_mib'] = floor
+            credit = min(max(0, cache_credit_mib), credit_limit)
             result.update(rerank=rerank, allocator_growth_allowance_mib=growth, cache_credit_mib=credit,
                           planned_reranker_batch_size=batch,
                           estimated_incremental_mib=result['embedding']['estimated_mib'] + rerank['estimated_mib'] - credit + growth)

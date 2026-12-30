@@ -11,13 +11,15 @@
   "distribution": "flagperf-inference",
   "version": "0.3.1",
   "release_kind": "stable GitHub Release",
+  "delivery_mode": "container-startup-install",
+  "delivery_policy": "2026-12-29 decision with base-image maintainers: do not bake FlagPerf into base images (avoid image bloat; FlagPerf is not required for runtime execution). Install this locked wheel at container startup (or on demand) via pip --no-index --no-deps; see BAKE-REQUEST.md.",
   "requires_python": ">=3.9",
   "dependencies": [],
   "optional_runtime_packages": [
     "PyYAML>=5.4 (workflow YAML & batch; already present in locked team images)",
     "torch (device profiling / runner / training; provided by base image)",
     "transformers (builtin HuggingFace runner; provided by base image)",
-    "accelerate (required by transformers==5.5.3 tp_plan='auto' for TP2 builtin runner; see BAKE-REQUEST.md)"
+    "accelerate (required by transformers==5.5.3 tp_plan='auto' for TP2 builtin runner; install on demand at container startup, see BAKE-REQUEST.md)"
   ],
   "wheel": {
     "filename": "flagperf_inference-0.3.1-py3-none-any.whl",

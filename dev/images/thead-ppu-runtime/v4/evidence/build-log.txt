@@ -1,0 +1,49 @@
+/bmcp_lvm_fs/xliu969/rt-ppu-train-20261227/dev/images/thead-ppu-runtime/v4/assets/wheels/flagos_device_context-0.5.0-py3-none-any.whl: OK
+/bmcp_lvm_fs/xliu969/rt-ppu-train-20261227/dev/images/thead-ppu-runtime/v4/assets/wheels/flagmemory-0.3.0-py3-none-any.whl: OK
+/bmcp_lvm_fs/xliu969/rt-ppu-train-20261227/dev/images/thead-ppu-runtime/v4/assets/wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl: OK
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0
+            environment-variable.
+
+Sending build context to Docker daemon  468.5kB
+Step 1/8 : ARG PARENT_IMAGE=flagrt/thead-ppu-runtime:1.0.0-ppu3.6-py312-torch2.10.0-flagtree0.7.0-triton3.6.0-x86_64
+Step 2/8 : FROM ${PARENT_IMAGE}
+ ---> 1ba7ead15378
+Step 3/8 : ARG PARENT_IMAGE
+ ---> Running in 37d68360c82d
+ ---> Removed intermediate container 37d68360c82d
+ ---> 9617d3662ae3
+Step 4/8 : ARG PYTHON_BIN=/usr/local/bin/python3
+ ---> Running in bd9990f19821
+ ---> Removed intermediate container bd9990f19821
+ ---> 002ade495c15
+Step 5/8 : LABEL org.opencontainers.image.title="FlagRT T-Head PPU training runtime with baked components"       org.opencontainers.image.version="1.0.0-ppu3.6-py312-torch2.10.0-flagtree0.7.0-triton3.6.0-components-v4-x86_64"       org.opencontainers.image.base.name="${PARENT_IMAGE}"       io.flagrt.release.stage="release"
+ ---> Running in 44c2b3b79dbc
+ ---> Removed intermediate container 44c2b3b79dbc
+ ---> c24d020ead0e
+Step 6/8 : COPY assets/wheels/flagos_device_context-0.5.0-py3-none-any.whl      assets/wheels/flagmemory-0.3.0-py3-none-any.whl      assets/wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl      /opt/flagrt/runtime-wheels/
+ ---> 5235414b8a4a
+Step 7/8 : RUN "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagos_device_context-0.5.0-py3-none-any.whl     && "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagmemory-0.3.0-py3-none-any.whl     && "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl
+ ---> Running in 9f76ddde0c0e
+Processing /opt/flagrt/runtime-wheels/flagos_device_context-0.5.0-py3-none-any.whl
+Installing collected packages: flagos-device-context
+Successfully installed flagos-device-context-0.5.0
+Processing /opt/flagrt/runtime-wheels/flagmemory-0.3.0-py3-none-any.whl
+Installing collected packages: flagmemory
+Successfully installed flagmemory-0.3.0
+Processing /opt/flagrt/runtime-wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl
+Installing collected packages: flagrt-framework-adapter
+Successfully installed flagrt-framework-adapter-0.4.0
+ ---> Removed intermediate container 9f76ddde0c0e
+ ---> 550285b792f8
+Step 8/8 : RUN "$PYTHON_BIN" -P -c 'import importlib.metadata as m, importlib.util as u, pathlib, sys, sysconfig; assert sys.flags.safe_path == 1, sys.flags; site = pathlib.Path(sysconfig.get_path("purelib")).resolve(); want = {"flagos-device-context": ("runtime", "0.5.0"), "flagmemory": ("flagmemory", "0.3.0"), "flagrt-framework-adapter": ("flagrt_adapter", "0.4.0")}; rows = [(name, module, version, m.distribution(name).version, str(pathlib.Path(u.find_spec(module).origin).resolve())) for name, (module, version) in want.items()]; bad = [row for row in rows if row[2] != row[3] or not pathlib.Path(row[4]).is_relative_to(site / row[1])]; print(*rows, sep="\n"); assert not bad, bad'
+ ---> Running in f68650fb2bd6
+('flagos-device-context', 'runtime', '0.5.0', '0.5.0', '/usr/local/lib/python3.12/site-packages/runtime/__init__.py')
+('flagmemory', 'flagmemory', '0.3.0', '0.3.0', '/usr/local/lib/python3.12/site-packages/flagmemory/__init__.py')
+('flagrt-framework-adapter', 'flagrt_adapter', '0.4.0', '0.4.0', '/usr/local/lib/python3.12/site-packages/flagrt_adapter/__init__.py')
+ ---> Removed intermediate container f68650fb2bd6
+ ---> 4b323eb773e5
+Successfully built 4b323eb773e5
+Successfully tagged flagrt/thead-ppu-runtime:1.0.0-ppu3.6-py312-torch2.10.0-flagtree0.7.0-triton3.6.0-components-v4-x86_64
+构建后验收、基线导出和归档操作见 REBUILD.md。
+BUILD_RC=0

@@ -35,6 +35,7 @@ PYTHON_FLAGS=()
 SYMMETRY_BACKENDS=()
 if [ "$R" != runtime ]; then
   DC_ROOT=$(dirname "$R")
+  printf -v baseline_arg '%q' "${IMAGE_BASELINE:?set container path to this image.baseline.yaml}"
   PYTHON_FLAGS=(-e PYTHONSAFEPATH=1 -e PYTHONPATH=)
   SYMMETRY_BACKENDS=(--backends ascend cambricon kunlun ppu)
 fi
@@ -104,7 +105,7 @@ offline_step() {
   if [ "$R" = runtime ]; then
     step "$id" "$log" "$PY scripts/backend_offline_check.py $*"
   else
-    step "$id" "$log" "cd / && CUDA_VISIBLE_DEVICES= TORCH_DEVICE_BACKEND_AUTOLOAD=0 $PY -P $P/../PPU/probes/baked_acceptance.py $O/$id-imports.json --installed $*"
+    step "$id" "$log" "cd / && CUDA_VISIBLE_DEVICES= TORCH_DEVICE_BACKEND_AUTOLOAD=0 $PY -P $P/../PPU/probes/baked_acceptance.py $O/$id-imports.json $baseline_arg --installed $*"
   fi
 }
 

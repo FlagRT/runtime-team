@@ -1,0 +1,39 @@
+/usr/bin/docker
+2026-12-28T15:09:25+08:00
+10 00000001:0A:00.0 2 0 no process
+11 00000001:0B:00.0 2 0 no process
+bccd503a2f9c2cdc6335be915ab8e9f9a58c2d475bbe16aede1b5e193d4ddb44 sha256:4b323eb773e5eca08c7c74958d715005449ea5b3b1c7eac4d1dd40439df3e03b /rt-ppu-baked-01 [{"CgroupPermissions":"rwm","PathInContainer":"/dev/alixpu","PathOnHost":"/dev/alixpu"},{"CgroupPermissions":"rwm","PathInContainer":"/dev/alixpu_ctl","PathOnHost":"/dev/alixpu_ctl"},{"CgroupPermissions":"rwm","PathInContainer":"/dev/alixpu_ppu10","PathOnHost":"/dev/alixpu_ppu10"},{"CgroupPermissions":"rwm","PathInContainer":"/dev/alixpu_ppu11","PathOnHost":"/dev/alixpu_ppu11"}] host host true
+/out rw=true /workspace/models rw=false /proof rw=true /pins.json rw=false /usr/local/lib/python3.12/site-packages/sitecustomize.py rw=false /check/prototype/scripts rw=false /check/prototype/probes rw=false /check/PPU/probes/baked_acceptance.py rw=false
+/usr/local/bin/python3 /usr/local/lib/python3.12/site-packages False bond0
+['/usr/local/lib/python3.12/site-packages/runtime/__init__.py', '/usr/local/lib/python3.12/site-packages/flagmemory/__init__.py', '/usr/local/lib/python3.12/site-packages/flagrt_adapter/__init__.py']
+0 _CudaDeviceProperties(name='PPU-ZW810E', major=8, minor=0, total_memory=98304MB, multi_processor_count=64, uuid=01de0016-0310-0728-0000-000020761f6d, pci_bus_id=10, pci_device_id=0, pci_domain_id=1, L2_cache_size=64MB) (103087506416, 103079215104) 1024.0
+1 _CudaDeviceProperties(name='PPU-ZW810E', major=8, minor=0, total_memory=98304MB, multi_processor_count=64, uuid=011ef111-8470-030e-0000-000080ce6a2f, pci_bus_id=11, pci_device_id=0, pci_domain_id=1, L2_cache_size=64MB) (103087481840, 103079215104) 1024.0
+PROBE_RC=0
+10 00000001:0A:00.0 2 0 no process
+11 00000001:0B:00.0 2 0 no process
+2026-12-28T15:09:28+08:00
+ACCEPT_RC=1
+step	rc	verdict
+s01	1⚠️rc=1	(no-verdict)
+s02	1⚠️rc=1	(no-verdict)
+s03	0	PASS
+s04	0	CONFORMANCE_PASS
+s05	0	CONFORMANCE_PASS
+s06	0	CONTRACT_INVARIANTS_PASS
+s07	0	TRAIN_LEG_PASS 6/6
+s08	0	INFER_LEG_PASS
+s09	0	SERVE_STANDARD_PASS SERVE_LEG_PASS | 10/10 SERVE_STANDARD_PASS
+s10	0	SCHED_EFFECT_PASS（applicable=True · i ERROR_RECOVERY_LOOP_PASS | 闭环 5 / 跳过 0 / 失败 0 === STREAM_SEMANTICS_PASS: 8/8 子项通过 STREAM_PRIORITY_SCHED_EFFECT_PASS（applicable=True · i
+s11	0	GRAPH_CAPTURE_PASS
+s12	0	STREAM_QUOTA_PASS
+s13	0	DUTY_RESPONSE_PASS
+2026-12-28T15:13:29+08:00
+bccd503a2f9c2cdc6335be915ab8e9f9a58c2d475bbe16aede1b5e193d4ddb44
+residue=0
+10 00000001:0A:00.0 2 0 no process
+Traceback (most recent call last):
+  File "$RAW/gate.py", line 6, in <module>
+    assert m and int(m[2])==(2 if int(i)>=8 else 10) and int(m[3])==0 and not re.search(r'^\|\s*'+i+r'\s+',b,re.M),(i,m)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('11', <re.Match object; span=(4207, 4352), match='| 11  PPU-ZW810E        N/A       | 00000001:0B:0>)
+check final card state

@@ -1,7 +1,7 @@
 # FlagScale × FlagPerf 最佳实践
 
 > 读者：FlagScale 检索训练（`feat/retrieval-flagos`）的开发者
-> 版本：FlagPerf `zhiyu/perf-train`（适配器 `inference/tools/flagscale_adapter.py`）
+> 历史实跑基线：FlagPerf `zhiyu/perf-train`（原适配器 `inference/tools/flagscale_adapter.py`）；**现行推荐接入方式见 §1.1（容器启动按需安装 `flagperf-inference 0.3.1` wheel + `from flagprof.training import ObservationSession`）**
 > 本文所有输出都来自实机跑：主要是**在 FlagScale 自身训练入口
 > （`flagscale/train/train_retrieval.py`）里真实跑通的一次**，外加 FlagPerf
 > 引擎侧的 8B FSDP2 演示。平头哥 PPU（torch 2.10，双卡）。
@@ -14,7 +14,7 @@
 
 我们不改你们的框架、不要求换训练引擎。从 `flagperf-inference 0.3.1` 起，采集器与外部训练适配器已整合为单个纯 Python 零强依赖包（制品锁见 `dev/performance/package.lock.json`）：
 
-- **推荐方式（已装 wheel / 固化镜像，无需手工拷贝文件或设置 `PYTHONPATH`）**：
+- **推荐方式（容器启动时安装 wheel 或容器内离线安装，无需手工拷贝文件或设置 `PYTHONPATH`；FlagPerf 不固化进基座镜像）**：
   ```bash
   pip install --no-index --no-deps flagperf_inference-0.3.1-py3-none-any.whl
   ```
@@ -88,7 +88,9 @@
 
 ### 3.1 环境准备（从零开始）
 
-**① 两边的代码与包**
+> **现行接入优先走 §1.1**：在训练容器内通过 `python3 dev/performance/tools/install_in_container.py install --container <容器名>` 离线装入锁定 `flagperf-inference 0.3.1` wheel 后，直接在训练脚本 `from flagprof.training import ObservationSession`，无需切旧分支、设 `PYTHONPATH` 或手工拷贝 `flagscale_adapter.py`。以下保留 2026-11 历史实跑复现步骤供溯源对照。
+
+**① 两边的代码与包（历史实跑复现）**
 
 ```bash
 # 你们的仓库（本文用分支 feat/retrieval-flagos）

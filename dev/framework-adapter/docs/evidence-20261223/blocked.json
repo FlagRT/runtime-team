@@ -1,0 +1,271 @@
+{
+  "status": "complete",
+  "backend": "ascend",
+  "routing": {
+    "operator": "rms_norm",
+    "settings": {
+      "sigmoid": "auto",
+      "silu": "opt_in",
+      "rms_norm": "blocked",
+      "linear": "blocked",
+      "embedding": "blocked"
+    },
+    "requested": [
+      "rms_norm"
+    ],
+    "enabled": true,
+    "provider": "flag_gems",
+    "candidate_skipped": "blocked"
+  },
+  "routes": [
+    "bare",
+    "fallback"
+  ],
+  "adapter": "0.4.0",
+  "torch": "2.10.0+cpu",
+  "transformers": "5.5.3",
+  "model": "Qwen3-Embedding-0.6B",
+  "shard": "train-00000-of-00011.parquet",
+  "settings": {
+    "infer_warmup": 4,
+    "steps": 24,
+    "warmup": 4,
+    "batch": 1,
+    "queries": 24,
+    "length": 48,
+    "rounds": 1,
+    "threads": 4
+  },
+  "inference_only": false,
+  "validation": "sampled 1+15",
+  "runs": [
+    {
+      "route": "bare",
+      "loss": [
+        0.12735393643379211,
+        0.0013183006085455418,
+        0.36416828632354736,
+        0.00234055588953197,
+        0.0009837078396230936,
+        0.0017771418206393719,
+        8.391981828026474e-05,
+        1.0862276554107666,
+        0.0031093843281269073,
+        0.0029752058908343315,
+        0.0036638532765209675,
+        0.2301868498325348,
+        0.027070803567767143,
+        0.00019798702851403505,
+        0.000188332938705571,
+        3.951784372329712,
+        0.0017910643946379423,
+        2.5493879318237305,
+        0.1419152170419693,
+        0.0002742629440035671,
+        2.449920654296875,
+        0.012825030833482742,
+        1.8569709062576294,
+        0.0022060363553464413
+      ],
+      "train_ms": 93.56905338354409,
+      "infer_ms": 28.37144009148081,
+      "ranks": [
+        3,
+        1,
+        1,
+        1,
+        3,
+        1,
+        2,
+        5,
+        3,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2
+      ],
+      "mrr10": 0.7583333333333333,
+      "hit1": 0.5833333333333334,
+      "train": null,
+      "inference": null,
+      "round": 1
+    },
+    {
+      "route": "fallback",
+      "loss": [
+        0.12735393643379211,
+        0.0013183006085455418,
+        0.36416828632354736,
+        0.00234055588953197,
+        0.0009837078396230936,
+        0.0017771418206393719,
+        8.391981828026474e-05,
+        1.0862276554107666,
+        0.0031093843281269073,
+        0.0029752058908343315,
+        0.0036638532765209675,
+        0.2301868498325348,
+        0.027070803567767143,
+        0.00019798702851403505,
+        0.000188332938705571,
+        3.951784372329712,
+        0.0017910643946379423,
+        2.5493879318237305,
+        0.1419152170419693,
+        0.0002742629440035671,
+        2.449920654296875,
+        0.012825030833482742,
+        1.8569709062576294,
+        0.0022060363553464413
+      ],
+      "train_ms": 93.69350695051253,
+      "infer_ms": 29.295607858027022,
+      "ranks": [
+        3,
+        1,
+        1,
+        1,
+        3,
+        1,
+        2,
+        5,
+        3,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2
+      ],
+      "mrr10": 0.7583333333333333,
+      "hit1": 0.5833333333333334,
+      "train": {
+        "phase": "train",
+        "mode": "runtime",
+        "enabled": true,
+        "provider": "flag_gems",
+        "backend": "ascend",
+        "device": "npu",
+        "failed": false,
+        "modules": {
+          "rms_norm": 113
+        },
+        "policy": {
+          "rms_norm": "no_capability"
+        },
+        "summary": {
+          "calls": 2712,
+          "target": 0,
+          "native": 2712,
+          "errors": 0,
+          "native_reasons": {
+            "no_capability": 2712
+          }
+        },
+        "ops": {
+          "rms_norm": {
+            "target": 0,
+            "errors": 0,
+            "native": {
+              "no_capability": 2712
+            }
+          }
+        }
+      },
+      "inference": {
+        "phase": "inference",
+        "mode": "runtime",
+        "enabled": true,
+        "provider": "flag_gems",
+        "backend": "ascend",
+        "device": "npu",
+        "failed": false,
+        "modules": {
+          "rms_norm": 113
+        },
+        "policy": {
+          "rms_norm": "no_capability"
+        },
+        "summary": {
+          "calls": 3164,
+          "target": 0,
+          "native": 3164,
+          "errors": 0,
+          "native_reasons": {
+            "no_capability": 3164
+          }
+        },
+        "ops": {
+          "rms_norm": {
+            "target": 0,
+            "errors": 0,
+            "native": {
+              "no_capability": 3164
+            }
+          }
+        }
+      },
+      "round": 1
+    }
+  ],
+  "device": "npu",
+  "torch_npu": "2.10.0",
+  "device_name": "Ascend910_9382",
+  "chip": "Ascend910_9382",
+  "device_context": "0.4.0",
+  "image_id": "sha256:9d3b597d60b684714de00a848f65c880ab4ba823d7efa19ef5eead6bb83b12cc",
+  "layers": 28,
+  "trainable": 88080384,
+  "module_inventory": {
+    "Embedding": 1,
+    "Linear": 196,
+    "Qwen3RMSNorm": 113,
+    "SiLUActivation": 28
+  },
+  "train": {
+    "median_ms": {
+      "bare": 93.56905338354409,
+      "fallback": 93.69350695051253
+    },
+    "overhead_pct": 0.1330071882402084
+  },
+  "inference": {
+    "median_ms": {
+      "bare": 28.37144009148081,
+      "fallback": 29.295607858027022
+    },
+    "overhead_pct": 3.2573875826053422
+  },
+  "paired": [
+    {
+      "round": 1,
+      "route": "fallback",
+      "same_ranks": true,
+      "max_loss_delta": 0.0,
+      "mrr10_delta": 0.0,
+      "hit1_delta": 0.0,
+      "train_pct": 0.1330071882402084,
+      "inference_pct": 3.2573875826053422
+    }
+  ]
+}
