@@ -16,7 +16,7 @@
 | 3 | 可归档 digest / 重建配方 / `dev/images` case、是否入锁 | 按 `dev/images/CASE-TEMPLATE.md` §1–§2 的准入条件**不建 case、不入锁**（`RepoDigests=[]`、无 `Dockerfile.repro`/`REBUILD.md`/`image.baseline.yaml`、挂起口径） | 判定关闭（不建即结论） |
 | 4 | SUDNN `br_generator` 归属 | **厂商 SDK 1.10.0.0-24145.lkg 的 `sulib/lib/br_generator`**（namespace package，内嵌 python36 标准库副本），由 `brsw_set_env.sh` 注入 `PYTHONPATH`；被复验脚本覆盖注入后不可导入 ⇒ SUDNN 编译期失败 | **关闭**（归属已钉死） |
 | 5 | 干净卡容器 A/B 定性 S13 | 已做：临时容器只绑 `card_5`（1 卡、不传 `--device`），与现有容器（2 卡）交替对照；两坐标判定线全绿，S13 在 1 卡时按探针口径不适用跳过 | **关闭**（临时容器跑完即删） |
-| 6 | 工具 5 处 `sys.flags.safe_path` 兼容修法统一 | 协作仓 5 个工具文件已统一改为 `getattr(sys.flags, "safe_path", False)`，语法校验通过；发包仓 `main` 无这些工具文件，无需同步 | **关闭** |
+| 6 | 工具 5 处 `sys.flags.safe_path` 兼容修法统一 | 公共分支 `dev-1.0` 同期已由寒武纪方向用等价修法 `getattr(sys.flags, "safe_path", 0)`（附 py3.10 注释）落地同 5 处；本轮合并采用公共分支版本，个人分支的 `getattr(..., False)` 与之布尔等价。发包仓 `main` 只放 `runtime/`，无这些工具文件，无需同步 | **关闭（无差异）** |
 | 附 | 证据矩阵归档纪律 | 命名别名、`BR0/probes/.gitignore` 的 `!*.log`、`EVIDENCE_INDEX_BR0.md`、`MANIFEST.md` 已补齐；剩余 ❌ 逐项分类为「命名差异 / 挂起不排期的真缺」 | **关闭** |
 
 **最重要的读数订正**：14:15 复验轮的「审计 60/1/17、多流 7/8」是**执行环境注入被覆盖**那一坐标的读数；
@@ -160,8 +160,11 @@ normal exit 与 `os._exit(0)` 两路均 rc=0（29s/35s）⇒ 25s 上限的 124 �
 ## 6. 工具侧 Python 3.10 兼容修法与证据归档纪律
 
 工具 5 处 `if not sys.flags.safe_path:`（`prototype/scripts/duty_response_audit.py` 与
-`prototype/probes/` 下 4 个探针）在镜像 py3.10.12 上直接 `AttributeError`；
-已统一改为 `if not getattr(sys.flags, "safe_path", False):`，语义等价（py3.11+ 未开 safe_path 时行为不变），
+`prototype/probes/` 下 4 个探针）在镜像 py3.10.12 上直接 `AttributeError`。
+本轮在个人分支统一改为 `getattr(sys.flags, "safe_path", False)`；同步公共分支时发现
+`dev-1.0` 已由寒武纪方向（其镜像同为 py3.10）以 `getattr(sys.flags, "safe_path", 0)` 加注释
+`# py3.10 无该标志（寒武纪镜像 Python 3.10）` 修了同样 5 处，两者布尔等价，
+**合并冲突按「保留公共分支已有结论」处理为后者**，不重复引入差异。
 `compile()` 语法校验 5/5 通过、无 `__pycache__` 残留。发包仓 `main` 只放 `runtime/`，不含这些工具文件，无需同步。
 `PPU/probes/baked_acceptance.py` 另有 2 处同族用法，但其运行环境为 py3.12（`safe_path` 存在），按最小变更本轮未改。
 
@@ -181,4 +184,5 @@ S1–S6、S11、S14、S15、S17、S18、S20、S23、D2；剩余 ❌ 已在索引
 - **不声明 8 卡可用**（`brsmi` 正常 ≠ 卡可用，本轮只在 1 卡/2 卡坐标跑设备侧判据）、不声明性能、不声明服务化可用（只验到平台对象存在）。
 - 不把 `RepoDigests=[]`、两套 SDK 版本、宿主与容器节点 inode 差异说成「已核对匹配」。
 - 仍需提供方：13:59 `card_5` 节点变化原因、官方 Host driver 说明与版本匹配口径、镜像 digest/重建配方、SUDNN 装配说明。
-- 本轮未改 `dev/images/`、未改锁文件、未动既有容器配置；改动仅在协作仓 `dev/device-context/BR0/` 与 `prototype/` 的 5 个工具文件。
+- 本轮未改 `dev/images/`、未改锁文件、未动既有容器配置；改动仅在协作仓 `dev/device-context/BR0/`，
+  `prototype/` 的 5 个工具文件与公共分支既有修法合并为同一版本，未引入新差异。
