@@ -1,0 +1,292 @@
+{
+  "model_sha256": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd",
+  "inputs_sha256": "31dcd38100f43acb9da540f9ffb003f05723b29de68785cc04324b981cd1d083",
+  "flagperf": "40c52e9be5676d42d5cb1bb57bba4b48a88bed0b",
+  "runtime_team_base": "650215cf58e0c98d1f3c6f9729cc8173f5ece99b",
+  "platform": "P800",
+  "hosts": [
+    "P800-A",
+    "P800-C"
+  ],
+  "environments": {
+    "native": {
+      "dir": "dev/images/kunlun-infer-vllm/v2/env/v0",
+      "image": {
+        "ref": "flagrt/kunlun-infer-vllm:tele4-vllm0.20.2-gems5.0.0-triton3.0.0-plugin0.2.0-poolingfix-components-v2-x86_64",
+        "id": "sha256:672ec5d07df4dad70c82a6ef20253d6e7fe75e33dcb641fac35c06c20bffa830"
+      },
+      "mounted_repos": {},
+      "sha256": {
+        "dev/images/kunlun-infer-vllm/v2/env/v0/env.baseline.yaml": "fe6a585614a640f27bdbdcaa9e343eaa039227df53acfb208aabae12d2e5a61f",
+        "dev/images/kunlun-infer-vllm/v2/env/v0/docker-compose.yml": "66ac73e65a2469e158006d9575501d8e09839bf993f4bd70c334af80c3930e0a",
+        "dev/images/kunlun-infer-vllm/v2/image.baseline.yaml": "445db15c907ca5337de3e7004288868783303e2781aead4fb706025dbe9f7f17"
+      }
+    },
+    "runtime": {
+      "dir": "dev/images/kunlun-operator-runtime/v3/env/v0",
+      "image": {
+        "ref": "flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-components-v3-x86_64",
+        "id": "sha256:c7f5fae7901279096d0df971222564b86b8133a342929179a54f3b28dc0d2d5d"
+      },
+      "mounted_repos": {
+        "FlagGems": "4a00b8451e41ab9b35cff317972d39683121a4dc"
+      },
+      "sha256": {
+        "dev/images/kunlun-operator-runtime/v3/env/v0/env.baseline.yaml": "c9a788ebe81f6838223cb068bb1e7a5f6cb673ee7169388a84b79b0727fde163",
+        "dev/images/kunlun-operator-runtime/v3/env/v0/docker-compose.yml": "683c66352a2de2839563f6983cde842a75d696a0e284b7d4e5da5c39f252b565",
+        "dev/images/kunlun-operator-runtime/v3/image.baseline.yaml": "622c6882a5f90aa1f07d8206c05f2ceaa7911fc54540d1e6793f403c51cafcdf"
+      }
+    }
+  },
+  "shared": {
+    "dev/lib/baseline.py": "3d0b984031747e507ddfd186e3cdd5adbd54d36dd59612617d0467c0c0f6ec07",
+    "dev/lib/up.sh": "39aad11306881e3f5f6daa5ca66399cccafa5b9ab9fb7b45968fa4efc7bfa812",
+    "dev/stack.lock.kunlunxin.v2.yaml": "844f7d94b480f933674f3f189e5a0fce7837237cd5420c5d3990bab6e542496d",
+    "dev/performance/package.lock.json": "3fd353e72e5bb677adb5326eff01abbf9a3a7a9ea4267461eb524b9c6afb14c2"
+  },
+  "wheel": {
+    "filename": "flagperf_inference-0.3.2-py3-none-any.whl",
+    "size_bytes": 806469,
+    "url": "https://github.com/FlagRT/FlagPerf/releases/download/v0.3.2/flagperf_inference-0.3.2-py3-none-any.whl",
+    "sha256": "2da39d995ebb713e9792c1461cf5e5428631fe04d600434f398d7f846a823302"
+  },
+  "accelerate": {
+    "distribution": "accelerate",
+    "version": "1.10.1",
+    "filename": "accelerate-1.10.1-py3-none-any.whl",
+    "sha256": "3621cff60b9a27ce798857ece05e2b9f56fcc71631cfb31ccf71f0359c311f11",
+    "url": "https://files.pythonhosted.org/packages/25/18/f42c44d8f21b42654605568621c51065620c11a8431b5b4e131274e5e151/accelerate-1.10.1-py3-none-any.whl"
+  },
+  "batch": "kunlunxin-p800-stage-20261230",
+  "upstream_sync": "66eb17e4f4f1282c03f2f2ec17f61dba41cb3cee",
+  "inference_tree": "56d37e59f1e579536a8abcc5d9797b12f61fea91",
+  "shared_case_scripts": {
+    "dev/performance/cases/_kunlunxin/bench.py": "dadeb685d0125314bdb11e38f0772ff5522390cd9ae1decc41684036e64917b5",
+    "dev/performance/cases/_kunlunxin/bench_reports.py": "f633d0e59652de14c0a4ab971a6241b16da1076f07b9c1b162de719d3d67d790",
+    "dev/performance/cases/_kunlunxin/bench_scratch.py": "b55d4f64379dbb470d986a76ba74bfcfef4bb2d6f80bf85ce94a32196c740c05",
+    "dev/performance/cases/_kunlunxin/bench_test.py": "d75b17fd4226d5e7d04b360f66c7c742ff9fd3c30fd86fcf670404a2faf62b13",
+    "dev/performance/cases/_kunlunxin/bench_watch.py": "08fda59fe30c32529cc23f458c11d2dfd82783b8436583dfc5ceeb4f95d8c529",
+    "dev/performance/cases/_kunlunxin/check_device.py": "ebb463baa3e99ca67a05f7b80ad6c614835c3deb528824c576319b83146b44df",
+    "dev/performance/cases/_kunlunxin/guard.py": "ce69d8ae2b0969de0cbb4b0119ac5edde6cce55d425c0c766c12f68026d663bf",
+    "dev/performance/cases/_kunlunxin/host.py": "8fee1bebc4010e62de55cff3ebf8e3f84a8d23796be27c56fe94c534624cbc39",
+    "dev/performance/cases/_kunlunxin/test_host.py": "df958a0f736fcf92d5be0407dc37a41cfac07b02c6339f3e47400391a9005483",
+    "dev/performance/cases/_kunlunxin/versions.json": "9fdfd4e0c9cded3394fe2cca688063508c64367937c9a3d517649beb24319319"
+  },
+  "cases": {
+    "F01": {
+      "case": "profile-kunlunxin",
+      "result": "PASS",
+      "status": "达标",
+      "counts": {
+        "total": 22,
+        "passed": 22
+      },
+      "summary": "dev/performance/cases/profile-kunlunxin/evidence/summary.json",
+      "summary_sha256": "44a99196eed04fee2c6a53b835e4ae9200ea7c6c583cd2c6ae8f0a09687fd9fa",
+      "raw": "P800-C:/data_427/kzhang519/flagperf-p800-fix-20261230/runs/profile-kunlunxin-1wz1tr__/",
+      "sources": {
+        "dev/performance/cases/profile-kunlunxin/run.sh": "a81cfb55fb42db70fa1229eeba3140abf53989f8ee29d2bf9d440bd3417cbc4f",
+        "dev/performance/cases/profile-kunlunxin/scripts/case.py": "c97846b48cf432a567eed8dd0dc1d4c23307012106d24bb25ac4201f1dfced52",
+        "dev/performance/cases/profile-kunlunxin/scripts/components.yaml": "be6ea603b9dff0b5d6a327bd4f2c8603bf64941f29b5a2a3bcd4315f55330de5",
+        "dev/performance/cases/profile-kunlunxin/scripts/native.yaml": "2b8284811f7af15044a70a46dec2fa0bb3c1b3ee23bef8e49f7e2dcce60f9581",
+        "dev/performance/cases/profile-kunlunxin/scripts/verify.py": "ad2226534f003797dde5136730149407d8abb0391368ab05b692f51583e361f9"
+      },
+      "flagperf": "2bd521ffeeb87dba38b676c9a4ba54ba57025ed9"
+    },
+    "F02": {
+      "case": "oracle-kunlunxin",
+      "result": "PASS",
+      "status": "达标",
+      "counts": {
+        "total": 19,
+        "passed": 19
+      },
+      "summary": "dev/performance/cases/oracle-kunlunxin/evidence/summary.json",
+      "summary_sha256": "0c5acb94860b41e4a58a82aaa9e6b3895ae454df565631cf0a4bcb1c3203e46d",
+      "raw": "P800-C:/data_427/kzhang519/flagperf-p800-fix-20261230/runs/oracle-kunlunxin-7i4tigex/",
+      "sources": {
+        "dev/performance/cases/oracle-kunlunxin/run.sh": "a81cfb55fb42db70fa1229eeba3140abf53989f8ee29d2bf9d440bd3417cbc4f",
+        "dev/performance/cases/oracle-kunlunxin/scripts/case.py": "6d950a599ebf6c648563ede605b8f3795894e6f7a10215ab40ac8c94a0b524ff",
+        "dev/performance/cases/oracle-kunlunxin/scripts/comparison.py": "f84d1df837786cac8e4371690f93ae04c6d19c121cb4dddce84d6ecc62a77b53",
+        "dev/performance/cases/oracle-kunlunxin/scripts/components.yaml": "7eb261b805225cc26cbfe0f16849220f2e1688a6c890958f4dd1398018fb56fb",
+        "dev/performance/cases/oracle-kunlunxin/scripts/native.yaml": "0e85f8cb8c342c7180d6f00e6425d0d455df811a7fa4b398dbaf563c05b17cb9",
+        "dev/performance/cases/oracle-kunlunxin/scripts/test_comparison.py": "4118f5640e53c969e22082a78b93b701d2d1f83d4f311f5d1f315381356e6ed9",
+        "dev/performance/cases/oracle-kunlunxin/scripts/verify.py": "1826ad50e1e92f6ee1aa5f50c61b9bb0caf09867e13311b0d1819b1525b252b7"
+      },
+      "flagperf": "2bd521ffeeb87dba38b676c9a4ba54ba57025ed9"
+    },
+    "F03": {
+      "case": "runtime-diagnosis-kunlunxin",
+      "result": "PASS",
+      "status": "达标",
+      "counts": {
+        "total": 7,
+        "passed": 7
+      },
+      "summary": "dev/performance/cases/runtime-diagnosis-kunlunxin/evidence/summary.json",
+      "summary_sha256": "191c2cd74e38e5fd4f84d97917ac9597f400c5d5d75e3065be876efd35108c52",
+      "raw": "P800-C:/data1/home/kzhang519/flagperf-stage-20261229/runs/runtime-diagnosis-kunlunxin-_1gqhgzc/",
+      "sources": {
+        "dev/performance/cases/runtime-diagnosis-kunlunxin/run.sh": "a81cfb55fb42db70fa1229eeba3140abf53989f8ee29d2bf9d440bd3417cbc4f",
+        "dev/performance/cases/runtime-diagnosis-kunlunxin/scripts/case.py": "156786edf713c9e088443824d6921e71df672fedf29a82448194fd0c0cc64e21",
+        "dev/performance/cases/runtime-diagnosis-kunlunxin/scripts/diagnosis.py": "a4a1c85de9e2c53db07d4a69aaf67de026e68ed67596e28125d3863ba5a62920",
+        "dev/performance/cases/runtime-diagnosis-kunlunxin/scripts/monitor_checks.py": "3ce0ca583865935a3096fdcd6fdb5cdf76e717463851d607b4a55376c3b6205d",
+        "dev/performance/cases/runtime-diagnosis-kunlunxin/scripts/task.yaml": "b7d59080235ab427bc03c1707417118ea44e63dde2d4062c8bedb24e6937a69f",
+        "dev/performance/cases/runtime-diagnosis-kunlunxin/scripts/test_diagnosis.py": "56213f0eed15a9bfea9ed007f08142f55877a533134a48fb5d0ed1e9fb0cc2c5",
+        "dev/performance/cases/runtime-diagnosis-kunlunxin/scripts/watch.json": "a9ee1db241d6b2f049128e0f9db56815c0870a0bf1fe22b33e10ddd9828ddeea",
+        "dev/performance/cases/runtime-diagnosis-kunlunxin/scripts/workload.py": "7055aa8e040e3debdecca90cd1442c847444c909b5022f9d5cda9c99b182cace"
+      },
+      "flagperf": "18fa059eee7f8463a934e4f718e56003c98c79c7"
+    },
+    "F04": {
+      "case": "comm-tp2-kunlunxin",
+      "result": "PASS",
+      "status": "达标",
+      "counts": {
+        "total": 13,
+        "passed": 13
+      },
+      "summary": "dev/performance/cases/comm-tp2-kunlunxin/evidence/summary.json",
+      "summary_sha256": "4d6fa5c54616d727a82654c6d727865ecd8eaf6218cd80a02c6995ced1d1fd5c",
+      "raw": "P800-A:/data_427/kzhang519/f04-release-20261230/runs/comm-tp2-kunlunxin-1gu938uu/",
+      "sources": {
+        "dev/performance/cases/comm-tp2-kunlunxin/run.sh": "a81cfb55fb42db70fa1229eeba3140abf53989f8ee29d2bf9d440bd3417cbc4f",
+        "dev/performance/cases/comm-tp2-kunlunxin/scripts/case.py": "5c2534bd9afee4ced80d36a43ed0643959bca40c373c6688faaf0b2339911fb4",
+        "dev/performance/cases/comm-tp2-kunlunxin/scripts/comm_tp2.yaml": "6915e4846d74704c70000ac041ab86a62595998a5a81a9d61f3361d0ecf52268",
+        "dev/performance/cases/comm-tp2-kunlunxin/scripts/test_group.py": "25b2e396dafe10afdc1d056fdf90b5415a276fd2aa6bcf103b5c59babaeaab2f",
+        "dev/performance/cases/comm-tp2-kunlunxin/scripts/test_launch.py": "93b2a83979ff0eb0ae553bd74912432e740d98578615c0c3ac457885f6bd82ad",
+        "dev/performance/cases/comm-tp2-kunlunxin/scripts/verify.py": "38655a1fe5713710fb83a109086443669246c4b464ed9787c1c0a9c96459bb04"
+      },
+      "environment": {
+        "BKCL_INFERENCE": "1"
+      },
+      "flagperf": "18fa059eee7f8463a934e4f718e56003c98c79c7"
+    },
+    "F05": {
+      "case": "telemetry-kunlunxin",
+      "result": "PASS",
+      "status": "达标",
+      "counts": {
+        "total": 7,
+        "passed": 7
+      },
+      "summary": "dev/performance/cases/telemetry-kunlunxin/evidence/summary.json",
+      "summary_sha256": "d766fe7a3884991eee3c7b1d134a503bb02e7aa1b7c92213fc688f4cf71e751a",
+      "raw": "P800-A:/data_427/kzhang519/flagperf-p800-20261229/runs/telemetry-kunlunxin-qg3kj9cy/",
+      "sources": {
+        "dev/performance/cases/telemetry-kunlunxin/run.sh": "a81cfb55fb42db70fa1229eeba3140abf53989f8ee29d2bf9d440bd3417cbc4f",
+        "dev/performance/cases/telemetry-kunlunxin/scripts/case.py": "03d31e2fc9c80590460fb2f5fa2a5dd25b2213af34ab069de4d6e2b8b9129175",
+        "dev/performance/cases/telemetry-kunlunxin/scripts/task.yaml": "88a2f33c40bdac93615b484c3884fc0650ce46d87ec4e42fdb6e3292497ad4f6",
+        "dev/performance/cases/telemetry-kunlunxin/scripts/test_telemetry.py": "1f6ab91391b9627b4f2c39d4a19f2a944ca5b8ee24def9178a4138229480fa6e",
+        "dev/performance/cases/telemetry-kunlunxin/scripts/watch.json": "540c2024a5a93923c3dde586424ea44fe3c5717f30e14c3b0da94a8ebabc0197"
+      },
+      "flagperf": "18fa059eee7f8463a934e4f718e56003c98c79c7"
+    },
+    "F06": {
+      "case": "components-replay-kunlunxin",
+      "result": "PASS",
+      "status": "达标",
+      "counts": {
+        "total": 13,
+        "passed": 13
+      },
+      "summary": "dev/performance/cases/components-replay-kunlunxin/evidence/summary.json",
+      "summary_sha256": "004b8b36ac93629017659397bb18107725e38c2d7fa22dcd743a1ca7c6f40f1a",
+      "raw": "P800-A:/data_427/kzhang519/flagperf-p800-20261229/runs/components-replay-kunlunxin-fsbftjiq/",
+      "sources": {
+        "dev/performance/cases/components-replay-kunlunxin/run.sh": "a81cfb55fb42db70fa1229eeba3140abf53989f8ee29d2bf9d440bd3417cbc4f",
+        "dev/performance/cases/components-replay-kunlunxin/scripts/case.py": "8fc8d266f164a5aae5d685937a31ea78d7bff30e033a90de7398d19550456396",
+        "dev/performance/cases/components-replay-kunlunxin/scripts/compare_accuracy.yaml": "d0a4e0f5795a2cedc732296c73ae5524842b350393d52e8190b5993a5c8cfe6b",
+        "dev/performance/cases/components-replay-kunlunxin/scripts/compare_perf.yaml": "8fbe1233a4c52f501f0a3dc6cf6a29313408cda25b7af29ddd0e723ac32f6b52",
+        "dev/performance/cases/components-replay-kunlunxin/scripts/test_replay.py": "9604edfd6ef0192e6ff33cca85e59b34d561f432aa4631592a607c84549e2ce0",
+        "dev/performance/cases/components-replay-kunlunxin/scripts/verify.py": "4fbb507a3dd9f7c2363c97fdd1e7912f4c8515b5994bed994c20592384c40398"
+      },
+      "flagperf": "18fa059eee7f8463a934e4f718e56003c98c79c7"
+    },
+    "B1": {
+      "case": "base-benchmark-kunlunxin",
+      "result": "PASS",
+      "status": "达标",
+      "counts": {
+        "total": 84,
+        "passed": 84
+      },
+      "summary": "dev/performance/cases/base-benchmark-kunlunxin/evidence/summary.json",
+      "summary_sha256": "c0ee605065848304b732979c677442ff58c9c8e21f4e0c2365f6e2b81b23873b",
+      "raw": "P800-A:/data_427/kzhang519/flagperf-p800-fix-20261230/runs/base-benchmark-kunlunxin-pdft25a7/",
+      "sources": {
+        "dev/performance/cases/base-benchmark-kunlunxin/run.sh": "a81cfb55fb42db70fa1229eeba3140abf53989f8ee29d2bf9d440bd3417cbc4f",
+        "dev/performance/cases/base-benchmark-kunlunxin/scripts/case.py": "ae23945644f56acda3b2a037a5f70117f1a809c6076d9336a21b1a83b761e72f"
+      },
+      "flagperf": "2bd521ffeeb87dba38b676c9a4ba54ba57025ed9",
+      "patched": false,
+      "declarations": {
+        "base/configs/kunlunxin_p800_team_v3.yaml": "1321b43f635d2fbdc3f7e80d3da476e5b7249435a5074ef322c16f8cf83233c1",
+        "base/vendors/kunlunxin/xpytorch_2.9_p800_team_v3/image-manifest.json": "b9d37a6ac3925d66dc61458e92f5f3c69d464822bedc0be1c1c2757591c4375b",
+        "base/vendors/kunlunxin/xpytorch_2.9_p800_team_v3/stack.lock.yaml": "201a79fa7cde2e59bbb07fbff5a68864eb52b9dfc69cf3365c2b0b0ef645d624"
+      }
+    },
+    "B2": {
+      "case": "toolkit-kunlunxin",
+      "result": "PASS",
+      "status": "达标",
+      "counts": {
+        "total": 43,
+        "passed": 43
+      },
+      "summary": "dev/performance/cases/toolkit-kunlunxin/evidence/summary.json",
+      "summary_sha256": "b115277bf85758a6b57a5050378c63b993bda4829cab069b419e870235430e66",
+      "raw": "P800-A:/data_427/kzhang519/flagperf-p800-20261229/runs/toolkit-kunlunxin-m65x72eb/",
+      "sources": {
+        "dev/performance/cases/toolkit-kunlunxin/run.sh": "a81cfb55fb42db70fa1229eeba3140abf53989f8ee29d2bf9d440bd3417cbc4f",
+        "dev/performance/cases/toolkit-kunlunxin/scripts/case.py": "e02a79e5f5ea57b0e3308ec2d671b293f966042bfc2cf7fe22315ba91ee4ee00"
+      },
+      "environment_patch_sha256": "9e6ce457eacdce85ea63b5914a7e116d4ef077faf527ce1d5a2c3463e5859903",
+      "changed_declarations": {
+        "base/configs/kunlunxin_p800_xpytorch29.yaml": {
+          "before": "134ed96f788a090bba1e4e5e02c517e6082647767900475886af3c326e0f1ecd",
+          "after": "824c76befe55fca50c9448a628ed39ec3ad311e80079c5b40b9442289600389c"
+        },
+        "base/vendors/kunlunxin/xpytorch_2.9_p800_candidate/image-manifest.json": {
+          "before": "beaf6a46ec6df7d833e7606356fc527300fa65492bd99c4f881a3d3365207a0b",
+          "after": "30de1b4ff59bee2fc47ff3f6033e435d4d68ffb13837ea0f5a3f402954a0d427"
+        },
+        "base/vendors/kunlunxin/xpytorch_2.9_p800_candidate/stack.lock.yaml": {
+          "before": "55e86b03fab1662b02e246828762de6a4d45e30896b1c49593222430660646d2",
+          "after": "201a79fa7cde2e59bbb07fbff5a68864eb52b9dfc69cf3365c2b0b0ef645d624"
+        }
+      },
+      "flagperf": "18fa059eee7f8463a934e4f718e56003c98c79c7"
+    },
+    "O1": {
+      "case": "operation-kunlunxin",
+      "result": "FAIL",
+      "status": "部分达标",
+      "counts": {
+        "total": 54,
+        "passed": 53
+      },
+      "summary": "dev/performance/cases/operation-kunlunxin/evidence/summary.json",
+      "summary_sha256": "fb3c73aca2777a351191147104f7e6f020d7072a7f6c9ceb96d828e117b57562",
+      "raw": "P800-A:/data_427/kzhang519/flagperf-p800-fix-20261230/runs/operation-kunlunxin-xnxy6m97/",
+      "sources": {
+        "dev/performance/cases/operation-kunlunxin/run.sh": "a81cfb55fb42db70fa1229eeba3140abf53989f8ee29d2bf9d440bd3417cbc4f",
+        "dev/performance/cases/operation-kunlunxin/scripts/case.py": "db6535f45a1f9bfcc9d8d2debc5332254f862300534aa5c14b6738588d80beac",
+        "dev/performance/cases/operation-kunlunxin/scripts/test_workers.py": "5054ed10ec1dbf7dda39e27ca7163de2f6d5c2a5a27a836eb4829270a17b82f1"
+      },
+      "full_matrix_summary": "dev/performance/cases/operation-kunlunxin/evidence/full_matrix_summary.json",
+      "full_matrix_summary_sha256": "e5ef3152507c74f207068af4636a657fb7f799fe99bab8de04ab3b6f49f57f97",
+      "flagperf": "2bd521ffeeb87dba38b676c9a4ba54ba57025ed9",
+      "patched": false,
+      "declarations": {
+        "base/configs/kunlunxin_p800_team_v3.yaml": "1321b43f635d2fbdc3f7e80d3da476e5b7249435a5074ef322c16f8cf83233c1",
+        "base/vendors/kunlunxin/xpytorch_2.9_p800_team_v3/image-manifest.json": "b9d37a6ac3925d66dc61458e92f5f3c69d464822bedc0be1c1c2757591c4375b",
+        "base/vendors/kunlunxin/xpytorch_2.9_p800_team_v3/stack.lock.yaml": "201a79fa7cde2e59bbb07fbff5a68864eb52b9dfc69cf3365c2b0b0ef645d624",
+        "operation/vendors/kunlunxin/profiles/p800-xpytorch29-v3.json": "dcc45e52107f45c072961c0e890bf29cdff35b4f5c417b492deb40a02128f80b"
+      }
+    }
+  },
+  "baseline_flagperf": "18fa059eee7f8463a934e4f718e56003c98c79c7",
+  "tag": "v0.3.2",
+  "verified_fix_flagperf": "2bd521ffeeb87dba38b676c9a4ba54ba57025ed9"
+}
