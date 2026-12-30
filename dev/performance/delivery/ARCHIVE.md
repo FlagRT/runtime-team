@@ -6,6 +6,12 @@
 
 产品代码固定于 [FlagPerf dev-1.0@40c52e9b](https://github.com/FlagRT/FlagPerf/tree/40c52e9be5676d42d5cb1bb57bba4b48a88bed0b)（[PR #26](https://github.com/FlagRT/FlagPerf/pull/26)，Tag [`v0.3.2`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.2)）：受本轮修复影响的 4 格（F01/F02/B1/O1）真机证据锚定直接祖先 `2bd521ff`（与 `v0.3.2` 零功能代码差异），其余 5 格（F03–F06、B2）沿用 [FlagPerf dev-1.0@18fa059e](https://github.com/FlagRT/FlagPerf/tree/18fa059eee7f8463a934e4f718e56003c98c79c7) 真机证据。本期使用单一[九格阶段交付包](kunlunxin-p800-stage-20261230/README.md)，含 261/262 项通过记录、九格工作表、原生报告与 9 份可搬运归档（F04 仅收录 `BKCL_INFERENCE=1` 的 13/13 正式复验；O1 团队算子栈独立复现排障材料不随包分发）。文件名为 `kunlunxin-p800-stage-20261230.tar.gz`，压缩包及同名 `.sha256` 在本机 `BACKUP.local` 登记。
 
+| 离线包 | 大小（B） | SHA-256 | 协调仓内容提交 | 包内校验文件数 |
+|---|---:|---|---|---:|
+| `kunlunxin-p800-stage-20261230.tar.gz` | 744,931,779 | `bcc450d430d322b0d18ca680eec70bba9c02e03e1c441d4b4b8b0f22b817f044` | `c6b5d46541eede323680abaa80fc972ca2b34a14` | 9,289 |
+
+解压复核通过。已核对 9 份可搬运归档、72 个 HTML 页面的 566 个本地链接、6,815 处 Markdown 附件链接、完整评审补丁与九格工作表。
+
 在离线包所在目录执行以下命令，校验成功后打开解压目录中的 `index.html`。
 
 ```bash
