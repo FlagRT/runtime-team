@@ -1,9 +1,8 @@
 # Device-context 接入现状
 
-更新：2026-10-20。设备初始化由 [device.py](../src/rag_engine/device.py) 统一处理。
-当前精排使用此接口；默认embedding由独立vLLM HTTP引擎执行。
+使用镜像内置组件时，请按 [三平台镜像版使用指南](device-context-serving.md) 操作。下方的 `PYTHONPATH` 命令仅适用于仓库源码版。设备初始化入口见 [device.py](../src/rag_engine/device.py)，各平台实测范围见 [当前状态](../status.md)。
 
-## 当前使用方式
+## 仓库源码版
 
 ```bash
 export PYTHONPATH="/workspace/dev/device-context/prototype${PYTHONPATH:+:$PYTHONPATH}"
@@ -27,7 +26,9 @@ PYTHONPATH指向共享Python模块所在目录，不会切换Python解释器。
 
 当前已有Ascend物理NPU7实跑证据，容器内为逻辑npu:0。
 
-## 两个模型的边界
+## 模型服务与设备上下文的分工
+
+OneRec 生成由独立的 vLLM 引擎执行。昇腾启动器在加载模型前通过 device-context 读取显存，并用 ACL 核实 die 映射。RAG API 为生成和向量化／精排分别启动显存采样进程。
 
 精排：`server.py` 的模型worker调用Transformers，经device-context初始化NPU。
 vLLM embedding：`serve_embeddings.py` 独立启动pooling服务，设备由
@@ -42,7 +43,7 @@ runtime提供设备、内存、stream/event与错误分类等接口；匹配的t
 
 [memory_probe.py](../src/rag_engine/memory_probe.py) 通过 `runtime.memory_stats(ordinal)`
 读取后端报告的 `total_mb` / `used_mb` / `free_mb`，单位为 MiB。查询API默认每秒
-在独立采样线程读取一次，`/health.device_memory` 返回缓存读数、时间、年龄及错误状态；
+在独立采样线程读取一次。昇腾完整工作流将采样间隔设为 0.01 秒并开启子进程采样，实际间隔受采样耗时影响。`/health` 的 `device_memory_by_stage` 返回分阶段读数、时间、年龄及错误状态。
 HTTP健康检查不会同步调用驱动。采样绑定本地精排设备，不使用 `remote-vllm` 字符串
 作为设备编号。采样失败会报告 `unavailable` 并清除数据；开启内存准入时会暂停
 接收新请求，已接收请求继续处理。
@@ -64,12 +65,7 @@ python scripts/runtime/serve_queries.py --device npu:0 --memory-probe-interval 1
 PyTorch分配量，不能保证覆盖独立的vLLM进程。其他后端缺少字段时显示 `partial`，
 不自行推算缺失的可用内存。计算利用率不属于这个接口。
 
-2026-10-20增加可选内存准入：有效读数参与高低水位、每请求全链路预算及安全
-余量检查，读数过期或失败时暂停新接收。默认仍为数量准入，开启方式见
-[运行指南](operations.md)。当前 `backend_reported_unverified` 范围默认不被准入
-接受，验证适用环境后需显式设置 `--memory-allow-unverified-scope`；此选项不改变
-统计接口，也不保证兼容回退能观察其他进程。2026-10-20验证使用受控读数，未重新
-验证真机范围或做真实内存压力测试。
+完整工作流开启动态显存准入。实测占用达到 85% 暂停新请求，回落至 75% 及以下恢复。向量化与精排还要检查请求预算及 5 GiB 余量，OneRec 的 KV 池由 vLLM 管理。读数过期或失败时暂停新接收。启动器显式设置 `--memory-allow-unverified-scope`，该参数不会改变底层采样范围。具体规则见[运行指南](operations.md)。
 
 2026-10-14物理NPU7实测：独立进程128MiB分配后，已用158→348MiB，退出后回到
 158MiB（增量含运行环境开销）。该结果确认本次Ascend后端能观察跨进程占用；

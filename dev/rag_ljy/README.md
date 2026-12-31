@@ -11,6 +11,8 @@ cd dev/rag_ljy
 
 [三平台部署指南](scripts/runtime/README.md) 说明环境要求、容器名、模型目录和设备映射。[status.md](status.md) 记录当前能力、实测结果与限制。
 
+使用团队推理镜像内置的设备接口，见 [三平台镜像版 device-context 使用指南](docs/device-context-serving.md)。本项目默认入口仍加载仓库内的源码。
+
 工作流使用 Qwen3-Embedding-0.6B 向量化，按请求选择 Milvus 或 Elasticsearch 执行 BM25 和向量检索，再经 RRF 融合、Qwen3-Reranker-0.6B 精排及可选的 OneRec-8B 生成。各阶段独立排队，支持三级优先级与等待老化。显存准入使用设备实测水位、动态预算和 5 GiB 安全余量。
 
 ## 从这里开始

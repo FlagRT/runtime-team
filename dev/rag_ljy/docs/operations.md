@@ -50,6 +50,8 @@ docker compose --env-file .env -f ../compose.base.yml   -f docker_compose/compos
 
 ## 容器内：Python 与设备
 
+以下命令使用仓库源码。若使用 [镜像内置组件](device-context-serving.md)，不要执行下面的 `PYTHONPATH` 导出命令，否则会优先导入仓库副本。
+
 ```bash
 cd /workspace/dev/rag_ljy
 source .venv/bin/activate

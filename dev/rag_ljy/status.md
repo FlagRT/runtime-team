@@ -1,6 +1,16 @@
 # RAG 当前状态
 
-更新日期为 2026-12-24（北京时间）。三个平台共用 8088 RAG API、8089 向量化与 8090 OneRec 生成服务。标准入口按请求选择 Milvus 或 Elasticsearch，默认 Elasticsearch。可独立启用 FAISS。BGE-M3 为可选向量模型，需配套索引。
+更新日期为 2026-12-30（北京时间）。三个平台共用 8088 RAG API、8089 向量化与 8090 OneRec 生成服务。标准入口按请求选择 Milvus 或 Elasticsearch，默认 Elasticsearch。可独立启用 FAISS。BGE-M3 为可选向量模型，需配套索引。
+
+## 昇腾 910C 外部 device-context 安装包验证（2026-12-30）
+
+[三平台镜像版 device-context 使用指南](docs/device-context-serving.md)介绍团队推理镜像内置组件的使用方法。下述实测为独立 wheel 验证，使用了不同的环境。
+
+在物理卡 1 的 die 3 上，RAG 通过 pip 安装的 `flagos-device-context==0.5.0` 完成设备绑定、BF16 张量运算、显存采样和 Qwen3-Reranker-0.6B 精排。临时容器未挂载 `dev/device-context`。安装前找不到 `runtime`，安装后主进程和独立采样进程均从临时虚拟环境的 `site-packages/runtime` 导入。两种非特权配置均未识别设备，使用现有特权模式后 ACL 核实物理 die 3。
+
+法国首都查询的 3 条候选中，Paris 文档以 0.9975 排第一。独立采样实测显存从 153 MiB 增至 1,693 MiB，精排后与主进程读数一致，准入状态为 ready。本轮未运行完整 RAG 或高低水位压力测试。三平台常规启动仍通过 `PYTHONPATH` 引入仓库内的源码副本。
+
+[实测摘要](experiment_outputs/checks/device-context-pip/20261230T151242Z/summary.json) · [运行日志](experiment_outputs/checks/device-context-pip/20261230T151242Z/ascend.log) · [复现方法](experiment_outputs/checks/device-context-pip/20261230T151242Z/README.txt)
 
 ## FAISS 三平台实测（2026-12-24）
 
