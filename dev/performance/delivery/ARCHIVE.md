@@ -2,7 +2,57 @@
 
 > 机器无关清单（规范参照 [`dev/images/README.md`](../../images/README.md) §4.2 与 [`CASE-TEMPLATE.md`](../../images/CASE-TEMPLATE.md) §2 规则 4）。离线压缩包与完整运行日志不入 Git 仓；各机器上的实体绝对路径登记于同目录不追踪的 `BACKUP.local`。
 
-## 1. 阶段交付离线压缩包（四批覆盖 F01 – F06 + B1/B2/O1 全部 9 格）
+## 昆仑芯 P800 阶段交付
+
+产品代码固定于 [FlagPerf dev-1.0@40c52e9b](https://github.com/FlagRT/FlagPerf/tree/40c52e9be5676d42d5cb1bb57bba4b48a88bed0b)（[PR #26](https://github.com/FlagRT/FlagPerf/pull/26)，Tag [`v0.3.2`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.2)）：受本轮修复影响的 4 格（F01/F02/B1/O1）真机证据锚定直接祖先 `2bd521ff`（与 `v0.3.2` 零功能代码差异），其余 5 格（F03–F06、B2）沿用 [FlagPerf dev-1.0@18fa059e](https://github.com/FlagRT/FlagPerf/tree/18fa059eee7f8463a934e4f718e56003c98c79c7) 真机证据。本期使用单一[九格阶段交付包](kunlunxin-p800-stage-20261230/README.md)，含 261/262 项通过记录、九格工作表、原生报告与 9 份可搬运归档（F04 仅收录 `BKCL_INFERENCE=1` 的 13/13 正式复验；O1 团队算子栈独立复现排障材料不随包分发）。文件名为 `kunlunxin-p800-stage-20261230.tar.gz`，压缩包及同名 `.sha256` 在本机 `BACKUP.local` 登记。
+
+| 离线包 | 大小（B） | SHA-256 | 协调仓内容提交 | 包内校验文件数 |
+|---|---:|---|---|---:|
+| `kunlunxin-p800-stage-20261230.tar.gz` | 744,931,779 | `bcc450d430d322b0d18ca680eec70bba9c02e03e1c441d4b4b8b0f22b817f044` | `c6b5d46541eede323680abaa80fc972ca2b34a14` | 9,289 |
+
+解压复核通过。已核对 9 份可搬运归档、72 个 HTML 页面的 566 个本地链接、6,815 处 Markdown 附件链接、完整评审补丁与九格工作表。
+
+在离线包所在目录执行以下命令，校验成功后打开解压目录中的 `index.html`。
+
+```bash
+batch=kunlunxin-p800-stage-20261230
+sha256sum -c "$batch.tar.gz.sha256" &&
+out=$(mktemp -d) &&
+tar -xzf "$batch.tar.gz" -C "$out" &&
+(cd "$out/$batch" && sha256sum -c --quiet SHA256SUMS)
+```
+
+推理与算子运行时分别按[推理镜像归档](../../images/kunlun-infer-vllm/v2/ARCHIVE.md)和[算子镜像归档](../../images/kunlun-operator-runtime/v3/ARCHIVE.md)恢复。镜像、模型文件与完整执行工作区另存。各组环境和设备要求见[共同前提](../cases/_kunlunxin/README.md)。
+
+### 可搬运归档
+
+| 功能 | 包内相对路径 | 文件数 | 载荷大小（B） | 回传复核 |
+|---|---|---:|---:|---|
+| F01 | `artifacts/profile-kunlunxin/components/archive` | 43 | 214,252,180 | 已校验并恢复 |
+| F01 | `artifacts/profile-kunlunxin/native/archive` | 43 | 213,670,751 | 已校验并恢复 |
+| F02 | `artifacts/oracle-kunlunxin/components/archive-oracle` | 30 | 137,075,240 | 已校验并恢复 |
+| F02 | `artifacts/oracle-kunlunxin/native/archive-oracle` | 30 | 12,991,344 | 已校验并恢复 |
+| F03 | `artifacts/runtime-diagnosis-kunlunxin/native/archive` | 33 | 328,086 | 已校验并恢复 |
+| F04 | `artifacts/comm-tp2-kunlunxin/runtime/archive-flagcx` | 87 | 315,977,586 | 已校验并恢复 |
+| F04 | `artifacts/comm-tp2-kunlunxin/runtime/archive-nccl` | 87 | 319,823,705 | 已校验并恢复 |
+| F05 | `artifacts/telemetry-kunlunxin/native/archive` | 30 | 562,042 | 已校验并恢复 |
+| F06 | `artifacts/components-replay-kunlunxin/runtime/archive-components` | 148 | 618,717,519 | 已校验并恢复 |
+
+### 真机原始记录
+
+| 功能 | 执行机器与目录 | 判定 |
+|---|---|---|
+| F01 | `P800-C:/data_427/kzhang519/flagperf-p800-fix-20261230/runs/profile-kunlunxin-1wz1tr__/` | [摘要](../cases/profile-kunlunxin/evidence/summary.json) |
+| F02 | `P800-C:/data_427/kzhang519/flagperf-p800-fix-20261230/runs/oracle-kunlunxin-7i4tigex/` | [摘要](../cases/oracle-kunlunxin/evidence/summary.json) |
+| F03 | `P800-C:/data1/home/kzhang519/flagperf-stage-20261229/runs/runtime-diagnosis-kunlunxin-_1gqhgzc/` | [摘要](../cases/runtime-diagnosis-kunlunxin/evidence/summary.json) |
+| F04 | `P800-A:/data_427/kzhang519/f04-release-20261230/runs/comm-tp2-kunlunxin-1gu938uu/` | [摘要](../cases/comm-tp2-kunlunxin/evidence/summary.json) |
+| F05 | `P800-A:/data_427/kzhang519/flagperf-p800-20261229/runs/telemetry-kunlunxin-qg3kj9cy/` | [摘要](../cases/telemetry-kunlunxin/evidence/summary.json) |
+| F06 | `P800-A:/data_427/kzhang519/flagperf-p800-20261229/runs/components-replay-kunlunxin-fsbftjiq/` | [摘要](../cases/components-replay-kunlunxin/evidence/summary.json) |
+| B1 | `P800-A:/data_427/kzhang519/flagperf-p800-fix-20261230/runs/base-benchmark-kunlunxin-pdft25a7/` | [摘要](../cases/base-benchmark-kunlunxin/evidence/summary.json) |
+| B2 | `P800-A:/data_427/kzhang519/flagperf-p800-20261229/runs/toolkit-kunlunxin-m65x72eb/` | [摘要](../cases/toolkit-kunlunxin/evidence/summary.json) |
+| O1 | `P800-A:/data_427/kzhang519/flagperf-p800-fix-20261230/runs/operation-kunlunxin-xnxy6m97/` | [摘要](../cases/operation-kunlunxin/evidence/summary.json) |
+
+## 1. 昇腾 910C 阶段交付离线压缩包（四批覆盖 F01 – F06 + B1/B2/O1 全部 9 格）
 
 > 第一批 F01 独立成包；第二批 F02（Oracle 精度差分）与 F03（运行时监控与停滞诊断）合打为同一批次包；第三批 F04（双卡 TP2 通信分析）、F05（设备资源遥测）与 F06（组件对照与算子重放）合打为同一批次包；第四批 B1（Base Benchmark）、B2（厂商 Toolkit）与 O1（Operation 代表算子 + 52 算子全矩阵）合打为同一批次包（至此昇腾 910C 阶段矩阵全部 9/9 格完成）。
 

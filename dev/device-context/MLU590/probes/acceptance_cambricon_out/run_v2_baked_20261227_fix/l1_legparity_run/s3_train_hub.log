@@ -1,0 +1,51 @@
+
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+[W1227 14:01:33.650986165 version.cpp:210] Torch MLU version: 1.33.1+torch2.11.0. Compiled at: Jun 25 2026 20:19:59. CNToolkit compile version: 4.7.1. CNNL compile version: 2.2.11. CNNLExtra compile version: 2.4.0. CNCL compile version: 1.30.6. MLU-OPS compile version: 1.11.1
+[W1227 14:01:33.651015296 version.cpp:220] Current runtime lib versions: CNRT: 7.7.2, CNNL: 2.2.14, CNNLExtra: 2.4.0, CNCL: 1.30.8, MLU-OPS: 1.12.0, Driver: 6.5.52
+[model] rank0 DC_MODEL=/workspace/dev/device-context/MLU590/probes/acceptance_cambricon_out/work/legparity_hub/models--Qwen--Qwen3-Embedding-0.6B（来源=DC_MODEL）→ 解析 /workspace/dev/device-context/MLU590/probes/acceptance_cambricon_out/work/legparity_hub/models--Qwen--Qwen3-Embedding-0.6B/snapshots/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
+[W1227 14:01:33.724672527 version.cpp:210] Torch MLU version: 1.33.1+torch2.11.0. Compiled at: Jun 25 2026 20:19:59. CNToolkit compile version: 4.7.1. CNNL compile version: 2.2.11. CNNLExtra compile version: 2.4.0. CNCL compile version: 1.30.6. MLU-OPS compile version: 1.11.1
+[W1227 14:01:33.724697327 version.cpp:220] Current runtime lib versions: CNRT: 7.7.2, CNNL: 2.2.14, CNNLExtra: 2.4.0, CNCL: 1.30.8, MLU-OPS: 1.12.0, Driver: 6.5.52
+[model] rank1 DC_MODEL=/workspace/dev/device-context/MLU590/probes/acceptance_cambricon_out/work/legparity_hub/models--Qwen--Qwen3-Embedding-0.6B（来源=DC_MODEL）→ 解析 /workspace/dev/device-context/MLU590/probes/acceptance_cambricon_out/work/legparity_hub/models--Qwen--Qwen3-Embedding-0.6B/snapshots/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
+[tza-0a06-ai02-em9][2026-12-27 14:01:38.245148][CNCL][INFO][5552][Card:0]: CNCL Version 1.30.8
+[tza-0a06-ai02-em9][2026-12-27 14:01:38.246165][CNCL][INFO][5552][Card:0]: CNCL_TUNER_PLUGIN environment variable not set, tuner plugin disabled
+[tza-0a06-ai02-em9][2026-12-27 14:01:38.246933][CNCL][WARNING][5552][Card:0]: Failed to open libmlx5.so[.1]. If you want to use mlx5 api, you need add libmlx5.so path to LD_LIBRARY_PATH.
+[tza-0a06-ai02-em9][2026-12-27 14:01:38.246976][CNCL][WARNING][5552][Card:0]: /usr/local/neuware/lib64/libcncl.so.1: undefined symbol: mlx5dv_modify_qp_udp_sport
+[tza-0a06-ai02-em9][2026-12-27 14:01:38.247010][CNCL][WARNING][5552][Card:0]: Fail to load libmlx5.so, cannot use mlx5dv_modify_qp_udp_sport to set udp port!
+[tza-0a06-ai02-em9][2026-12-27 14:01:38.247266][CNCL][WARNING][5552][Card:0]: Failed to open libibverbs.so[.1]. If you want to use RDMA transport, you need add libibverbs.so path to LD_LIBRARY_PATH.
+[tza-0a06-ai02-em9][2026-12-27 14:01:38.247302][CNCL][WARNING][5552][Card:0]: Fail to load libibverbs.so!
+[tza-0a06-ai02-em9][2026-12-27 14:01:38.379692][CNCL][INFO][5552][Card:0]: Enable shmlog.
+[tza-0a06-ai02-em9][2026-12-27 14:01:38.379785][CNCL][INFO][5552][Card:0]: Disable alltoall shmlog.
+[tza-0a06-ai02-em9][2026-12-27 14:01:38.569089][CNCL][INFO][5553][Card:1]: CNCL_TUNER_PLUGIN environment variable not set, tuner plugin disabled
+[tza-0a06-ai02-em9][2026-12-27 14:01:38.569709][CNCL][WARNING][5553][Card:1]: Failed to open libmlx5.so[.1]. If you want to use mlx5 api, you need add libmlx5.so path to LD_LIBRARY_PATH.
+[tza-0a06-ai02-em9][2026-12-27 14:01:38.569749][CNCL][WARNING][5553][Card:1]: /usr/local/neuware/lib64/libcncl.so.1: undefined symbol: mlx5dv_modify_qp_udp_sport
+[tza-0a06-ai02-em9][2026-12-27 14:01:38.569792][CNCL][WARNING][5553][Card:1]: Fail to load libmlx5.so, cannot use mlx5dv_modify_qp_udp_sport to set udp port!
+[tza-0a06-ai02-em9][2026-12-27 14:01:38.569936][CNCL][WARNING][5553][Card:1]: Failed to open libibverbs.so[.1]. If you want to use RDMA transport, you need add libibverbs.so path to LD_LIBRARY_PATH.
+[tza-0a06-ai02-em9][2026-12-27 14:01:38.569967][CNCL][WARNING][5553][Card:1]: Fail to load libibverbs.so!
+[tza-0a06-ai02-em9][2026-12-27 14:01:41.379348][CNCL][INFO][5552][Card:0]: CNCL_P2P_LEVEL is 0
+[tza-0a06-ai02-em9][2026-12-27 14:01:41.379885][CNCL][INFO][5552][Card:0]: Clique(9a4eae74) build homogeneous all-connected MLU_LINK topo: success
+[tza-0a06-ai02-em9][2026-12-27 14:01:41.760892][CNCL][INFO][5552][Card:0]: Clique(9a4eae74) build 1 rings. Ring 0 (host tza-0a06-ai02-em9, MLU 0[cf000]): 1--[MLU_LINK]->0--[MLU_LINK]->1
+[tza-0a06-ai02-em9][2026-12-27 14:01:41.760952][CNCL][INFO][5552][Card:0]: Clique(9a4eae74) build 1 rings. Ring 0 (host tza-0a06-ai02-em9, MLU 1[d3000]): 0--[MLU_LINK]->1--[MLU_LINK]->0
+[tza-0a06-ai02-em9][2026-12-27 14:01:41.995203][CNCL][INFO][5552][Card:0]: CNCL Version 1.30.8
+[tza-0a06-ai02-em9][2026-12-27 14:01:41.995744][CNCL][INFO][5552][Card:0]: Enable shmlog.
+[tza-0a06-ai02-em9][2026-12-27 14:01:41.995781][CNCL][INFO][5552][Card:0]: Disable alltoall shmlog.
+[tza-0a06-ai02-em9][2026-12-27 14:01:42.001659][CNCL][INFO][5552][Card:0]: CNCL_P2P_LEVEL is 0
+[tza-0a06-ai02-em9][2026-12-27 14:01:42.002109][CNCL][INFO][5552][Card:0]: Clique(de32b1ec) build homogeneous all-connected MLU_LINK topo: success
+[tza-0a06-ai02-em9][2026-12-27 14:01:42.378433][CNCL][INFO][5552][Card:0]: Clique(de32b1ec) build 1 rings. Ring 0 (host tza-0a06-ai02-em9, MLU 0[cf000]): 1--[MLU_LINK]->0--[MLU_LINK]->1
+[tza-0a06-ai02-em9][2026-12-27 14:01:42.378488][CNCL][INFO][5552][Card:0]: Clique(de32b1ec) build 1 rings. Ring 0 (host tza-0a06-ai02-em9, MLU 1[d3000]): 0--[MLU_LINK]->1--[MLU_LINK]->0
+[2026-12-27 14:01:42.851431][CNNL][WARNING][5552][Card:0]: [cnnlStridedSliceBackward] is deprecated and will be removed in the future release. Use [cnnlStridedSliceBackward_v2] instead.[2026-12-27 14:01:42.851447][CNNL][WARNING][5553][Card:1]: [cnnlStridedSliceBackward] is deprecated and will be removed in the future release. Use [cnnlStridedSliceBackward_v2] instead.
+
+[step   0] loss=15.4498
+[step   5] loss=12.2795
+[step  10] loss=11.5895
+[step  15] loss=11.3756
+[step  20] loss=11.3222
+[step  25] loss=11.2737
+[step  30] loss=11.1642
+[step  35] loss=11.1173
+[step  40] loss=11.1932
+[step  45] loss=11.1804
+[step  49] loss=11.1479
+[rank1] TRAIN_LEG_PASS 6/6 | backend=cambricon dist=cncl | loss 15.4498→11.1479 | 3109.4 tok/s(两卡合计) -> /workspace/dev/device-context/MLU590/probes/acceptance_cambricon_out/work/legparity_out/leg_v2_baked_20261227_fix/train_leg_result_rank1.json
+[rank0] TRAIN_LEG_PASS 6/6 | backend=cambricon dist=cncl | loss 15.4498→11.1479 | 3108.0 tok/s(两卡合计) -> /workspace/dev/device-context/MLU590/probes/acceptance_cambricon_out/work/legparity_out/leg_v2_baked_20261227_fix/train_leg_result_rank0.json

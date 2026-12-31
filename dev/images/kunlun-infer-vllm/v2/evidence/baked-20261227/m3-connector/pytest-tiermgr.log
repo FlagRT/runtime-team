@@ -1,0 +1,18 @@
+baked package isolation verified at before_import: /tmp/case-evidence/imports-tiermgr.json
+XCCL /opt/kunlun/lib/libbkcl.so loaded
+[35mSYMBOL_REWRITE [0m[32mtorch success[0m
+baked package isolation verified at before_checks: /tmp/case-evidence/imports-tiermgr.json
+============================= test session starts ==============================
+platform linux -- Python 3.10.18, pytest-9.0.2, pluggy-1.6.0 -- /root/miniconda/envs/python310_torch29_cuda/bin/python
+rootdir: /case-src/FlagMemory
+configfile: pyproject.toml
+plugins: anyio-4.9.0, repeat-0.9.4, timeout-2.4.0, xdist-3.8.0, typeguard-4.3.0
+collecting ... collected 3 items
+
+../case-src/FlagMemory/tests/tiering/test_xpu_tier_manager_realcard.py::test_T8负例_级二容量不大于级一池容量报错不启 PASSED [ 33%]
+../case-src/FlagMemory/tests/tiering/test_xpu_tier_manager_realcard.py::test_真卡异步轨全链_发起即返回确认后落账交块 PASSED [ 66%]
+../case-src/FlagMemory/tests/tiering/test_xpu_tier_manager_realcard.py::test_destroy_有在途搬运_不静默丢弃排空后才销毁 PASSED [100%]
+
+----------- generated xml file: /tmp/case-evidence/junit-tiermgr.xml -----------
+============================== 3 passed in 6.10s ===============================
+baked package isolation assertion failed at after_checks: /tmp/case-evidence/imports-tiermgr.json

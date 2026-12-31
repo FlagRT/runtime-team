@@ -1,0 +1,648 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "case": "profile-kunlunxin",
+  "flagperf": "2bd521ffeeb87dba38b676c9a4ba54ba57025ed9",
+  "runtime_team_base": "438c8b10704991cd737fe918f6a2f2e64d60f4e3",
+  "executed_at": "2026-12-30T21:18:53+08:00",
+  "mode": "native+components",
+  "groups": {
+    "native": {
+      "group": "native",
+      "started": "2026-12-30T21:18:53+08:00",
+      "image": {
+        "ref": "flagrt/kunlun-infer-vllm:tele4-vllm0.20.2-gems5.0.0-triton3.0.0-plugin0.2.0-poolingfix-components-v2-x86_64",
+        "id": "sha256:672ec5d07df4dad70c82a6ef20253d6e7fe75e33dcb641fac35c06c20bffa830"
+      },
+      "environment": "dev/images/kunlun-infer-vllm/v2/env/v0",
+      "checks": {
+        "binding": true,
+        "embedding": true,
+        "workflow": true,
+        "integrity": true,
+        "portable_store": true,
+        "device_activity": true,
+        "attribution_accounted": true,
+        "offline_render": true,
+        "component_identity": true,
+        "environment": true,
+        "cleanup": true
+      },
+      "metrics": {
+        "run_id": "20261230T132013Z-06d08792c8e1-86b2d202",
+        "device": {
+          "devices": [
+            {
+              "host_device_node": "/dev/xpu6",
+              "device_minor": 6,
+              "uuid": "107fa4e9-6837-5f91-aab6-95691e7ef869",
+              "driver": "5.0.21.47",
+              "xpu_smi_runtime": "10.2",
+              "total_memory_mib": 98304,
+              "used_memory_mib": 0,
+              "free_memory_mib": 98304,
+              "utilization_percent": 0,
+              "processes_empty": true,
+              "uncorrectable_ecc_counts": [
+                0,
+                0
+              ],
+              "health_status": "observed-clean",
+              "temperature_c": 44.0,
+              "power_w": 94.0,
+              "model": "P800",
+              "pci_bdf": "0000:bb:00.0",
+              "physical_id": 7,
+              "device_major": 195,
+              "logical_device": 0,
+              "source": "xpu-smi host query joined to torch.cuda UUID",
+              "compatibility_name": "GPU"
+            }
+          ],
+          "torch": "2.9.0+cu129",
+          "package": "0.3.1",
+          "transformers": "4.57.6",
+          "module": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/flagprof/__init__.py"
+        },
+        "traces": [
+          "c562a8e6d16652ed1f2b38819b2fcead4faf8be6ebdd6b90d2b5683f6bf237f3"
+        ],
+        "archive": {
+          "status": "verified",
+          "files": 43,
+          "bytes": 213670751
+        },
+        "restored": "verified",
+        "offline": "original+redrawn",
+        "forwards": 3,
+        "inputs_sha256": "31dcd38100f43acb9da540f9ffb003f05723b29de68785cc04324b981cd1d083",
+        "model_files": {
+          "model.safetensors": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd"
+        },
+        "config_sha256": "2b8284811f7af15044a70a46dec2fa0bb3c1b3ee23bef8e49f7e2dcce60f9581",
+        "output_sha256": [
+          "332676d173e957fe15e5839b1986b8141d1130cb1d42a7eefc09a26f73939f7a",
+          "332676d173e957fe15e5839b1986b8141d1130cb1d42a7eefc09a26f73939f7a",
+          "332676d173e957fe15e5839b1986b8141d1130cb1d42a7eefc09a26f73939f7a"
+        ],
+        "compiler": {
+          "provider": "vendor",
+          "source_sha256": "d8f058cfa2a8c5618592a5e9ed5ba4799a58403533d68c3970f6c8c8b410910f",
+          "status": "available",
+          "version": "3.0.0"
+        },
+        "jit": {},
+        "flaggems": "off",
+        "include": null,
+        "route": {
+          "calls": 0,
+          "hit": 0,
+          "fallback": 0,
+          "error": 0,
+          "excluded": 0,
+          "route_table_mismatch": 0
+        },
+        "capture_loss": {
+          "count": null,
+          "count_semantics": "unknown",
+          "reason": "collector_loss_not_certified"
+        },
+        "panel": "ok",
+        "totals": {
+          "count_denominator": "all_recorded_device_events",
+          "device_work_ns": 31548445,
+          "events": 9527,
+          "linked": 9357,
+          "linked_ns": 31145771,
+          "linked_ratio": 0.9821559777474546,
+          "linked_time_ratio": 0.9872363281296431,
+          "missing_durations": 0,
+          "native_owned": 9527,
+          "native_owned_ns": 31548445,
+          "native_owned_ratio": 1.0,
+          "native_owned_time_ratio": 1.0,
+          "project_resolved": 9357,
+          "project_resolved_ns": 31145771,
+          "project_resolved_ratio": 0.9821559777474546,
+          "project_resolved_time_ratio": 0.9872363281296431,
+          "time_denominator": "sum_of_valid_device_record_durations_including_overlap",
+          "valid_durations": 9527
+        },
+        "missing": {
+          "no_bridge": 170
+        },
+        "hotspots": [
+          {
+            "name": "hydra_internal_kernel::cast_te(bfloat16 const*, float const*, float16*, float*, long)",
+            "events": 1176,
+            "device_work_ns": 6151180,
+            "link_status": "linked"
+          },
+          {
+            "name": "void xpu3::findmax1d_cluster<bfloat16>(bfloat16 const*, long, float*)",
+            "events": 1176,
+            "device_work_ns": 4682844,
+            "link_status": "linked"
+          },
+          {
+            "name": "void xblas_xpu3::fc_bf16_rn_one_loop<ArgsJL1_5089895436789239416>(gemm::algo9::MMArgsBase<ArgsJL1_5089895436789239416>, gemm::algo9::GlobalBlockArgs<ArgsJL1_5089895436789239416>, gemm::algo9::FragmentArgs<ArgsJL1_5089895436789239416>, gemm::algo9::UnisramArgs<ArgsJL1_5089895436789239416>, gemm::algo9::L1inArgs<ArgsJL1_5089895436789239416>)",
+            "events": 588,
+            "device_work_ns": 4260182,
+            "link_status": "linked"
+          }
+        ],
+        "layers": {
+          "<root>.layers.0": {
+            "device_events": 330,
+            "device_work_ns": 1102289
+          },
+          "<root>.layers.1": {
+            "device_events": 330,
+            "device_work_ns": 1103689
+          },
+          "<root>.layers.26": {
+            "device_events": 330,
+            "device_work_ns": 1098873
+          },
+          "<root>.layers.2": {
+            "device_events": 330,
+            "device_work_ns": 1103748
+          },
+          "<root>.layers.3": {
+            "device_events": 330,
+            "device_work_ns": 1100272
+          },
+          "<root>.layers.4": {
+            "device_events": 330,
+            "device_work_ns": 1104456
+          },
+          "<root>.layers.5": {
+            "device_events": 330,
+            "device_work_ns": 1104250
+          },
+          "<root>.layers.8": {
+            "device_events": 330,
+            "device_work_ns": 1098939
+          },
+          "<root>.layers.6": {
+            "device_events": 330,
+            "device_work_ns": 1102598
+          },
+          "<root>.layers.7": {
+            "device_events": 330,
+            "device_work_ns": 1107115
+          },
+          "<root>.layers.25": {
+            "device_events": 330,
+            "device_work_ns": 1104791
+          },
+          "<root>.layers.16": {
+            "device_events": 330,
+            "device_work_ns": 1100209
+          },
+          "<root>.layers.11": {
+            "device_events": 330,
+            "device_work_ns": 1103548
+          },
+          "<root>.layers.14": {
+            "device_events": 330,
+            "device_work_ns": 1100121
+          },
+          "<root>.layers.23": {
+            "device_events": 330,
+            "device_work_ns": 1100416
+          },
+          "<root>.layers.20": {
+            "device_events": 330,
+            "device_work_ns": 1101876
+          },
+          "<root>.layers.9": {
+            "device_events": 330,
+            "device_work_ns": 1102004
+          },
+          "<root>.layers.17": {
+            "device_events": 330,
+            "device_work_ns": 1100742
+          },
+          "<root>.layers.10": {
+            "device_events": 330,
+            "device_work_ns": 1101862
+          },
+          "<root>.layers.21": {
+            "device_events": 330,
+            "device_work_ns": 1104173
+          },
+          "<root>.layers.12": {
+            "device_events": 330,
+            "device_work_ns": 1101238
+          },
+          "<root>.layers.18": {
+            "device_events": 330,
+            "device_work_ns": 1103828
+          },
+          "<root>.layers.22": {
+            "device_events": 330,
+            "device_work_ns": 1104247
+          },
+          "<root>.layers.27": {
+            "device_events": 330,
+            "device_work_ns": 1104031
+          },
+          "<root>.layers.19": {
+            "device_events": 330,
+            "device_work_ns": 1103201
+          },
+          "<root>.layers.15": {
+            "device_events": 330,
+            "device_work_ns": 1102211
+          },
+          "<root>.layers.13": {
+            "device_events": 330,
+            "device_work_ns": 1104516
+          },
+          "<root>.layers.24": {
+            "device_events": 330,
+            "device_work_ns": 1098177
+          }
+        }
+      },
+      "artifacts": [
+        "job/report",
+        "archive",
+        "redrawn",
+        "metrics.json",
+        "device.json",
+        "health.json"
+      ],
+      "limitations": [],
+      "devices": [
+        {
+          "host_device_node": "/dev/xpu6",
+          "device_minor": 6,
+          "uuid": "107fa4e9-6837-5f91-aab6-95691e7ef869",
+          "driver": "5.0.21.47",
+          "xpu_smi_runtime": "10.2",
+          "total_memory_mib": 98304,
+          "used_memory_mib": 0,
+          "free_memory_mib": 98304,
+          "utilization_percent": 0,
+          "processes_empty": true,
+          "uncorrectable_ecc_counts": [
+            0,
+            0
+          ],
+          "health_status": "observed-clean",
+          "temperature_c": 44.0,
+          "power_w": 94.0,
+          "model": "P800",
+          "pci_bdf": "0000:bb:00.0",
+          "physical_id": 7,
+          "device_major": 195
+        }
+      ],
+      "compose_sha256": "475b02900789e925fe716c3ea33b5018a5e8d5250738499e57d189f584aa917d",
+      "finished": "2026-12-30T21:21:23+08:00"
+    },
+    "components": {
+      "group": "components",
+      "started": "2026-12-30T21:21:23+08:00",
+      "image": {
+        "ref": "flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-components-v3-x86_64",
+        "id": "sha256:c7f5fae7901279096d0df971222564b86b8133a342929179a54f3b28dc0d2d5d"
+      },
+      "environment": "dev/images/kunlun-operator-runtime/v3/env/v0",
+      "checks": {
+        "binding": true,
+        "embedding": true,
+        "workflow": true,
+        "integrity": true,
+        "portable_store": true,
+        "device_activity": true,
+        "attribution_accounted": true,
+        "offline_render": true,
+        "component_identity": true,
+        "environment": true,
+        "cleanup": true
+      },
+      "metrics": {
+        "run_id": "20261230T132346Z-VM-20-169-ubuntu-eaa0055e",
+        "device": {
+          "devices": [
+            {
+              "host_device_node": "/dev/xpu6",
+              "device_minor": 6,
+              "uuid": "107fa4e9-6837-5f91-aab6-95691e7ef869",
+              "driver": "5.0.21.47",
+              "xpu_smi_runtime": "10.2",
+              "total_memory_mib": 98304,
+              "used_memory_mib": 0,
+              "free_memory_mib": 98304,
+              "utilization_percent": 0,
+              "processes_empty": true,
+              "uncorrectable_ecc_counts": [
+                0,
+                0
+              ],
+              "health_status": "observed-clean",
+              "temperature_c": 44.0,
+              "power_w": 94.0,
+              "model": "P800",
+              "pci_bdf": "0000:bb:00.0",
+              "physical_id": 7,
+              "device_major": 195,
+              "logical_device": 0,
+              "source": "xpu-smi host query joined to torch.cuda UUID",
+              "compatibility_name": "GPU"
+            }
+          ],
+          "torch": "2.9.0+cu129",
+          "package": "0.3.1",
+          "transformers": "4.57.1",
+          "module": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/flagprof/__init__.py"
+        },
+        "traces": [
+          "d5441a778f9029ff7832a63c54165f1419a4de7bfc5952bb64545599b889f832"
+        ],
+        "archive": {
+          "status": "verified",
+          "files": 43,
+          "bytes": 214252180
+        },
+        "restored": "verified",
+        "offline": "original+redrawn",
+        "forwards": 3,
+        "inputs_sha256": "31dcd38100f43acb9da540f9ffb003f05723b29de68785cc04324b981cd1d083",
+        "model_files": {
+          "model.safetensors": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd"
+        },
+        "config_sha256": "be6ea603b9dff0b5d6a327bd4f2c8603bf64941f29b5a2a3bcd4315f55330de5",
+        "output_sha256": [
+          "3349f4c6c2d7f96c4665094eed91fd60490cf7fa356f474a6553997bdd7413ad",
+          "3349f4c6c2d7f96c4665094eed91fd60490cf7fa356f474a6553997bdd7413ad",
+          "3349f4c6c2d7f96c4665094eed91fd60490cf7fa356f474a6553997bdd7413ad"
+        ],
+        "compiler": {
+          "provider": "flagtree",
+          "source_sha256": "b7f466b35876e9deb9a6c47e091d4a5b971519e5fa259609b814801ec7c94d85",
+          "status": "available",
+          "version": "3.6.0"
+        },
+        "jit": {
+          "run_calls": 16,
+          "scope": "Python JIT entry",
+          "warmup_calls": 0
+        },
+        "flaggems": "on",
+        "include": [
+          "mul",
+          "rsqrt"
+        ],
+        "route": {
+          "calls": 12769,
+          "hit": 1527,
+          "fallback": 9003,
+          "error": 0,
+          "excluded": 2239,
+          "route_table_mismatch": 0
+        },
+        "capture_loss": {
+          "count": null,
+          "count_semantics": "unknown",
+          "reason": "collector_loss_not_certified"
+        },
+        "panel": "ok",
+        "totals": {
+          "count_denominator": "all_recorded_device_events",
+          "device_work_ns": 34952424,
+          "events": 9695,
+          "linked": 9525,
+          "linked_ns": 34551414,
+          "linked_ratio": 0.9824651882413615,
+          "linked_time_ratio": 0.988526975983125,
+          "missing_durations": 0,
+          "native_owned": 9695,
+          "native_owned_ns": 34952424,
+          "native_owned_ratio": 1.0,
+          "native_owned_time_ratio": 1.0,
+          "project_resolved": 9525,
+          "project_resolved_ns": 34551414,
+          "project_resolved_ratio": 0.9824651882413615,
+          "project_resolved_time_ratio": 0.988526975983125,
+          "time_denominator": "sum_of_valid_device_record_durations_including_overlap",
+          "valid_durations": 9695
+        },
+        "missing": {
+          "no_bridge": 170
+        },
+        "hotspots": [
+          {
+            "name": "hydra_internal_kernel::cast_te(bfloat16 const*, float const*, float16*, float*, long)",
+            "events": 1176,
+            "device_work_ns": 6088335,
+            "link_status": "linked"
+          },
+          {
+            "name": "void xpu3::findmax1d_cluster<bfloat16>(bfloat16 const*, long, float*)",
+            "events": 1176,
+            "device_work_ns": 4621903,
+            "link_status": "linked"
+          },
+          {
+            "name": "void xblas_xpu3::fc_bf16_rn_one_loop<ArgsJL1_16592124043993823021>(gemm::algo9::MMArgsBase<ArgsJL1_16592124043993823021>, gemm::algo9::GlobalBlockArgs<ArgsJL1_16592124043993823021>, gemm::algo9::FragmentArgs<ArgsJL1_16592124043993823021>, gemm::algo9::UnisramArgs<ArgsJL1_16592124043993823021>, gemm::algo9::L1inArgs<ArgsJL1_16592124043993823021>)",
+            "events": 588,
+            "device_work_ns": 4302028,
+            "link_status": "linked"
+          }
+        ],
+        "layers": {
+          "<root>.layers.0": {
+            "device_events": 336,
+            "device_work_ns": 1224123
+          },
+          "<root>.layers.1": {
+            "device_events": 336,
+            "device_work_ns": 1225582
+          },
+          "<root>.layers.2": {
+            "device_events": 336,
+            "device_work_ns": 1222101
+          },
+          "<root>.layers.14": {
+            "device_events": 336,
+            "device_work_ns": 1226270
+          },
+          "<root>.layers.25": {
+            "device_events": 336,
+            "device_work_ns": 1227045
+          },
+          "<root>.layers.23": {
+            "device_events": 336,
+            "device_work_ns": 1222580
+          },
+          "<root>.layers.18": {
+            "device_events": 336,
+            "device_work_ns": 1225378
+          },
+          "<root>.layers.12": {
+            "device_events": 336,
+            "device_work_ns": 1222730
+          },
+          "<root>.layers.26": {
+            "device_events": 336,
+            "device_work_ns": 1225305
+          },
+          "<root>.layers.15": {
+            "device_events": 336,
+            "device_work_ns": 1221064
+          },
+          "<root>.layers.19": {
+            "device_events": 336,
+            "device_work_ns": 1220986
+          },
+          "<root>.layers.16": {
+            "device_events": 336,
+            "device_work_ns": 1221613
+          },
+          "<root>.layers.5": {
+            "device_events": 336,
+            "device_work_ns": 1224384
+          },
+          "<root>.layers.22": {
+            "device_events": 336,
+            "device_work_ns": 1223071
+          },
+          "<root>.layers.24": {
+            "device_events": 336,
+            "device_work_ns": 1223918
+          },
+          "<root>.layers.11": {
+            "device_events": 336,
+            "device_work_ns": 1222108
+          },
+          "<root>.layers.17": {
+            "device_events": 336,
+            "device_work_ns": 1224471
+          },
+          "<root>.layers.27": {
+            "device_events": 336,
+            "device_work_ns": 1225371
+          },
+          "<root>.layers.13": {
+            "device_events": 336,
+            "device_work_ns": 1223296
+          },
+          "<root>.layers.20": {
+            "device_events": 336,
+            "device_work_ns": 1222301
+          },
+          "<root>.layers.7": {
+            "device_events": 336,
+            "device_work_ns": 1223224
+          },
+          "<root>.layers.8": {
+            "device_events": 336,
+            "device_work_ns": 1221677
+          },
+          "<root>.layers.21": {
+            "device_events": 336,
+            "device_work_ns": 1221683
+          },
+          "<root>.layers.6": {
+            "device_events": 336,
+            "device_work_ns": 1222716
+          },
+          "<root>.layers.9": {
+            "device_events": 336,
+            "device_work_ns": 1221815
+          },
+          "<root>.layers.10": {
+            "device_events": 336,
+            "device_work_ns": 1221696
+          },
+          "<root>.layers.3": {
+            "device_events": 336,
+            "device_work_ns": 1224886
+          },
+          "<root>.layers.4": {
+            "device_events": 336,
+            "device_work_ns": 1224818
+          }
+        },
+        "hits": {
+          "mul": 1188,
+          "rsqrt": 339
+        },
+        "route_reasons": {
+          "not_registered": 9003,
+          "policy_excluded": 2239
+        },
+        "gems_sha256": "d1f9d5b983686742504c8e3e25d48f23a5d3547532e3dde0fba4aa5e09bbc0f5"
+      },
+      "artifacts": [
+        "job/report",
+        "archive",
+        "redrawn",
+        "metrics.json",
+        "device.json",
+        "health.json"
+      ],
+      "limitations": [],
+      "devices": [
+        {
+          "host_device_node": "/dev/xpu6",
+          "device_minor": 6,
+          "uuid": "107fa4e9-6837-5f91-aab6-95691e7ef869",
+          "driver": "5.0.21.47",
+          "xpu_smi_runtime": "10.2",
+          "total_memory_mib": 98304,
+          "used_memory_mib": 0,
+          "free_memory_mib": 98304,
+          "utilization_percent": 0,
+          "processes_empty": true,
+          "uncorrectable_ecc_counts": [
+            0,
+            0
+          ],
+          "health_status": "observed-clean",
+          "temperature_c": 44.0,
+          "power_w": 94.0,
+          "model": "P800",
+          "pci_bdf": "0000:bb:00.0",
+          "physical_id": 7,
+          "device_major": 195
+        }
+      ],
+      "compose_sha256": "9ea5e79de5536828b19c98fd327cd63354f9bfcea9a5c53bfcbd39fb8cbd9232",
+      "finished": "2026-12-30T21:25:11+08:00"
+    }
+  },
+  "result": "PASS",
+  "tests": {
+    "native.binding": "pass",
+    "native.embedding": "pass",
+    "native.workflow": "pass",
+    "native.integrity": "pass",
+    "native.portable_store": "pass",
+    "native.device_activity": "pass",
+    "native.attribution_accounted": "pass",
+    "native.offline_render": "pass",
+    "native.component_identity": "pass",
+    "native.environment": "pass",
+    "native.cleanup": "pass",
+    "components.binding": "pass",
+    "components.embedding": "pass",
+    "components.workflow": "pass",
+    "components.integrity": "pass",
+    "components.portable_store": "pass",
+    "components.device_activity": "pass",
+    "components.attribution_accounted": "pass",
+    "components.offline_render": "pass",
+    "components.component_identity": "pass",
+    "components.environment": "pass",
+    "components.cleanup": "pass"
+  },
+  "finished": "2026-12-30T21:25:11+08:00",
+  "counts": {
+    "total": 22,
+    "passed": 22
+  }
+}

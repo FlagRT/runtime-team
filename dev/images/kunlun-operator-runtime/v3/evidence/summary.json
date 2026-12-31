@@ -1,0 +1,495 @@
+{
+  "overall": "PASS",
+  "run_id": "20261227T135457Z",
+  "error": null,
+  "evidence": {
+    "result": "summary.json",
+    "run_log": "smoke-log.txt",
+    "load_evidence": "imports.json"
+  },
+  "conditions": {
+    "docker_flags": [
+      "--rm",
+      "--network=none",
+      "--pull=never",
+      "--env=TORCH_DEVICE_BACKEND_AUTOLOAD=0",
+      "--env=PYTHONSAFEPATH=1"
+    ],
+    "container": "short-lived (--rm), no network, no device mapping, no mount",
+    "note": "The probe environment is specific to this device-free smoke. Real-card samples keep their own runtime environment and do not inherit it."
+  },
+  "host": {
+    "python": "3.12.3",
+    "kernel": "6.8.0-87-generic",
+    "docker_server": "29.1.3"
+  },
+  "identity": {
+    "image": {
+      "ref": "flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-components-v3-x86_64",
+      "id": "sha256:c7f5fae7901279096d0df971222564b86b8133a342929179a54f3b28dc0d2d5d",
+      "created": "2026-12-27T21:52:52.520018985+08:00",
+      "baseline_id": "sha256:c7f5fae7901279096d0df971222564b86b8133a342929179a54f3b28dc0d2d5d"
+    },
+    "parent_image": {
+      "ref": "flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-x86_64",
+      "id": "sha256:cac5ddae5f62b356622858dd4f0ea0f82d489cf0cb71e7230f0f97797c25605a",
+      "created": "2026-10-11T20:33:37.982476294+08:00",
+      "pinned_id": "sha256:cac5ddae5f62b356622858dd4f0ea0f82d489cf0cb71e7230f0f97797c25605a",
+      "repo_digests": [
+        "flagrt/kunlun-operator-runtime@sha256:cac5ddae5f62b356622858dd4f0ea0f82d489cf0cb71e7230f0f97797c25605a"
+      ]
+    },
+    "layers": {
+      "parent": 28,
+      "target": 30
+    },
+    "criteria": {
+      "image_id_matches_baseline": true,
+      "parent_id_matches_pin": true,
+      "parent_digests_are_its_own_image_id": true,
+      "target_layers_start_with_parent_layers": true
+    },
+    "pass": true
+  },
+  "parent": {
+    "command": [
+      "docker",
+      "run",
+      "--rm",
+      "--network=none",
+      "--pull=never",
+      "--env=TORCH_DEVICE_BACKEND_AUTOLOAD=0",
+      "--env=PYTHONSAFEPATH=1",
+      "--name",
+      "flagrt-smoke-parent-20261227T135457Z",
+      "--label",
+      "flagrt.smoke.run=20261227T135457Z",
+      "--env",
+      "FLAGRT_SMOKE_EXPECTED={\"wheels\":[{\"distribution\":\"flagos-device-context\",\"module\":\"runtime\",\"version_attr\":\"__component_version__\",\"version\":\"0.5.0\",\"wheel_sha256\":\"ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835\",\"wheel_filename\":\"flagos_device_context-0.5.0-py3-none-any.whl\"},{\"distribution\":\"flagmemory\",\"module\":\"flagmemory\",\"version_attr\":\"__version__\",\"version\":\"0.3.0\",\"wheel_sha256\":\"38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665\",\"wheel_filename\":\"flagmemory-0.3.0-py3-none-any.whl\"},{\"distribution\":\"flagrt-framework-adapter\",\"module\":\"flagrt_adapter\",\"version_attr\":null,\"version\":\"0.4.0\",\"wheel_sha256\":\"11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166\",\"wheel_filename\":\"flagrt_framework_adapter-0.4.0-py3-none-any.whl\"}]}",
+      "-i",
+      "--entrypoint",
+      "/root/miniconda/envs/python310_torch29_cuda/bin/python3",
+      "sha256:cac5ddae5f62b356622858dd4f0ea0f82d489cf0cb71e7230f0f97797c25605a",
+      "-I",
+      "-",
+      "parent"
+    ],
+    "rc": 0,
+    "overall": "PASS",
+    "checks": [
+      {
+        "kind": "wheel",
+        "distribution": "flagos-device-context",
+        "module": "runtime",
+        "expected": {
+          "distribution": "flagos-device-context",
+          "module": "runtime",
+          "version_attr": "__component_version__",
+          "version": "0.5.0",
+          "wheel_sha256": "ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835",
+          "wheel_filename": "flagos_device_context-0.5.0-py3-none-any.whl"
+        },
+        "imported": false,
+        "measured": {
+          "pip_show": {
+            "rc": 1,
+            "stdout": "",
+            "stderr": "WARNING: Package(s) not found: flagos-device-context"
+          },
+          "distribution_count": 0,
+          "module_origin": null,
+          "shadow_paths": {
+            "before_import": [],
+            "after_import": []
+          }
+        },
+        "criteria": {
+          "pip_reports_not_found": true,
+          "no_distribution": true,
+          "module_not_found": true
+        },
+        "pass": true,
+        "error": null
+      },
+      {
+        "kind": "wheel",
+        "distribution": "flagmemory",
+        "module": "flagmemory",
+        "expected": {
+          "distribution": "flagmemory",
+          "module": "flagmemory",
+          "version_attr": "__version__",
+          "version": "0.3.0",
+          "wheel_sha256": "38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665",
+          "wheel_filename": "flagmemory-0.3.0-py3-none-any.whl"
+        },
+        "imported": false,
+        "measured": {
+          "pip_show": {
+            "rc": 1,
+            "stdout": "",
+            "stderr": "WARNING: Package(s) not found: flagmemory"
+          },
+          "distribution_count": 0,
+          "module_origin": null,
+          "shadow_paths": {
+            "before_import": [],
+            "after_import": []
+          }
+        },
+        "criteria": {
+          "pip_reports_not_found": true,
+          "no_distribution": true,
+          "module_not_found": true
+        },
+        "pass": true,
+        "error": null
+      },
+      {
+        "kind": "wheel",
+        "distribution": "flagrt-framework-adapter",
+        "module": "flagrt_adapter",
+        "expected": {
+          "distribution": "flagrt-framework-adapter",
+          "module": "flagrt_adapter",
+          "version_attr": null,
+          "version": "0.4.0",
+          "wheel_sha256": "11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166",
+          "wheel_filename": "flagrt_framework_adapter-0.4.0-py3-none-any.whl"
+        },
+        "imported": false,
+        "measured": {
+          "pip_show": {
+            "rc": 1,
+            "stdout": "",
+            "stderr": "WARNING: Package(s) not found: flagrt-framework-adapter"
+          },
+          "distribution_count": 0,
+          "module_origin": null,
+          "shadow_paths": {
+            "before_import": [],
+            "after_import": []
+          }
+        },
+        "criteria": {
+          "pip_reports_not_found": true,
+          "no_distribution": true,
+          "module_not_found": true
+        },
+        "pass": true,
+        "error": null
+      }
+    ],
+    "process": {
+      "measured": {
+        "safe_path": {
+          "before_import": false,
+          "after_import": false
+        },
+        "safe_path_supported": {
+          "before_import": false,
+          "after_import": false
+        },
+        "isolated": {
+          "before_import": true,
+          "after_import": true
+        },
+        "no_user_site": {
+          "before_import": true,
+          "after_import": true
+        },
+        "cwd_on_sys_path": {
+          "before_import": false,
+          "after_import": false
+        },
+        "in_container": {
+          "before_import": true,
+          "after_import": true
+        },
+        "device_nodes": {
+          "before_import": [],
+          "after_import": []
+        },
+        "device_openable": {
+          "before_import": false,
+          "after_import": false
+        },
+        "torch": {}
+      },
+      "criteria": {
+        "safe_path_equivalent_in_effect": true,
+        "no_device_access": true
+      },
+      "pass": true
+    }
+  },
+  "installed": {
+    "command": [
+      "docker",
+      "run",
+      "--rm",
+      "--network=none",
+      "--pull=never",
+      "--env=TORCH_DEVICE_BACKEND_AUTOLOAD=0",
+      "--env=PYTHONSAFEPATH=1",
+      "--name",
+      "flagrt-smoke-installed-20261227T135457Z",
+      "--label",
+      "flagrt.smoke.run=20261227T135457Z",
+      "--env",
+      "FLAGRT_SMOKE_EXPECTED={\"wheels\":[{\"distribution\":\"flagos-device-context\",\"module\":\"runtime\",\"version_attr\":\"__component_version__\",\"version\":\"0.5.0\",\"wheel_sha256\":\"ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835\",\"wheel_filename\":\"flagos_device_context-0.5.0-py3-none-any.whl\"},{\"distribution\":\"flagmemory\",\"module\":\"flagmemory\",\"version_attr\":\"__version__\",\"version\":\"0.3.0\",\"wheel_sha256\":\"38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665\",\"wheel_filename\":\"flagmemory-0.3.0-py3-none-any.whl\"},{\"distribution\":\"flagrt-framework-adapter\",\"module\":\"flagrt_adapter\",\"version_attr\":null,\"version\":\"0.4.0\",\"wheel_sha256\":\"11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166\",\"wheel_filename\":\"flagrt_framework_adapter-0.4.0-py3-none-any.whl\"}]}",
+      "-i",
+      "--entrypoint",
+      "/root/miniconda/envs/python310_torch29_cuda/bin/python3",
+      "sha256:c7f5fae7901279096d0df971222564b86b8133a342929179a54f3b28dc0d2d5d",
+      "-I",
+      "-",
+      "installed"
+    ],
+    "rc": 0,
+    "stderr": "XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m",
+    "overall": "PASS",
+    "checks": [
+      {
+        "kind": "wheel",
+        "distribution": "flagos-device-context",
+        "module": "runtime",
+        "expected": {
+          "distribution": "flagos-device-context",
+          "module": "runtime",
+          "version_attr": "__component_version__",
+          "version": "0.5.0",
+          "wheel_sha256": "ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835",
+          "wheel_filename": "flagos_device_context-0.5.0-py3-none-any.whl"
+        },
+        "imported": true,
+        "measured": {
+          "distribution_count": 1,
+          "version": "0.5.0",
+          "location": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages",
+          "direct_url": {
+            "archive_info": {
+              "hash": "sha256=ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835",
+              "hashes": {
+                "sha256": "ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835"
+              }
+            },
+            "url": "file:///opt/flagrt/runtime-wheels/flagos_device_context-0.5.0-py3-none-any.whl"
+          },
+          "wheel_sha256": "ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835",
+          "wheel_url": "file:///opt/flagrt/runtime-wheels/flagos_device_context-0.5.0-py3-none-any.whl",
+          "module_path": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/runtime/__init__.py",
+          "module_version_attributes": {
+            "__component_version__": "0.5.0",
+            "__version__": "0.1.0"
+          },
+          "module_version_field": "__component_version__",
+          "module_version": "0.5.0",
+          "native_libraries": [],
+          "shadow_paths": {
+            "before_import": [],
+            "after_import": []
+          }
+        },
+        "criteria": {
+          "single_distribution": true,
+          "version_match": true,
+          "wheel_match": true,
+          "module_version_match": true,
+          "in_site_packages": true,
+          "owned_by_distribution": true,
+          "record_hash_match": true,
+          "shadow_paths_empty": true
+        },
+        "pass": true,
+        "error": null
+      },
+      {
+        "kind": "wheel",
+        "distribution": "flagmemory",
+        "module": "flagmemory",
+        "expected": {
+          "distribution": "flagmemory",
+          "module": "flagmemory",
+          "version_attr": "__version__",
+          "version": "0.3.0",
+          "wheel_sha256": "38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665",
+          "wheel_filename": "flagmemory-0.3.0-py3-none-any.whl"
+        },
+        "imported": true,
+        "measured": {
+          "distribution_count": 1,
+          "version": "0.3.0",
+          "location": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages",
+          "direct_url": {
+            "archive_info": {
+              "hash": "sha256=38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665",
+              "hashes": {
+                "sha256": "38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665"
+              }
+            },
+            "url": "file:///opt/flagrt/runtime-wheels/flagmemory-0.3.0-py3-none-any.whl"
+          },
+          "wheel_sha256": "38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665",
+          "wheel_url": "file:///opt/flagrt/runtime-wheels/flagmemory-0.3.0-py3-none-any.whl",
+          "module_path": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/flagmemory/__init__.py",
+          "module_version_attributes": {
+            "__version__": "0.3.0"
+          },
+          "module_version_field": "__version__",
+          "module_version": "0.3.0",
+          "native_libraries": [],
+          "shadow_paths": {
+            "before_import": [],
+            "after_import": []
+          }
+        },
+        "criteria": {
+          "single_distribution": true,
+          "version_match": true,
+          "wheel_match": true,
+          "module_version_match": true,
+          "in_site_packages": true,
+          "owned_by_distribution": true,
+          "record_hash_match": true,
+          "shadow_paths_empty": true
+        },
+        "pass": true,
+        "error": null
+      },
+      {
+        "kind": "wheel",
+        "distribution": "flagrt-framework-adapter",
+        "module": "flagrt_adapter",
+        "expected": {
+          "distribution": "flagrt-framework-adapter",
+          "module": "flagrt_adapter",
+          "version_attr": null,
+          "version": "0.4.0",
+          "wheel_sha256": "11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166",
+          "wheel_filename": "flagrt_framework_adapter-0.4.0-py3-none-any.whl"
+        },
+        "imported": true,
+        "measured": {
+          "distribution_count": 1,
+          "version": "0.4.0",
+          "location": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages",
+          "direct_url": {
+            "archive_info": {
+              "hash": "sha256=11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166",
+              "hashes": {
+                "sha256": "11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166"
+              }
+            },
+            "url": "file:///opt/flagrt/runtime-wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl"
+          },
+          "wheel_sha256": "11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166",
+          "wheel_url": "file:///opt/flagrt/runtime-wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl",
+          "module_path": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/flagrt_adapter/__init__.py",
+          "module_version_attributes": {},
+          "native_libraries": [],
+          "shadow_paths": {
+            "before_import": [],
+            "after_import": []
+          }
+        },
+        "criteria": {
+          "single_distribution": true,
+          "version_match": true,
+          "wheel_match": true,
+          "in_site_packages": true,
+          "owned_by_distribution": true,
+          "record_hash_match": true,
+          "shadow_paths_empty": true
+        },
+        "pass": true,
+        "error": null
+      }
+    ],
+    "process": {
+      "measured": {
+        "safe_path": {
+          "before_import": false,
+          "after_import": false
+        },
+        "safe_path_supported": {
+          "before_import": false,
+          "after_import": false
+        },
+        "isolated": {
+          "before_import": true,
+          "after_import": true
+        },
+        "no_user_site": {
+          "before_import": true,
+          "after_import": true
+        },
+        "cwd_on_sys_path": {
+          "before_import": false,
+          "after_import": false
+        },
+        "in_container": {
+          "before_import": true,
+          "after_import": true
+        },
+        "device_nodes": {
+          "before_import": [],
+          "after_import": []
+        },
+        "device_openable": {
+          "before_import": false,
+          "after_import": false
+        },
+        "torch": {
+          "after_import": {
+            "available": false,
+            "device_count": 0,
+            "builtin_xpu": {
+              "available": false,
+              "device_count": 0
+            }
+          }
+        }
+      },
+      "criteria": {
+        "safe_path_equivalent_in_effect": true,
+        "no_device_access": true
+      },
+      "pass": true
+    }
+  },
+  "containers": {
+    "before": 80,
+    "after": 80,
+    "added": [],
+    "removed": [],
+    "probe_residue": []
+  },
+  "comparison": {
+    "wheels": [
+      {
+        "distribution": "flagos-device-context",
+        "parent_distribution_count": 0,
+        "installed_version": "0.5.0",
+        "installed_module_path": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/runtime/__init__.py"
+      },
+      {
+        "distribution": "flagmemory",
+        "parent_distribution_count": 0,
+        "installed_version": "0.3.0",
+        "installed_module_path": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/flagmemory/__init__.py"
+      },
+      {
+        "distribution": "flagrt-framework-adapter",
+        "parent_distribution_count": 0,
+        "installed_version": "0.4.0",
+        "installed_module_path": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/flagrt_adapter/__init__.py"
+      }
+    ],
+    "criteria": {
+      "absent_in_parent": true,
+      "installed_versions_match_baseline": true
+    }
+  },
+  "recorded_at": "2026-12-27T13:55:01.200888+00:00"
+}

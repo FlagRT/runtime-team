@@ -1,0 +1,59 @@
+=== closeout_in START=2026-12-30 16:45:55 CST TAG=current ===
+PYTHONPATH=/tmp/dc_proto_20261230/prototype:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/tensor-engine/python:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/tensor-engine/python/tvm/python:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/sulib/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/python
+--- 环境探针 ---
+/usr/local/lib/python3.10/dist-packages/torch_br/__init__.py:152: UserWarning: edgeitems of torch print options has been change to 4 for BR166. If you want to change it, please call torch.set_printoptions.Please NOTE that odd edgeitems can cause error when you print supa tensor on BR166 device.
+  warnings.warn(
+PY 3.10.12
+SUPA_COUNT 2
+TORCH_BR 1.8.7.20800+br1xx
+BR_GENERATOR _NamespacePath(['/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/sulib/lib/br_generator'])
+--- [current_conf6] START=2026-12-30 16:46:15 CST LIM=240s CMD=python3 -u runtime/conformance/runner.py --backend biren --cases infer_cases --out /tmp/dc_proto_20261230/out_closeout_20261230/current_conf6.json
+--- [current_conf6] RC=0 ELAPSED=10s
+  [PASS   ] i6_pipeline_overlap          流水线依赖链: 末轮数据正确(rel_err=7.04e-05)=True | 观测: pipe=0.008s serial=0.002s 重叠率=-340.0
+
+=== 汇总: 6/6 通过 ===
+结论: CONFORMANCE_PASS
+结果已写入 /tmp/dc_proto_20261230/out_closeout_20261230/current_conf6.json
+--- [current_coninvariants] START=2026-12-30 16:46:25 CST LIM=300s CMD=python3 -u runtime/conformance/runner.py --backend biren --cases contract_invariants --out /tmp/dc_proto_20261230/out_closeout_20261230/current_coninvariants.json
+--- [current_coninvariants] RC=0 ELAPSED=6s
+  [PASS   ] i4_degradation_observable    ② .native 计数 0→1、退化保持 0 ✓；④ 无原生 record_stream ⇒ 保守路径 + 退化 +1 ✓
+
+=== 汇总: 4/4 通过 ===
+结论: CONTRACT_INVARIANTS_PASS
+结果已写入 /tmp/dc_proto_20261230/out_closeout_20261230/current_coninvariants.json
+--- [current_duty_audit] START=2026-12-30 16:46:31 CST LIM=700s CMD=python3 -u scripts/duty_response_audit.py --backend biren --out /tmp/dc_proto_20261230/out_closeout_20261230/current_duty_audit.json
+--- [current_duty_audit] RC=0 ELAPSED=40s
+
+------------------------------------------------------------------------------
+DUTY_RESPONSE_AUDIT biren: OK 61 / FAIL 0 / SKIP 17（共 78 项）
+verdict: DUTY_RESPONSE_PASS
+结果已写入 /tmp/dc_proto_20261230/out_closeout_20261230/current_duty_audit.json
+--- [current_c5_only] START=2026-12-30 16:47:11 CST LIM=200s CMD=python3 -u scripts/duty_response_audit.py --backend biren --only C5 --out /tmp/dc_proto_20261230/out_closeout_20261230/current_c5_only.json
+--- [current_c5_only] RC=0 ELAPSED=8s
+==============================================================================
+[W1230 16:47:14.436450845 GeneratorForPrivateuseone.cpp:17] Warning: REGISTER_GENERATOR_PRIVATEUSE1 is deprecated.       Please derive PrivateUse1HooksInterface to implememt getNewGenerator instead. (function _GeneratorRegister)
+/usr/local/lib/python3.10/dist-packages/torch_br/__init__.py:152: UserWarning: edgeitems of torch print options has been change to 4 for BR166. If you want to change it, please call torch.set_printoptions.Please NOTE that odd edgeitems can cause error when you print supa tensor on BR166 device.
+  warnings.warn(
+[OK] C5 有界同步（流上已有工作）返回
+--- [current_stream_semantics] START=2026-12-30 16:47:19 CST LIM=700s CMD=env DC_BACKEND=biren DC_TAG=_biren DC_OUT_DIR=/tmp/dc_proto_20261230/out_closeout_20261230 python3 -u probes/probe_stream_semantics_full.py --rounds 5
+--- [current_stream_semantics] RC=0 ELAPSED=10s
+  S11_cross_stream_memory          ✅ 流A分配内存在流B使用（依赖后）→ 6.0000（期望6）
+  S12_stream_priority              ✅ 优先级：未声明（参数被接收但回读恒 0，未生效） —— **未声明（实测单档/未生效）**：`Stream(priority=N)` 构造收参，但 `stream.priority
+  S13_multidevice_stream_bind      ✅ 双设备各创建独立流，结果=[2.0, 3.0]（期望 [2.0, 3.0]）
+
+结果已写入 /tmp/dc_proto_20261230/out_closeout_20261230/stream_semantics_full_result_biren.json
+=== 判据行汇总 ===
+--- current_c5_only.log
+[OK] C5 有界同步（流上已有工作）返回
+--- current_conf6.log
+结论: CONFORMANCE_PASS
+--- current_coninvariants.log
+结论: CONTRACT_INVARIANTS_PASS
+--- current_duty_audit.log
+DUTY_RESPONSE_AUDIT biren: OK 61 / FAIL 0 / SKIP 17（共 78 项）
+verdict: DUTY_RESPONSE_PASS
+--- current_stream_semantics.log
+STREAM_SEMANTICS_PASS: 8/8 子项通过
+=== 残留清理（手册坑 4） ===
+=== closeout_in END=2026-12-30 16:47:29 CST ===
+=== DONE ===

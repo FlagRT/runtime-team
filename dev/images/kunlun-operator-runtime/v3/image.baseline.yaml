@@ -1,0 +1,72 @@
+schema: flagrt.baseline/v1
+kind: image
+generated_by: dev/lib/baseline.py export --image dev/images/kunlun-operator-runtime/v3
+generated_at: 2026-12-27T21:55:34+08:00
+
+image:
+  ref: flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-components-v3-x86_64
+  id: sha256:c7f5fae7901279096d0df971222564b86b8133a342929179a54f3b28dc0d2d5d                 # check 项
+  recipe: [dev/images/kunlun-operator-runtime/v2/Dockerfile.repro, dev/images/kunlun-operator-runtime/v3/Dockerfile.repro]
+  env_current: dev/images/kunlun-operator-runtime/v3/env/v0/          # 现行推荐运行环境（check 项）
+
+base_image:                                    # L1
+  # 厂商基座：被动继承、按 digest 锁定、本组无法重建 —— 这是设计边界，不是缺陷（§3.1）。
+  ref: harbor.baai.ac.cn/flagtree/flagtree-xpu3.6-py310-torch2.9.0-ubuntu22.04:202608-base
+  digest: sha256:ea6d797a7d44ef97d7c0c0ed492f69c8ed2e024c927b2bfb5eef53e498e4eb34
+  provides: {xtdk: 3.6.0.1, xre: 5.13.0.0, xccl: '20260209_9', python: 3.10.18, torch: 2.9.0+cu129, torchvision: 0.24.0+cu129, torchaudio: 2.9.0+cu129, vllm: 0.13.0, xmlir: 1.0.0.1, xtorch_ops: 0.1.2640+9bc36a18}
+
+baked_repos:
+  # ──────────────── 厂商基座自带（被动继承，不可重建） ────────────────
+  # 本组配方未声明这些资产，只能记录其版本事实；要变更须按 §2.2 在运行环境挂载覆盖。
+  FlagGems:
+    layer: L2
+    from: base_image
+    commit: 73c5aff1e304c293ab525ecb03e9449644496fbb
+    version: 4.2.1rc0
+    source_path: /env/FlagGems
+    install: editable-in-image
+    info: {branch: 'master, dev-1.0', committed_at: '2026-03-08 21:06:18 +0800'}
+  FlagCX:
+    layer: L3
+    from: base_image
+    commit: 3b43bdb237fc93736eddf3e118edf32f664b7861
+    version: 0.10.0
+    source_path: /env/FlagCX/plugin/torch
+    install: editable-in-image
+    info: {branch: 'main, dev-1.0, xliu969/flagcx-ascend-fix', committed_at: '2026-03-25 10:42:34 +0800'}
+  vllm_plugin_fl:
+    layer: L3
+    from: base_image
+    commit: f9d95f4338556a5657d7fbbe496a9d671a432d8b
+    commit_source: in-image-git
+    version: 0.1.0
+    source_path: /env/xvllm-plugin-FL
+    install: editable-in-image
+    info: unavailable
+
+baked_packages:                                # 预编译发行包：版本 pin，无 commit
+  # wheel.source 为构建上下文文件路径时，check 离线复核版本与 sha256。
+  # wheel.source 为索引页时，check --online 核对索引公布的 sha256。
+  - name: flagos-device-context
+    layer: L3
+    version: 0.5.0
+    index_url: null
+    install: pip (local wheel, --no-deps)
+    pin: version + wheel sha256 (构建上下文，由 check 离线核对)
+    wheel: {filename: flagos_device_context-0.5.0-py3-none-any.whl, sha256: ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835, source: dev/images/kunlun-operator-runtime/v3/assets/wheels/flagos_device_context-0.5.0-py3-none-any.whl}
+  - name: flagmemory
+    layer: L3
+    version: 0.3.0
+    index_url: null
+    install: pip (local wheel, --no-deps)
+    pin: version + wheel sha256 (构建上下文，由 check 离线核对)
+    wheel: {filename: flagmemory-0.3.0-py3-none-any.whl, sha256: 38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665, source: dev/images/kunlun-operator-runtime/v3/assets/wheels/flagmemory-0.3.0-py3-none-any.whl}
+  - name: flagrt-framework-adapter
+    layer: L3
+    version: 0.4.0
+    index_url: null
+    install: pip (local wheel, --no-deps)
+    pin: version + wheel sha256 (构建上下文，由 check 离线核对)
+    wheel: {filename: flagrt_framework_adapter-0.4.0-py3-none-any.whl, sha256: 11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166, source: dev/images/kunlun-operator-runtime/v3/assets/wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl}
+
+baked_resources: []

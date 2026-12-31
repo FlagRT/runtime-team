@@ -1,0 +1,39 @@
+==============================================================================
+职责响应审计：backend=biren（口径：接口约定 §1.1–§1.10 + §2 三支撑 + §3 两纪律）
+==============================================================================
+[W1230 14:42:56.666510342 GeneratorForPrivateuseone.cpp:17] Warning: REGISTER_GENERATOR_PRIVATEUSE1 is deprecated.       Please derive PrivateUse1HooksInterface to implememt getNewGenerator instead. (function _GeneratorRegister)
+/usr/local/lib/python3.10/dist-packages/torch_br/__init__.py:152: UserWarning: edgeitems of torch print options has been change to 4 for BR166. If you want to change it, please call torch.set_printoptions.Please NOTE that odd edgeitems can cause error when you print supa tensor on BR166 device.
+  warnings.warn(
+[0m[1;31m[ERROR  ][0m[SUDNN] 2026-12-30T14:43:07.570509 (3747, 3747) Failed msg: ModuleNotFoundError: No module named 'br_generator'
+
+At:
+  <string>(5): <module>
+
+[0m[1;31m[ERROR  ][0m[SUDNN] 2026-12-30T14:43:07.570696 (3747, 3747) Failed to init python
+[0m[1;31m[ERROR  ][0m[SUDNN] 2026-12-30T14:43:07.570798 (3747, 3747) Failed to build the assembly code
+[0m[1;31m[ERROR  ][0m[SUDNN] 2026-12-30T14:43:07.570839 (3747, 3747) Error: 4; Reason: Got GE error
+[0m[1;31m[ERROR  ][0m[SUDNN] 2026-12-30T14:43:07.570898 (3747, 3747) Error: STATUS_INTERNAL_ERROR; Reason: build graph failed
+[0m[1;31m[ERROR  ][0m[SUDNN] 2026-12-30T14:43:07.571253 (3747, 3747) Error: STATUS_INTERNAL_ERROR; Reason: [Kernel] FAILED to compile, since initialize Kernel.
+[0m[1;31m[ERROR  ][0m[SUDNN] 2026-12-30T14:43:07.571283 (3747, 3747) Error: STATUS_INTERNAL_ERROR; Reason: FAILED to compile in finalize enginecfg descriptor.
+[0m[1;31m[ERROR  ][0m[SUDNN] 2026-12-30T14:43:07.571300 (3747, 3747) Error: internal_error; Reason: Finalize engineCfg descriptor failed
+Could not create log file: File exists
+COULD NOT CREATE LOGFILE '20261230-144307.3747'!
+Could not create log file: File exists
+COULD NOT CREATE LOGFILE '20261230-144307.3747'!
+E20261230 14:43:07.579809  3747 DefaultLogger.cpp:87] 2026-12-30T06:43:07.579766715Z FRAMEWORK [torch_br] [ERROR] 3747 Throwing exception ERROR (SUDNN):/home/jenkins/agent/workspace/BR_PACKAGE/buildSystem/on_demand/full-stack/br_pytorch/torch_br/csrc/utils/SudnnPlanBuilder.h:667 Failed to finalize engine config descriptor, ErrorCode: 6, Sudnn Error
+backtrace: 1: /usr/local/lib/python3.10/dist-packages/torch_br/lib/libbr_common.so: torch_br::utils::BaseException::traceOnThrow()+0x71
+backtrace: 2: /usr/local/lib/python3.10/dist-packages/torch_br/lib/libtorch_br.so: torch_br::utils::SUDNNException::SUDNNException(sudnnStatus_t, char const*, char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&&)+0x9e
+backtrace: 3: /usr/local/lib/python3.10/dist-packages/torch_br/lib/libbr_common.so: ()+0x43f356
+backtrace: 4: /usr/local/lib/python3.10/dist-packages/torch_br/lib/libtorch_br.so: at::supa::PtOpFrontend::run(bool)+0x2ea
+backtrace: 5: /usr/local/lib/python3.10/dist-packages/torch_br/lib/libtorch_br.so: at::supa::_br_matmul_identify_backend(at::Tensor const&, at::Tensor const&, std::optional<at::Tensor> const&, bool, bool, torch_br::utils::OpBackendType const&, std::vector<long, std::allocator<long> > const&)+0x432
+backtrace: 6: /usr/local/lib/python3.10/dist-packages/torch_br/lib/libtorch_br.so: at::supa::SUPANativeFunctions::matmul(at::Tensor const&, at::Tensor const&)+0x96
+backtrace: 7: /usr/local/lib/python3.10/dist-packages/torch_br/lib/libtorch_br.so: ()+0xc01c4c
+backtrace: 8: /usr/local/lib/python3.10/dist-packages/torch_br/lib/libtorch_br.so: ()+0xc01cd8
+backtrace: 9: /usr/local/lib/python3.10/dist-packages/torch/lib/libtorch_cpu.so: at::_ops::matmul::redispatch(c10::DispatchKeySet, at::Tensor const&, at::Tensor const&)+0x79
+backtrace:10: /usr/local/lib/python3.10/dist-packages/torch/lib/libtorch_cpu.so: ()+0x4d154b0
+backtrace:11: /usr/local/lib/python3.10/dist-packages/torch/lib/libtorch_cpu.so: ()+0x4d15802
+backtrace:12: /usr/local/lib/python3.10/dist-packages/torch/lib/libtorch_cpu.so: at::_ops::matmul::call(at::Tensor const&, at::Tensor const&)+0xcc
+backtrace:13: /usr/local/lib/python3.10/dist-packages/torch/lib/libtorch_python.so: ()+0x3dd8da
+backtrace:14: /usr/local/lib/python3.10/dist-packages/torch/lib/libtorch_python.so: ()+0x3dd956
+backtrace:15: python3: ()+0x15e3f7
+[FAIL] C5 RuntimeError: ERROR (SUDNN):/home/jenkins/agent/workspace/BR_PACKAGE/buildSystem/on_demand/full-stack/br_pytorch/torch_br/csrc/utils/SudnnPlanBuilder.h:667 Failed to finalize engine config descriptor, ErrorCode: 6,

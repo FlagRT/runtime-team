@@ -23,13 +23,13 @@
 #
 # 用法（仓根执行，机器 = 寒武纪 MLU590 节点（Mlu-2 / tza-0a06-ai02-em9））：
 #   cnmon | head -40                   # 挑空闲卡（0% util / 0 MiB 显存），记下卡号
-#   dev/lib/up.sh dev/images/cambricon-mlu-runtime/v1/demo --strict
+#   MLU_MODELS_DIR=/srv/hf_cache/models dev/lib/up.sh dev/images/cambricon-mlu-runtime/v1/demo --strict
 #   docker exec -it flagrt-mlu-v1-demo-mlu2 bash -lc '\
 #     python3 -c "import torch, torch_mlu; print(torch.mlu.device_count())"'          # 预期 8（映射全卡）
 #   docker exec -it flagrt-mlu-v1-demo-mlu2 bash -lc '\
 #     MLU_VISIBLE_DEVICES=3 python3 -c "import torch, torch_mlu; print(torch.mlu.device_count())"'  # 预期 1
 #   # 用完收尾（勿动他人容器）：
-#   WORKSPACE_ROOT=$PWD docker compose -f dev/images/cambricon-mlu-runtime/v1/demo/docker-compose.yml down
+#   WORKSPACE_ROOT=$PWD MLU_MODELS_DIR=/srv/hf_cache/models docker compose -f dev/images/cambricon-mlu-runtime/v1/demo/docker-compose.yml down
 
 name: flagrt-mlu-v1-demo
 
@@ -77,7 +77,21 @@ services:
       - ${WORKSPACE_ROOT}:/workspace
       # cnmon 是宿主工具（宿主无 neuware，容器内也不自带）；不挂则容器内无法查卡
       - /usr/bin/cnmon:/usr/bin/cnmon:ro
+      # 模型目录（只读）：两腿 DC_MODEL 口径需要容器内可见的真实模型目录，仓根挂载不覆盖它
+      # （宿主模型不在仓内）。挂载点 /root/models 与 cambricon-infer-vllm/v1 同口径。
+      - ${MLU_MODELS_DIR:?set_models_dir}:/root/models:ro
     environment:
       - DO_NOT_TRACK=1
     restart: "no"
     command: sleep infinity
+
+# ---------------------------------------------------------------
+# changelog
+# 2026-12-27  新增只读模型挂载 ${MLU_MODELS_DIR}:/root/models:ro。
+#             为什么加：本形态原先只挂仓根与 cnmon，容器内看不到任何模型目录，
+#             全量验收单入口 run_acceptance_cambricon.sh 的 l1 段（两腿 DC_MODEL：
+#             训练 50 步 + 推理 13/13 合跑）因此只能如实判 (model-missing) 失败
+#             —— 2026-12-26 固化前对照 17 段里唯一没取到数的一段。
+#             写法与挂载点沿用 cambricon-infer-vllm/v1（${MLU_MODELS_DIR:?set_models_dir}
+#             → /root/models:ro），不另立第二套路径口径；故本文件头注的起/停命令同步
+#             补上该变量。只加挂载，设备节点 / 网络 / shm / 仓根挂载一律不动。

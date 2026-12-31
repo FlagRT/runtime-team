@@ -1,0 +1,464 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "case": "comm-tp2-kunlunxin",
+  "flagperf": "18fa059eee7f8463a934e4f718e56003c98c79c7",
+  "runtime_team_base": "438c8b10704991cd737fe918f6a2f2e64d60f4e3",
+  "executed_at": "2026-12-30T09:48:18+08:00",
+  "mode": "runtime",
+  "groups": {
+    "runtime": {
+      "group": "runtime",
+      "started": "2026-12-30T09:48:18+08:00",
+      "image": {
+        "ref": "flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-components-v3-x86_64",
+        "id": "sha256:c7f5fae7901279096d0df971222564b86b8133a342929179a54f3b28dc0d2d5d"
+      },
+      "environment": "dev/images/kunlun-operator-runtime/v3/env/v0",
+      "checks": {
+        "nccl_model_and_control_calls": true,
+        "nccl_device_timing": true,
+        "nccl_archive_and_redraw": true,
+        "flagcx_model_and_control_calls": true,
+        "flagcx_device_timing": true,
+        "flagcx_archive_and_redraw": true,
+        "nccl_rank_outputs_and_traces": true,
+        "flagcx_rank_outputs_and_traces": true,
+        "cross_backend_output_equal": true,
+        "declared_backend_comparison": true,
+        "undeclared_difference_rejected": true,
+        "environment": true,
+        "cleanup": true
+      },
+      "metrics": {
+        "cards": [
+          4,
+          6
+        ],
+        "logical_devices": [
+          0,
+          1
+        ],
+        "model_sha256": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd",
+        "inputs_sha256": "31dcd38100f43acb9da540f9ffb003f05723b29de68785cc04324b981cd1d083",
+        "bkcl_inference": "1",
+        "nccl": {
+          "backend": "nccl",
+          "status": "complete",
+          "device_link_status": "linked",
+          "model_call_count": 168,
+          "paired_model_calls": 168,
+          "control_calls": 2,
+          "rank_counts": [
+            {
+              "rank": 0,
+              "steps": 0,
+              "forwards": 3,
+              "forward_phases": {
+                "warmup": 1,
+                "measure": 2,
+                "unknown": 0
+              },
+              "count_basis": "root_module_spans",
+              "model_call_phases": {
+                "warmup": 56,
+                "measure": 112,
+                "unknown": 0
+              },
+              "logical_calls": 169,
+              "model_calls": 168,
+              "control_calls_count": 1,
+              "other_calls": 0,
+              "device_linked_calls": 168,
+              "allreduce_per_basis": 56.0,
+              "allreduce": 168,
+              "allgather": 0,
+              "expected_allreduce": 168,
+              "expected_allgather": 0,
+              "model_count_matches": true
+            },
+            {
+              "rank": 1,
+              "steps": 0,
+              "forwards": 3,
+              "forward_phases": {
+                "warmup": 1,
+                "measure": 2,
+                "unknown": 0
+              },
+              "count_basis": "root_module_spans",
+              "model_call_phases": {
+                "warmup": 56,
+                "measure": 112,
+                "unknown": 0
+              },
+              "logical_calls": 169,
+              "model_calls": 168,
+              "control_calls_count": 1,
+              "other_calls": 0,
+              "device_linked_calls": 168,
+              "allreduce_per_basis": 56.0,
+              "allreduce": 168,
+              "allgather": 0,
+              "expected_allreduce": 168,
+              "expected_allgather": 0,
+              "model_count_matches": true
+            }
+          ],
+          "unlinked": {
+            "0": 1,
+            "1": 1
+          },
+          "median_diff_us": 6209.724,
+          "device_timing_complete": true,
+          "ranks": [
+            {
+              "dtype": "bfloat16",
+              "device": "cuda:0",
+              "communication": {
+                "backend": "nccl"
+              },
+              "output_sha256": [
+                "7637dd3858cc8c1dd892577556e9efb24ef6bb228f7e4ac63ccc05d9aff472ce",
+                "7637dd3858cc8c1dd892577556e9efb24ef6bb228f7e4ac63ccc05d9aff472ce"
+              ],
+              "output_finite": true,
+              "mean_ms": 451.82,
+              "run_id": "20261230T014914Z-VM-20-4-ubuntu-7295c1a8",
+              "traces": 1,
+              "trace_records": 7746,
+              "status": "ok",
+              "device_events": 7679,
+              "device_work_ns": 1074954641,
+              "categories": [
+                {
+                  "category": "compute",
+                  "events": 7679,
+                  "device_work_ns": 1074954641,
+                  "association_label": "未关联项目调用"
+                },
+                {
+                  "category": "compute",
+                  "events": 0,
+                  "device_work_ns": 0,
+                  "association_label": "已关联项目调用"
+                }
+              ]
+            },
+            {
+              "dtype": "bfloat16",
+              "device": "cuda:1",
+              "communication": {
+                "backend": "nccl"
+              },
+              "output_sha256": [
+                "7637dd3858cc8c1dd892577556e9efb24ef6bb228f7e4ac63ccc05d9aff472ce",
+                "7637dd3858cc8c1dd892577556e9efb24ef6bb228f7e4ac63ccc05d9aff472ce"
+              ],
+              "output_finite": true,
+              "mean_ms": 452.159,
+              "run_id": "20261230T014943Z-VM-20-4-ubuntu-f4f61878",
+              "traces": 1,
+              "trace_records": 7746,
+              "status": "ok",
+              "device_events": 7679,
+              "device_work_ns": 24464251,
+              "categories": [
+                {
+                  "category": "compute",
+                  "events": 7679,
+                  "device_work_ns": 24464251,
+                  "association_label": "未关联项目调用"
+                },
+                {
+                  "category": "compute",
+                  "events": 0,
+                  "device_work_ns": 0,
+                  "association_label": "已关联项目调用"
+                }
+              ]
+            }
+          ],
+          "archive": {
+            "status": "verified",
+            "files": 87,
+            "bytes": 319823705
+          },
+          "restored": "group-parity",
+          "offline_html": {
+            "group.ranks": 2,
+            "communication.aligned": 168,
+            "group.counts": 2,
+            "group.communication_coverage": 2,
+            "group.control_calls": 2,
+            "group.execution": 2,
+            "performance.baseline": 2,
+            "performance.sources": 2
+          }
+        },
+        "flagcx": {
+          "backend": "flagcx",
+          "status": "complete",
+          "device_link_status": "linked",
+          "model_call_count": 168,
+          "paired_model_calls": 168,
+          "control_calls": 2,
+          "rank_counts": [
+            {
+              "rank": 0,
+              "steps": 0,
+              "forwards": 3,
+              "forward_phases": {
+                "warmup": 1,
+                "measure": 2,
+                "unknown": 0
+              },
+              "count_basis": "root_module_spans",
+              "model_call_phases": {
+                "warmup": 56,
+                "measure": 112,
+                "unknown": 0
+              },
+              "logical_calls": 169,
+              "model_calls": 168,
+              "control_calls_count": 1,
+              "other_calls": 0,
+              "device_linked_calls": 168,
+              "allreduce_per_basis": 56.0,
+              "allreduce": 168,
+              "allgather": 0,
+              "expected_allreduce": 168,
+              "expected_allgather": 0,
+              "model_count_matches": true
+            },
+            {
+              "rank": 1,
+              "steps": 0,
+              "forwards": 3,
+              "forward_phases": {
+                "warmup": 1,
+                "measure": 2,
+                "unknown": 0
+              },
+              "count_basis": "root_module_spans",
+              "model_call_phases": {
+                "warmup": 56,
+                "measure": 112,
+                "unknown": 0
+              },
+              "logical_calls": 169,
+              "model_calls": 168,
+              "control_calls_count": 1,
+              "other_calls": 0,
+              "device_linked_calls": 168,
+              "allreduce_per_basis": 56.0,
+              "allreduce": 168,
+              "allgather": 0,
+              "expected_allreduce": 168,
+              "expected_allgather": 0,
+              "model_count_matches": true
+            }
+          ],
+          "unlinked": {
+            "0": 1,
+            "1": 1
+          },
+          "median_diff_us": 6113.738,
+          "device_timing_complete": true,
+          "ranks": [
+            {
+              "dtype": "bfloat16",
+              "device": "cuda:0",
+              "communication": {
+                "backend": "flagcx",
+                "source_sha256": "4493a9d3eccb561ab1ebf95ecc92f02c8432a0d7075dfe5dd5a62e092393449b"
+              },
+              "output_sha256": [
+                "7637dd3858cc8c1dd892577556e9efb24ef6bb228f7e4ac63ccc05d9aff472ce",
+                "7637dd3858cc8c1dd892577556e9efb24ef6bb228f7e4ac63ccc05d9aff472ce"
+              ],
+              "output_finite": true,
+              "mean_ms": 448.529,
+              "run_id": "20261230T015112Z-VM-20-4-ubuntu-9a9ebd34",
+              "traces": 1,
+              "trace_records": 7746,
+              "status": "ok",
+              "device_events": 7679,
+              "device_work_ns": 194727042,
+              "categories": [
+                {
+                  "category": "compute",
+                  "events": 7679,
+                  "device_work_ns": 194727042,
+                  "association_label": "未关联项目调用"
+                },
+                {
+                  "category": "compute",
+                  "events": 0,
+                  "device_work_ns": 0,
+                  "association_label": "已关联项目调用"
+                }
+              ]
+            },
+            {
+              "dtype": "bfloat16",
+              "device": "cuda:1",
+              "communication": {
+                "backend": "flagcx",
+                "source_sha256": "4493a9d3eccb561ab1ebf95ecc92f02c8432a0d7075dfe5dd5a62e092393449b"
+              },
+              "output_sha256": [
+                "7637dd3858cc8c1dd892577556e9efb24ef6bb228f7e4ac63ccc05d9aff472ce",
+                "7637dd3858cc8c1dd892577556e9efb24ef6bb228f7e4ac63ccc05d9aff472ce"
+              ],
+              "output_finite": true,
+              "mean_ms": 449.794,
+              "run_id": "20261230T015140Z-VM-20-4-ubuntu-179c53e7",
+              "traces": 1,
+              "trace_records": 7746,
+              "status": "ok",
+              "device_events": 7679,
+              "device_work_ns": 830938794,
+              "categories": [
+                {
+                  "category": "compute",
+                  "events": 7679,
+                  "device_work_ns": 830938794,
+                  "association_label": "未关联项目调用"
+                },
+                {
+                  "category": "compute",
+                  "events": 0,
+                  "device_work_ns": 0,
+                  "association_label": "已关联项目调用"
+                }
+              ]
+            }
+          ],
+          "archive": {
+            "status": "verified",
+            "files": 87,
+            "bytes": 315977586
+          },
+          "restored": "group-parity",
+          "offline_html": {
+            "group.ranks": 2,
+            "communication.aligned": 168,
+            "group.counts": 2,
+            "group.communication_coverage": 2,
+            "group.control_calls": 2,
+            "group.execution": 2,
+            "performance.baseline": 2,
+            "performance.sources": 2
+          }
+        },
+        "cross_backend_output_equal": true,
+        "comparison": {
+          "pair_status": "comparable",
+          "declaration": {
+            "differences": [
+              "comm_backend",
+              "communication"
+            ],
+            "note": "P800 团队运行环境单机双卡 TP2，NCCL 接口（BKCL） 原生通信与 FlagCX 通信双后端全链路采集、跨 rank 对齐及性能对照。"
+          },
+          "comparable_metrics": 8,
+          "negative_undeclared": "not_comparable",
+          "blocking_reasons": [
+            "workload_identity:different"
+          ],
+          "offline_html": {
+            "comparisons": 1,
+            "comparison.metrics": 8
+          }
+        },
+        "requested_bkcl_inference": "1"
+      },
+      "artifacts": [
+        "job/compare-report",
+        "redrawn-perf",
+        "negative-perf",
+        "empty-declaration.json",
+        "job/inputs/declare.json",
+        "job/runs/ref/report",
+        "archive-nccl",
+        "redrawn-nccl",
+        "job/runs/cmp/report",
+        "archive-flagcx",
+        "redrawn-flagcx",
+        "health.json"
+      ],
+      "limitations": [],
+      "devices": [
+        {
+          "host_device_node": "/dev/xpu4",
+          "device_minor": 4,
+          "uuid": "b93d4a63-9f44-59f1-b533-61fcbdfad1d2",
+          "driver": "5.0.21.47",
+          "xpu_smi_runtime": "10.2",
+          "total_memory_mib": 98304,
+          "used_memory_mib": 0,
+          "free_memory_mib": 98304,
+          "utilization_percent": 0,
+          "processes_empty": true,
+          "uncorrectable_ecc_counts": [
+            0,
+            0
+          ],
+          "health_status": "observed-clean",
+          "temperature_c": 39.0,
+          "power_w": 94.0,
+          "model": "P800",
+          "pci_bdf": "0000:84:00.0",
+          "physical_id": 4,
+          "device_major": 195
+        },
+        {
+          "host_device_node": "/dev/xpu5",
+          "device_minor": 5,
+          "uuid": "be9903bc-4332-57cb-a34a-27695d57db60",
+          "driver": "5.0.21.47",
+          "xpu_smi_runtime": "10.2",
+          "total_memory_mib": 98304,
+          "used_memory_mib": 0,
+          "free_memory_mib": 98304,
+          "utilization_percent": 0,
+          "processes_empty": true,
+          "uncorrectable_ecc_counts": [
+            0,
+            0
+          ],
+          "health_status": "observed-clean",
+          "temperature_c": 41.0,
+          "power_w": 94.0,
+          "model": "P800",
+          "pci_bdf": "0000:b6:00.0",
+          "physical_id": 6,
+          "device_major": 195
+        }
+      ],
+      "compose_sha256": "2ff3fd5132529c649a85d33caa204e8bb14c09b9e4c7a0ac726be7a99cc48bdf",
+      "finished": "2026-12-30T09:54:13+08:00"
+    }
+  },
+  "result": "PASS",
+  "tests": {
+    "runtime.nccl_model_and_control_calls": "pass",
+    "runtime.nccl_device_timing": "pass",
+    "runtime.nccl_archive_and_redraw": "pass",
+    "runtime.flagcx_model_and_control_calls": "pass",
+    "runtime.flagcx_device_timing": "pass",
+    "runtime.flagcx_archive_and_redraw": "pass",
+    "runtime.nccl_rank_outputs_and_traces": "pass",
+    "runtime.flagcx_rank_outputs_and_traces": "pass",
+    "runtime.cross_backend_output_equal": "pass",
+    "runtime.declared_backend_comparison": "pass",
+    "runtime.undeclared_difference_rejected": "pass",
+    "runtime.environment": "pass",
+    "runtime.cleanup": "pass"
+  },
+  "finished": "2026-12-30T09:54:13+08:00",
+  "counts": {
+    "total": 13,
+    "passed": 13
+  }
+}

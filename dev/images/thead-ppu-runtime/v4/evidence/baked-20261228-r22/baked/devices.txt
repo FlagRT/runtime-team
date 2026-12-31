@@ -1,0 +1,34 @@
+/usr/bin/docker
+2026-12-28T15:39:17+08:00
+14 00000000:A3:00.0 2 0 no process
+15 00000000:A2:00.0 2 0 no process
+4f88be5c6f1c967fd0e0e0d2615fe98a0b0bdde196d801a03c6a9d8271868bf5 sha256:4b323eb773e5eca08c7c74958d715005449ea5b3b1c7eac4d1dd40439df3e03b /rt-ppu-baked-r22 [{"CgroupPermissions":"rwm","PathInContainer":"/dev/alixpu","PathOnHost":"/dev/alixpu"},{"CgroupPermissions":"rwm","PathInContainer":"/dev/alixpu_ctl","PathOnHost":"/dev/alixpu_ctl"},{"CgroupPermissions":"rwm","PathInContainer":"/dev/alixpu_ppu14","PathOnHost":"/dev/alixpu_ppu14"},{"CgroupPermissions":"rwm","PathInContainer":"/dev/alixpu_ppu15","PathOnHost":"/dev/alixpu_ppu15"}] host host true
+/proof rw=true /pins.json rw=false /check/prototype/probes rw=false /check/PPU/probes/baked_acceptance.py rw=false /workspace/models rw=false /out rw=true /usr/local/lib/python3.12/site-packages/sitecustomize.py rw=false /check/prototype/scripts rw=false /check/image.baseline.yaml rw=false
+/usr/local/bin/python3 /usr/local/lib/python3.12/site-packages False bond0
+['/usr/local/lib/python3.12/site-packages/runtime/__init__.py', '/usr/local/lib/python3.12/site-packages/flagmemory/__init__.py', '/usr/local/lib/python3.12/site-packages/flagrt_adapter/__init__.py']
+0 _CudaDeviceProperties(name='PPU-ZW810E', major=8, minor=0, total_memory=98304MB, multi_processor_count=64, uuid=011ef111-4562-0426-0000-000040c8c877, pci_bus_id=163, pci_device_id=0, pci_domain_id=0, L2_cache_size=64MB) (103087506416, 103079215104) 1024.0
+1 _CudaDeviceProperties(name='PPU-ZW810E', major=8, minor=0, total_memory=98304MB, multi_processor_count=64, uuid=011ef111-8641-0312-0000-0000e070fc59, pci_bus_id=162, pci_device_id=0, pci_domain_id=0, L2_cache_size=64MB) (103087481840, 103079215104) 1024.0
+PROBE_RC=0
+14 00000000:A3:00.0 2 0 no process
+15 00000000:A2:00.0 2 0 no process
+2026-12-28T15:39:20+08:00
+ACCEPT_RC=0
+step	rc	verdict
+s01	0	PASS
+s02	0	PASS
+s03	0	PASS
+s04	0	CONFORMANCE_PASS
+s05	0	CONFORMANCE_PASS
+s06	0	CONTRACT_INVARIANTS_PASS
+s07	0	TRAIN_LEG_PASS 6/6
+s08	0	INFER_LEG_PASS
+s09	0	SERVE_STANDARD_PASS SERVE_LEG_PASS | 10/10 SERVE_STANDARD_PASS
+s10	0	SCHED_EFFECT_PASS（applicable=True · i ERROR_RECOVERY_LOOP_PASS | 闭环 5 / 跳过 0 / 失败 0 === STREAM_SEMANTICS_PASS: 8/8 子项通过 STREAM_PRIORITY_SCHED_EFFECT_PASS（applicable=True · i
+s11	0	GRAPH_CAPTURE_PASS
+s12	0	STREAM_QUOTA_PASS
+s13	0	DUTY_RESPONSE_PASS
+2026-12-28T15:43:26+08:00
+4f88be5c6f1c967fd0e0e0d2615fe98a0b0bdde196d801a03c6a9d8271868bf5
+residue=0
+14 00000000:A3:00.0 2 0 no process
+15 00000000:A2:00.0 2 0 no process

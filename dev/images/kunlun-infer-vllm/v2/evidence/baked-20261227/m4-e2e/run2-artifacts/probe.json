@@ -1,0 +1,26 @@
+{
+  "steps": {
+    "vllm_ready": "PASS",
+    "inference": "PASS",
+    "connector_offload": "PASS"
+  },
+  "host": "127.0.0.1",
+  "port": 8100,
+  "model": "qwen2.5-1.5b-kv-e2e",
+  "completion_http_status": 200,
+  "request_id": "cmpl-89c0d1fc16127316",
+  "usage": {
+    "prompt_tokens": 591,
+    "total_tokens": 607,
+    "completion_tokens": 16,
+    "prompt_tokens_details": null
+  },
+  "finish_reason": "length",
+  "checkpoints": {
+    "xpu_worker_swapped": true,
+    "cache_registered": true,
+    "copy_backend_started": true,
+    "request_reached_connector": true,
+    "completed_d2h_store": true
+  }
+}

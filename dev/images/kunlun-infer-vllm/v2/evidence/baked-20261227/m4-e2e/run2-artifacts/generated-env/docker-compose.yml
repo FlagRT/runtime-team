@@ -1,0 +1,56 @@
+name: xliu969-fm-kv-e2e-on8z0qlh
+x-flagrt:
+  image_baseline: /data2/xliu969/code/runtime-team/dev/images/kunlun-infer-vllm/v2/image.baseline.yaml
+  mounted_repos: {}
+  env_packages: []
+services:
+  runtime-xpu-infer:
+    container_name: xliu969-fm-kv-e2e-on8z0qlh
+    image: flagrt/kunlun-infer-vllm:tele4-vllm0.20.2-gems5.0.0-triton3.0.0-plugin0.2.0-poolingfix-components-v2-x86_64
+    pull_policy: never
+    network_mode: none
+    shm_size: 32g
+    ulimits:
+      memlock: -1
+      stack: 67108864
+    cap_add:
+    - SYS_PTRACE
+    tty: true
+    stdin_open: true
+    devices:
+    - /dev/xpu6:/dev/xpu6
+    - /dev/xpuctrl:/dev/xpuctrl
+    volumes:
+    - type: bind
+      source: /data2/xliu969/models/Qwen2.5-1.5B
+      target: /case-model
+      read_only: true
+      bind:
+        create_host_path: false
+    working_dir: /workspace
+    environment:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GIT_OPTIONAL_LOCKS: '0'
+      DO_NOT_TRACK: '1'
+      XDG_CACHE_HOME: /tmp/flagrt-cache
+      TRITON_CACHE_DIR: /tmp/flagrt-cache/triton
+      TORCHINDUCTOR_CACHE_DIR: /tmp/flagrt-cache/torchinductor
+      HF_HOME: /tmp/flagrt-cache/huggingface
+      HF_HUB_CACHE: /tmp/flagrt-cache/huggingface/hub
+      GLOO_SOCKET_IFNAME: lo
+      NCCL_SOCKET_IFNAME: lo
+      VLLM_HOST_IP: 127.0.0.1
+    healthcheck:
+      test:
+      - CMD
+      - grep
+      - -qx
+      - sleep
+      - /proc/1/comm
+      interval: 2s
+      timeout: 2s
+      retries: 3
+    restart: 'no'
+    command:
+    - -c
+    - sleep infinity

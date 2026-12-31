@@ -47,7 +47,7 @@ from pathlib import Path
 _HERE = Path(__file__).resolve().parent
 #: prototype/ 根（探针位于 prototype/probes/ 下）
 _PKG_DIR = _HERE.parent
-if not sys.flags.safe_path:
+if not getattr(sys.flags, "safe_path", 0):   # py3.10 无该标志（寒武纪镜像 Python 3.10）
     sys.path.insert(0, str(_PKG_DIR))
 
 import torch  # noqa: E402

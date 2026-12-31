@@ -1,0 +1,24 @@
+# cmd: python3 <repo>/dev/images/thead-ppu-runtime/v4/smoke.py
+# cwd: <repo>
+# run_id: 20261228T064959Z
+# started: 2026-12-28 14:49:59 +0800
+[image] sha256:4b323eb773e5eca08c7c74958d715005449ea5b3b1c7eac4d1dd40439df3e03b  (baseline sha256:4b323eb773e5eca08c7c74958d715005449ea5b3b1c7eac4d1dd40439df3e03b)
+[parent] sha256:1ba7ead15378160ba9aa1dafcfb77686de6b16732590ffab062bab19c60c32b8  (pinned sha256:1ba7ead15378160ba9aa1dafcfb77686de6b16732590ffab062bab19c60c32b8)
+[containers] before=261
+$ docker run --rm --network=none --pull=never --runtime=runc --env=TORCH_DEVICE_BACKEND_AUTOLOAD=0 --env=PYTHONSAFEPATH=1 --name flagrt-smoke-parent-20261228T064959Z --label flagrt.smoke.run=20261228T064959Z --env FLAGRT_SMOKE_EXPECTED={"wheels":[{"distribution":"flagos-device-context","module":"runtime","version_attr":"__component_version__","version":"0.5.0","wheel_sha256":"ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835","wheel_filename":"flagos_device_context-0.5.0-py3-none-any.whl"},{"distribution":"flagmemory","module":"flagmemory","version_attr":"__version__","version":"0.3.0","wheel_sha256":"38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665","wheel_filename":"flagmemory-0.3.0-py3-none-any.whl"},{"distribution":"flagrt-framework-adapter","module":"flagrt_adapter","version_attr":null,"version":"0.4.0","wheel_sha256":"11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166","wheel_filename":"flagrt_framework_adapter-0.4.0-py3-none-any.whl"}]} -i --entrypoint /usr/local/bin/python3 sha256:1ba7ead15378160ba9aa1dafcfb77686de6b16732590ffab062bab19c60c32b8 - parent
+[rc] 0
+[result] overall=PASS
+$ docker run --rm --network=none --pull=never --runtime=runc --env=TORCH_DEVICE_BACKEND_AUTOLOAD=0 --env=PYTHONSAFEPATH=1 --name flagrt-smoke-installed-20261228T064959Z --label flagrt.smoke.run=20261228T064959Z --env FLAGRT_SMOKE_EXPECTED={"wheels":[{"distribution":"flagos-device-context","module":"runtime","version_attr":"__component_version__","version":"0.5.0","wheel_sha256":"ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835","wheel_filename":"flagos_device_context-0.5.0-py3-none-any.whl"},{"distribution":"flagmemory","module":"flagmemory","version_attr":"__version__","version":"0.3.0","wheel_sha256":"38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665","wheel_filename":"flagmemory-0.3.0-py3-none-any.whl"},{"distribution":"flagrt-framework-adapter","module":"flagrt_adapter","version_attr":null,"version":"0.4.0","wheel_sha256":"11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166","wheel_filename":"flagrt_framework_adapter-0.4.0-py3-none-any.whl"}]} -i --entrypoint /usr/local/bin/python3 sha256:4b323eb773e5eca08c7c74958d715005449ea5b3b1c7eac4d1dd40439df3e03b - installed
+[rc] 0
+[container stdout, result line omitted]
+  | [0;33m[WARN][0m 2026-12-28 14:50:03.939 [UKI][PID 1][TID 1] [ppu_interface.cpp:648] Failed to open /dev/alixpu
+  | [0;33m[WARN][0m 2026-12-28 14:50:03.940 [UKI][PID 1][TID 1] [ppu_interface.cpp:648] Failed to open /dev/alixpu
+[container stderr]
+  | /usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:184: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:119.)
+  |   return torch._C._cuda_getDeviceCount() > 0
+  | /usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:1007: UserWarning: Can't initialize NVML
+  |   raw_cnt = _raw_device_count_nvml()
+[result] overall=PASS
+[containers] after=261 added=0 removed=0 probe_residue=0
+# exit_code: 0
+# ended: 2026-12-28 14:50:04 +0800

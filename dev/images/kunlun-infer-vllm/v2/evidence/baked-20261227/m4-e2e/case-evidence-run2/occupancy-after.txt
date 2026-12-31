@@ -1,0 +1,18 @@
+来源 /tmp/e2e-vllm-kv-offload-kunlunxin-on8_0qlh/xpu-smi-after.txt、docker-ps-after.txt、device-mappings-after.json
+截取范围：所有卡的显存、利用率、进程数与有效容器映射，以及 docker ps 容器名列。
+xpu-smi 索引	PCI 地址	设备节点	显存 MiB	利用率 %	XPU 进程数	映射容器
+0	0000:03:00.0	/dev/xpu0	0	0	0	xpu-es, x-model-kunlunxin-v1.0-1202
+1	0000:16:00.0	/dev/xpu2	0	0	0	xpu-es, x-model-kunlunxin-v1.0-1202
+2	0000:1c:00.0	/dev/xpu3	16	0	1	eval-ffaa0f44d9fe4a6cb8a97a5fb5e7d5df, xpu-es, x-model-kunlunxin-v1.0-1202
+3	0000:2e:00.0	/dev/xpu1	46658	90	1	b48-models-1798419086828863844-models, xpu-es, x-model-kunlunxin-v1.0-1202
+4	0000:84:00.0	/dev/xpu4	0	0	0	xpu-es, x-model-kunlunxin-v1.0-1202
+5	0000:9c:00.0	/dev/xpu7	0	0	0	xpu-es, x-model-kunlunxin-v1.0-1202
+6	0000:b6:00.0	/dev/xpu5	0	0	0	xpu-es, x-model-kunlunxin-v1.0-1202
+7	0000:bb:00.0	/dev/xpu6	0	0	0	xpu-es, x-model-kunlunxin-v1.0-1202
+
+docker ps 容器名
+b48-models-1798419086828863844-models
+eval-ffaa0f44d9fe4a6cb8a97a5fb5e7d5df
+flagtree-batch4.7
+xpu-es
+x-model-kunlunxin-v1.0-1202

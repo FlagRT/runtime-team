@@ -1,0 +1,14 @@
+[PASS] image: flagrt/thead-ppu-runtime:1.0.0-ppu3.6-py312-torch2.10.0-flagtree0.7.0-triton3.6.0-components-v4-x86_64 -> sha256:4b323eb773e5eca08c7c74958d715005449ea5b3b1c7eac4d1dd40439df3e03b
+[PASS] env_current: dev/images/thead-ppu-runtime/v4/env/v0/
+[INFO] torch: commit=unavailable 取自基座 pip 元数据，未登记 commit 标签（COMMIT_LABEL），由 image id 兜底
+[INFO] vllm: commit=unavailable 取自基座 pip 元数据，未登记 commit 标签（COMMIT_LABEL），由 image id 兜底
+[INFO] transformers: commit=unavailable 取自基座 pip 元数据，未登记 commit 标签（COMMIT_LABEL），由 image id 兜底
+[INFO] ppu_sdk: commit=unavailable 取自基座 pip 元数据，未登记 commit 标签（COMMIT_LABEL），由 image id 兜底
+[INFO] flagtree: 无 commit 锚（commit: unavailable），由 image id 兜底（ENV-SPEC §3.1）
+[PASS] flagos-device-context: wheel version=0.5.0（flagos_device_context-0.5.0-py3-none-any.whl）
+[PASS] flagos-device-context: wheel sha256 与构建上下文一致: flagos_device_context-0.5.0-py3-none-any.whl ef24fd3558be…
+[PASS] flagmemory: wheel version=0.3.0（flagmemory-0.3.0-py3-none-any.whl）
+[PASS] flagmemory: wheel sha256 与构建上下文一致: flagmemory-0.3.0-py3-none-any.whl 38fa973fae7f…
+[PASS] flagrt-framework-adapter: wheel version=0.4.0（flagrt_framework_adapter-0.4.0-py3-none-any.whl）
+[PASS] flagrt-framework-adapter: wheel sha256 与构建上下文一致: flagrt_framework_adapter-0.4.0-py3-none-any.whl 11bf3699d9c1…
+CHECK_RC=0

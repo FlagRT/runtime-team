@@ -1,0 +1,47 @@
+{
+  "before_import": {
+    "pid": 93,
+    "interpreter": "/usr/local/bin/python3",
+    "cwd": "/",
+    "prototype": "/check/prototype",
+    "safe_path": true,
+    "sys_path": [
+      "/usr/local/lib/python312.zip",
+      "/usr/local/lib/python3.12",
+      "/usr/local/lib/python3.12/lib-dynload",
+      "/usr/local/lib/python3.12/site-packages",
+      "/usr/local/lib/python3.12/site-packages/nvidia_cutlass_dsl/python_packages"
+    ],
+    "shadow_paths": [],
+    "site_packages": "/usr/local/lib/python3.12/site-packages",
+    "packages": {
+      "flagos-device-context": {
+        "module": "runtime",
+        "distribution": "flagos-device-context",
+        "version": "0.5.0",
+        "distribution_location": "/usr/local/lib/python3.12/site-packages",
+        "origin": "/usr/local/lib/python3.12/site-packages/runtime/__init__.py"
+      },
+      "flagmemory": {
+        "module": "flagmemory",
+        "distribution": "flagmemory",
+        "version": "0.3.0",
+        "distribution_location": "/usr/local/lib/python3.12/site-packages",
+        "origin": "/usr/local/lib/python3.12/site-packages/flagmemory/__init__.py"
+      },
+      "flagrt-framework-adapter": {
+        "module": "flagrt_adapter",
+        "distribution": "flagrt-framework-adapter",
+        "version": "0.4.0",
+        "distribution_location": "/usr/local/lib/python3.12/site-packages",
+        "origin": "/usr/local/lib/python3.12/site-packages/flagrt_adapter/__init__.py"
+      },
+      "vllm-plugin-fl": {
+        "module": "vllm_fl",
+        "error": "PackageNotFoundError: No package metadata was found for vllm-plugin-fl"
+      }
+    },
+    "runtime_modules": {},
+    "passed": false
+  }
+}
