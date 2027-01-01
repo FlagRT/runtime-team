@@ -13,6 +13,7 @@
 | `onerec-input-consume-4967c6aa/` | 2026-11-04 | `4967c6aa07df419eae54ea0e66f0863b8ac14c17` | OneRec-8B 单输入：普通输入与池输入各一次前向，末 token logits 最大绝对差 0、argmax 一致；复用 / 归还 / 销毁完成 |
 | `ppu-tier-closeout-536bf3b/` | 2026-11-06 | `536bf3bb7a2b26abf4fffb2f907b4674e3fe069e` | 平头哥 PPU 真卡收尾三件：manager 端到端编排（T-8 负例 + 注册探测 + 分类 + 换出换入全链路）与真卡全套 15 通过 0 跳过；真模型 A/B（Qwen2.5-0.5B，A 基线 27.2 tok/s / B 开卸载 17.3 tok/s、store 398 块 + load 召回 DMA 实锤、**卸载往返后重放输出与首放逐字一致**）；主机回归 10 失败均环境性（ascend_profile 于正规环境 25/25 过） |
 | `ppu-tier-closeout-536bf3b/` | 2026-11-06 | `536bf3bb7a2b26abf4fffb2f907b4674e3fe069e` | 平头哥 PPU 真卡收尾：manager 端到端编排（T-8 负例 + 注册探测 + 分类 + 换出换入全链路）与真卡全套 15 通过 0 跳过；泄漏核查四类零命中（无脱敏）；主机回归 10 失败均环境性（ascend_profile 于正规环境 25/25 过） |
+| `ascend-tiering-assembly-4edf347/` | 2027-01-01 | `4edf347c6938682c1dfc2ae69f165b0822469cd4` | 910C die 3 真卡：分层存储管理器 E2E 异步轨套件 3 通过；装配层（池压力回收 → 管理器 → 真卡搬运）E2E 套件 2 通过（连续两轮一致）；`pool.query_capability().backend_name` 实读 `ascend`；die 3 占用 2881 → 2881 MB（与他人容器共存，未停他人容器）；泄漏核查四类零命中（无脱敏） |
 
 ## 已验范围声明（不冒充）
 

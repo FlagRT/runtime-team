@@ -1,0 +1,9 @@
+can not use command: npu-smi info
+can not use command: npu-smi info
+frozen runtime source_commit: 719de8cbaea75691b38ad87d6706a949e045b892
+backend class: runtime.backends.ascend.backend.AscendBackend
+backend.name: ascend
+pool.query_capability().backend_name: 'ascend'
+pool.query_capability(): CapabilityView(backend_name='ascend', form=<PoolForm.TENSOR: '张量级'>, native_stream_ordered=False, tier_offload_wired=False, core_path_ready=True, missing_core=frozenset(), branches_enabled=frozenset(), degradations=(DegradationNotice(key='tensor_level_pool', action='池退到张量级池：用框架侧的空张量申请作底座，池只管块的分级、归属与归还账本，不碰裸指针。这条同时是四家通用的默认实现路径，句柄形态是三家上的优化路径。', cost='失去句柄形态的记账校验基准'), DegradationNotice(key='no_self_context', action='池绝不自建上下文，只在框架既有上下文内工作；归属校验走只读观测，寒武纪上连观测都没有 ⇒ 那一家只靠池自己的登记表。', cost='依据 调研 §5.2 第 2 条'), DegradationNotice(key='timeout_report_and_poll', action='回收屏障用「超时上报 + 轮询」，不得阻塞等待；超时不等于失败，作可恢复态上报。', cost='依据 调研 §5.2 第 3 条'), DegradationNotice(key='error_text_rules', action='异常分级靠错误文本规则：显存不足归最高级、形状/参数类归次级；沿用统一层已验证的那套分级，不自建。', cost='依据 调研 §5.2 第 4 条'), DegradationNotice(key='in_process_reclaim_only', action='压力回收只做进程内回收（释放可回收块、触发卸载）；设备级故障只上报不自救。', cost='依据 调研 §5.2 第 5 条')), tier_source='caller_config')
+destroy_pool: DestroyReport(returned_bytes=0, returned_blocks=0, quarantined=(), leaked=(), drain_timed_out=False, pending=(), closing=False, completed=True, custody_id=None)
+live_bytes: 0
