@@ -1,0 +1,204 @@
+# =====================================================================
+# 运行时层 · 平头哥 PPU（真武 ZW810E）统一基座 —— 锁定镜像与基座规范
+# 文件：dev/stack.lock.thead-ppu.v2.yaml
+# 效力：本文件是全组（平头哥 PPU 线）结论性验证的唯一环境依据；任何变更需更新本文件并知会全组
+# 版本事实：镜像 ref / image id / digest 一律以 lock 各条目 base_image_entry 所指目录的 image.baseline.yaml
+# 为准（ADR-0030，2026-11-18 起本文件不再重复登记）。
+# 起草：runtime-team 总组 ｜ 记录：2026-10-15 ｜ 本版定稿：2026-12-28 ｜ 状态：生效
+# 版本化规范见战略文档 §8（v1 已按该规范标 LEGACY，文件头有说明）
+# 决策依据见指挥台 ADR-0038（年底运行时镜像固化发版：范围、芯片腿、基座路线与口径）、
+# ADR-0041（平头哥固化改用设备上下文 0.5.0 并仍限定四家后端）与 ADR-0051（平头哥训练腿排进发版主线）。
+#
+# 现行生效分两腿：
+#   · 训练腿（lock.train）= thead-ppu-runtime v4（本组 v2 派生底座 + 配方固化运行时三件）；
+#   · 推理腿（lock.infer）= thead-ppu-runtime v3（厂商 vLLM 0.24 系基座 + 配方固化运行时三件与
+#     vllm-plugin-FL 的池化输出类型修复）。
+# 各腿血统、证据与重建配方见 dev/images/thead-ppu-runtime/v<N>/；限制清单与解除条件见
+# known_issues 段与各腿当次发版说明。
+# 派生层纪律（ADR-0011 例外授权边界）：官方基座之上、只做加法、wheel 内容寻址、经本文件
+# candidates 登记并提请总组裁定后生效；方向不得自行切 lock。当前无在途候选。
+# =====================================================================
+
+version: 2
+recorded_at: "2026-10-15"
+updated_at: "2026-12-28"
+owner: 总组
+chip: "平头哥 PPU（真武 ZW810E）"
+acceptance_model: "Qwen/Qwen3-Embedding-0.6B（与 P800 同款基准模型；模型资产在 PTG_0 /bmcp_lvm_fs/hliu553/models/）"
+flagtree_line: |
+  ppu3.6（PPU SDK v2.1.0 / py3.12 / torch 2.10.0 / vLLM 0.19.0+cu130）。训练腿血统 =
+  BAAI·FlagTree 官方构建物（harbor.baai.ac.cn/flagtree，digest 锚、字节不动）→ 本组 v2 派生层
+  （一个 flagtree wheel 经 pip 离线固化，同时提供 triton 3.6.0 + flagtree）→ 本组 v4 固化层
+  （设备执行上下文 0.5.0、FlagMemory 0.3.0、框架接入 0.4.0 三个发行 wheel 以 --no-index --no-deps
+  装入目标解释器 /usr/local/bin/python3）。固化物在镜像内 site-packages，不经挂载；本层只做加法，
+  不改父镜像任何已有内容。
+  推理腿不在这条线上：其父镜像为厂商 FlagRelease 发布镜像（vLLM 0.24 系），自带通用版 triton；
+  两腿的固化三件为同一批 wheel 文件。
+  版本事实（image id、wheel sha256、内置组件版本）以各腿 base_image_entry 所指目录的
+  image.baseline.yaml 为准。
+
+# ---------------------------------------------------------------
+# 设备注册路线（与 P800 同型：无带卡容器独占；与昇腾相反，勿照抄昇腾纪律）
+# ---------------------------------------------------------------
+device_registration:
+  primary: "Route A（厂商官方栈：PPU SDK v2.1.0 + CUDA wrapper cu130 在镜像内；PPU 设备 API 走 torch.cuda 命名空间，torch.xpu.device_count()==0）"
+  selection: |
+    无带卡容器独占（同 P800、与昇腾相反）：多容器可并存，docker ps 只是共享机礼貌。
+    选卡三项并列、缺一不可：所选卡显存处于驱动基线（ppu-smi 实读 2 MiB）且零计算进程、
+    并存容器中无活跃设备计算进程、拟启动容器能实际打开并枚举所选卡。仅凭 ppu-smi 的显存
+    与进程数不能判定设备可用。
+    以 CUDA_VISIBLE_DEVICES=<物理卡号> 自律（demo 映射全部 16 卡使容器内逻辑号 == 宿主物理号；
+    运行环境只授予卡子集时须写重编号后的逻辑号——该变量按授予顺序密集重编号，同 P800）。
+    设备授予：声明式 devices: /dev/alixpu + /dev/alixpu_ctl（缺 ctl 则设备枚举失效）
+    + 所用 alixpu_ppuN；不需要 --privileged，不需要挂宿主驱动（PPU SDK 在镜像内）。
+    本机两条实测启动坑（两腿运行环境均已内置规避，详见各目录文件头）：
+    ① --network host 下宿主主机名（ai-server）不在 DNS → torchrun/c10d 静默挂 300s，
+       须 extra_hosts 把该名解析到回环；
+    ② 镜像写死 NCCL_SOCKET_IFNAME=eth0 而本机真网卡是 bond0 → 须覆盖为 bond0。
+
+# ---------------------------------------------------------------
+# 锁定镜像（两腿分栈：训练与设备上下文 = train 腿，推理服务化 = infer 腿）
+# ---------------------------------------------------------------
+lock:
+  train:                                # 训练腿（transformers DDP + 本腿内服务化样例）
+    # 版本事实（ref/id/digest）以 base_image_entry 所指目录 image.baseline.yaml 为准（ADR-0030）
+    notes: |
+      thead-ppu-runtime v4：父镜像为本组 v2 派生基座（官方基座 + 单 wheel 固化 triton 3.6.0 + flagtree），
+      配方在其上固化设备执行上下文 0.5.0、FlagMemory 0.3.0、框架接入 0.4.0 三个发行 wheel。
+      三件在镜像内目标解释器 /usr/local/bin/python3 的 site-packages，不经挂载，运行环境
+      mounted_repos 与 env_packages 均为空。vLLM 服务化前置门控（find_spec triton）由父层满足。
+      功能验收范围、各项限制及解除条件见 docs/基座发版说明-20261228-平头哥训练.md 与本文件
+      known_issues 段；运行配置与保留项见 dev/images/thead-ppu-runtime/v4/README.md。
+    container_name: "flagrt-ppu-train-v4-env-v0-ppu（运行环境容器：dev/images/thead-ppu-runtime/v4/env/v0/）"
+    base_image_entry: "dev/images/thead-ppu-runtime/v4"
+    env_baseline: "dev/images/thead-ppu-runtime/v4/env/v0/env.baseline.yaml"
+    registry_status: "本机构建、未 push（RepoDigests 空，限制条目 P-5）⇒ 分发 = 仓内配方重建（Dockerfile.repro + build.sh，输入锁定清单 assets/wheels.lock 逐项登记 SHA-256 与直链）；离线包尚未产出（限制条目 P-4，归档口径见 dev/images/thead-ppu-runtime/v4/ARCHIVE.md）。跨机 image id 不同属预期，版本锚 = image.baseline.yaml 的 image.id + 各 wheel sha256 ｜ repro_status 🟡 partial-repro（限制条目 P-6）"
+
+  infer:                                # 推理腿（厂商 vLLM 0.24 系基座 + 配方固化运行时三件）
+    # 版本事实（ref/id）以 base_image_entry 所指目录 image.baseline.yaml 为准（ADR-0030）
+    notes: |
+      thead-ppu-runtime v3：基座为 harbor.baai.ac.cn/flagrelease-public/flagrelease_ppu_vllm024_gems_540:1012
+      （vLLM 0.24.0、FlagGems 5.4.0、triton 3.5.0、torch 2.11.0+v0.1.0.ppu2.1.0.oe、transformers 5.19.0），
+      配方在其上固化设备上下文 0.5.0、FlagMemory 0.3.0、框架接入 0.4.0 三个发行 wheel，
+      并以非可编辑安装替换 vllm-plugin-FL（提交 b15ff43d，含池化输出类型判断修复）。
+      三件组件在镜像内 site-packages，不经挂载。向量模型服务化可用，无已知限制条目。
+      版本事实以 dev/images/thead-ppu-runtime/v3/image.baseline.yaml 为准。
+    container_name: "flagrt-ppu-infer-v3-env-v0-ppu（运行环境容器：dev/images/thead-ppu-runtime/v3/env/v0/）"
+    base_image_entry: "dev/images/thead-ppu-runtime/v3"
+    registry_status: "本机构建、未 push（RepoDigests 空）⇒ 分发 = 仓内配方重建（Dockerfile.repro + build.sh，输入锁定清单 assets/wheels.lock 逐项登记 SHA-256 与直链）；跨机 image id 不同属预期，版本锚 = image.baseline.yaml 的 image.id + 各 wheel sha256 ｜ repro_status 🟢 functional-repro（末轮构建产物即交付镜像）"
+
+# ---------------------------------------------------------------
+# 候选血统（当前无在途候选。流程：方向按入档门槛入 dev/images/<name>/vN/ 后在此登记候选，
+# 总组裁定切生效 ⇒ 改 lock: 并收口本段、记 changelog）
+# ---------------------------------------------------------------
+candidates:
+  train:
+    status: "无在途候选。当前训练镜像与首发运行环境见 lock.train。"
+    superseded_lineages: "v2（官方基座 + 单 wheel 派生层）为本腿父镜像层，非废弃；v1 为 v2 的 FlagTree 官方基座层，可按 Harbor digest 拉取。两者按 dev/images/image_list.md 的版本索引归档。"
+  infer:
+    status: "无在途候选。当前推理镜像与首发运行环境见 lock.infer。"
+    superseded_lineages: "无。"
+
+# ---------------------------------------------------------------
+# 使用规则（按 PPU 实情；PPU 特有纪律置于最前）
+# ---------------------------------------------------------------
+rules:
+  - |
+    分布式初始化的网络绑定（宿主网络下必做，两腿取值不同）：
+    · 训练腿（v4 / env/v0）：带 extra_hosts ai-server:127.0.0.1，并覆盖 NCCL_SOCKET_IFNAME=bond0
+      （镜像写死 eth0，本机无 eth0）。缺任一项则 torchrun/c10d 静默挂 300s 或 nccl all_reduce
+      报 Bootstrap: no socket interface found。mp.spawn + tcp://127.0.0.1 不受影响。
+      该网卡名随执行机而定，换机须按该机真实网卡名覆盖。
+    · 推理腿（v3 / env/v0）：环境声明已内置 NCCL_SOCKET_IFNAME=lo 与 VLLM_HOST_IP=127.0.0.1，
+      适用范围为单机；跨节点使用须另行声明接口与监听地址。执行机上任何进程连自己的非回环
+      地址都会超时（127.0.0.1 通，bond0 / docker0 / nerdctl0 均超时，而路由显示这些地址经 lo），
+      不绑回环则集合通信引导找不到可用接口、服务端 TCPStore 连接超时 600s。
+  - |
+    训练腿运行环境的两张卡与宿主模型目录无默认值：PPU_CARD0、PPU_CARD1 与 FLAGRT_MODELS_DIR
+    须显式给出，缺省即拒绝启动。容器内设备序号按映射次序为 0 和 1（单卡样例用 0，两卡样例用 0 和 1），
+    与宿主物理卡号不同名，报告设备时两套号码都要写。
+  - |
+    保持固化包来源：不要挂载或重装镜像内的三个组件，不要用 PYTHONPATH 前置源码覆盖。
+    结论性验证取镜像内 site-packages 的那一份，容器创建即设 PYTHONSAFEPATH=1 并清空 PYTHONPATH，
+    以进程内实读的 safe_path 与 shadow_paths 自证。容器缓存一律写容器内 /tmp/flagrt-cache。
+  - "结论性验证只在锁定镜像内做；日常调试容器结果不作为验收依据"
+  - "任何镜像变更必须更新本文件并知会全组"
+  - |
+    共享机纪律（PTG_0，同 P800 型）：无带卡容器独占，但绝不 stop/rm/exec 他人容器（本机
+    250+ 容器在册、十余个在跑，基座镜像被多个工作负载容器共用）；选卡纪律见
+    device_registration.selection；根分区与 /data 近满（勿写入），docker 与大文件落 /bmcp_lvm_fs，
+    该盘余量不是稳定值，落大文件前先 df 并留出余量。
+  - |
+    基座镜像入锁门槛（沿用既有口径）：任何镜像进入本文件 lock: 前，
+    dev/images/<name>/v<N>/ 必须存在且含 image.baseline.yaml（repro_status 见 dev/images/image_list.md ≥ 🟡）；
+    上游发布的镜像可无 Dockerfile 但须有可拉取 digest。规范见 dev/images/README.md。
+    统一基座的确定/调整/发布由总组裁定；各方向只消费不自建，诉求写进本方向
+    STATUS.md 由总组收拢。
+
+# ---------------------------------------------------------------
+# 已知限制（P-* 为平头哥方向内部命名空间，登记处 = 本文件 known_issues 段；
+# 与总组阻塞号、昆仑芯 K-* 不是一套编号。平台侧缺陷归 device-context 方向跟踪）
+# ---------------------------------------------------------------
+known_issues:
+  - id: "P-1"
+    what: "显存池管理器在训练腿只验到装配面，未取得本底座上的功能通过数"
+    detail: "现有四个显存池样例锚定的是推理底座；训练底座内置 vLLM 0.19.0+cu130 缺 PIN_MEMORY（既有实测见 dev/memory/cases/tiering-async-ppu/REPORT.md）。本腿真卡验收覆盖该包的发行包身份、版本与镜像内加载位置，不覆盖池化功能用例"
+    workaround: "需要显存池功能面结论时用推理腿，或在本底座上另建样例"
+    removal_condition: "有适配本底座的样例并取得真卡功能通过记录 ⇒ 本条按结论改写或删除"
+    ref: "docs/基座发版说明-20261228-平头哥训练.md 限制清单 P-1；dev/memory/cases/tiering-async-ppu/REPORT.md"
+  - id: "P-3"
+    what: "固化镜像与父镜像的对照为同机异卡，没有同卡对照"
+    detail: "父镜像那一轮用的两张卡在本轮被他人进程占用（ppu-smi 实读 828 / 870 MiB、各一个外部计算进程），按用卡纪律改用同机 14、15 号卡（启动前与开卡后均实读各 2 MiB、0% 利用率、零计算进程）。训练损失首末、单卡前向区分度、服务化区分度三个逐字量与父镜像逐字相同，两进程各 50 个损失记录值逐项相同；但没有同一对物理卡上的父子两轮，不能排除物理卡差异"
+    workaround: "引用对照结论时写明为同机异卡，不表述为同卡复现"
+    removal_condition: "在同一对空闲物理卡上取得父子两轮对应证据并归档 ⇒ 本条删除"
+    ref: "docs/基座发版说明-20261228-平头哥训练.md 限制清单 P-3；dev/images/thead-ppu-runtime/v4/evidence/baked-20261228-r22/selection.tsv"
+  - id: "P-4"
+    what: "训练腿固化镜像的离线包尚未产出"
+    detail: "归档入口的前置检查判「可用字节低于镜像未压缩体量」后未启动导出：实读 image_size=41747796395 字节、构建机数据盘 avail=33141248000 字节，既没有启动 docker save 也没有启动 docker load，归档作业返回 1。该腿 2026-10-27 的旧离线包是父镜像 v2 的归档件，不是本镜像的"
+    workaround: "分发走仓内配方重建（父镜像在本机时为分钟级）；父镜像本身可按 v2 的归档清单取回"
+    removal_condition: "构建机腾出余量后按 ARCHIVE.md 出包并完成四验（文件校验值、压缩包完整性测试、包内容完整列表、docker load 回读并核对完整镜像 ID）⇒ 本条按结果改写或删除"
+    ref: "docs/基座发版说明-20261228-平头哥训练.md 限制清单 P-4；dev/images/thead-ppu-runtime/v4/ARCHIVE.md"
+  - id: "P-5"
+    what: "训练腿固化镜像未推送镜像仓，没有可供他人直接拉取的 registry digest"
+    detail: "本机构建，构建机副本的 RepoDigests 为空；父镜像同样未推送，身份以完整 image ID 核对。更上游的 FlagTree 官方基座不受影响，可按 Harbor digest 拉取（见 v2 的镜像基线）"
+    workaround: "见 lock.train.registry_status 与镜像目录 REBUILD.md / ARCHIVE.md"
+    removal_condition: "推送到镜像仓后，把 registry digest 登记进镜像基线与归档说明 ⇒ 本条删除"
+    ref: "docs/基座发版说明-20261228-平头哥训练.md 限制清单 P-5"
+  - id: "P-6"
+    what: "训练腿镜像未做过二次重建的逐字比对，不能保证照配方重建会得到逐字相同的镜像（repro_status 🟡）"
+    detail: "重建配方（Dockerfile.repro 与 build.sh）、输入锁定清单与三个 wheel 的校验值均已登记，构建入口的输入校验全部通过，配方内的构建期自检（三个包版本等于登记值、三个顶层模块自镜像内 site-packages 加载、进程内 safe_path 为真）随构建通过，本次发布的镜像即末轮构建产物；在另一台同平台机器上重建并与发布基线逐字比对没有实际执行过"
+    workaround: "以 image.baseline.yaml 的 image.id 与各 wheel sha256 作版本锚；跨机 image id 不同属预期"
+    removal_condition: "在同平台另行完整重建一次，与发布基线逐字比较并归档结果 ⇒ repro_status 升 🟢，本条删除"
+    ref: "docs/基座发版说明-20261228-平头哥训练.md 限制清单 P-6"
+  - id: "P-7"
+    what: "框架接入的安全回退只有装配面证据，没有业务流程独立触发的实证"
+    detail: "真卡验收覆盖该包的发行包身份、版本、镜像内加载位置与进程内加载断言（35 份退出快照中 22、3、3 份分别实载三个模块），但没有一条由业务流程触发安全回退并观测到回退生效的用例"
+    workaround: "需要安全回退的功能面结论时另行设计触发用例，不以装配面证据代替"
+    removal_condition: "取得业务流程独立触发安全回退的真卡实证并归档 ⇒ 本条按结论改写或删除"
+    ref: "docs/基座发版说明-20261228-平头哥训练.md 限制清单 P-7"
+# 说明：P-2（两项离线判据未执行）已消除——2026-12-28 复跑两段均完成原判据与加载检查、各返回 0，
+# 缺包反例仍按要求失败，故不再列入本清单；编号不回收，保留以免与历史报告串号。
+# PPU 侧已定位的平台缺陷（退出期弱引用悬垂 SIGSEGV，根因在平台侧 Py_FinalizeEx→
+# _PyWeakref_ClearRef，本层已规避、不影响正常结论；转厂商跟进）由 device-context 方向
+# 在其目录内跟踪；属运行时层职责外的平台事实，不入本清单。
+# 镜像使用注意（pip show triton 无输出 ⇒ 勿用 pip show 判装没装；flagtree.__version__ 自报
+# 3.6.0 跟随 triton 线号 ⇒ 版本锚一律用 wheel 文件名/dist-info + sha256）登记于各目录 README 与 REBUILD.md。
+
+# ---------------------------------------------------------------
+# 变更记录
+# ---------------------------------------------------------------
+changelog:
+  - date: "2026-12-28"
+    who: "总组（ADR-0038 / 指挥台 ADR-0041、ADR-0051、ADR-0052）"
+    what: |
+      新建本文件取代 dev/stack.lock.thead-ppu.v1.yaml（v1 原处保留并加 LEGACY 头部说明）。
+      训练腿换锁到 thead-ppu-runtime v4（本组 v2 派生底座 + 配方固化设备上下文 0.5.0、
+      FlagMemory 0.3.0、框架接入 0.4.0，image id 4b323eb7…），运行环境随之改指 v4/env/v0；
+      lock 段键名由 runtime: / infer: 改为 train: / infer:，与昇腾两腿分栈写法一致；
+      推理腿条目内容原样带过来，一字未改。限制清单改用平头哥自己的命名空间 P-*。
+      同步 dev/lib/release_index.py 声明表（thead-ppu-train 改指 v4 与 v4/env/v0，两腿锁定声明
+      指针改指本文件，共 8 环境）、dev/images/RELEASE_INDEX.yaml（工具重生成）、
+      USAGE_MATRIX.md 第 ⑦ 列与 dev/images/image_list.md。
+      发版复核（PTG_0）：镜像基线离线与联机核对各退出码 0、运行环境基线 --require-clean 退出码 0、
+      严格启动装前装后核对通过且退出码 0、互锁四查退出码 0；真卡验收原入口十三段总判定通过，
+      与父镜像三个逐字量一致（同机异卡，见 P-3）。离线包未产出（P-4）。

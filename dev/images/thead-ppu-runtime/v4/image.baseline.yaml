@@ -1,0 +1,88 @@
+schema: flagrt.baseline/v1
+kind: image
+generated_by: dev/lib/baseline.py export --image dev/images/thead-ppu-runtime/v4
+generated_at: 2026-12-28T14:52:15+08:00
+
+image:
+  ref: flagrt/thead-ppu-runtime:1.0.0-ppu3.6-py312-torch2.10.0-flagtree0.7.0-triton3.6.0-components-v4-x86_64
+  id: sha256:4b323eb773e5eca08c7c74958d715005449ea5b3b1c7eac4d1dd40439df3e03b                 # check 项
+  recipe: [dev/images/thead-ppu-runtime/v2/Dockerfile.repro, dev/images/thead-ppu-runtime/v4/Dockerfile.repro]
+  env_current: dev/images/thead-ppu-runtime/v4/env/v0/          # 现行推荐运行环境（check 项）
+
+base_image:                                    # L1
+  # 厂商基座：被动继承、按 digest 锁定、本组无法重建 —— 这是设计边界，不是缺陷（§3.1）。
+  ref: flagtree-ppu-py312-torch2.10.0-sdk2.1.0-cu130-ubuntu24.04:202607-3.6-base
+  digest: sha256:50a906e6ed9dd4cb8f00be446b731f2e3738d4c6ec4296d46380e71fb5f5bd53
+  provides: {python: 3.12.3, torch: 2.10.0, vllm: 0.19.0+cu130, transformers: 4.57.0, ppu_sdk: v2.1.0}
+
+baked_repos:
+  # ──────────────── 厂商基座自带（被动继承，不可重建） ────────────────
+  # 本组配方未声明这些资产，只能记录其版本事实；要变更须按 §2.2 在运行环境挂载覆盖。
+  torch:
+    layer: L2
+    from: base_image
+    commit: unavailable
+    version: 2.10.0
+    install: pip (wheel)
+    info: unavailable
+  vllm:
+    layer: L3
+    from: base_image
+    commit: unavailable
+    version: 0.19.0+cu130
+    install: pip (wheel)
+    info: unavailable
+  transformers:
+    layer: L3
+    from: base_image
+    commit: unavailable
+    version: 4.57.0
+    install: pip (wheel)
+    info: unavailable
+  ppu_sdk:
+    layer: L1
+    from: base_image
+    commit: unavailable
+    version: v2.1.0
+    install: in-image (/usr/local/PPU_SDK)
+    info: CUDA wrapper cu130（设备 API 走 torch.cuda 命名空间）；/opt/accl-p = 集合通信库 libpccl
+  # ──────────────── 本组配方带入（可控，重建即可变更） ────────────────
+  # 由 image.recipe 列出的 Dockerfile.repro 声明并固化（含父层配方继承来的）。
+  flagtree:
+    layer: L2
+    from: thead-ppu-runtime/v2 Dockerfile.repro(wheel)
+    commit: e223f42c
+    version: 0.7.0+ppu.gite223f42c
+    source_path: /bmcp_lvm_fs/A/data/flagtree-src/dist
+    install: pip (wheel, --no-index --no-deps)
+    info: 官方基座**不含 triton** ⇒ vLLM 起服务必挂（门控 find_spec("flash_attn") and find_spec("triton")）； 本层把一个 wheel 同时提供的 triton+flagtree 固化进镜像，消除历史「手工 docker cp、容器重建即丢」。
+    provides: [triton 3.6.0, flagtree]
+    source_filename: flagtree-0.7.0+ppu.gite223f42c-cp312-cp312-linux_x86_64.whl
+    source_sha256: b57daff7393972d9c5ff2487930caf2416d0cbd79d8f50b0fd6a5ca56c5378b4
+
+baked_packages:                                # 预编译发行包：版本 pin，无 commit
+  # wheel.source 为构建上下文文件路径时，check 离线复核版本与 sha256。
+  # wheel.source 为索引页时，check --online 核对索引公布的 sha256。
+  - name: flagos-device-context
+    layer: L3
+    version: 0.5.0
+    index_url: null
+    install: pip (local wheel, --no-deps)
+    pin: version + wheel sha256 (构建上下文，由 check 离线核对)
+    wheel: {filename: flagos_device_context-0.5.0-py3-none-any.whl, sha256: ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835, source: dev/images/thead-ppu-runtime/v4/assets/wheels/flagos_device_context-0.5.0-py3-none-any.whl}
+  - name: flagmemory
+    layer: L3
+    version: 0.3.0
+    index_url: null
+    install: pip (local wheel, --no-deps)
+    pin: version + wheel sha256 (构建上下文，由 check 离线核对)
+    wheel: {filename: flagmemory-0.3.0-py3-none-any.whl, sha256: 38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665, source: dev/images/thead-ppu-runtime/v4/assets/wheels/flagmemory-0.3.0-py3-none-any.whl}
+  - name: flagrt-framework-adapter
+    layer: L3
+    version: 0.4.0
+    index_url: null
+    install: pip (local wheel, --no-deps)
+    pin: version + wheel sha256 (构建上下文，由 check 离线核对)
+    wheel: {filename: flagrt_framework_adapter-0.4.0-py3-none-any.whl, sha256: 11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166, source: dev/images/thead-ppu-runtime/v4/assets/wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl}
+
+baked_resources: []

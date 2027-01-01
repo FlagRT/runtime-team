@@ -1,0 +1,46 @@
+schema: flagrt.baseline/v1
+kind: image
+generated_by: dev/lib/baseline.py export --image dev/images/cambricon-infer-vllm/v2
+generated_at: 2026-12-27T16:08:09+08:00
+
+image:
+  ref: flagrt/cambricon-infer-vllm:2.3.0-0.3.0-neuware4.7.2-py312-vllm0.24.0-pluginfl0.3.0-torch2.11-torchmlu1.33.1-components-v2-x86_64
+  id: sha256:7a36b76811b2d8011a8927fad56c2849871b6db3168e99081d8930bb756b4883                 # check 项
+  recipe: [dev/images/cambricon-infer-vllm/v2/Dockerfile.repro]
+  demo: dev/images/cambricon-infer-vllm/v2/demo                 # 验收记录（冻结，非推荐用法）
+  env_current: dev/images/cambricon-infer-vllm/v2/env/v0/          # 现行推荐运行环境（check 项）
+
+base_image:                                    # L1
+  # 厂商基座：被动继承、按 digest 锁定、本组无法重建 —— 这是设计边界，不是缺陷（§3.1）。
+  ref: harbor.baai.ac.cn/flagos-app/vllm0.24.0-cambricon-neuware4.7.2:2.3.0-0.3.0
+  digest: sha256:6fcf225e966107e6616aefcace6a3e2240ded49b6b619c6203f194fe6507805a
+  provides: {python: 3.12.13, torch: 2.11.0+cpu, torchvision: 0.26.0+cpu, torchaudio: 2.11.0+cpu, vllm: 0.24.0+flagos}
+
+baked_repos: {}
+
+baked_packages:                                # 预编译发行包：版本 pin，无 commit
+  # wheel.source 为构建上下文文件路径时，check 离线复核版本与 sha256。
+  # wheel.source 为索引页时，check --online 核对索引公布的 sha256。
+  - name: flagos-device-context
+    layer: L3
+    version: 0.5.0
+    index_url: null
+    install: pip (local wheel, --no-deps)
+    pin: version + wheel sha256 (构建上下文，由 check 离线核对)
+    wheel: {filename: flagos_device_context-0.5.0-py3-none-any.whl, sha256: ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835, source: dev/images/cambricon-infer-vllm/v2/assets/wheels/flagos_device_context-0.5.0-py3-none-any.whl}
+  - name: flagmemory
+    layer: L3
+    version: 0.3.0
+    index_url: null
+    install: pip (local wheel, --no-deps)
+    pin: version + wheel sha256 (构建上下文，由 check 离线核对)
+    wheel: {filename: flagmemory-0.3.0-py3-none-any.whl, sha256: 38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665, source: dev/images/cambricon-infer-vllm/v2/assets/wheels/flagmemory-0.3.0-py3-none-any.whl}
+  - name: flagrt-framework-adapter
+    layer: L3
+    version: 0.4.0
+    index_url: null
+    install: pip (local wheel, --no-deps)
+    pin: version + wheel sha256 (构建上下文，由 check 离线核对)
+    wheel: {filename: flagrt_framework_adapter-0.4.0-py3-none-any.whl, sha256: 11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166, source: dev/images/cambricon-infer-vllm/v2/assets/wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl}
+
+baked_resources: []

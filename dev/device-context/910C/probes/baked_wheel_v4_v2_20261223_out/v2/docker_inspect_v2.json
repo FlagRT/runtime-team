@@ -1,0 +1,355 @@
+[
+    {
+        "Id": "42925266a02924bf450511a5ef1d9a381b5d680aedad31982e2f0ac26a5ee4d7",
+        "Created": "2026-12-23T02:16:07.685042128Z",
+        "Path": "/bin/bash",
+        "Args": [
+            "-c",
+            "    source /usr/local/Ascend/ascend-toolkit/set_env.sh &&     source /usr/local/Ascend/cann-9.0.0/share/info/ascendnpu-ir/bin/set_env.sh &&     source /usr/local/Ascend/nnal/atb/set_env.sh &&     exec \"$@\"",
+            "--",
+            "sleep",
+            "infinity"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 1678209,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-12-23T02:16:17.914326983Z",
+            "FinishedAt": "0001-01-01T00:00:00Z",
+            "Health": {
+                "Status": "healthy",
+                "FailingStreak": 0,
+                "Log": [
+                    {
+                        "Start": "2026-12-23T10:16:42.243190998+08:00",
+                        "End": "2026-12-23T10:16:42.267699705+08:00",
+                        "ExitCode": 0,
+                        "Output": ""
+                    },
+                    {
+                        "Start": "2026-12-23T10:16:44.270755684+08:00",
+                        "End": "2026-12-23T10:16:44.298799842+08:00",
+                        "ExitCode": 0,
+                        "Output": ""
+                    },
+                    {
+                        "Start": "2026-12-23T10:16:46.305528726+08:00",
+                        "End": "2026-12-23T10:16:46.329885138+08:00",
+                        "ExitCode": 0,
+                        "Output": ""
+                    },
+                    {
+                        "Start": "2026-12-23T10:16:48.332669386+08:00",
+                        "End": "2026-12-23T10:16:48.356644244+08:00",
+                        "ExitCode": 0,
+                        "Output": ""
+                    },
+                    {
+                        "Start": "2026-12-23T10:16:50.36126535+08:00",
+                        "End": "2026-12-23T10:16:50.382346751+08:00",
+                        "ExitCode": 0,
+                        "Output": ""
+                    }
+                ]
+            }
+        },
+        "Image": "sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581",
+        "ResolvConfPath": "/mnt/raid/docker/containers/42925266a02924bf450511a5ef1d9a381b5d680aedad31982e2f0ac26a5ee4d7/resolv.conf",
+        "HostnamePath": "/mnt/raid/docker/containers/42925266a02924bf450511a5ef1d9a381b5d680aedad31982e2f0ac26a5ee4d7/hostname",
+        "HostsPath": "/mnt/raid/docker/containers/42925266a02924bf450511a5ef1d9a381b5d680aedad31982e2f0ac26a5ee4d7/hosts",
+        "LogPath": "/mnt/raid/docker/containers/42925266a02924bf450511a5ef1d9a381b5d680aedad31982e2f0ac26a5ee4d7/42925266a02924bf450511a5ef1d9a381b5d680aedad31982e2f0ac26a5ee4d7-json.log",
+        "Name": "/flagrt-infer-v2-env-v0-910c",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "host",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "CapAdd": [
+                "SYS_PTRACE"
+            ],
+            "CapDrop": null,
+            "CgroupnsMode": "host",
+            "Dns": null,
+            "DnsOptions": null,
+            "DnsSearch": null,
+            "ExtraHosts": [],
+            "GroupAdd": null,
+            "IpcMode": "host",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": true,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": [
+                "label=disable"
+            ],
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 549755813888,
+            "Runtime": "runc",
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": null,
+            "BlkioDeviceReadBps": null,
+            "BlkioDeviceWriteBps": null,
+            "BlkioDeviceReadIOps": null,
+            "BlkioDeviceWriteIOps": null,
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [
+                {
+                    "PathOnHost": "/dev/davinci6",
+                    "PathInContainer": "/dev/davinci6",
+                    "CgroupPermissions": "rwm"
+                },
+                {
+                    "PathOnHost": "/dev/davinci_manager",
+                    "PathInContainer": "/dev/davinci_manager",
+                    "CgroupPermissions": "rwm"
+                },
+                {
+                    "PathOnHost": "/dev/devmm_svm",
+                    "PathInContainer": "/dev/devmm_svm",
+                    "CgroupPermissions": "rwm"
+                },
+                {
+                    "PathOnHost": "/dev/hisi_hdc",
+                    "PathInContainer": "/dev/hisi_hdc",
+                    "CgroupPermissions": "rwm"
+                }
+            ],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "KernelMemory": 0,
+            "KernelMemoryTCP": 0,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": false,
+            "PidsLimit": null,
+            "Ulimits": [
+                {
+                    "Name": "memlock",
+                    "Hard": -1,
+                    "Soft": -1
+                }
+            ],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "Mounts": [
+                {
+                    "Type": "bind",
+                    "Source": "/usr/local/Ascend/driver",
+                    "Target": "/usr/local/Ascend/driver",
+                    "ReadOnly": true,
+                    "BindOptions": {}
+                },
+                {
+                    "Type": "bind",
+                    "Source": "/tgm_rent_data/data/hliu553/migrate_20261021/raid_hliu553/models",
+                    "Target": "/workspace/models",
+                    "ReadOnly": true,
+                    "BindOptions": {}
+                }
+            ],
+            "MaskedPaths": null,
+            "ReadonlyPaths": null
+        },
+        "GraphDriver": {
+            "Data": {
+                "LowerDir": "/mnt/raid/docker/overlay2/f000a2044a59a632060eef3a154ed9d25ca87a6ef54b79206df6d942ade23402-init/diff:/mnt/raid/docker/overlay2/466f464420c5ff885695b243e8c1daecc64894901e0c2de28556b0661dd7b819/diff:/mnt/raid/docker/overlay2/2d0f232246b5197c585311f11f8a864855f445701981d5ba7f0129efb7d42f4a/diff:/mnt/raid/docker/overlay2/58b692f0448974c8450ff9bb70792cc39eb0c9fc2ac82c9fa6d4cb6d0cb0051f/diff:/mnt/raid/docker/overlay2/abb5c7b18467f4ff16001ddfb0bbfbbdab0be0b475a2574ce8439dce4b006685/diff:/mnt/raid/docker/overlay2/52a9a831b8336d8b5a9a1a56e01a536861d11939888a9c6d85f3ccf721acb5b6/diff:/mnt/raid/docker/overlay2/0b992c4a9ba1ba1b7a5d7bfd9c4d9d2801c5238c4c878fac8c0f9924bdf9bda1/diff:/mnt/raid/docker/overlay2/0d2360b14e2ac84f68b717ced0266b56ec141d8efa0d18b3e1e2edf7d342525c/diff:/mnt/raid/docker/overlay2/e94d0c0369c6972c8ecad3cb58fcab3bf40882f01703bdc84801b5ad5dfa5b71/diff:/mnt/raid/docker/overlay2/cca59cf5ce256efadb2f245830ec7a35e999eb049cbe771e9a457142d8cf9d43/diff:/mnt/raid/docker/overlay2/2a89d8b614149d9e798abfc5a01372d770c95cd84aa8bf5a7943d615e2f5575d/diff:/mnt/raid/docker/overlay2/cf499403f0bd2d4412a9dc3887304fe11c491306f353add9094be4a11b1786af/diff:/mnt/raid/docker/overlay2/15a2e2c5ba014f605d463741d3725911279b5cd40198e711a5badb30189ef35c/diff:/mnt/raid/docker/overlay2/49bfdbcc4f30e59a211197537744a059b01dafdd8e3375983343085920a09245/diff:/mnt/raid/docker/overlay2/c373dea7d6a19374e74efca111c4e0d964e7ff5707f612be5af573902816d4af/diff:/mnt/raid/docker/overlay2/e6e7598ceb1a4efdbab8fe2ff8dde61e62b127914d459607fbeeab57fc57fbbb/diff:/mnt/raid/docker/overlay2/afea0edb4e2ce11ab34707d028c6da6d7cdbaab1557877e618c18fb3e2b2a43c/diff:/mnt/raid/docker/overlay2/e9ff5122cfeb7e23e4f894a434c4d9944fa086ea3a0f35714042d71e0b79ff96/diff:/mnt/raid/docker/overlay2/1311acf964928fccc3130fe89feb77f23b71dd4366be1319788bc9a10a8c71a0/diff",
+                "MergedDir": "/mnt/raid/docker/overlay2/f000a2044a59a632060eef3a154ed9d25ca87a6ef54b79206df6d942ade23402/merged",
+                "UpperDir": "/mnt/raid/docker/overlay2/f000a2044a59a632060eef3a154ed9d25ca87a6ef54b79206df6d942ade23402/diff",
+                "WorkDir": "/mnt/raid/docker/overlay2/f000a2044a59a632060eef3a154ed9d25ca87a6ef54b79206df6d942ade23402/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "/usr/local/Ascend/driver",
+                "Destination": "/usr/local/Ascend/driver",
+                "Mode": "",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/tgm_rent_data/data/hliu553/migrate_20261021/raid_hliu553/models",
+                "Destination": "/workspace/models",
+                "Mode": "",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "npu1-27",
+            "Domainname": "",
+            "User": "",
+            "AttachStdin": false,
+            "AttachStdout": true,
+            "AttachStderr": true,
+            "Tty": true,
+            "OpenStdin": true,
+            "StdinOnce": false,
+            "Env": [
+                "TRITON_CACHE_DIR=/tmp/flagrt-cache/triton",
+                "HF_HUB_CACHE=/tmp/flagrt-cache/huggingface/hub",
+                "HF_HOME=/tmp/flagrt-cache/huggingface",
+                "TORCHINDUCTOR_CACHE_DIR=/tmp/flagrt-cache/torchinductor",
+                "VLLM_ASSETS_CACHE=/tmp/flagrt-cache/vllm/assets",
+                "VLLM_CACHE_ROOT=/tmp/flagrt-cache/vllm",
+                "DO_NOT_TRACK=1",
+                "XDG_CACHE_HOME=/tmp/flagrt-cache",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "PATH=/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/bin:/usr/local/Ascend/ascend-toolkit/latest/bin:/usr/local/Ascend/ascend-toolkit/latest/compiler/ccec_compiler/bin:/usr/local/Ascend/ascend-toolkit/latest/tools/ccec_compiler/bin:/usr/local/Ascend/cann-9.0.0/tools/show_kernel_debug_data:/usr/local/Ascend/cann-9.0.0/tools/msobjdump:/usr/local/Ascend/cann-9.0.0/bin:/usr/local/Ascend/cann-9.0.0/tools/ccec_compiler/bin:/usr/local/Ascend/cann-9.0.0/tools/profiler/bin:/usr/local/Ascend/cann-9.0.0/tools/ascend_system_advisor/asys:/usr/local/python3.11.15/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LD_LIBRARY_PATH=/usr/local/Ascend/cann-9.0.0/lib64:/usr/local/Ascend/cann-9.0.0/lib64/plugin/opskernel:/usr/local/Ascend/cann-9.0.0/lib64/plugin/nnengine:/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe/op_tiling:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/lib:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/examples:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/tests/atbopstest:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64/plugin:/usr/local/Ascend/ascend-toolkit/latest/lib64:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/opskernel:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/nnengine:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe/op_tiling:/usr/local/python3.11.15/lib:",
+                "ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.0.0",
+                "ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest",
+                "PYTHONPATH=/usr/local/Ascend/ascend-toolkit/latest/python/site-packages:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe:/usr/local/Ascend/cann-9.0.0/python/site-packages:/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe:",
+                "ASCEND_AICPU_PATH=/usr/local/Ascend/cann-9.0.0",
+                "ASCEND_OPP_PATH=/usr/local/Ascend/cann-9.0.0/opp",
+                "TOOLCHAIN_HOME=/usr/local/Ascend/cann-9.0.0/toolkit",
+                "ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.0.0",
+                "CMAKE_PREFIX_PATH=/usr/local/Ascend/cann-9.0.0/toolkit/tools/tikicpulib/lib/cmake:/usr/local/Ascend/cann-9.0.0/lib64/cmake",
+                "ATB_HOME_PATH=/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1",
+                "ATB_STREAM_SYNC_EVERY_KERNEL_ENABLE=0",
+                "ATB_STREAM_SYNC_EVERY_RUNNER_ENABLE=0",
+                "ATB_STREAM_SYNC_EVERY_OPERATION_ENABLE=0",
+                "ATB_OPSRUNNER_KERNEL_CACHE_LOCAL_COUNT=1",
+                "ATB_OPSRUNNER_KERNEL_CACHE_GLOABL_COUNT=5",
+                "ATB_WORKSPACE_MEM_ALLOC_ALG_TYPE=1",
+                "ATB_COMPARE_TILING_EVERY_KERNEL=0",
+                "ATB_SHARE_MEMORY_NAME_SUFFIX=",
+                "ATB_MATMUL_SHUFFLE_K_ENABLE=1",
+                "LCCL_DETERMINISTIC=0",
+                "LCCL_PARALLEL=0",
+                "DEBIAN_FRONTEND=noninteractive",
+                "SOC_VERSION=ascend910_9391",
+                "TASK_QUEUE_ENABLE=1",
+                "OMP_NUM_THREADS=1"
+            ],
+            "Cmd": [
+                "sleep",
+                "infinity"
+            ],
+            "Healthcheck": {
+                "Test": [
+                    "CMD",
+                    "grep",
+                    "-qx",
+                    "sleep",
+                    "/proc/1/comm"
+                ],
+                "Interval": 2000000000,
+                "Timeout": 2000000000,
+                "Retries": 3
+            },
+            "Image": "flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64",
+            "Volumes": null,
+            "WorkingDir": "/workspace",
+            "Entrypoint": [
+                "/bin/bash",
+                "-c",
+                "    source /usr/local/Ascend/ascend-toolkit/set_env.sh &&     source /usr/local/Ascend/cann-9.0.0/share/info/ascendnpu-ir/bin/set_env.sh &&     source /usr/local/Ascend/nnal/atb/set_env.sh &&     exec \"$@\"",
+                "--"
+            ],
+            "OnBuild": null,
+            "Labels": {
+                "com.docker.compose.config-hash": "5a143a4de154aacc6f7a780d1b1cb5aa97bf1ef1710b47ab8f35cfcfd7ed9c01",
+                "com.docker.compose.container-number": "1",
+                "com.docker.compose.depends_on": "",
+                "com.docker.compose.image": "sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581",
+                "com.docker.compose.oneoff": "False",
+                "com.docker.compose.project": "flagrt-infer-v2-env-v0",
+                "com.docker.compose.project.config_files": "/tmp/dc_verify_20261223/dev/images/ascend-infer-vllm/v2/env/v0/docker-compose.yml,/tmp/dc_verify_20261223/override_v2_priv.yml",
+                "com.docker.compose.project.working_dir": "/tmp/dc_verify_20261223/dev/images/ascend-infer-vllm/v2/env/v0",
+                "com.docker.compose.replace": "58288d17333d76edb481d69c8293842d00f0b49cfd618f731ed7672c70bee199",
+                "com.docker.compose.service": "runtime-infer",
+                "com.docker.compose.version": "2.29.7",
+                "io.flagrt.lineage": "huawei-ascend-vllm-routeA",
+                "io.flagrt.release.stage": "candidate",
+                "org.opencontainers.image.base.digest": "sha256:5cf8a2b6db8b06eb1bc7fc7d191d667aebf2b197351bdba13f776918c11ec7a7",
+                "org.opencontainers.image.base.name": "quay.io/ascend/vllm-ascend:v0.20.2rc1-a3",
+                "org.opencontainers.image.title": "FlagRT Ascend vLLM inference runtime with baked components",
+                "org.opencontainers.image.version": "v2"
+            }
+        },
+        "NetworkSettings": {
+            "Bridge": "",
+            "SandboxID": "fc051a780fd344bb5f60b86385ba3292f06ff90123f4410f13b240b813b01442",
+            "HairpinMode": false,
+            "LinkLocalIPv6Address": "",
+            "LinkLocalIPv6PrefixLen": 0,
+            "Ports": {},
+            "SandboxKey": "/var/run/docker/netns/default",
+            "SecondaryIPAddresses": null,
+            "SecondaryIPv6Addresses": null,
+            "EndpointID": "",
+            "Gateway": "",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "IPAddress": "",
+            "IPPrefixLen": 0,
+            "IPv6Gateway": "",
+            "MacAddress": "",
+            "Networks": {
+                "host": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "NetworkID": "e536f6fa1007bfc7a9c58d091849105434f4192c9c09cf251d59ea6b41aec2f3",
+                    "EndpointID": "616c050625fcf709a772f809eb64adc997986ac65610fd1e57c704af2633a459",
+                    "Gateway": "",
+                    "IPAddress": "",
+                    "IPPrefixLen": 0,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "MacAddress": "",
+                    "DriverOpts": null
+                }
+            }
+        }
+    }
+]

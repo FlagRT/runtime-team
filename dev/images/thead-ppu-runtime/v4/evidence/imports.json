@@ -1,0 +1,567 @@
+{
+  "run_id": "20261228T064959Z",
+  "recorded_at": "2026-12-28T06:50:04.478863+00:00",
+  "image": {
+    "ref": "flagrt/thead-ppu-runtime:1.0.0-ppu3.6-py312-torch2.10.0-flagtree0.7.0-triton3.6.0-components-v4-x86_64",
+    "id": "sha256:4b323eb773e5eca08c7c74958d715005449ea5b3b1c7eac4d1dd40439df3e03b",
+    "created": "2026-12-28T06:48:14.69546896Z",
+    "baseline_id": "sha256:4b323eb773e5eca08c7c74958d715005449ea5b3b1c7eac4d1dd40439df3e03b"
+  },
+  "parent_image": {
+    "ref": "flagrt/thead-ppu-runtime:1.0.0-ppu3.6-py312-torch2.10.0-flagtree0.7.0-triton3.6.0-x86_64",
+    "id": "sha256:1ba7ead15378160ba9aa1dafcfb77686de6b16732590ffab062bab19c60c32b8",
+    "created": "2026-10-27T10:05:56.284499121+08:00",
+    "pinned_id": "sha256:1ba7ead15378160ba9aa1dafcfb77686de6b16732590ffab062bab19c60c32b8",
+    "repo_digests": []
+  },
+  "parent": {
+    "mode": "parent",
+    "overall": "PASS",
+    "probe_env": {
+      "TORCH_DEVICE_BACKEND_AUTOLOAD": "0",
+      "PYTHONSAFEPATH": "1"
+    },
+    "search_before_import": {
+      "executable": "/usr/local/bin/python3",
+      "python_version": "3.12.3",
+      "cwd": "/root",
+      "safe_path": true,
+      "safe_path_supported": true,
+      "isolated": false,
+      "no_user_site": false,
+      "ignore_environment": false,
+      "cwd_on_sys_path": false,
+      "site_roots": [
+        "/usr/local/lib/python3.12/site-packages"
+      ],
+      "sys_path": [
+        "/usr/local/lib/python312.zip",
+        "/usr/local/lib/python3.12",
+        "/usr/local/lib/python3.12/lib-dynload",
+        "/usr/local/lib/python3.12/site-packages",
+        "/usr/local/lib/python3.12/site-packages/nvidia_cutlass_dsl/python_packages"
+      ],
+      "resolved_sys_path": [
+        "/usr/local/lib/python312.zip",
+        "/usr/local/lib/python3.12",
+        "/usr/local/lib/python3.12/lib-dynload",
+        "/usr/local/lib/python3.12/site-packages",
+        "/usr/local/lib/python3.12/site-packages/nvidia_cutlass_dsl/python_packages"
+      ],
+      "shadow_paths": {
+        "runtime": [],
+        "flagmemory": [],
+        "flagrt_adapter": []
+      },
+      "meta_path": [
+        "_distutils_hack.DistutilsMetaFinder",
+        "_frozen_importlib.BuiltinImporter",
+        "_frozen_importlib.FrozenImporter",
+        "_frozen_importlib_external.PathFinder"
+      ]
+    },
+    "device_before_import": {
+      "in_container": true,
+      "device_nodes": [],
+      "device_openable": false,
+      "device_open_verified": true
+    },
+    "checks": [
+      {
+        "kind": "wheel",
+        "distribution": "flagos-device-context",
+        "module": "runtime",
+        "expected": {
+          "distribution": "flagos-device-context",
+          "module": "runtime",
+          "version_attr": "__component_version__",
+          "version": "0.5.0",
+          "wheel_sha256": "ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835",
+          "wheel_filename": "flagos_device_context-0.5.0-py3-none-any.whl"
+        },
+        "imported": false,
+        "measured": {
+          "pip_show": {
+            "rc": 1,
+            "stdout": "",
+            "stderr": "WARNING: Package(s) not found: flagos-device-context"
+          },
+          "distribution_count": 0,
+          "module_origin": null,
+          "shadow_paths": {
+            "before_import": [],
+            "after_import": []
+          }
+        },
+        "criteria": {
+          "pip_reports_not_found": true,
+          "no_distribution": true,
+          "module_not_found": true
+        },
+        "pass": true,
+        "error": null
+      },
+      {
+        "kind": "wheel",
+        "distribution": "flagmemory",
+        "module": "flagmemory",
+        "expected": {
+          "distribution": "flagmemory",
+          "module": "flagmemory",
+          "version_attr": "__version__",
+          "version": "0.3.0",
+          "wheel_sha256": "38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665",
+          "wheel_filename": "flagmemory-0.3.0-py3-none-any.whl"
+        },
+        "imported": false,
+        "measured": {
+          "pip_show": {
+            "rc": 1,
+            "stdout": "",
+            "stderr": "WARNING: Package(s) not found: flagmemory"
+          },
+          "distribution_count": 0,
+          "module_origin": null,
+          "shadow_paths": {
+            "before_import": [],
+            "after_import": []
+          }
+        },
+        "criteria": {
+          "pip_reports_not_found": true,
+          "no_distribution": true,
+          "module_not_found": true
+        },
+        "pass": true,
+        "error": null
+      },
+      {
+        "kind": "wheel",
+        "distribution": "flagrt-framework-adapter",
+        "module": "flagrt_adapter",
+        "expected": {
+          "distribution": "flagrt-framework-adapter",
+          "module": "flagrt_adapter",
+          "version_attr": null,
+          "version": "0.4.0",
+          "wheel_sha256": "11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166",
+          "wheel_filename": "flagrt_framework_adapter-0.4.0-py3-none-any.whl"
+        },
+        "imported": false,
+        "measured": {
+          "pip_show": {
+            "rc": 1,
+            "stdout": "",
+            "stderr": "WARNING: Package(s) not found: flagrt-framework-adapter"
+          },
+          "distribution_count": 0,
+          "module_origin": null,
+          "shadow_paths": {
+            "before_import": [],
+            "after_import": []
+          }
+        },
+        "criteria": {
+          "pip_reports_not_found": true,
+          "no_distribution": true,
+          "module_not_found": true
+        },
+        "pass": true,
+        "error": null
+      }
+    ],
+    "search_after_import": {
+      "executable": "/usr/local/bin/python3",
+      "python_version": "3.12.3",
+      "cwd": "/root",
+      "safe_path": true,
+      "safe_path_supported": true,
+      "isolated": false,
+      "no_user_site": false,
+      "ignore_environment": false,
+      "cwd_on_sys_path": false,
+      "site_roots": [
+        "/usr/local/lib/python3.12/site-packages"
+      ],
+      "sys_path": [
+        "/usr/local/lib/python312.zip",
+        "/usr/local/lib/python3.12",
+        "/usr/local/lib/python3.12/lib-dynload",
+        "/usr/local/lib/python3.12/site-packages",
+        "/usr/local/lib/python3.12/site-packages/nvidia_cutlass_dsl/python_packages"
+      ],
+      "resolved_sys_path": [
+        "/usr/local/lib/python312.zip",
+        "/usr/local/lib/python3.12",
+        "/usr/local/lib/python3.12/lib-dynload",
+        "/usr/local/lib/python3.12/site-packages",
+        "/usr/local/lib/python3.12/site-packages/nvidia_cutlass_dsl/python_packages"
+      ],
+      "shadow_paths": {
+        "runtime": [],
+        "flagmemory": [],
+        "flagrt_adapter": []
+      },
+      "meta_path": [
+        "_distutils_hack.DistutilsMetaFinder",
+        "_frozen_importlib.BuiltinImporter",
+        "_frozen_importlib.FrozenImporter",
+        "_frozen_importlib_external.PathFinder"
+      ]
+    },
+    "device_after_import": {
+      "in_container": true,
+      "device_nodes": [],
+      "device_openable": false,
+      "device_open_verified": true
+    },
+    "process": {
+      "measured": {
+        "safe_path": {
+          "before_import": true,
+          "after_import": true
+        },
+        "safe_path_supported": {
+          "before_import": true,
+          "after_import": true
+        },
+        "isolated": {
+          "before_import": false,
+          "after_import": false
+        },
+        "no_user_site": {
+          "before_import": false,
+          "after_import": false
+        },
+        "cwd_on_sys_path": {
+          "before_import": false,
+          "after_import": false
+        },
+        "in_container": {
+          "before_import": true,
+          "after_import": true
+        },
+        "device_nodes": {
+          "before_import": [],
+          "after_import": []
+        },
+        "device_openable": {
+          "before_import": false,
+          "after_import": false
+        },
+        "torch": {}
+      },
+      "criteria": {
+        "safe_path_equivalent_in_effect": true,
+        "no_device_access": true
+      },
+      "pass": true
+    }
+  },
+  "installed": {
+    "mode": "installed",
+    "overall": "PASS",
+    "probe_env": {
+      "TORCH_DEVICE_BACKEND_AUTOLOAD": "0",
+      "PYTHONSAFEPATH": "1"
+    },
+    "search_before_import": {
+      "executable": "/usr/local/bin/python3",
+      "python_version": "3.12.3",
+      "cwd": "/root",
+      "safe_path": true,
+      "safe_path_supported": true,
+      "isolated": false,
+      "no_user_site": false,
+      "ignore_environment": false,
+      "cwd_on_sys_path": false,
+      "site_roots": [
+        "/usr/local/lib/python3.12/site-packages"
+      ],
+      "sys_path": [
+        "/usr/local/lib/python312.zip",
+        "/usr/local/lib/python3.12",
+        "/usr/local/lib/python3.12/lib-dynload",
+        "/usr/local/lib/python3.12/site-packages",
+        "/usr/local/lib/python3.12/site-packages/nvidia_cutlass_dsl/python_packages"
+      ],
+      "resolved_sys_path": [
+        "/usr/local/lib/python312.zip",
+        "/usr/local/lib/python3.12",
+        "/usr/local/lib/python3.12/lib-dynload",
+        "/usr/local/lib/python3.12/site-packages",
+        "/usr/local/lib/python3.12/site-packages/nvidia_cutlass_dsl/python_packages"
+      ],
+      "shadow_paths": {
+        "runtime": [],
+        "flagmemory": [],
+        "flagrt_adapter": []
+      },
+      "meta_path": [
+        "_distutils_hack.DistutilsMetaFinder",
+        "_frozen_importlib.BuiltinImporter",
+        "_frozen_importlib.FrozenImporter",
+        "_frozen_importlib_external.PathFinder"
+      ]
+    },
+    "device_before_import": {
+      "in_container": true,
+      "device_nodes": [],
+      "device_openable": false,
+      "device_open_verified": true
+    },
+    "checks": [
+      {
+        "kind": "wheel",
+        "distribution": "flagos-device-context",
+        "module": "runtime",
+        "expected": {
+          "distribution": "flagos-device-context",
+          "module": "runtime",
+          "version_attr": "__component_version__",
+          "version": "0.5.0",
+          "wheel_sha256": "ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835",
+          "wheel_filename": "flagos_device_context-0.5.0-py3-none-any.whl"
+        },
+        "imported": true,
+        "measured": {
+          "distribution_count": 1,
+          "version": "0.5.0",
+          "location": "/usr/local/lib/python3.12/site-packages",
+          "direct_url": {
+            "archive_info": {
+              "hash": "sha256=ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835",
+              "hashes": {
+                "sha256": "ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835"
+              }
+            },
+            "url": "file:///opt/flagrt/runtime-wheels/flagos_device_context-0.5.0-py3-none-any.whl"
+          },
+          "wheel_sha256": "ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835",
+          "wheel_url": "file:///opt/flagrt/runtime-wheels/flagos_device_context-0.5.0-py3-none-any.whl",
+          "module_path": "/usr/local/lib/python3.12/site-packages/runtime/__init__.py",
+          "module_version_attributes": {
+            "__component_version__": "0.5.0",
+            "__version__": "0.1.0"
+          },
+          "module_version_field": "__component_version__",
+          "module_version": "0.5.0",
+          "native_libraries": [],
+          "shadow_paths": {
+            "before_import": [],
+            "after_import": []
+          }
+        },
+        "criteria": {
+          "single_distribution": true,
+          "version_match": true,
+          "wheel_match": true,
+          "module_version_match": true,
+          "in_site_packages": true,
+          "owned_by_distribution": true,
+          "record_hash_match": true,
+          "shadow_paths_empty": true
+        },
+        "pass": true,
+        "error": null
+      },
+      {
+        "kind": "wheel",
+        "distribution": "flagmemory",
+        "module": "flagmemory",
+        "expected": {
+          "distribution": "flagmemory",
+          "module": "flagmemory",
+          "version_attr": "__version__",
+          "version": "0.3.0",
+          "wheel_sha256": "38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665",
+          "wheel_filename": "flagmemory-0.3.0-py3-none-any.whl"
+        },
+        "imported": true,
+        "measured": {
+          "distribution_count": 1,
+          "version": "0.3.0",
+          "location": "/usr/local/lib/python3.12/site-packages",
+          "direct_url": {
+            "archive_info": {
+              "hash": "sha256=38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665",
+              "hashes": {
+                "sha256": "38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665"
+              }
+            },
+            "url": "file:///opt/flagrt/runtime-wheels/flagmemory-0.3.0-py3-none-any.whl"
+          },
+          "wheel_sha256": "38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665",
+          "wheel_url": "file:///opt/flagrt/runtime-wheels/flagmemory-0.3.0-py3-none-any.whl",
+          "module_path": "/usr/local/lib/python3.12/site-packages/flagmemory/__init__.py",
+          "module_version_attributes": {
+            "__version__": "0.3.0"
+          },
+          "module_version_field": "__version__",
+          "module_version": "0.3.0",
+          "native_libraries": [],
+          "shadow_paths": {
+            "before_import": [],
+            "after_import": []
+          }
+        },
+        "criteria": {
+          "single_distribution": true,
+          "version_match": true,
+          "wheel_match": true,
+          "module_version_match": true,
+          "in_site_packages": true,
+          "owned_by_distribution": true,
+          "record_hash_match": true,
+          "shadow_paths_empty": true
+        },
+        "pass": true,
+        "error": null
+      },
+      {
+        "kind": "wheel",
+        "distribution": "flagrt-framework-adapter",
+        "module": "flagrt_adapter",
+        "expected": {
+          "distribution": "flagrt-framework-adapter",
+          "module": "flagrt_adapter",
+          "version_attr": null,
+          "version": "0.4.0",
+          "wheel_sha256": "11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166",
+          "wheel_filename": "flagrt_framework_adapter-0.4.0-py3-none-any.whl"
+        },
+        "imported": true,
+        "measured": {
+          "distribution_count": 1,
+          "version": "0.4.0",
+          "location": "/usr/local/lib/python3.12/site-packages",
+          "direct_url": {
+            "archive_info": {
+              "hash": "sha256=11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166",
+              "hashes": {
+                "sha256": "11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166"
+              }
+            },
+            "url": "file:///opt/flagrt/runtime-wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl"
+          },
+          "wheel_sha256": "11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166",
+          "wheel_url": "file:///opt/flagrt/runtime-wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl",
+          "module_path": "/usr/local/lib/python3.12/site-packages/flagrt_adapter/__init__.py",
+          "module_version_attributes": {},
+          "native_libraries": [],
+          "shadow_paths": {
+            "before_import": [],
+            "after_import": []
+          }
+        },
+        "criteria": {
+          "single_distribution": true,
+          "version_match": true,
+          "wheel_match": true,
+          "in_site_packages": true,
+          "owned_by_distribution": true,
+          "record_hash_match": true,
+          "shadow_paths_empty": true
+        },
+        "pass": true,
+        "error": null
+      }
+    ],
+    "search_after_import": {
+      "executable": "/usr/local/bin/python3",
+      "python_version": "3.12.3",
+      "cwd": "/root",
+      "safe_path": true,
+      "safe_path_supported": true,
+      "isolated": false,
+      "no_user_site": false,
+      "ignore_environment": false,
+      "cwd_on_sys_path": false,
+      "site_roots": [
+        "/usr/local/lib/python3.12/site-packages"
+      ],
+      "sys_path": [
+        "/usr/local/lib/python312.zip",
+        "/usr/local/lib/python3.12",
+        "/usr/local/lib/python3.12/lib-dynload",
+        "/usr/local/lib/python3.12/site-packages",
+        "/usr/local/lib/python3.12/site-packages/nvidia_cutlass_dsl/python_packages"
+      ],
+      "resolved_sys_path": [
+        "/usr/local/lib/python312.zip",
+        "/usr/local/lib/python3.12",
+        "/usr/local/lib/python3.12/lib-dynload",
+        "/usr/local/lib/python3.12/site-packages",
+        "/usr/local/lib/python3.12/site-packages/nvidia_cutlass_dsl/python_packages"
+      ],
+      "shadow_paths": {
+        "runtime": [],
+        "flagmemory": [],
+        "flagrt_adapter": []
+      },
+      "meta_path": [
+        "_distutils_hack.DistutilsMetaFinder",
+        "_frozen_importlib.BuiltinImporter",
+        "_frozen_importlib.FrozenImporter",
+        "_frozen_importlib_external.PathFinder"
+      ]
+    },
+    "device_after_import": {
+      "in_container": true,
+      "device_nodes": [],
+      "device_openable": false,
+      "device_open_verified": true,
+      "torch": {
+        "available": false,
+        "device_count": 0
+      }
+    },
+    "process": {
+      "measured": {
+        "safe_path": {
+          "before_import": true,
+          "after_import": true
+        },
+        "safe_path_supported": {
+          "before_import": true,
+          "after_import": true
+        },
+        "isolated": {
+          "before_import": false,
+          "after_import": false
+        },
+        "no_user_site": {
+          "before_import": false,
+          "after_import": false
+        },
+        "cwd_on_sys_path": {
+          "before_import": false,
+          "after_import": false
+        },
+        "in_container": {
+          "before_import": true,
+          "after_import": true
+        },
+        "device_nodes": {
+          "before_import": [],
+          "after_import": []
+        },
+        "device_openable": {
+          "before_import": false,
+          "after_import": false
+        },
+        "torch": {
+          "after_import": {
+            "available": false,
+            "device_count": 0
+          }
+        }
+      },
+      "criteria": {
+        "safe_path_equivalent_in_effect": true,
+        "no_device_access": true
+      },
+      "pass": true
+    }
+  }
+}

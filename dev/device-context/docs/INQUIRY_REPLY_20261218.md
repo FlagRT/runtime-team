@@ -14,7 +14,7 @@
 | **§二.3** 12-16/17 提交还在个人分支，发版前先合公共开发线 | **已合入 `dev-1.0` 并推送**（合并提交 **`1a1f603`**；合入范围 134 文件 +10314/−48，`dryrun_merge_dev1.0.sh` 干跑 0 冲突） | 见 §2.3 |
 | **§二.4** 验收脚本判定漏洞有没有掩盖过真实失败？拿历史结果回放核一遍 | **已回放全部 12 份历史 `summary.tsv`**：旧式（只看 rc）PASS 11/12 → 加固后 PASS **9/12**；被掩盖的真实失败**只有 1 条 = 12-16 的 s09**（当日已发现已修）。**11-03 平头哥 13 段全过是真的**（form 臂原始日志 `SERVE_STANDARD_PASS (ready=1 smoke=1)`）；10-26 的 s09 `(no-verdict)` 是路径 bug 造成的**假 FAIL**；10-26 的 `s06 rc=139` 是真非零退出（平台 weakref 第 5 载体，已修）但判据 4/4 PASS；寒武纪三轮干净 | `docs/ACCEPTANCE_HISTORY_REPLAY_20261218.md` + `docs/acceptance_history_replay_20261218.json` + 回放器 `prototype/scripts/replay_acceptance_history.py`；脚本判定同步加固 |
 | **§二.5** s09 是否四家必须？能不能按芯片声明不适用？平头哥上谁真要用向量/池化服务 | **是四家同口径的验收判据之一，不是可声明不适用的项**（接入手册 §6.2 把「服务化」与「推理前向」并列，参考锚点三实例 910C / P800 / MLU590 都跑 embedding 服务）；PPU 上**四个方向有实际使用**（见 §2.5 表），不是纸面判据 | 见 §2.5（证据逐条带路径与行号） |
-| **§三.1** 固化 v0.4.0；若要带壁仞/两新字段须给 v0.5.0 确切日期 | **固化 v0.4.0 我方无异议**（v0.4.0 确实不含壁仞、不含 `HANDLE_EXT_KEYS` 两字段）。**v0.5.0 确切发布日期：待我方确认后另报**（不自造日期）；内容清单与已做的前置见 §3.1 | 自建仓 `main` **版本号已按总组提醒从 0.4.0 推进为 0.5.0**（`pyproject.toml` / `runtime/__init__.py` `/ README.md`），tag/Release 待打 |
+| **§三.1** 固化 v0.4.0；若要带壁仞/两新字段须给 v0.5.0 确切日期 | **固化 v0.4.0 我方无异议**（v0.4.0 确实不含壁仞、不含 `HANDLE_EXT_KEYS` 两字段）。**v0.5.0 已于 2026-12-22 发布**（Release `runtime-v0.5.0`，id `492160955`，tag `231027a`；12-18 原文「待我方确认后另报」，12-22 补记见 §3.1） | 自建仓 `main` 发版提交 `231027a`；Release `runtime-v0.5.0`；README 口径 47 出口 / 五家 / 安装 URL 换 v0.5.0；`RELEASE_NOTES_v0.5.0.md` |
 | **§三.2** 发布页补两个制品 SHA-256 | **已补并已独立复算一致**（两个值逐字与总组给的一致） | GitHub Release `runtime-v0.4.0` 正文 §6.1；`RELEASE_NOTES_v0.4.0.md` §6.1 |
 | **§三.3** 源码包文件名写成连字符，应为下划线 | **已更正**为 `flagos_device_context-0.4.0.tar.gz`，并在正文留勘误一行 | 同上（Release 正文 + Notes） |
 
@@ -186,9 +186,20 @@ sel_fail() { awk -F'\t' 'NR>1 && ($2!=0 || $3 ~ /FAIL|PARTIAL|no-verdict|not-rea
 | 项 | 我方答复 |
 |---|---|
 | v0.4.0 是否按现状固化 | **无异议**。v0.4.0 不含壁仞、不含 `HANDLE_EXT_KEYS`（`usage_label` / `owning_stream`）两字段，与总组描述一致 |
-| v0.5.0 确切日期 | **暂不给日期**（宁可不报也不虚报）；内容已冻结可核，等我方确认发版窗口后第一时间同步总组 |
-| 已做的前置（按总组提醒） | 版本号**已推进**：自建仓 `FlagRT/flagos-device-context` `main` 的 `pyproject.toml` `version`、`runtime/__init__.py` `__component_version__` 由 `0.4.0` → **`0.5.0`**，`README.md` 头表与警示块同步（接口版本 `__version__` 仍 `0.1.0`，两轴有意不对齐，未动）；协作仓 `prototype/runtime/__init__.py` 同步为 `0.5.0`。<br>⚠️ **未打 tag、未发 Release**：`runtime-v0.4.0` 仍是最新发布，`pip install` 装到的仍是 v0.4.0 |
-| v0.5.0 拟含（清单，供总组评估日期） | ① 第 5 家后端壁仞 BR_0（`biren`，路线 A 厂商官方插件）；② 句柄扩展键两字段 `HANDLE_EXT_KEYS`（申请参数透传，统一层纯透传）；③ 寒武纪 MLU590 真机复测后的三键声明（`memory_alloc` / `memory_alloc_stat` / `record_stream`）与 `known_issues` 新增 `MLU-IPC-FORK-MEMPOOL-LIMITS`；④ 仓库收口（消除协作仓双份副本 / README 只推 pip） |
+| v0.5.0 确切日期 | **2026-12-22 已发布**（12-18 原文为「暂不给日期 / 待我方确认后另报」；12-22 已兑现，见下「v0.5.0 发布补记」） |
+| 已做的前置（按总组提醒） | 版本号由 `0.4.0` → **`0.5.0`**（`pyproject.toml` / `runtime/__init__.py` `__component_version__` / `README.md` / 协作仓 `prototype/runtime/__init__.py`；接口版本 `__version__` 仍 `0.1.0` 未动）；**12-22 已打 tag `runtime-v0.5.0`（→ `231027a`）并发布 GitHub Release（id `492160955`）**；`README.md` 口径对齐（47 出口 / 五家 / 安装 URL 换 v0.5.0）；新增 `RELEASE_NOTES_v0.5.0.md`；`pip install` 现装到 0.5.0 |
+| v0.5.0 实含（2026-12-22 发布） | ① 第 5 家后端壁仞 BR_0（`biren`，路线 A 厂商官方插件；离线 83/0/1 + 真机 smoke 46/0 + conformance 13+6 + 多流探针 8/8 + 集合通信后端名 `sccl`；**训推两腿/服务化/错误闭环/审计未做**，12-21 起按用户口径挂起）；② 句柄扩展键两字段 `HANDLE_EXT_KEYS`（申请参数透传，统一层纯透传 + 值域校验；910C/P800 12-21 探针 5/5）；③ 寒武纪 MLU590 真机复测后的三键声明（`memory_alloc` / `memory_alloc_stat` / `record_stream`）与 `known_issues` 新增 `MLU-NO-CONTEXT-API`、`MLU-IPC-FORK-MEMPOOL-LIMITS`；④ 安装版冒烟入口 `sys.path` 前插修复（平头哥推理验收反馈；A/B：v0.4.0 ❌ `typing._ClassVar` → 修复后 28/0）；⑤ **不含**仓库收口 Phase 2（删协作仓 `prototype/runtime/` 副本 / README 只推 pip）：待 910C 实例复测 T2/T3/T6（受 v4/v2 镜像分发阻塞）后执行，已写入 Release 已知限制 |
+
+**v0.5.0 发布补记（2026-12-22）**
+
+| 项 | 值 |
+|---|---|
+| Release | https://github.com/FlagRT/flagos-device-context/releases/tag/runtime-v0.5.0 （id `492160955`；name `runtime v0.5.0 · 增量版（biren 后端 / HANDLE_EXT_KEYS / MLU590 能力声明 / 安装版冒烟入口修复）`；draft=False · prerelease=False；正文 6769 字符 = `RELEASE_NOTES_v0.5.0.md`） |
+| tag / 提交 | tag `runtime-v0.5.0` → `231027a`（发版提交，`main` 当时 tip）；其后 `12afb56` 仅改 `RELEASE_NOTES_v0.5.0.md` §6.1 核对口径（正文已同步 PATCH） |
+| 附件 | `flagos_device_context-0.5.0-py3-none-any.whl`（213,033 B）· `flagos_device_context-0.5.0.tar.gz`（186,069 B）；均 `uploaded` |
+| SHA-256（本地 `shasum -a 256` = GitHub 资产 `digest` 逐字一致） | wheel `ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835`<br>sdist `490cc70dc2b7e4d6a7ddc280f8e24dddba31cb96c5eb328f748c588667447be9` |
+| 发布后核验 | GitHub 资产 `digest` 与本地两值一致；wheel 经 Release URL `pip download` 成功并复算一致（clean venv 安装 0.5.0 / 47 出口）；sdist 的 URL 直连本轮因本机到 `release-assets.githubusercontent.com` 出口超时 / 代理 502 未下载成功（资产大小一致，内容以 digest 为准） |
+| 证据 | `dev/device-context/probes/release_v050_20261222_out/`（`MANIFEST.md` · `verify_20261222.log` · `rel_check.json`） |
 
 ### 3.2 SHA-256 补齐（已做）
 
@@ -230,5 +241,5 @@ Release 正文 §6 附件表已改正，并在 §6.1 留一行勘误（写明上
 
 1. **新底座镜像固化修复**：构建时让 `vllm-plugin-FL` 的 commit ≥ `039fb46`（含 `0c833a4`）。属基座/镜像构建侧，我方无法代做（我方对 `vllm-plugin-FL` dev-1.0 有写权、对上游 `flagos-ai/vllm-plugin-FL` 无写权）。
 2. **新镜像上留一次 embedding 实测**（§2.1 两项 + §2.2 一次 s09 复跑）—— **12-18 已在派生镜像上以一行补丁做 A/B 验证（FAIL → PASS，10/10）**，可作预期参考，但仍以新底座镜像自身实测为最终判据；我方配合执行或收结果都行。
-3. **v0.5.0 发布日期**：待我方确认后另报（内容清单见 §3.1）。
+3. **v0.5.0 发布日期**：**已于 2026-12-22 发布**（`runtime-v0.5.0`，Release id `492160955`；详见 §3.1 补记与 Release 页）。
 4. 已确认无异议：v0.4.0 固化（不含壁仞、不含两字段）。

@@ -1,0 +1,18 @@
+step	rc	verdict
+s01	0	113 通过 / 0 失败 / 0 跳过（stub 能力边界，非失败）
+s02	0	7 通过 / 0 失败
+c01	0	MLU_CAPABILITY_MATRIX_PASS
+c02	0	"PASS": true
+s03	0	46 通过 / 0 失败 ===
+s04	0	CONFORMANCE_PASS
+s05	0	CONFORMANCE_PASS
+s06	0	CONTRACT_INVARIANTS_PASS
+s07	1⚠️rc=1	(no-verdict)
+s07b	1⚠️rc=1	(no-verdict)
+s10	1⚠️rc=1	T4=ERROR_RECOVERY_LOOP_PASS | 闭环 5 / 跳过 0 / 失败 0 === T5=(no-verdict) T6=(no-verdict)
+s11	1⚠️rc=1	(no-verdict)
+s12	1⚠️rc=1	(no-verdict)
+s13	1⚠️rc=1	(no-verdict)
+l1	1	(model-missing)
+sv1	0	/home/xliu969/runtime-team/dev/device-context/MLU590/probes/acceptance_cambricon_out/run_prefreeze443_demo_20261226/sv1/serve_standard.log:SERVE_STANDARD_PASS (ready=1 smoke=1)
+sv2	0	SERVE_LEG_PASS | 10/10

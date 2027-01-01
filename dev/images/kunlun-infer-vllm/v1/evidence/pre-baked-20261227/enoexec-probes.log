@@ -1,0 +1,19 @@
+# PROBE A: --entrypoint /bin/sh -c echo OK
+OK
+rc=0
+# PROBE B: --entrypoint /usr/bin/env
+PATH=/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/xre/bin/:/workspace/xprofiler/bin:/root/.cargo/bin:/usr/local/go/bin:/usr/local/cuda-12.8/bin:/root/miniconda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+HOSTNAME=1c09d8a40883
+TZ=Asia/Shanghai
+LANG=zh_CN.UTF-8
+CONDA_DEFAULT_ENV=python310_torch29_cuda
+HOME=/root
+rc=0
+# PROBE C: default entrypoint + appended cmd
+/usr/bin/echo: /usr/bin/echo: cannot execute binary file
+rc=126
+# PROBE D: default entrypoint /bin/bash with -c
+OK_FROM_BASH_C
+rc=0
+# inspect
+Entrypoint=["/bin/bash"] Cmd=null

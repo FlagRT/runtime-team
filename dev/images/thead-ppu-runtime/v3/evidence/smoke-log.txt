@@ -1,0 +1,46 @@
+# cmd: python3 <repo>/dev/images/thead-ppu-runtime/v3/smoke.py
+# cwd: <repo>
+# run_id: 20261222T073119Z
+# started: 2026-12-22 15:31:19 +0800
+[image] sha256:12186e4d1773badd35d00f4af7af483f0da196450ea11ff4b43b510b081f3e31  (baseline sha256:12186e4d1773badd35d00f4af7af483f0da196450ea11ff4b43b510b081f3e31)
+[parent] sha256:6cd05dcdcf306fa292b1a9f766e92cdb6654a50a330323d4d672af8ce8108527  (pinned sha256:6cd05dcdcf306fa292b1a9f766e92cdb6654a50a330323d4d672af8ce8108527)
+[containers] before=25
+$ docker run --rm --network=none --pull=never --runtime=runc --env=TORCH_DEVICE_BACKEND_AUTOLOAD=0 --env=PYTHONSAFEPATH=1 --name flagrt-smoke-parent-20261222T073119Z --label flagrt.smoke.run=20261222T073119Z --env FLAGRT_SMOKE_EXPECTED={"wheels":[{"distribution":"flagos-device-context","module":"runtime","version_attr":"__component_version__","version":"0.5.0","wheel_sha256":"ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835","wheel_filename":"flagos_device_context-0.5.0-py3-none-any.whl"},{"distribution":"flagmemory","module":"flagmemory","version_attr":"__version__","version":"0.3.0","wheel_sha256":"38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665","wheel_filename":"flagmemory-0.3.0-py3-none-any.whl"},{"distribution":"flagrt-framework-adapter","module":"flagrt_adapter","version_attr":null,"version":"0.4.0","wheel_sha256":"11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166","wheel_filename":"flagrt_framework_adapter-0.4.0-py3-none-any.whl"}],"plugin":{"distribution":"vllm-plugin-fl","module":"vllm_fl","commit":"b15ff43d94dbe7a8ae5e8d63cf04c5daf336e977","version":"0.3.0rc2.post3+gb15ff43d94dbe7a8ae5e8d63cf04c5daf336e977"}} -i --entrypoint /usr/local/bin/python3 sha256:6cd05dcdcf306fa292b1a9f766e92cdb6654a50a330323d4d672af8ce8108527 - parent
+[rc] 0
+[container stdout, result line omitted]
+  | [0;33m[WARN][0m 2026-12-22 15:31:26.695 [UKI][PID 1][TID 1] [ppu_interface.cpp:648] Failed to open /dev/alixpu
+  | [0;33m[WARN][0m 2026-12-22 15:31:26.696 [UKI][PID 1][TID 1] [ppu_interface.cpp:648] Failed to open /dev/alixpu
+  | [0;33m[WARN][0m 2026-12-22 15:31:29.024 [UKI][PID 1][TID 1] [ppu_interface.cpp:648] Failed to open /dev/alixpu
+[container stderr]
+  | /usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:1061: UserWarning: Can't initialize NVML
+  |   raw_cnt = _raw_device_count_nvml()
+  | /usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:1113: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:119.)
+  |   r = torch._C._cuda_getDeviceCount() if nvml_count < 0 else nvml_count
+  | /usr/local/lib/python3.12/site-packages/flag_gems/utils/device_info.py:34: UserWarning: [device_info] Failed to get current device, fallback to device_id=0.
+  |   warnings.warn(
+  | /usr/local/lib/python3.12/site-packages/flag_gems/utils/device_info.py:46: UserWarning: [device_info] Failed to get device properties for device_id=0, fallback to None.
+  |   warnings.warn(
+  | /usr/local/lib/python3.12/site-packages/flag_gems/utils/device_info.py:65: UserWarning: [device_info] Failed to get device capability for device_id=0 using torch_device_fn, fallback to (0, 0).
+  |   warnings.warn(
+[result] overall=PASS
+$ docker run --rm --network=none --pull=never --runtime=runc --env=TORCH_DEVICE_BACKEND_AUTOLOAD=0 --env=PYTHONSAFEPATH=1 --name flagrt-smoke-installed-20261222T073119Z --label flagrt.smoke.run=20261222T073119Z --env FLAGRT_SMOKE_EXPECTED={"wheels":[{"distribution":"flagos-device-context","module":"runtime","version_attr":"__component_version__","version":"0.5.0","wheel_sha256":"ef24fd3558bef42a9d1ffd867d28d62d6d557e5193acbd0b8d977e482105a835","wheel_filename":"flagos_device_context-0.5.0-py3-none-any.whl"},{"distribution":"flagmemory","module":"flagmemory","version_attr":"__version__","version":"0.3.0","wheel_sha256":"38fa973fae7fb2984d89925e7e56daf4317aba784f360471358d64a4944f3665","wheel_filename":"flagmemory-0.3.0-py3-none-any.whl"},{"distribution":"flagrt-framework-adapter","module":"flagrt_adapter","version_attr":null,"version":"0.4.0","wheel_sha256":"11bf3699d9c15e6370d125483490f4258718b43f27b6c89fab9bb1eeb9a5f166","wheel_filename":"flagrt_framework_adapter-0.4.0-py3-none-any.whl"}],"plugin":{"distribution":"vllm-plugin-fl","module":"vllm_fl","commit":"b15ff43d94dbe7a8ae5e8d63cf04c5daf336e977","version":"0.3.0rc2.post3+gb15ff43d94dbe7a8ae5e8d63cf04c5daf336e977"}} -i --entrypoint /usr/local/bin/python3 sha256:12186e4d1773badd35d00f4af7af483f0da196450ea11ff4b43b510b081f3e31 - installed
+[rc] 0
+[container stdout, result line omitted]
+  | [0;33m[WARN][0m 2026-12-22 15:31:32.942 [UKI][PID 1][TID 1] [ppu_interface.cpp:648] Failed to open /dev/alixpu
+  | [0;33m[WARN][0m 2026-12-22 15:31:32.942 [UKI][PID 1][TID 1] [ppu_interface.cpp:648] Failed to open /dev/alixpu
+  | [0;33m[WARN][0m 2026-12-22 15:31:35.340 [UKI][PID 1][TID 1] [ppu_interface.cpp:648] Failed to open /dev/alixpu
+[container stderr]
+  | /usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:1061: UserWarning: Can't initialize NVML
+  |   raw_cnt = _raw_device_count_nvml()
+  | /usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:1113: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:119.)
+  |   r = torch._C._cuda_getDeviceCount() if nvml_count < 0 else nvml_count
+  | /usr/local/lib/python3.12/site-packages/flag_gems/utils/device_info.py:34: UserWarning: [device_info] Failed to get current device, fallback to device_id=0.
+  |   warnings.warn(
+  | /usr/local/lib/python3.12/site-packages/flag_gems/utils/device_info.py:46: UserWarning: [device_info] Failed to get device properties for device_id=0, fallback to None.
+  |   warnings.warn(
+  | /usr/local/lib/python3.12/site-packages/flag_gems/utils/device_info.py:65: UserWarning: [device_info] Failed to get device capability for device_id=0 using torch_device_fn, fallback to (0, 0).
+  |   warnings.warn(
+[result] overall=PASS
+[containers] after=25 added=0 removed=0 probe_residue=0
+# exit_code: 0
+# ended: 2026-12-22 15:31:35 +0800

@@ -1,0 +1,3 @@
+[WARN] vllm_plugin_fl: 父镜像以 editable 装着发行包 vllm_plugin_fl（源码 file:///opt/vllm-plugin-FL），但成品镜像 flagrt/thead-ppu-runtime:vllm024-gems540-1012-components-v3-x86_64 实测已是非 editable 安装（版本 0.3.0rc2.post3+gb15ff43d94dbe7a8ae5e8d63cf04c5daf336e977） —— 不按父镜像的结论记入 baked_repos（install: editable-in-image 只描述成品里实际仍是 editable 的安装，ENV-SPEC §3.1）
+[WARN] vllm: 继承自父镜像的 editable 安装，源码位于镜像内 file:///opt/vllm，记为固化资产（install: editable-in-image，ENV-SPEC §2.1）
+[OK] 镜像基线已生成 -> dev/images/thead-ppu-runtime/v3/image.baseline.yaml

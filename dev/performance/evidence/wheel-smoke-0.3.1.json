@@ -1,0 +1,310 @@
+{
+  "schema": "flagrt.wheel-smoke/v1",
+  "recorded_at": "2026-12-21T02:31:58.090262+00:00",
+  "wheel": {
+    "filename": "flagperf_inference-0.3.1-py3-none-any.whl",
+    "sha256": "976125978d0c114c210b18537b46d14c3dad5dd92d30fffbdb2c85827286918c",
+    "size_bytes": 803665
+  },
+  "expected_version": "0.3.1",
+  "python_bin": "/usr/local/python3.11.15/bin/python3",
+  "images": {
+    "flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64": {
+      "ref": "flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64",
+      "id": "sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581",
+      "rc": 0,
+      "overall": "PASS",
+      "parent_absent": true,
+      "install": {
+        "rc": 0,
+        "stdout": "Processing /tmp/flagperf-wheel/flagperf_inference-0.3.1-py3-none-any.whl\nInstalling collected packages: flagperf-inference\nSuccessfully installed flagperf-inference-0.3.1",
+        "stderr": "WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning."
+      },
+      "package_diff": {
+        "added": {
+          "flagperf-inference": "0.3.1"
+        },
+        "removed": {},
+        "changed": {}
+      },
+      "safe_probe": {
+        "safe_path": true,
+        "cwd": "/tmp",
+        "interpreter": "/usr/local/python3.11.15/bin/python3",
+        "distribution_version": "0.3.1",
+        "module_version": "0.3.1",
+        "version_match": true,
+        "module_path": "/usr/local/python3.11.15/lib/python3.11/site-packages/flagprof/__init__.py",
+        "in_site_packages": true,
+        "owned_by_distribution": true,
+        "record_hash_match": true,
+        "shadow_paths": [],
+        "torch_imported_on_load": false,
+        "torch_imported_after_noop": false,
+        "vendors": {
+          "thead": "1",
+          "kunlunxin": "1",
+          "biren": "1",
+          "cambricon": "1",
+          "ascend": "4",
+          "nvidia": "2"
+        },
+        "coexistence": {
+          "flagos-device-context": {
+            "present": true,
+            "version": "0.4.0",
+            "module_version": "0.4.0",
+            "module_path": "/usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py",
+            "in_site_packages": true
+          },
+          "flagmemory": {
+            "present": true,
+            "version": "0.3.0",
+            "module_version": "0.3.0",
+            "module_path": "/usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/__init__.py",
+            "in_site_packages": true
+          },
+          "flagrt-framework-adapter": {
+            "present": true,
+            "version": "0.4.0",
+            "module_version": null,
+            "module_path": "/usr/local/python3.11.15/lib/python3.11/site-packages/flagrt_adapter/__init__.py",
+            "in_site_packages": true
+          }
+        },
+        "cli_checks": {
+          "version": {
+            "rc": 0,
+            "stdout_head": [
+              "flagprof 0.3.1"
+            ],
+            "stderr_head": []
+          },
+          "init_list": {
+            "rc": 0,
+            "stdout_head": [
+              "quickstart",
+              "cpu-demo"
+            ],
+            "stderr_head": []
+          },
+          "init_quickstart": {
+            "rc": 0,
+            "stdout_head": [
+              "[OK] 配置文件 /tmp/fp-smoke-init-qer7f3g5/flagprof.yaml"
+            ],
+            "stderr_head": []
+          },
+          "init_cpu_demo": {
+            "rc": 0,
+            "stdout_head": [
+              "[OK] 配置文件 /tmp/fp-smoke-init-qer7f3g5/cpu_demo.yaml"
+            ],
+            "stderr_head": []
+          },
+          "run_cpu_demo": {
+            "rc": 0,
+            "stdout_head": [
+              "{\"schema\": \"flagprof-workflow-summary/1\", \"mode\": \"single\", \"status\": \"complete\", \"exit_code\": 0, \"job_dir\": \"/tmp/fp-smoke-init-qer7f3g5/cpu-job\", \"config_source\": \"/tmp/fp-smoke-init-qer7f3g5/cpu_demo.yaml\", \"value_sources\": {\"schema_version\": \"config\", \"mode\": \"config\", \"name\": \"config\", \"target.type\": \"config\", \"target.task\": \"config\", \"hardware.vendor\": \"config\", \"hardware.nproc\": \"config\", \"hardware.device\": \"config\", \"profile.preset\": \"config\", \"runner.package\": \"config\", \"runner.arch\": \"config\", \"runner.seed\": \"config\", \"runner.dtype\": \"config\", \"runner.batch_size\": \"config\", \"runner.warmup\": \"config\", \"runner.forwards\": \"config\", \"runner.repeats\": \"default\", \"runner.numerics\": \"default\", \"output.dir\": \"config\", \"output.verify\": \"config\", \"output.report\": \"config\", \"output.job_dir\": \"--out\", \"output.attach_runner_results\": \"default\", \"components.flagtree\": \"default\", \"components.flaggems.enabled\": \"default\"}, \"output_type\": \"runner\", \"component_owner\": \"runner\", \"vendor\": null, \"artifacts\": [{\"type\": \"package\", \"path\": \"/tmp/fp-smoke-init-qer7f3g5/cpu-job/inputs/ctr-package/manifest.json\", \"variant\": \"single\"}, {\"type\": \"result\", \"path\": \"/tmp/fp-smoke-init-qer7f3g5/cpu-job/report/result.json\", \"variant\": \"single\"}, {\"type\": \"report\", \"path\": \"/tmp/fp-smoke-init-qer7f3g5/cpu-job/report/report.html\", \"variant\": \"single\"}, {\"type\": \"runner\", \"path\": \"/tmp/fp-smoke-init-qer7f3g5/cpu-job/runner-outputs/runner.json\", \"rank\": 0, \"variant\": \"single\"}, {\"type\": \"config\", \"path\": \"/tmp/fp-smoke-init-qer7f3g5/cpu-job/resolved-config.json\"}, {\"type\": \"replay\", \"path\": \"/tmp/fp-smoke-init-qer7f3g5/cpu-job/commands.sh\"}], \"evidence\": [{\"subject\": \"runner.forward\", \"status\": \"ok\", \"reasons\": [], \"source\": \"/tmp/fp-smoke-init-qer7f3g5/cpu-job/report/result.json\", \"rank\": 0, \"phase\": \"measure\", \"shape\": {\"batch\": 4, \"samples\": {\"inputs\": {\"dense\": {\"dtype\": \"torch.float32\", \"shape\": [4, 13]}, \"hist_ids\": {\"dtype\": \"torch.int64\", \"shape\": [4, 20]}, \"hist_mask\": {\"dtype\": \"torch.bool\", \"shape\": [4, 20]}, \"sparse\": {\"dtype\": \"torch.int64\", \"shape\": [4, 26]}}, \"samples\": [\"0\", \"1\", \"2\", \"3\"]}}, \"observations\": 3, \"mean_ns\": 1411826.3333333333, \"median_ns\": 1416276, \"p95_ns\": 1439048, \"variant\": \"single\"}, {\"subject\": \"runner.forward\", \"status\": \"ok\", \"reasons\": [], \"source\": \"/tmp/fp-smoke-init-qer7f3g5/cpu-job/report/result.json\", \"rank\": 0, \"phase\": \"measure\", \"shape\": {\"batch\": 4, \"samples\": {\"inputs\": {\"dense\": {\"dtype\": \"torch.float32\", \"shape\": [4, 13]}, \"hist_ids\": {\"dtype\": \"torch.int64\", \"shape\": [4, 20]}, \"hist_mask\": {\"dtype\": \"torch.bool\", \"shape\": [4, 20]}, \"sparse\": {\"dtype\": \"torch.int64\", \"shape\": [4, 26]}}, \"samples\": [\"4\", \"5\", \"6\", \"7\"]}}, \"observations\": 3, \"mean_ns\": 1370441.3333333333, \"median_ns\": 1359444, \"p95_ns\": 1404666, \"variant\": \"single\"}], \"steps\": [{\"id\": \"make-package\", \"variant\": \"single\", \"argv\": [\"/usr/local/python3.11.15/bin/python3\", \"-B\", \"-m\", \"flagprof.targets.make_ctr_package\", \"--samples\", \"8\", \"--seed\", \"531\", \"--out\", \"/tmp/fp-smoke-init-qer7f3g5/cpu-job/inputs/ctr-package\"], \"cwd\": \"/tmp/fp-smoke-init-qer7f3g5/cpu-job\", \"depends_on\": [], \"log\": \"/tmp/fp-smoke-init-qer7f3g5/cpu-job/logs/01-make-package.stdout\", \"stderr\": \"/tmp/fp-smoke-init-qer7f3g5/cpu-job/logs/01-make-package.stderr\", \"exit_code\": 0, \"elapsed_s\": 1.552348}, {\"id\": \"runner\", \"variant\": \"single\", \"argv\": [\"/usr/local/python3.11.15/bin/python3\", \"-B\", \"-m\", \"flagprof.runner\", \"--task\", \"ctr\", \"--arch\", \"dlrm\", \"--batch-size\", \"4\", \"--dtype\", \"float32\", \"--forwards\", \"3\", \"--numerics\", \"default\", \"--package\", \"/tmp/fp-smoke-init-qer7f3g5/cpu-job/inputs/ctr-package\", \"--repeats\", \"1\", \"--seed\", \"531\", \"--warmup\", \"1\", \"--device\", \"cpu\", \"--outputs\", \"/tmp/fp-smoke-init-qer7f3g5/cpu-job/runner-outputs\", \"--flaggems\", \"off\"], \"cwd\": \"/tmp/fp-smoke-init-qer7f3g5/cpu-job\", \"depends_on\": [\"make-package\"], \"log\": \"/tmp/fp-smoke-init-qer7f3g5/cpu-job/logs/02-runner.stdout\", \"stderr\": \"/tmp/fp-smoke-init-qer7f3g5/cpu-job/logs/02-runner.stderr\", \"exit_code\": 0, \"elapsed_s\": 2.005398}, {\"id\": \"report\", \"variant\": \"single\", \"argv\": [\"/usr/local/python3.11.15/bin/python3\", \"-B\", \"-m\", \"flagprof\", \"report\", \"baseline\", \"--out\", \"/tmp/fp-smoke-init-qer7f3g5/cpu-job/report\", \"--runner-results\", \"/tmp/fp-smoke-init-qer7f3g5/cpu-job/runner-outputs/runner.json\"], \"cwd\": \"/tmp/fp-smoke-init-qer7f3g5/cpu-job\", \"depends_on\": [\"runner\"], \"log\": \"/tmp/fp-smoke-init-qer7f3g5/cpu-job/logs/03-report.stdout\", \"stderr\": \"/tmp/fp-smoke-init-qer7f3g5/cpu-job/logs/03-report.stderr\", \"exit_code\": 0, \"elapsed_s\": 0.222838}], \"skipped\": {\"inspect\": \"runner 没有待校验的 Store\"}}"
+            ],
+            "stderr_head": [
+              "[flagprof] 检查工作流配置 [\\]  阶段 0.0s / 总计 0.0s",
+              "[flagprof] 检查工作流配置 [\\]  阶段 0.0s / 总计 0.0s 完成"
+            ],
+            "report_html_bytes": 122220
+          },
+          "telemetry_help": {
+            "rc": 0,
+            "stdout_head": [
+              "usage: flagprof telemetry check [-h] --vendor",
+              "                                {thead,kunlunxin,biren,cambricon,ascend,nvidia}"
+            ],
+            "stderr_head": []
+          },
+          "training_module_help": {
+            "rc": 0,
+            "stdout_head": [
+              "usage: __main__.py [-h]",
+              "                   [--task {classification,causal-lm,ctr,embedding,rerank}]"
+            ],
+            "stderr_head": []
+          },
+          "make_ctr_help": {
+            "rc": 0,
+            "stdout_head": [
+              "usage: flagprof-make-ctr [-h] [--samples SAMPLES] [--seed SEED]",
+              "                         [--archs ARCHS] --out OUT"
+            ],
+            "stderr_head": []
+          },
+          "batch_help": {
+            "rc": 0,
+            "stdout_head": [
+              "usage: flagprof-batch [-h] (--config CONFIG | --example {cpu,models,hf2})",
+              "                      [--out OUT] [--device DEVICE] [--filter FILTER]"
+            ],
+            "stderr_head": []
+          },
+          "op_micro_help": {
+            "rc": 0,
+            "stdout_head": [
+              "usage: flagprof-op-micro [-h] --out OUT --label LABEL [--device DEVICE]",
+              "                         [--iters ITERS]"
+            ],
+            "stderr_head": []
+          }
+        },
+        "overall": "PASS"
+      }
+    },
+    "flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64": {
+      "ref": "flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-components-cann-shmem1.6.0-v4-arm64",
+      "id": "sha256:9d3b597d60b684714de00a848f65c880ab4ba823d7efa19ef5eead6bb83b12cc",
+      "rc": 0,
+      "overall": "PASS",
+      "parent_absent": true,
+      "install": {
+        "rc": 0,
+        "stdout": "Processing /tmp/flagperf-wheel/flagperf_inference-0.3.1-py3-none-any.whl\nInstalling collected packages: flagperf-inference\nSuccessfully installed flagperf-inference-0.3.1",
+        "stderr": "WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning."
+      },
+      "package_diff": {
+        "added": {
+          "flagperf-inference": "0.3.1"
+        },
+        "removed": {},
+        "changed": {}
+      },
+      "safe_probe": {
+        "safe_path": true,
+        "cwd": "/tmp",
+        "interpreter": "/usr/local/python3.11.15/bin/python3",
+        "distribution_version": "0.3.1",
+        "module_version": "0.3.1",
+        "version_match": true,
+        "module_path": "/usr/local/python3.11.15/lib/python3.11/site-packages/flagprof/__init__.py",
+        "in_site_packages": true,
+        "owned_by_distribution": true,
+        "record_hash_match": true,
+        "shadow_paths": [],
+        "torch_imported_on_load": false,
+        "torch_imported_after_noop": false,
+        "vendors": {
+          "thead": "1",
+          "kunlunxin": "1",
+          "biren": "1",
+          "cambricon": "1",
+          "ascend": "4",
+          "nvidia": "2"
+        },
+        "coexistence": {
+          "flagos-device-context": {
+            "present": true,
+            "version": "0.4.0",
+            "module_version": "0.4.0",
+            "module_path": "/usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py",
+            "in_site_packages": true
+          },
+          "flagmemory": {
+            "present": true,
+            "version": "0.3.0",
+            "module_version": "0.3.0",
+            "module_path": "/usr/local/python3.11.15/lib/python3.11/site-packages/flagmemory/__init__.py",
+            "in_site_packages": true
+          },
+          "flagrt-framework-adapter": {
+            "present": true,
+            "version": "0.4.0",
+            "module_version": null,
+            "module_path": "/usr/local/python3.11.15/lib/python3.11/site-packages/flagrt_adapter/__init__.py",
+            "in_site_packages": true
+          }
+        },
+        "cli_checks": {
+          "version": {
+            "rc": 0,
+            "stdout_head": [
+              "flagprof 0.3.1"
+            ],
+            "stderr_head": []
+          },
+          "init_list": {
+            "rc": 0,
+            "stdout_head": [
+              "quickstart",
+              "cpu-demo"
+            ],
+            "stderr_head": []
+          },
+          "init_quickstart": {
+            "rc": 0,
+            "stdout_head": [
+              "[OK] 配置文件 /tmp/fp-smoke-init-tbk1y6jm/flagprof.yaml"
+            ],
+            "stderr_head": []
+          },
+          "init_cpu_demo": {
+            "rc": 0,
+            "stdout_head": [
+              "[OK] 配置文件 /tmp/fp-smoke-init-tbk1y6jm/cpu_demo.yaml"
+            ],
+            "stderr_head": []
+          },
+          "run_cpu_demo": {
+            "rc": 0,
+            "stdout_head": [
+              "{\"schema\": \"flagprof-workflow-summary/1\", \"mode\": \"single\", \"status\": \"complete\", \"exit_code\": 0, \"job_dir\": \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job\", \"config_source\": \"/tmp/fp-smoke-init-tbk1y6jm/cpu_demo.yaml\", \"value_sources\": {\"schema_version\": \"config\", \"mode\": \"config\", \"name\": \"config\", \"target.type\": \"config\", \"target.task\": \"config\", \"hardware.vendor\": \"config\", \"hardware.nproc\": \"config\", \"hardware.device\": \"config\", \"profile.preset\": \"config\", \"runner.package\": \"config\", \"runner.arch\": \"config\", \"runner.seed\": \"config\", \"runner.dtype\": \"config\", \"runner.batch_size\": \"config\", \"runner.warmup\": \"config\", \"runner.forwards\": \"config\", \"runner.repeats\": \"default\", \"runner.numerics\": \"default\", \"output.dir\": \"config\", \"output.verify\": \"config\", \"output.report\": \"config\", \"output.job_dir\": \"--out\", \"output.attach_runner_results\": \"default\", \"components.flagtree\": \"default\", \"components.flaggems.enabled\": \"default\"}, \"output_type\": \"runner\", \"component_owner\": \"runner\", \"vendor\": null, \"artifacts\": [{\"type\": \"package\", \"path\": \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job/inputs/ctr-package/manifest.json\", \"variant\": \"single\"}, {\"type\": \"result\", \"path\": \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job/report/result.json\", \"variant\": \"single\"}, {\"type\": \"report\", \"path\": \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job/report/report.html\", \"variant\": \"single\"}, {\"type\": \"runner\", \"path\": \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job/runner-outputs/runner.json\", \"rank\": 0, \"variant\": \"single\"}, {\"type\": \"config\", \"path\": \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job/resolved-config.json\"}, {\"type\": \"replay\", \"path\": \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job/commands.sh\"}], \"evidence\": [{\"subject\": \"runner.forward\", \"status\": \"ok\", \"reasons\": [], \"source\": \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job/report/result.json\", \"rank\": 0, \"phase\": \"measure\", \"shape\": {\"batch\": 4, \"samples\": {\"inputs\": {\"dense\": {\"dtype\": \"torch.float32\", \"shape\": [4, 13]}, \"hist_ids\": {\"dtype\": \"torch.int64\", \"shape\": [4, 20]}, \"hist_mask\": {\"dtype\": \"torch.bool\", \"shape\": [4, 20]}, \"sparse\": {\"dtype\": \"torch.int64\", \"shape\": [4, 26]}}, \"samples\": [\"0\", \"1\", \"2\", \"3\"]}}, \"observations\": 3, \"mean_ns\": 1388115, \"median_ns\": 1379394, \"p95_ns\": 1413166, \"variant\": \"single\"}, {\"subject\": \"runner.forward\", \"status\": \"ok\", \"reasons\": [], \"source\": \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job/report/result.json\", \"rank\": 0, \"phase\": \"measure\", \"shape\": {\"batch\": 4, \"samples\": {\"inputs\": {\"dense\": {\"dtype\": \"torch.float32\", \"shape\": [4, 13]}, \"hist_ids\": {\"dtype\": \"torch.int64\", \"shape\": [4, 20]}, \"hist_mask\": {\"dtype\": \"torch.bool\", \"shape\": [4, 20]}, \"sparse\": {\"dtype\": \"torch.int64\", \"shape\": [4, 26]}}, \"samples\": [\"4\", \"5\", \"6\", \"7\"]}}, \"observations\": 3, \"mean_ns\": 1344743.6666666667, \"median_ns\": 1349594, \"p95_ns\": 1371205, \"variant\": \"single\"}], \"steps\": [{\"id\": \"make-package\", \"variant\": \"single\", \"argv\": [\"/usr/local/python3.11.15/bin/python3\", \"-B\", \"-m\", \"flagprof.targets.make_ctr_package\", \"--samples\", \"8\", \"--seed\", \"531\", \"--out\", \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job/inputs/ctr-package\"], \"cwd\": \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job\", \"depends_on\": [], \"log\": \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job/logs/01-make-package.stdout\", \"stderr\": \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job/logs/01-make-package.stderr\", \"exit_code\": 0, \"elapsed_s\": 1.530385}, {\"id\": \"runner\", \"variant\": \"single\", \"argv\": [\"/usr/local/python3.11.15/bin/python3\", \"-B\", \"-m\", \"flagprof.runner\", \"--task\", \"ctr\", \"--arch\", \"dlrm\", \"--batch-size\", \"4\", \"--dtype\", \"float32\", \"--forwards\", \"3\", \"--numerics\", \"default\", \"--package\", \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job/inputs/ctr-package\", \"--repeats\", \"1\", \"--seed\", \"531\", \"--warmup\", \"1\", \"--device\", \"cpu\", \"--outputs\", \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job/runner-outputs\", \"--flaggems\", \"off\"], \"cwd\": \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job\", \"depends_on\": [\"make-package\"], \"log\": \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job/logs/02-runner.stdout\", \"stderr\": \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job/logs/02-runner.stderr\", \"exit_code\": 0, \"elapsed_s\": 2.302662}, {\"id\": \"report\", \"variant\": \"single\", \"argv\": [\"/usr/local/python3.11.15/bin/python3\", \"-B\", \"-m\", \"flagprof\", \"report\", \"baseline\", \"--out\", \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job/report\", \"--runner-results\", \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job/runner-outputs/runner.json\"], \"cwd\": \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job\", \"depends_on\": [\"runner\"], \"log\": \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job/logs/03-report.stdout\", \"stderr\": \"/tmp/fp-smoke-init-tbk1y6jm/cpu-job/logs/03-report.stderr\", \"exit_code\": 0, \"elapsed_s\": 0.223315}], \"skipped\": {\"inspect\": \"runner 没有待校验的 Store\"}}"
+            ],
+            "stderr_head": [
+              "[flagprof] 检查工作流配置 [-]  阶段 0.0s / 总计 0.0s",
+              "[flagprof] 检查工作流配置 [-]  阶段 0.0s / 总计 0.0s 完成"
+            ],
+            "report_html_bytes": 122245
+          },
+          "telemetry_help": {
+            "rc": 0,
+            "stdout_head": [
+              "usage: flagprof telemetry check [-h] --vendor",
+              "                                {thead,kunlunxin,biren,cambricon,ascend,nvidia}"
+            ],
+            "stderr_head": []
+          },
+          "training_module_help": {
+            "rc": 0,
+            "stdout_head": [
+              "usage: __main__.py [-h]",
+              "                   [--task {classification,causal-lm,ctr,embedding,rerank}]"
+            ],
+            "stderr_head": []
+          },
+          "make_ctr_help": {
+            "rc": 0,
+            "stdout_head": [
+              "usage: flagprof-make-ctr [-h] [--samples SAMPLES] [--seed SEED]",
+              "                         [--archs ARCHS] --out OUT"
+            ],
+            "stderr_head": []
+          },
+          "batch_help": {
+            "rc": 0,
+            "stdout_head": [
+              "usage: flagprof-batch [-h] (--config CONFIG | --example {cpu,models,hf2})",
+              "                      [--out OUT] [--device DEVICE] [--filter FILTER]"
+            ],
+            "stderr_head": []
+          },
+          "op_micro_help": {
+            "rc": 0,
+            "stdout_head": [
+              "usage: flagprof-op-micro [-h] --out OUT --label LABEL [--device DEVICE]",
+              "                         [--iters ITERS]"
+            ],
+            "stderr_head": []
+          }
+        },
+        "overall": "PASS"
+      }
+    }
+  },
+  "overall": "PASS"
+}

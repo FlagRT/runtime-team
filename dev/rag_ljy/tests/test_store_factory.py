@@ -11,6 +11,7 @@ from rag_engine.stores.factory import create_retrieval_store
     [
         ("elasticsearch", "rag_engine.stores.elasticsearch", "ElasticsearchStore"),
         ("milvus", "rag_engine.stores.milvus", "MilvusStore"),
+        ("faiss", "rag_engine.stores.faiss_store", "FaissStore"),
     ],
 )
 def test_factory_creates_only_the_selected_backend(

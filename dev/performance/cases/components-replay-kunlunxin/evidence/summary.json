@@ -1,0 +1,509 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "case": "components-replay-kunlunxin",
+  "flagperf": "18fa059eee7f8463a934e4f718e56003c98c79c7",
+  "runtime_team_base": "438c8b10704991cd737fe918f6a2f2e64d60f4e3",
+  "executed_at": "2026-12-29T16:26:38+08:00",
+  "mode": "runtime",
+  "groups": {
+    "runtime": {
+      "group": "runtime",
+      "started": "2026-12-29T16:26:38+08:00",
+      "image": {
+        "ref": "flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-components-v3-x86_64",
+        "id": "sha256:c7f5fae7901279096d0df971222564b86b8133a342929179a54f3b28dc0d2d5d"
+      },
+      "environment": "dev/images/kunlun-operator-runtime/v3/env/v0",
+      "checks": {
+        "all_31_boundaries_and_tensors_paired": true,
+        "numeric_component_divergence": true,
+        "at_least_four_ready_calls": true,
+        "fixed_input_and_outputs": true,
+        "oracle_and_component_routes": true,
+        "performance_traces_and_comparison": true,
+        "undeclared_differences_rejected": true,
+        "replay_softmax": true,
+        "replay_pow": true,
+        "archive_restored_and_recomputed": true,
+        "offline_html_redrawn": true,
+        "environment": true,
+        "cleanup": true
+      },
+      "metrics": {
+        "cards": [
+          6
+        ],
+        "logical_devices": [
+          0
+        ],
+        "model_sha256": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd",
+        "inputs_sha256": "31dcd38100f43acb9da540f9ffb003f05723b29de68785cc04324b981cd1d083",
+        "accuracy": {
+          "comparison_status": "comparable",
+          "declaration": {
+            "differences": [
+              "flaggems",
+              "include"
+            ],
+            "note": "P800 团队运行环境同精度 BF16、同 FlagTree 下 FlagGems(pow_tensor_scalar, add) 精度组件对照与第 9 层算子敏感度采集。"
+          },
+          "paired_tensors": 194,
+          "paired_boundaries": 31,
+          "first_status": "ok",
+          "aligned": true,
+          "alignment": {
+            "call_config_mismatch": 0,
+            "call_config_unknown": 0,
+            "misaligned_producer": 0,
+            "misaligned_shape": 0,
+            "only_cmp": 0,
+            "only_ref": 0,
+            "source_unknown": 0,
+            "unscoped": 0
+          },
+          "block_count": 28,
+          "boundary_gaps": {
+            "missing": [],
+            "unexpected": [],
+            "incomplete": []
+          },
+          "final_output": {
+            "scope": "<root>",
+            "boundary": "output",
+            "digest_equal": false,
+            "sample_cosine_min": 0.9997087662751809,
+            "valid_elements": 1024,
+            "differing_elements": 1024,
+            "nonfinite_pair_mismatches": 0,
+            "cosine_similarity": 0.9997087662751809,
+            "mae": 0.0005938242356222645,
+            "max_abs": 0.003194078803062439,
+            "mse": 5.688158763560749e-07,
+            "relative_l2": 0.02413436194622181,
+            "relative_max": 12.021500364553482,
+            "relative_mean": 0.10470414489514296
+          },
+          "first_divergence": {
+            "scope": "<root>.layers.0",
+            "boundary": "out",
+            "call_key": "<root>.layers.0#0#out#0",
+            "max_abs": 0.015625,
+            "relative_l2": 0.002622249023512282,
+            "numeric_difference_observed": true
+          },
+          "op_count": 146,
+          "op_status": "ok",
+          "routed_ops": {
+            "pow_tensor_scalar": 4,
+            "add": 9
+          },
+          "introduced": 7,
+          "replay_statuses": {
+            "replay_operator": 133,
+            "replay_ready": 13
+          },
+          "sides": {
+            "ref": {
+              "dtype": "bfloat16",
+              "device": "cuda:0",
+              "communication": null,
+              "output_sha256": [
+                "332676d173e957fe15e5839b1986b8141d1130cb1d42a7eefc09a26f73939f7a"
+              ],
+              "output_finite": true,
+              "mean_ms": 1986.845,
+              "run_id": "20261229T083226Z-VM-20-4-ubuntu-e07054ac",
+              "flaggems": "off",
+              "include": [],
+              "compiler": {
+                "provider": "flagtree",
+                "source_sha256": "b7f466b35876e9deb9a6c47e091d4a5b971519e5fa259609b814801ec7c94d85",
+                "status": "available",
+                "version": "3.6.0"
+              },
+              "jit_calls": 0,
+              "flaggems_source_sha256": null,
+              "verified_blobs": 194
+            },
+            "cmp": {
+              "dtype": "bfloat16",
+              "device": "cuda:0",
+              "communication": null,
+              "output_sha256": [
+                "a58bb5ffe54b8bf42e25c00303c8f097f7b11d2b15572fe79e0ab2afe6e4a2be"
+              ],
+              "output_finite": true,
+              "mean_ms": 13463.174,
+              "run_id": "20261229T083249Z-VM-20-4-ubuntu-b3d7ef3f",
+              "flaggems": "on",
+              "include": [
+                "pow_tensor_scalar",
+                "add"
+              ],
+              "compiler": {
+                "provider": "flagtree",
+                "source_sha256": "b7f466b35876e9deb9a6c47e091d4a5b971519e5fa259609b814801ec7c94d85",
+                "status": "available",
+                "version": "3.6.0"
+              },
+              "jit_calls": 8,
+              "flaggems_source_sha256": "d1f9d5b983686742504c8e3e25d48f23a5d3547532e3dde0fba4aa5e09bbc0f5",
+              "verified_blobs": 194
+            }
+          },
+          "all_blobs_paired": true,
+          "negative_undeclared": {
+            "status": "not_comparable",
+            "blocking_fields": [
+              "flaggems",
+              "include"
+            ]
+          },
+          "offline_html": {
+            "oracle.identity_diff": 18,
+            "oracle.layer": 31,
+            "oracle.first_divergence": 1,
+            "oracle.propagation": 6,
+            "oracle.layer.quality": 1,
+            "oracle.first_divergence.quality": 1,
+            "oracle.op_sensitivity": 146,
+            "oracle.op_sensitivity.introduced": 7,
+            "oracle.op_sensitivity.amplification": 122,
+            "oracle.op_sensitivity.quality": 1,
+            "oracle.samples": 194
+          }
+        },
+        "performance": {
+          "sides": {
+            "ref": {
+              "dtype": "bfloat16",
+              "device": "cuda:0",
+              "communication": null,
+              "output_sha256": [
+                "332676d173e957fe15e5839b1986b8141d1130cb1d42a7eefc09a26f73939f7a",
+                "332676d173e957fe15e5839b1986b8141d1130cb1d42a7eefc09a26f73939f7a",
+                "332676d173e957fe15e5839b1986b8141d1130cb1d42a7eefc09a26f73939f7a"
+              ],
+              "output_finite": true,
+              "mean_ms": 1632.804,
+              "run_id": "20261229T082827Z-VM-20-4-ubuntu-e6482d48",
+              "traces": 1,
+              "trace_records": 12996,
+              "flaggems": "off",
+              "include": [],
+              "compiler": {
+                "provider": "flagtree",
+                "source_sha256": "b7f466b35876e9deb9a6c47e091d4a5b971519e5fa259609b814801ec7c94d85",
+                "status": "available",
+                "version": "3.6.0"
+              },
+              "jit_calls": 0,
+              "flaggems_source_sha256": null,
+              "status": "ok",
+              "device_events": 12888,
+              "device_work_ns": 43459991,
+              "categories": [
+                {
+                  "category": "compute",
+                  "events": 10694,
+                  "device_work_ns": 37760453,
+                  "association_label": "未关联项目调用"
+                },
+                {
+                  "category": "compute",
+                  "events": 2194,
+                  "device_work_ns": 5699538,
+                  "association_label": "已关联项目调用"
+                }
+              ]
+            },
+            "cmp": {
+              "dtype": "bfloat16",
+              "device": "cuda:0",
+              "communication": null,
+              "output_sha256": [
+                "a58bb5ffe54b8bf42e25c00303c8f097f7b11d2b15572fe79e0ab2afe6e4a2be",
+                "a58bb5ffe54b8bf42e25c00303c8f097f7b11d2b15572fe79e0ab2afe6e4a2be",
+                "a58bb5ffe54b8bf42e25c00303c8f097f7b11d2b15572fe79e0ab2afe6e4a2be"
+              ],
+              "output_finite": true,
+              "mean_ms": 1679.677,
+              "run_id": "20261229T083113Z-VM-20-4-ubuntu-fa476d4d",
+              "traces": 1,
+              "trace_records": 12996,
+              "flaggems": "on",
+              "include": [
+                "pow_tensor_scalar",
+                "add"
+              ],
+              "compiler": {
+                "provider": "flagtree",
+                "source_sha256": "b7f466b35876e9deb9a6c47e091d4a5b971519e5fa259609b814801ec7c94d85",
+                "status": "available",
+                "version": "3.6.0"
+              },
+              "jit_calls": 8,
+              "flaggems_source_sha256": "d1f9d5b983686742504c8e3e25d48f23a5d3547532e3dde0fba4aa5e09bbc0f5",
+              "status": "ok",
+              "device_events": 12888,
+              "device_work_ns": 46618882,
+              "categories": [
+                {
+                  "category": "compute",
+                  "events": 10694,
+                  "device_work_ns": 40124851,
+                  "association_label": "未关联项目调用"
+                },
+                {
+                  "category": "compute",
+                  "events": 1064,
+                  "device_work_ns": 2919540,
+                  "association_label": "已关联项目调用"
+                },
+                {
+                  "category": "compute",
+                  "events": 764,
+                  "device_work_ns": 1990746,
+                  "association_label": "已关联项目调用"
+                },
+                {
+                  "category": "compute",
+                  "events": 366,
+                  "device_work_ns": 1583745,
+                  "association_label": "已关联项目调用"
+                }
+              ]
+            }
+          },
+          "pair_status": "comparable",
+          "declaration": {
+            "differences": [
+              "flaggems",
+              "include"
+            ],
+            "note": "P800 团队运行环境同精度 BF16、同 FlagTree 下 FlagGems(pow_tensor_scalar, add) 性能组件对照。"
+          },
+          "comparable_metrics": 20,
+          "negative_undeclared": "not_comparable",
+          "blocking_reasons": [
+            "workload_identity:different"
+          ],
+          "offline_html": {
+            "comparisons": 1,
+            "window.comparisons": 1,
+            "comparison.metrics": 20,
+            "comparison.source.0": 2,
+            "comparison.source.1": 4
+          }
+        },
+        "replays": {
+          "softmax": {
+            "call_key": "<root>.layers.9.self_attn#0#op:aten::softmax.int/0/0#0",
+            "inputs": {
+              "cmp": {
+                "digest_equal": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "ulp_max": 0,
+                "observed": [],
+                "self_reproduced": true,
+                "links": {
+                  "cmp": {
+                    "matched_rows": 1,
+                    "route_agrees": true,
+                    "reasons": []
+                  },
+                  "ref": {
+                    "matched_rows": 1,
+                    "route_agrees": null,
+                    "reasons": []
+                  }
+                }
+              },
+              "ref": {
+                "digest_equal": true,
+                "max_abs": 0.0,
+                "relative_l2": 0.0,
+                "ulp_max": 0,
+                "observed": [],
+                "self_reproduced": true,
+                "links": {
+                  "cmp": {
+                    "matched_rows": 1,
+                    "route_agrees": true,
+                    "reasons": []
+                  },
+                  "ref": {
+                    "matched_rows": 1,
+                    "route_agrees": null,
+                    "reasons": []
+                  }
+                }
+              }
+            },
+            "offline_html": {
+              "oracle.identity_diff": 18,
+              "oracle.layer": 31,
+              "oracle.first_divergence": 1,
+              "oracle.propagation": 6,
+              "oracle.layer.quality": 1,
+              "oracle.first_divergence.quality": 1,
+              "oracle.op_sensitivity": 146,
+              "oracle.op_sensitivity.introduced": 7,
+              "oracle.op_sensitivity.amplification": 122,
+              "oracle.op_sensitivity.quality": 1,
+              "oracle.perf_links": 292,
+              "oracle.replay": 2,
+              "oracle.samples": 194
+            }
+          },
+          "pow": {
+            "call_key": "<root>.layers.9#0#op:aten::pow.Tensor_Scalar/0/0#0",
+            "inputs": {
+              "cmp": {
+                "digest_equal": false,
+                "max_abs": 28.0,
+                "relative_l2": 7.654504018581431e-07,
+                "ulp_max": 7,
+                "observed": [
+                  {
+                    "function": "pow_tensor_scalar",
+                    "key": "pow.Tensor_Scalar"
+                  }
+                ],
+                "self_reproduced": true,
+                "links": {
+                  "cmp": {
+                    "matched_rows": 1,
+                    "route_agrees": true,
+                    "reasons": []
+                  },
+                  "ref": {
+                    "matched_rows": 1,
+                    "route_agrees": null,
+                    "reasons": []
+                  }
+                }
+              },
+              "ref": {
+                "digest_equal": false,
+                "max_abs": 28.0,
+                "relative_l2": 7.654504018583295e-07,
+                "ulp_max": 7,
+                "observed": [
+                  {
+                    "function": "pow_tensor_scalar",
+                    "key": "pow.Tensor_Scalar"
+                  }
+                ],
+                "self_reproduced": true,
+                "links": {
+                  "cmp": {
+                    "matched_rows": 1,
+                    "route_agrees": true,
+                    "reasons": []
+                  },
+                  "ref": {
+                    "matched_rows": 1,
+                    "route_agrees": null,
+                    "reasons": []
+                  }
+                }
+              }
+            },
+            "offline_html": {
+              "oracle.identity_diff": 18,
+              "oracle.layer": 31,
+              "oracle.first_divergence": 1,
+              "oracle.propagation": 6,
+              "oracle.layer.quality": 1,
+              "oracle.first_divergence.quality": 1,
+              "oracle.op_sensitivity": 146,
+              "oracle.op_sensitivity.introduced": 7,
+              "oracle.op_sensitivity.amplification": 122,
+              "oracle.op_sensitivity.quality": 1,
+              "oracle.perf_links": 292,
+              "oracle.replay": 2,
+              "oracle.samples": 194
+            }
+          }
+        },
+        "archive": {
+          "status": "verified",
+          "files": 148,
+          "bytes": 618717519
+        },
+        "restored_stores": 8
+      },
+      "artifacts": [
+        "job-accuracy/compare-report",
+        "job-perf/compare-report",
+        "negative-perf",
+        "negative-oracle",
+        "empty-declaration.json",
+        "redrawn-oracle",
+        "redrawn-perf",
+        "job-accuracy/inputs/declare.json",
+        "job-perf/inputs/declare.json",
+        "job-replay-softmax/report",
+        "redrawn-softmax",
+        "job-replay-pow/report",
+        "redrawn-pow",
+        "restored-oracle-softmax",
+        "restored-oracle-pow",
+        "archive-components",
+        "restored-oracle",
+        "health.json"
+      ],
+      "limitations": [],
+      "devices": [
+        {
+          "host_device_node": "/dev/xpu5",
+          "device_minor": 5,
+          "uuid": "be9903bc-4332-57cb-a34a-27695d57db60",
+          "driver": "5.0.21.47",
+          "xpu_smi_runtime": "10.2",
+          "total_memory_mib": 98304,
+          "used_memory_mib": 0,
+          "free_memory_mib": 98304,
+          "utilization_percent": 0,
+          "processes_empty": true,
+          "uncorrectable_ecc_counts": [
+            0,
+            0
+          ],
+          "health_status": "observed-clean",
+          "temperature_c": 39.0,
+          "power_w": 93.0,
+          "model": "P800",
+          "pci_bdf": "0000:b6:00.0",
+          "physical_id": 6,
+          "device_major": 195
+        }
+      ],
+      "compose_sha256": "2b56fbf1d21b68e1c3327ff9ef21f6694e8689a717191ae7ccc2baaf5eb1e2d3",
+      "finished": "2026-12-29T16:41:17+08:00"
+    }
+  },
+  "result": "PASS",
+  "tests": {
+    "runtime.all_31_boundaries_and_tensors_paired": "pass",
+    "runtime.numeric_component_divergence": "pass",
+    "runtime.at_least_four_ready_calls": "pass",
+    "runtime.fixed_input_and_outputs": "pass",
+    "runtime.oracle_and_component_routes": "pass",
+    "runtime.performance_traces_and_comparison": "pass",
+    "runtime.undeclared_differences_rejected": "pass",
+    "runtime.replay_softmax": "pass",
+    "runtime.replay_pow": "pass",
+    "runtime.archive_restored_and_recomputed": "pass",
+    "runtime.offline_html_redrawn": "pass",
+    "runtime.environment": "pass",
+    "runtime.cleanup": "pass"
+  },
+  "finished": "2026-12-29T16:41:17+08:00",
+  "counts": {
+    "total": 13,
+    "passed": 13
+  }
+}

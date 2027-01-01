@@ -97,7 +97,8 @@ import time
 from pathlib import Path
 
 _HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(_HERE.parent))
+if not getattr(sys.flags, "safe_path", 0):   # py3.10 无该标志（寒武纪镜像 Python 3.10）
+    sys.path.insert(0, str(_HERE.parent))
 
 import torch  # noqa: E402
 import runtime  # noqa: E402

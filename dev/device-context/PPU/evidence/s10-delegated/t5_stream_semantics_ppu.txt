@@ -1,0 +1,29 @@
+# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121 HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0\,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t456 RUNID=stage6b bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03\,s04\,s05\,s06\,s07\,s08\,s09\,s10\,s11\,s12\,s13
+# cwd: /bmcp_lvm_fs/xliu969/runtime-team-ppu-bake
+# started: 2026-12-20T22:21:53+08:00
+# 入口段：s10，顶层汇总 rc=0，verdict=STREAM_SEMANTICS_PASS: 8/8 子项通过 STREAM_PRIORITY_SCHED_EFFECT_PASS（applicable=True · i STREAM_SEMANTICS_PASS: 8/8 子项通过 STREAM_PRIORITY_SCHED_EFFECT_PASS（applicable=True · i
+# 截选规则：首 12 行、末 36 行及关键字命中的首 12／末 30 行，按原行序去重并标行号，去除行尾空白，隐藏内网连接地址。
+# 原件取回位置：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage6b-20261220-222121/dc_t456/stage6b-t456/t5_stream_semantics_ppu.log
+# 原件 SHA-256：2343f67a51a7072f84ab448cfa3f19ec464e0a2e6c34d8722d1de2abeefa7f71
+1: === probe_stream_semantics_full.py: 多流 Stream 职责子项全量核查（后端无关 V2）===
+2: [env] backend=ppu dev_api=cuda devices=1 torch=2.11.0 runtime=n/a
+3: [S1] 流内顺序: 5.000000（期望 5.0）✅
+4: [S2] 无隐式同步: A=7.0000 B=11.0000 ✅
+5: [S8] 默认流 vs 命名流: 2.0000/4.0000；跨流分配器安全(record_stream)=10.0000 ✅
+6: [S9] 流错误隔离(API级): 流A rc=RuntimeError 流B=6.0000 ✅  ⚠️设备级错误为语义推断
+7: [S10] 生命周期: 1000 次创建销毁（0.08s）后新流仍可用 ✅
+8: [S11] 跨流内存: 6.0000（期望6）✅
+9: [S12] 流优先级: 支持 | range=(0, -3) | 并发 hi=5.0000 lo=8.0000 ✅
+10: [S13] 可见设备数=1<2，跳过（若需验证请放开两张卡）
+11:
+12: STREAM_SEMANTICS_PASS: 8/8 子项通过
+13:   S1_stream_order                  ✅ 流内 4 个 op 按序执行 → 5.000000（期望 5.0）
+14:   S2_no_implicit_sync              ✅ 流A均值=7.0000(期望7) 流B均值=11.0000(期望11)
+15:   S8_default_vs_named_stream       ✅ 默认流=2.0000(期望2) 命名流=4.0000(期望4)；跨流内存安全：record_stream 后复用结果=10.0000(期望10)。注：PyTorch 缓存分配器跨流
+16:   S9_stream_error_isolation        ✅ 【API 调用级隔离·已实测】流A 注入参数类异常（RuntimeError，shape 不匹配）（替代方式：本后端无 ACL 107015 等价错误码）后流B 仍正常执行 → 6
+17:   S10_stream_event_lifecycle       ✅ 1000 次创建销毁（0.08s）后仍可正常创建使用新流（新流结果=9.0000，期望9）
+18:   S11_cross_stream_memory          ✅ 流A分配内存在流B使用（依赖后）→ 6.0000（期望6）
+19:   S12_stream_priority              ✅ 优先级：支持 —— 统一 API 返回=(0, -3)；多流并发结果正确 hi=5.0000(期望5) lo=8.0000(期望8)。注：调度效果需压力测试验证（非本层验收项）。获
+20:   S13_multidevice_stream_bind      ✅ 可见设备数=1 < 2，多设备流绑定不适用（单设备环境跳过）——注意：这是**可见设备数**，多卡验证需放开可见卡（如 CUDA_VISIBLE_DEVICES=6,7）
+21:
+22: 结果已写入 /acceptance-out/dc_t456/stage6b-t456/stream_semantics_full_result_ppu.json

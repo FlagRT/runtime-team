@@ -46,6 +46,18 @@ DC_DIST_BT=${DC_DIST_BT:-}
 MAX_STEPS=${MAX_STEPS:-50}        # 与接入手册训练腿口径一致（别为了快改小）
 REAL_HASH=${REAL_HASH:-97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3}
 DECOY_HASH=${DECOY_HASH:-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz}   # 字典序 > 真 hash
+# ── 固化物口径（2026-12-27 补；两个变量都缺省时逐字等价于原行为）──────────────
+# R           ：两腿组件包目录。缺省 `runtime`（相对 $PROTO 的仓内副本，原行为）；
+#               固化物口径给容器内绝对路径，如 /<site-packages>/runtime。
+# LEG_DC_ROOT ：两腿进程看到的 DC_ROOT。缺省 $PROTO（原行为）；固化物口径给 <site-packages>。
+# R 非缺省时自动追加 PYTHONSAFEPATH=1 与空 PYTHONPATH，使仓内副本不进搜索路径
+#   （ENV-SPEC §3.4 第二条：挂载范围与加载位置是两头，这里管后者）。
+# ⚠️ [0] 版本自证与 P1 口径自检（model_path_parity_check.py）**仍读仓内源码** ——
+#    判据代码必须与历史轮次同源才可比；固化的是被测组件，不是判据。
+R=${R:-runtime}
+LEG_DC_ROOT=${LEG_DC_ROOT:-$PROTO}
+LEG_PYFLAGS=()
+if [ "$R" != runtime ]; then LEG_PYFLAGS=(-e PYTHONSAFEPATH=1 -e PYTHONPATH=); fi
 
 # ⚠️ 证据按 RUNID 分目录、**只追加**（这条坑踩过：驱动脚本用固定目录 + `rm -rf`/`: > log`
 #    会静默销毁上一轮证据，曾把 15 行表格变成 3 行）⇒ 复跑不覆盖历史批次。
@@ -64,6 +76,7 @@ chk() {  # chk <名称> <0=通过>
 echo "############################################################"
 echo "# DC_MODEL 两腿口径复验  $(date '+%F %T')"
 echo "# 容器=$C ｜ 解释器=$PY ｜ 后端=$DC_BACKEND ｜ 选卡变量 $VIS_VAR=$DEVS（推理腿=$INFER_DEV）"
+echo "# 两腿组件包 R=$R ｜ DC_ROOT=$LEG_DC_ROOT ｜ 安全搜索路径=$([ ${#LEG_PYFLAGS[@]} -gt 0 ] && echo 开 || echo 关)"
 echo "# 模型（本实例真实目录）=$MODEL"
 echo "# 宿主工作区=$HOST_WORK ｜ 容器工作区=$WORK"
 echo "############################################################"
@@ -130,37 +143,37 @@ chk "P3-0 合成缓存 + 普通目录软链就绪" $?
 
 echo ""
 echo "=== [2] 推理腿 × HF 缓存根（P2 上半）==="
-dex s2_infer_hub -e "$VIS_VAR=$INFER_DEV" -e DC_BACKEND="$DC_BACKEND" -e DC_ROOT="$PROTO" -e DC_MODEL="$HUB" \
+dex s2_infer_hub -e "$VIS_VAR=$INFER_DEV" -e DC_BACKEND="$DC_BACKEND" -e DC_ROOT="$LEG_DC_ROOT" "${LEG_PYFLAGS[@]}" -e DC_MODEL="$HUB" \
   -e DC_OUT_DIR="$OI" "$C" bash -lc \
-  "cd $PROTO && PYTHONDONTWRITEBYTECODE=1 $PY -u runtime/proto/proto_infer_leg.py --backend $DC_BACKEND --out $OI/infer_hub.json"
+  "cd $PROTO && PYTHONDONTWRITEBYTECODE=1 $PY -u $R/proto/proto_infer_leg.py --backend $DC_BACKEND --out $OI/infer_hub.json"
 grep -aE "\[model\]|INFER_LEG|区分度" "$O/s2_infer_hub.log" | tail -3 | sed 's/^/    /'
 grep -aq "INFER_LEG_PASS" "$O/s2_infer_hub.log"; chk "P2-a 推理腿（缓存根）INFER_LEG_PASS" $?
 
 echo ""
 echo "=== [3] 训练腿 ${MAX_STEPS} 步 × HF 缓存根（P2 下半；**故意不做任何手工 snapshot 解析**）==="
-dex s3_train_hub -e "$VIS_VAR=$DEVS" -e DC_BACKEND="$DC_BACKEND" -e DC_ROOT="$PROTO" \
+dex s3_train_hub -e "$VIS_VAR=$DEVS" -e DC_BACKEND="$DC_BACKEND" -e DC_ROOT="$LEG_DC_ROOT" "${LEG_PYFLAGS[@]}" \
   -e ${DC_DIST_BT:+DC_DIST_BT=$DC_DIST_BT} -e DC_MODEL="$HUB" -e DC_OUT_DIR="$OI" \
   -e MAX_STEPS="$MAX_STEPS" -e BATCH=4 -e SEQ=128 "$C" bash -lc \
   "cd $PROTO && PYTHONDONTWRITEBYTECODE=1 $PY -m torch.distributed.run --standalone --nproc_per_node=2 \
-     runtime/proto/proto_train_leg.py --backend $DC_BACKEND"
+     $R/proto/proto_train_leg.py --backend $DC_BACKEND"
 grep -aE "\[model\]|TRAIN_LEG|loss=" "$O/s3_train_hub.log" | tail -4 | sed 's/^/    /'
 grep -aq "TRAIN_LEG_PASS" "$O/s3_train_hub.log"; chk "P2-b 训练腿（缓存根）TRAIN_LEG_PASS" $?
 
 echo ""
 echo "=== [4] 推理腿 × 普通模型目录（P4 回归）==="
-dex s4_infer_plain -e "$VIS_VAR=$INFER_DEV" -e DC_BACKEND="$DC_BACKEND" -e DC_ROOT="$PROTO" -e DC_MODEL="$PLAIN" \
+dex s4_infer_plain -e "$VIS_VAR=$INFER_DEV" -e DC_BACKEND="$DC_BACKEND" -e DC_ROOT="$LEG_DC_ROOT" "${LEG_PYFLAGS[@]}" -e DC_MODEL="$PLAIN" \
   -e DC_OUT_DIR="$OI" "$C" bash -lc \
-  "cd $PROTO && PYTHONDONTWRITEBYTECODE=1 $PY -u runtime/proto/proto_infer_leg.py --backend $DC_BACKEND --out $OI/infer_plain.json"
+  "cd $PROTO && PYTHONDONTWRITEBYTECODE=1 $PY -u $R/proto/proto_infer_leg.py --backend $DC_BACKEND --out $OI/infer_plain.json"
 grep -aE "\[model\]|INFER_LEG|区分度" "$O/s4_infer_plain.log" | tail -3 | sed 's/^/    /'
 grep -aq "INFER_LEG_PASS" "$O/s4_infer_plain.log"; chk "P4-a 推理腿（普通目录）INFER_LEG_PASS" $?
 
 echo ""
 echo "=== [5] 训练腿 ${MAX_STEPS} 步 × 普通模型目录（P4 回归）==="
-dex s5_train_plain -e "$VIS_VAR=$DEVS" -e DC_BACKEND="$DC_BACKEND" -e DC_ROOT="$PROTO" \
+dex s5_train_plain -e "$VIS_VAR=$DEVS" -e DC_BACKEND="$DC_BACKEND" -e DC_ROOT="$LEG_DC_ROOT" "${LEG_PYFLAGS[@]}" \
   -e ${DC_DIST_BT:+DC_DIST_BT=$DC_DIST_BT} -e DC_MODEL="$PLAIN" -e DC_OUT_DIR="$OI" \
   -e MAX_STEPS="$MAX_STEPS" -e BATCH=4 -e SEQ=128 "$C" bash -lc \
   "cd $PROTO && PYTHONDONTWRITEBYTECODE=1 $PY -m torch.distributed.run --standalone --nproc_per_node=2 \
-     runtime/proto/proto_train_leg.py --backend $DC_BACKEND"
+     $R/proto/proto_train_leg.py --backend $DC_BACKEND"
 grep -aE "\[model\]|TRAIN_LEG|loss=" "$O/s5_train_plain.log" | tail -4 | sed 's/^/    /'
 grep -aq "TRAIN_LEG_PASS" "$O/s5_train_plain.log"; chk "P4-b 训练腿（普通目录）TRAIN_LEG_PASS" $?
 

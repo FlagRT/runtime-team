@@ -1,0 +1,29 @@
+== 910C 固化 0.4.0 真卡最小功能用例 ==
+[env] python=3.11.15 exec=/usr/local/python3.11.15/bin/python3
+[env] ASCEND_RT_VISIBLE_DEVICES='6'
+[env] PYTHONPATH='/usr/local/Ascend/ascend-toolkit/latest/python/site-packages:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe:/usr/local/Ascend/cann-9.0.0/python/site-packages:/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe:'
+[pkg] runtime.__file__ = /usr/local/python3.11.15/lib/python3.11/site-packages/runtime/__init__.py
+[pkg] runtime.__version__ = 0.1.0
+[pkg] runtime.__component_version__ = 0.4.0
+[pkg] dist flagos-device-context = 0.4.0
+  [PASS] P0 包来自 site-packages 且版本 0.4.0 dist=0.4.0 comp=0.4.0 PYTHONPATH=镜像自带CANN路径
+can not use command: npu-smi info
+[fw] torch=2.10.0+cpu torch_npu=2.10.0
+[rt] current_name=ascend device_count=1
+  [PASS] P1 use('ascend') 且 device_count>=1 count=1
+[rt] set_device(0) -> torch.npu.current_device()=0 memory_stats keys=['allocated_mb', 'free_mb', 'total_mb', 'used_mb']
+  [PASS] P2 set_device(0) 生效且 memory_stats 可读 current=0
+[rt] stream=<Stream backend=ascend native=Stream> event=<Event backend=ascend native=NpuEventAdapter> event.query()=True
+  [PASS] P3 create_stream/create_event + record/synchronize/query query=True
+[rt] allocate(4MB) -> keys=['backend', 'handle_id', 'kind', 'ordinal', 'size_bytes'] handle_id=1 ordinal=0
+  [PASS] P4 allocate 返回统一句柄（五公共字段齐全） keys=['backend', 'handle_id', 'kind', 'ordinal', 'size_bytes']
+[rt] record_stream OK; degradations before={'total': 0, 'by_kind': {}} after={'total': 0, 'by_kind': {}}
+  [PASS] P5 Stream.record_stream(tensor) 原生路径不抛错 degradations unchanged
+[rt] handle_count base=0 after_alloc=1 after_free=0
+  [PASS] P6 free 后句柄数回到基线且 synchronize 正常 base=0 alloc=1 free=0
+  [neg] allocate(-1) -> ValueError: size_bytes 必须为正整数，收到 -1
+  [neg] 重复 free -> ValueError: 内存句柄 1 不属于本后端或**已被释放**（重复释放/跨后端误用）—— 如实报错，不静默接受。
+  [PASS] P7 负向反证（allocate(-1) 与重复 free 均报错，句柄数不变） count=0
+  [boundary] allocate(usage_label=, owning_stream=) -> TypeError: allocate() got an unexpected keyword argument 'usage_label'
+  [INFO] P8 0.4.0 无 HANDLE_EXT_KEYS 扩参（该两项属 v0.5.0 接口） hasattr=False
+=== 结果: 8 通过 / 0 失败 ===

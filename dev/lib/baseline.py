@@ -1028,8 +1028,27 @@ def _parent_baseline(ref: str):
     return None, None
 
 
-def _external_base(recipe: _Recipe, warnings: list):
-    """外部基座：无设备读取 pip 元数据补全 L1，镜像内 editable 安装记为固化资产。"""
+# 成品镜像复核是「尽力而为」的附加核对：读不到成品镜像 pip 元数据的各种情形（docker 调用
+# 失败、镜像不在本机、超时、输出不是 JSON）都只降级为告警，见 _external_base 的降级规则。
+PROBE_ERRORS = (BaselineError, OSError, ValueError, subprocess.TimeoutExpired)
+
+
+def _built_image_report(image_ref: str, python_bin: str, warnings: list):
+    """成品镜像的 pip 元数据；取不到返回 None 并告警，不抛出（降级规则见 _external_base）。"""
+    try:
+        return image_python_report(image_ref, python_bin)
+    except PROBE_ERRORS as e:
+        warnings.append(f"成品镜像 {image_ref} 的 pip 元数据读取失败，继承的 editable 安装沿用"
+                        f"父镜像的结论、未经成品镜像复核（本层配方若卸掉过其中某个安装，基线会"
+                        f"照父镜像写出与成品不符的条目）: {e}")
+        return None
+
+
+def _external_base(recipe: _Recipe, warnings: list, image_ref: str):
+    """外部基座：无设备读取 pip 元数据补全 L1，镜像内 editable 安装记为固化资产。
+
+    `image_ref` 是本配方构建出来的成品镜像。L1 事实（provides）描述的是父镜像，仍只读父镜像；
+    继承来的 editable 安装则要拿成品镜像复核（见函数内的「成品镜像复核」）。"""
     base_info = inspect_image(recipe.from_ref)
     digest = next((rd.split("@", 1)[1] for rd in base_info.get("RepoDigests") or []
                    if "@" in rd), None)
@@ -1062,9 +1081,36 @@ def _external_base(recipe: _Recipe, warnings: list):
             provides[pkg] = _strip_local(report["versions"][pkg])
     repos = []
     in_image = {}        # dist -> 镜像内源码绝对路径
+    # ── 成品镜像复核 ──
+    # install 讲的是 pip 的安装形态，即成品里实际装成什么样（ENV-SPEC §3.1「怎么读镜像基线」）。
+    # 上面读的是父镜像的 pip 元数据，只说明「父镜像装成什么样」：本层配方可以把继承来的 editable
+    # 安装卸掉再非 editable 重装（平头哥 v3 即如此），而 _Recipe 只认受支持的固化模式、看不见
+    # pip uninstall —— 这条事实静态解析推不出来，只能从成品镜像取。故继承来的每条 editable 结论
+    # 都以成品镜像 direct_url 的 dir_info.editable 为准：仍是 editable 才记（源码路径与版本改取
+    # 成品镜像的值），已非 editable 或已不存在就不记，并点名告警。
+    # 降级规则：取不到成品镜像的 report（离线、镜像不在本机、docker 调用失败或超时）不让 export
+    # 失败，沿用父镜像结论并告警「未经成品镜像复核」。依据是本文件既有的原则「离线建得出镜像就
+    # 该导得出基线」（export_image 取索引页 wheel sha256 一段）：复核是附加核对，不能反过来成为
+    # 导出的前置条件。父镜像没有 editable 安装时无可复核，也就不读成品镜像。
+    built = _built_image_report(image_ref, python_bin, warnings) if report["editables"] else None
+    versions = built["versions"] if built is not None else report["versions"]
     for dist, e in sorted(report["editables"].items()):
         src = e.get("source", "")
         name = PKG_TO_REPO.get(dist, dist)   # pip 发行名 -> 仓库名，三张表才认得出层级与标签
+        if built is not None and dist not in built["editables"]:
+            # 必须在这里就不记，不能指望 check 去发现：check 不比较 install 的值，而
+            # _check_editable_git 正是按 install == editable-in-image 挑条目去核对镜像内 .git HEAD，
+            # 留着这条等于让工具拿残留的旧源码目录，为一个已被卸掉的安装发「镜像自证」的 PASS。
+            seen = built["versions"].get(dist)
+            actual = (f"实测已是非 editable 安装（版本 {seen}）" if seen
+                      else "实测已不存在（pip 元数据查无此项）")
+            warnings.append(f"{name}: 父镜像以 editable 装着发行包 {dist}（源码 {src}），但成品镜像 "
+                            f"{image_ref} {actual} —— 不按父镜像的结论记入 baked_repos"
+                            f"（install: editable-in-image 只描述成品里实际仍是 editable 的安装，"
+                            f"ENV-SPEC §3.1）")
+            continue
+        if built is not None:
+            src = built["editables"][dist].get("source", src)   # 仍是 editable：以成品镜像为准
         if not src.startswith("file:/"):
             warnings.append(f"{name}: 父镜像的 editable 安装源码不在镜像内（{src}），不记为固化资产")
             continue
@@ -1093,7 +1139,7 @@ def _external_base(recipe: _Recipe, warnings: list):
         provides.pop(dist, None)  # 能对应到 commit 的包只记在 baked_repos，不在 provides 重复
         entry = {"_name": name, "layer": LAYER.get(name, DEFAULT_LAYER), "from": "base_image",
                  "commit": commit,
-                 "version": _strip_local(report["versions"].get(dist) or "") or None,
+                 "version": _strip_local(versions.get(dist) or "") or None,
                  "source_path": src_path,
                  "install": "editable-in-image",
                  "info": repo_info(name, commit, repo_url=e.get("repo_url"))}
@@ -1238,7 +1284,7 @@ def export_image(image_dir, demo=None, env_current=None, image_ref=None) -> int:
         baked_resources = [dict(r) for r in parent.get("baked_resources") or []]
         recipe_files = list(pimg.get("recipe") or [])
     elif recipe.from_ref:
-        base_block, baked_repos = _external_base(recipe, warnings)
+        base_block, baked_repos = _external_base(recipe, warnings, ref)
         baked_resources, recipe_files = [], []
     else:
         base_block, baked_repos, baked_resources, recipe_files = None, [], [], []

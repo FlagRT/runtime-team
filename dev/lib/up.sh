@@ -23,13 +23,30 @@ for arg in "$@"; do
   esac
 done
 
+# 宿主解释器下限见 dev/ENV-SPEC.md §4；先核对版本，再执行基线工具。
+HOST_PYTHON_REQUEST="${FLAGRT_PYTHON:-python3}"
+if ! HOST_PYTHON="$(type -P -- "$HOST_PYTHON_REQUEST")"; then
+  printf '[FAIL] 宿主 Python 要求 3.8 或更高，无法解析解释器 %s（版本未知）。请用 FLAGRT_PYTHON=/path/to/python3 指定达标的宿主解释器。\n' \
+    "$HOST_PYTHON_REQUEST" >&2
+  exit 1
+fi
+if ! HOST_PYTHON_VERSION="$("$HOST_PYTHON" -c '
+import sys
+print(sys.version.split()[0])
+sys.exit(0 if sys.version_info >= (3, 8) else 1)
+' 2>/dev/null)"; then
+  printf '[FAIL] 宿主 Python 要求 3.8 或更高，实际解释器为 %s（版本 %s）。请用 FLAGRT_PYTHON=/path/to/python3 指定达标的宿主解释器。\n' \
+    "$HOST_PYTHON" "${HOST_PYTHON_VERSION:-未知}" >&2
+  exit 1
+fi
+
 # 单一来源：compose 的 WORKSPACE_ROOT 与 baseline.py 的 FLAGRT_WORKSPACE_ROOT 取同一值，
 # 保证 check 核对的就是容器实际挂载的 checkout。
 WORKSPACE_ROOT="${FLAGRT_WORKSPACE_ROOT:-$(cd "$HERE/../.." && pwd)}"
 export WORKSPACE_ROOT FLAGRT_WORKSPACE_ROOT="$WORKSPACE_ROOT"
 
 set +e
-python3 "$HERE/baseline.py" check "$ENV_DIR"
+"$HOST_PYTHON" "$HERE/baseline.py" check "$ENV_DIR"
 RC=$?
 set -e
 if [ "$RC" -ge 2 ]; then
@@ -49,7 +66,7 @@ docker compose -f "$ENV_DIR/docker-compose.yml" up -d
 # 环境层包（ENV-SPEC §3.3）：起容器后按基线登记幂等安装；已装且版本一致则跳过。
 # 安装失败（含容器在等待期退出/超时）即失败退出，不留半装配环境。
 set +e
-python3 "$HERE/baseline.py" install "$ENV_DIR"
+"$HOST_PYTHON" "$HERE/baseline.py" install "$ENV_DIR"
 RC=$?
 set -e
 if [ "$RC" -ne 0 ]; then
@@ -61,7 +78,7 @@ fi
 # 其余节（image id / 挂载 repo）与启动前同一口径，幂等再核一遍。
 if [ "$STRICT" -eq 1 ]; then
   set +e
-  python3 "$HERE/baseline.py" check "$ENV_DIR"
+  "$HOST_PYTHON" "$HERE/baseline.py" check "$ENV_DIR"
   RC=$?
   set -e
   if [ "$RC" -ne 0 ]; then

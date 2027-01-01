@@ -26,6 +26,8 @@ def create_pipeline(device: str, *, settings=None, execution_mode: str = "concur
                 f"{store.backend_name} resource {store.resource_name} does not exist; "
                 "run scripts/data/create_index.py and ingest documents first"
             )
+        if backend == "faiss":
+            store.prepare()
         stores[backend] = store
     store = stores[settings.retrieval_backend]
     embedder = create_embedder(

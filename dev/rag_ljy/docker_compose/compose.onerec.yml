@@ -13,9 +13,8 @@ services:
     stop_grace_period: 300s
     working_dir: /workspace/dev/rag_ljy
     command:
-      - /workspace/dev/rag_ljy/.venv/bin/python
-      - -u
-      - scripts/runtime/start_vllm_workflow.py
+      - /bin/bash
+      - scripts/runtime/ascend/start_services.sh
     healthcheck:
       test:
         - CMD
@@ -41,4 +40,4 @@ services:
       - /dev/devmm_svm:/dev/devmm_svm
       - /dev/hisi_hdc:/dev/hisi_hdc
     volumes:
-      - /home/jliu171/jliu171_data/models:/mnt/onerec:ro
+      - ${RAG_ONEREC_MODELS:-/home/jliu171/jliu171_data/models}:/mnt/onerec:ro

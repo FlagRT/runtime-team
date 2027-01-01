@@ -1,0 +1,28 @@
+== host: npu1-27 date: 2026-12-21 15:54:29 CST
+== image: flagrt/ascend-operator-runtime-comm:2.0.0-flagtree3.5-routeA-cann9.0-py311-torch2.10-flagcx0.13.0g4e0e0cb-arm64
+container=/dc-t1re-20261221 status=running image=sha256:e13a15d0d02b86e9cd7b1656df3c6b52838c258f270b6b894a91c2b074da5f15 privileged=true runtime=ascend net=host shm=68719476736 devs=/dev/davinci6 /dev/davinci7 /dev/davinci_manager /dev/devmm_svm /dev/hisi_hdc 
+== python/torch:
+can not use command: npu-smi info
+3.11.15 2.10.0+cpu 2.10.0
+== version self-check:
+sha256(base.py)=3b67f2ae5ff71af4
+_ledger_put=7
+cid_not_none=3
+_o_native_stream=2
+audit_items=78
+known_backends=_KNOWN_BACKENDS = ("ascend", "kunlun", "cambricon", "ppu", "biren")
+ext_keys=    另携扩展键 `HANDLE_EXT_KEYS = ("usage_label", "owning_stream")`）。
+== npu-smi process table:
+| 0       0                 | 570306        | rayRayWorkerP      | 59451                 | NA                      |
+| 0       1                 | 570008        | rayRayWorkerP      | 59451                 | NA                      |
+| 0       1                 | 2646626       | java               | 296                   | NA                      |
+| 1       0                 | 569961        | rayRayWorkerP      | 59451                 | NA                      |
+| 1       1                 | 569214        | rayRayWorkerP      | 59451                 | NA                      |
+| 2       0                 | 570097        | rayRayWorkerP      | 59451                 | NA                      |
+| 2       1                 | 569763        | rayRayWorkerP      | 59451                 | NA                      |
+| No running processes found in NPU 3                                                                              |
+| No running processes found in NPU 4                                                                              |
+| No running processes found in NPU 5                                                                              |
+| 6       0                 | 567540        | rayRayWorkerP      | 22495                 | NA                      |
+| 6       1                 | 567007        | rayRayWorkerP      | 22655                 | NA                      |
+| 7       0                 | 567526        | rayRayWorkerP      | 22693                 | NA                      |

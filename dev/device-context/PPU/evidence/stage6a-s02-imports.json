@@ -1,0 +1,213 @@
+{
+  "before_import": {
+    "pid": 291,
+    "interpreter": "/usr/local/bin/python3",
+    "cwd": "/",
+    "prototype": "/acceptance-src/dev/device-context/prototype",
+    "safe_path": true,
+    "sys_path": [
+      "/usr/local/lib/python312.zip",
+      "/usr/local/lib/python3.12",
+      "/usr/local/lib/python3.12/lib-dynload",
+      "/usr/local/lib/python3.12/site-packages",
+      "__editable__.vllm-0.24.0+empty.finder.__path_hook__",
+      "/usr/local/lib/python3.12/site-packages/nvidia_cutlass_dsl/python_packages"
+    ],
+    "shadow_paths": [],
+    "site_packages": "/usr/local/lib/python3.12/site-packages",
+    "packages": {
+      "flagos-device-context": {
+        "module": "runtime",
+        "distribution": "flagos-device-context",
+        "version": "0.4.0",
+        "distribution_location": "/usr/local/lib/python3.12/site-packages",
+        "origin": "/usr/local/lib/python3.12/site-packages/runtime/__init__.py"
+      },
+      "flagmemory": {
+        "module": "flagmemory",
+        "distribution": "flagmemory",
+        "version": "0.3.0",
+        "distribution_location": "/usr/local/lib/python3.12/site-packages",
+        "origin": "/usr/local/lib/python3.12/site-packages/flagmemory/__init__.py"
+      },
+      "flagrt-framework-adapter": {
+        "module": "flagrt_adapter",
+        "distribution": "flagrt-framework-adapter",
+        "version": "0.4.0",
+        "distribution_location": "/usr/local/lib/python3.12/site-packages",
+        "origin": "/usr/local/lib/python3.12/site-packages/flagrt_adapter/__init__.py"
+      },
+      "vllm-plugin-fl": {
+        "module": "vllm_fl",
+        "distribution": "vllm-plugin-fl",
+        "version": "0.3.0rc2.post3+gb15ff43d94dbe7a8ae5e8d63cf04c5daf336e977",
+        "distribution_location": "/usr/local/lib/python3.12/site-packages",
+        "origin": "/usr/local/lib/python3.12/site-packages/vllm_fl/__init__.py"
+      }
+    },
+    "runtime_modules": {},
+    "passed": true
+  },
+  "before_checks": {
+    "pid": 291,
+    "interpreter": "/usr/local/bin/python3",
+    "cwd": "/",
+    "prototype": "/acceptance-src/dev/device-context/prototype",
+    "safe_path": true,
+    "sys_path": [
+      "/usr/local/lib/python312.zip",
+      "/usr/local/lib/python3.12",
+      "/usr/local/lib/python3.12/lib-dynload",
+      "/usr/local/lib/python3.12/site-packages",
+      "__editable__.vllm-0.24.0+empty.finder.__path_hook__",
+      "/usr/local/lib/python3.12/site-packages/nvidia_cutlass_dsl/python_packages",
+      "/usr/local/lib/python3.12/site-packages/flag_gems/runtime/backend"
+    ],
+    "shadow_paths": [],
+    "site_packages": "/usr/local/lib/python3.12/site-packages",
+    "packages": {
+      "flagos-device-context": {
+        "module": "runtime",
+        "distribution": "flagos-device-context",
+        "version": "0.4.0",
+        "distribution_location": "/usr/local/lib/python3.12/site-packages",
+        "origin": "/usr/local/lib/python3.12/site-packages/runtime/__init__.py",
+        "loaded_file": "/usr/local/lib/python3.12/site-packages/runtime/__init__.py",
+        "package_paths": [
+          "/usr/local/lib/python3.12/site-packages/runtime"
+        ]
+      },
+      "flagmemory": {
+        "module": "flagmemory",
+        "distribution": "flagmemory",
+        "version": "0.3.0",
+        "distribution_location": "/usr/local/lib/python3.12/site-packages",
+        "origin": "/usr/local/lib/python3.12/site-packages/flagmemory/__init__.py",
+        "loaded_file": "/usr/local/lib/python3.12/site-packages/flagmemory/__init__.py",
+        "package_paths": [
+          "/usr/local/lib/python3.12/site-packages/flagmemory"
+        ]
+      },
+      "flagrt-framework-adapter": {
+        "module": "flagrt_adapter",
+        "distribution": "flagrt-framework-adapter",
+        "version": "0.4.0",
+        "distribution_location": "/usr/local/lib/python3.12/site-packages",
+        "origin": "/usr/local/lib/python3.12/site-packages/flagrt_adapter/__init__.py",
+        "loaded_file": "/usr/local/lib/python3.12/site-packages/flagrt_adapter/__init__.py",
+        "package_paths": [
+          "/usr/local/lib/python3.12/site-packages/flagrt_adapter"
+        ]
+      },
+      "vllm-plugin-fl": {
+        "module": "vllm_fl",
+        "distribution": "vllm-plugin-fl",
+        "version": "0.3.0rc2.post3+gb15ff43d94dbe7a8ae5e8d63cf04c5daf336e977",
+        "distribution_location": "/usr/local/lib/python3.12/site-packages",
+        "origin": "/usr/local/lib/python3.12/site-packages/vllm_fl/__init__.py",
+        "loaded_file": "/usr/local/lib/python3.12/site-packages/vllm_fl/__init__.py",
+        "package_paths": [
+          "/usr/local/lib/python3.12/site-packages/vllm_fl"
+        ]
+      }
+    },
+    "runtime_modules": {
+      "runtime.api.errors": "/usr/local/lib/python3.12/site-packages/runtime/api/errors.py",
+      "runtime.api": "/usr/local/lib/python3.12/site-packages/runtime/api/__init__.py",
+      "runtime.api.stream": "/usr/local/lib/python3.12/site-packages/runtime/api/stream.py",
+      "runtime.backends.base": "/usr/local/lib/python3.12/site-packages/runtime/backends/base.py",
+      "runtime.backends.registry": "/usr/local/lib/python3.12/site-packages/runtime/backends/registry.py",
+      "runtime.backends": "/usr/local/lib/python3.12/site-packages/runtime/backends/__init__.py",
+      "runtime.backends.ascend.backend": "/usr/local/lib/python3.12/site-packages/runtime/backends/ascend/backend.py",
+      "runtime.backends.ascend": "/usr/local/lib/python3.12/site-packages/runtime/backends/ascend/__init__.py",
+      "runtime.backends.kunlun.backend": "/usr/local/lib/python3.12/site-packages/runtime/backends/kunlun/backend.py",
+      "runtime.backends.kunlun": "/usr/local/lib/python3.12/site-packages/runtime/backends/kunlun/__init__.py",
+      "runtime.backends.cambricon.backend": "/usr/local/lib/python3.12/site-packages/runtime/backends/cambricon/backend.py",
+      "runtime.backends.cambricon": "/usr/local/lib/python3.12/site-packages/runtime/backends/cambricon/__init__.py",
+      "runtime.backends.ppu.backend": "/usr/local/lib/python3.12/site-packages/runtime/backends/ppu/backend.py",
+      "runtime.backends.ppu": "/usr/local/lib/python3.12/site-packages/runtime/backends/ppu/__init__.py"
+    },
+    "passed": true
+  },
+  "after_checks": {
+    "pid": 291,
+    "interpreter": "/usr/local/bin/python3",
+    "cwd": "/",
+    "prototype": "/acceptance-src/dev/device-context/prototype",
+    "safe_path": true,
+    "sys_path": [
+      "/usr/local/lib/python312.zip",
+      "/usr/local/lib/python3.12",
+      "/usr/local/lib/python3.12/lib-dynload",
+      "/usr/local/lib/python3.12/site-packages",
+      "__editable__.vllm-0.24.0+empty.finder.__path_hook__",
+      "/usr/local/lib/python3.12/site-packages/nvidia_cutlass_dsl/python_packages",
+      "/usr/local/lib/python3.12/site-packages/flag_gems/runtime/backend"
+    ],
+    "shadow_paths": [],
+    "site_packages": "/usr/local/lib/python3.12/site-packages",
+    "packages": {
+      "flagos-device-context": {
+        "module": "runtime",
+        "distribution": "flagos-device-context",
+        "version": "0.4.0",
+        "distribution_location": "/usr/local/lib/python3.12/site-packages",
+        "origin": "/usr/local/lib/python3.12/site-packages/runtime/__init__.py",
+        "loaded_file": "/usr/local/lib/python3.12/site-packages/runtime/__init__.py",
+        "package_paths": [
+          "/usr/local/lib/python3.12/site-packages/runtime"
+        ]
+      },
+      "flagmemory": {
+        "module": "flagmemory",
+        "distribution": "flagmemory",
+        "version": "0.3.0",
+        "distribution_location": "/usr/local/lib/python3.12/site-packages",
+        "origin": "/usr/local/lib/python3.12/site-packages/flagmemory/__init__.py",
+        "loaded_file": "/usr/local/lib/python3.12/site-packages/flagmemory/__init__.py",
+        "package_paths": [
+          "/usr/local/lib/python3.12/site-packages/flagmemory"
+        ]
+      },
+      "flagrt-framework-adapter": {
+        "module": "flagrt_adapter",
+        "distribution": "flagrt-framework-adapter",
+        "version": "0.4.0",
+        "distribution_location": "/usr/local/lib/python3.12/site-packages",
+        "origin": "/usr/local/lib/python3.12/site-packages/flagrt_adapter/__init__.py",
+        "loaded_file": "/usr/local/lib/python3.12/site-packages/flagrt_adapter/__init__.py",
+        "package_paths": [
+          "/usr/local/lib/python3.12/site-packages/flagrt_adapter"
+        ]
+      },
+      "vllm-plugin-fl": {
+        "module": "vllm_fl",
+        "distribution": "vllm-plugin-fl",
+        "version": "0.3.0rc2.post3+gb15ff43d94dbe7a8ae5e8d63cf04c5daf336e977",
+        "distribution_location": "/usr/local/lib/python3.12/site-packages",
+        "origin": "/usr/local/lib/python3.12/site-packages/vllm_fl/__init__.py",
+        "loaded_file": "/usr/local/lib/python3.12/site-packages/vllm_fl/__init__.py",
+        "package_paths": [
+          "/usr/local/lib/python3.12/site-packages/vllm_fl"
+        ]
+      }
+    },
+    "runtime_modules": {
+      "runtime.api.errors": "/usr/local/lib/python3.12/site-packages/runtime/api/errors.py",
+      "runtime.api": "/usr/local/lib/python3.12/site-packages/runtime/api/__init__.py",
+      "runtime.api.stream": "/usr/local/lib/python3.12/site-packages/runtime/api/stream.py",
+      "runtime.backends.base": "/usr/local/lib/python3.12/site-packages/runtime/backends/base.py",
+      "runtime.backends.registry": "/usr/local/lib/python3.12/site-packages/runtime/backends/registry.py",
+      "runtime.backends": "/usr/local/lib/python3.12/site-packages/runtime/backends/__init__.py",
+      "runtime.backends.ascend.backend": "/usr/local/lib/python3.12/site-packages/runtime/backends/ascend/backend.py",
+      "runtime.backends.ascend": "/usr/local/lib/python3.12/site-packages/runtime/backends/ascend/__init__.py",
+      "runtime.backends.kunlun.backend": "/usr/local/lib/python3.12/site-packages/runtime/backends/kunlun/backend.py",
+      "runtime.backends.kunlun": "/usr/local/lib/python3.12/site-packages/runtime/backends/kunlun/__init__.py",
+      "runtime.backends.cambricon.backend": "/usr/local/lib/python3.12/site-packages/runtime/backends/cambricon/backend.py",
+      "runtime.backends.cambricon": "/usr/local/lib/python3.12/site-packages/runtime/backends/cambricon/__init__.py",
+      "runtime.backends.ppu.backend": "/usr/local/lib/python3.12/site-packages/runtime/backends/ppu/backend.py",
+      "runtime.backends.ppu": "/usr/local/lib/python3.12/site-packages/runtime/backends/ppu/__init__.py"
+    },
+    "passed": true
+  }
+}

@@ -1,0 +1,212 @@
+# =====================================================================
+# 运行时层 · 寒武纪 MLU590 统一基座 —— 锁定镜像与基座规范
+# 文件：dev/stack.lock.cambricon.v2.yaml
+# 效力：本文件是全组（寒武纪 MLU590 线）结论性验证的唯一环境依据；任何变更需更新本文件并知会全组
+# 版本事实：镜像 ref / image id / digest 一律以 lock 各条目 base_image_entry 所指目录的 image.baseline.yaml
+# 为准（ADR-0030，2026-11-18 起本文件不再重复登记）。
+# 起草：runtime-team 总组 ｜ 记录：2026-10-15 ｜ 本版定稿：2026-12-27 ｜ 状态：生效
+# 版本化规范见战略文档 §8（v1 已按该规范标 LEGACY，文件头有说明）
+# 决策依据见指挥台 ADR-0044（底座档位跟进 NEUWARE 4.7.2）与 ADR-0038（年底固化发版范围与口径）。
+#
+# 现行生效分两腿，两腿同档（NEUWARE 4.7.2）、同一批固化物：
+#   · 训练腿（lock.runtime）= cambricon-mlu-runtime v2（FlagOS 官方运行时基座 + 配方固化运行时三件）；
+#   · 推理腿（lock.infer）  = cambricon-infer-vllm v2（FlagOS 官方 vLLM 应用镜像 + 配方固化运行时三件，
+#     厂商推理插件 vllm-plugin-fl 沿用父镜像自带版本、本组不固化）。
+# 各腿血统、证据与重建配方见 dev/images/<name>/v2/；限制清单与解除条件见当次发版说明。
+# 寒武纪独有的两条（本文件自 v1 起的分叉点，仍成立）：
+#   ① 可用镜像档位由宿主驱动版本决定（见 device_registration.selection）——这是选型第一判据，
+#      不是「取最新线」；
+#   ② 无 FlagTree 线（BAAI·FlagTree 官方手册无寒武纪条目），镜像内 triton 为厂商 triton-mlu 变体。
+# =====================================================================
+
+version: 2
+recorded_at: "2026-10-15"
+updated_at: "2026-12-27"
+owner: 总组
+chip: "寒武纪 MLU590（MLU590-M9）"
+acceptance_model: "Qwen/Qwen3-Embedding-0.6B（与 P800 / PPU 同款基准模型）"
+flagtree_line: |
+  无 FlagTree 线。寒武纪走 FlagOS 官方线 cambricon-neuware4.7.2
+  （py3.12 / torch 2.11.0+cpu / torch_mlu 1.33.1 / torch_mlu_ops 1.12.1 / triton 3.4.0+mlu2.1.1 /
+  flag_gems 5.4.0 / CNCL 1.30.8；flagcx 两腿略有分叉，训练腿 0.14.1、推理腿 0.14.0，均随各自父镜像）。两腿的父镜像均为 FlagOS 官方构建物
+  （harbor.baai.ac.cn 的 flagos-runtime 与 flagos-app 两个项目，上游配方 flagos-ai/build-infra，
+  公开匿名可按 digest 拉取），本组在其上以发行 wheel 固化设备上下文 0.5.0、FlagMemory 0.3.0、
+  框架接入 0.4.0 三件，固化物在镜像内 site-packages，不经挂载。镜像内 triton 是厂商 triton-mlu
+  变体，不是 FlagTree 构建物 —— 勿按昇腾/昆仑芯的 flagtree 线号理解。
+  版本事实（image id、wheel sha256、内置组件版本）以各腿 base_image_entry 所指目录的
+  image.baseline.yaml 为准。
+
+# ---------------------------------------------------------------
+# 设备注册路线（寒武纪实情；独占纪律同 P800 / PPU，与昇腾相反，勿照抄昇腾）
+# ---------------------------------------------------------------
+device_registration:
+  primary: "Route A（厂商官方栈：FlagOS 官方镜像自带 NEUWARE 4.7.2 + torch_mlu 1.33.1；PyTorch PrivateUse1 扩展，device_type=mlu，设备 API 走 torch.mlu 命名空间；集合通信后端 cncl）"
+  selection: |
+    【档位由宿主驱动决定 —— 本芯片选型第一判据】FlagOS 寒武纪镜像按 NEUWARE 档位分线，
+    各档官方标注宿主驱动前置：neuware4.4.3 → 6.2.15；neuware4.7.2 → 6.5.48。
+    两台寒武纪机（HWJ_0 / HWJ_1）实测宿主驱动与固件 v6.5.52（cnmon 首行
+    「CNMON v6.5.52 / Driver v6.5.52」，8× MLU590-M9，固件 v1.5.0）⇒ 取 neuware4.7.2 档。
+    驱动由平台方维护，不在本组变更范围；换档一律先读 cnmon 实测值再按本条判。
+    【独占与选卡】无带卡容器独占（同 P800 / PPU，与昇腾相反）：多容器可并存，
+    docker ps 只是共享机礼貌；用 cnmon 挑 0% 利用率 / 0 MiB 显存的空闲卡，以
+    MLU_VISIBLE_DEVICES=<卡号> 自律（运行环境映射全部 8 卡使容器内逻辑号 == 宿主物理号；
+    自建环境只授予卡子集时须写重编号后的逻辑号——该变量按授予顺序密集重编号）。
+    【设备授予】寒武纪无容器 toolkit（不像昇腾 Ascend-docker-runtime）⇒ 不用 --runtime、
+    不需要 --privileged；声明式 devices 授 /dev/cambricon_ctl（缺它设备枚举失效）
+    + /dev/cambricon_gdr + cambricon_dev0..7 + cambricon_ipcm0..7，共 18 个节点；
+    另需 --cap-add=SYS_PTRACE 与 --security-opt seccomp=unconfined。
+    【宿主无 neuware】宿主只装驱动，无 /usr/local/neuware ⇒ 一切验证在带卡容器内做；
+    cnmon 是宿主工具，须挂 -v /usr/bin/cnmon:/usr/bin/cnmon:ro 才能在容器内查卡。
+
+# ---------------------------------------------------------------
+# 锁定镜像（两腿分栈，同档同固化物）
+# ---------------------------------------------------------------
+lock:
+  runtime:                              # 训练腿与设备上下文腿（本镜像不含 vLLM）
+    # 版本事实（ref/id/digest）以 base_image_entry 所指目录 image.baseline.yaml 为准（ADR-0030）
+    notes: |
+      cambricon-mlu-runtime v2：父镜像为 FlagOS 官方运行时基座
+      harbor.baai.ac.cn/flagos-runtime/flagos-runtime-cambricon-neuware4.7.2:2.3.0
+      （py3.12 / torch 2.11.0+cpu / torch_mlu 1.33.1 / triton 3.4.0+mlu2.1.1 / flagcx 0.14.1 /
+      flag_gems 5.4.0；不带 transformers / tokenizers / safetensors / vllm），配方在其上固化
+      设备上下文 0.5.0、FlagMemory 0.3.0、框架接入 0.4.0 三个发行 wheel，装入目标解释器
+      /flagos/bin/python3，运行期自镜像内 site-packages 加载、不经挂载。
+      本镜像不含 vLLM，推理服务化用推理腿 cambricon-infer-vllm v2（见下方 lock.infer）。
+      样例侧的模型加载依赖 transformers 由运行环境按 env_packages 加装，不进镜像。
+      版本事实以 dev/images/cambricon-mlu-runtime/v2/image.baseline.yaml 为准。
+    container_name: "flagrt-mlu-v2-env-v0-mlu2（运行环境容器：dev/images/cambricon-mlu-runtime/v2/env/v0/）"
+    base_image_entry: "dev/images/cambricon-mlu-runtime/v2"
+    registry_status: "本机构建、未 push（RepoDigests 空）⇒ 分发 = 离线包（dev/images/cambricon-mlu-runtime/v2/ARCHIVE.md，3.63 GiB，sha256 + pigz -t + 包内 manifest 镜像 ID 三重核验）+ 仓内配方重建（Dockerfile.repro + build.sh，输入锁定清单 assets/wheels.lock 逐项登记 SHA-256 与直链）；跨机 image id 不同属预期，版本锚 = image.baseline.yaml 的 image.id + 各 wheel sha256。父镜像可按 Harbor digest 公开匿名拉取 ｜ repro_status 🟡 partial-repro（配方与构建输入齐备，重建等价性未验证；末轮构建产物即交付镜像）"
+
+  infer:                                # 推理腿（厂商 vLLM 0.24 系应用镜像 + 配方固化运行时三件）
+    # 版本事实（ref/id/digest）以 base_image_entry 所指目录 image.baseline.yaml 为准（ADR-0030）
+    notes: |
+      cambricon-infer-vllm v2：父镜像为 FlagOS 官方 vLLM 应用镜像
+      harbor.baai.ac.cn/flagos-app/vllm0.24.0-cambricon-neuware4.7.2:2.3.0-0.3.0
+      （vllm 0.24.0+flagos / vllm-plugin-fl 0.3.0 / neuware4.7.2 栈 / py3.12 / torch 2.11.0+cpu /
+      torch_mlu 1.33.1；自带 transformers 5.20.2 等模型加载依赖），配方在其上固化与训练腿同一批的
+      设备上下文 0.5.0、FlagMemory 0.3.0、框架接入 0.4.0 三个发行 wheel。
+      厂商推理插件 vllm-plugin-fl 为寒武纪线必需组件（镜像内 VLLM_PLUGINS=fl 启用，
+      勿套用 910C 推理腿的 unset VLLM_PLUGINS），本组不固化它、沿用父镜像自带版本；
+      适用边界与判断依据见 dev/images/cambricon-infer-vllm/v2/README.md「为什么不固化 vLLM 插件」。
+      服务起停走统一入口 serve_standard.sh（DC_BACKEND=cambricon，embed 形态）；
+      三件固化物已在推理底座内 ⇒ 服务容器与运行时容器可合一。
+      READY_BUDGET 经验值：本镜像服务就绪实测 t=360s，就绪预算建议 >=420s。
+      版本事实以 dev/images/cambricon-infer-vllm/v2/image.baseline.yaml 为准。
+    container_name: "flagrt-mlu-infer-v2-env-v0-mlu2（运行环境容器：dev/images/cambricon-infer-vllm/v2/env/v0/）"
+    base_image_entry: "dev/images/cambricon-infer-vllm/v2"
+    registry_status: "本机构建、未 push（RepoDigests 空）⇒ 分发 = 离线包（dev/images/cambricon-infer-vllm/v2/ARCHIVE.md，4.07 GiB，sha256 + pigz -t + 包内 manifest 镜像 ID 三重核验）+ 仓内配方重建（Dockerfile.repro + build.sh，输入锁定清单 assets/wheels.lock 逐项登记 SHA-256 与直链）；跨机 image id 不同属预期，版本锚 = image.baseline.yaml 的 image.id + 各 wheel sha256。父镜像可按 Harbor digest 公开匿名拉取 ｜ repro_status 🟡 partial-repro（配方与构建输入齐备，重建等价性未验证；末轮构建产物即交付镜像）"
+
+# ---------------------------------------------------------------
+# 候选血统（当前无在途候选。流程：方向按入档门槛入 dev/images/<name>/vN/ 后在此登记候选，
+# 总组裁定切生效 ⇒ 改 lock: 并收口本段、记 changelog）
+# ---------------------------------------------------------------
+candidates: {}
+
+# ---------------------------------------------------------------
+# 使用规则（按寒武纪实情；寒武纪特有纪律置于最前）
+# ---------------------------------------------------------------
+rules:
+  - "选镜像档位先看宿主驱动：6.2.x 线 → neuware4.4.3 档；6.5.x 线 → neuware4.7.2 档。跨档使用属未验证组合"
+  - |
+    容器内执行一律经 shell（docker exec … bash -lc 包裹）：triton 的模块树在 /opt/triton，
+    只在经 shell 启动时由镜像的 BASH_ENV（/etc/bash_env.sh → /etc/profile.d/*.sh）放进
+    PYTHONPATH；直调解释器（/flagos/bin/python3 -c "import triton"）报 ModuleNotFoundError。
+    pip 元数据侧 triton 是正常发行包（pip show triton 有输出，版本 3.4.0+mlu2.1.1），
+    判「装没装」看 pip 元数据，判「能不能导入」看是否经 shell 启动。
+  - "起容器必须授予 18 个设备节点并挂 /usr/bin/cnmon:ro（宿主无 neuware，不挂则容器内无法查卡）"
+  - "选卡变量是 MLU_VISIBLE_DEVICES（不是 CUDA_VISIBLE_DEVICES / ASCEND_RT_VISIBLE_DEVICES）"
+  - "推理腿保留镜像自带的 VLLM_PLUGINS=fl（厂商推理插件为寒武纪线必需，勿套用 910C 推理腿的 unset VLLM_PLUGINS）"
+  - "固化物口径：结论性验证取镜像内 site-packages 的三件组件（PYTHONSAFEPATH=1、PYTHONPATH 置空），不得以挂载或环境层包覆盖"
+  - "结论性验证只在锁定镜像内做；日常调试容器结果不作为验收依据"
+  - "任何镜像变更必须更新本文件并知会全组"
+  - |
+    共享机纪律（寒武纪 MLU590 节点，同 P800 / PPU 型）：无带卡容器独占，但绝不 stop/rm/exec
+    他人容器；用卡前 cnmon 挑空闲卡。这些机器同时是 k8s 在册节点（kubelet + cambricon
+    device-plugin 在运行），集群侧可能调度 pod 占卡 —— 长时间占卡前先确认卡况并知会。
+    镜像与大文件落 /srv（11T），勿写系统盘。
+  - |
+    基座镜像入锁门槛（沿用既有口径）：任何镜像进入本文件 lock: 前，
+    dev/images/<name>/v<N>/ 必须存在且含 image.baseline.yaml（repro_status 见 dev/images/image_list.md ≥ 🟡）；
+    上游发布的镜像可无 Dockerfile 但须有可拉取 digest。规范见 dev/images/README.md。
+    统一基座的确定/调整/发布由总组裁定；各方向只消费不自建，诉求写进本方向
+    STATUS.md 由总组收拢。
+
+# ---------------------------------------------------------------
+# 已知限制（各带删除条件；编号为寒武纪方向内部命名空间，勿与总组阻塞号混读）
+# ---------------------------------------------------------------
+known_issues:
+  - id: C-2
+    what: "硬件能力 torch.mlu.get_device_capability() 返回 (5, 0)（本档 2026-12-27 在 MLU590-M9 实测）⇒ FP8 与 MX 量化不可用"
+    detail: "厂商 vLLM 手册标注 FP8 需 >= (6, 0)、MX 类型需 >= (6, 1)；本卡型两者均不满足。与 NEUWARE 档位无关，换档不改变该读数。可用量化路径限 SmoothQuant 等"
+    workaround: "无（硬件代际约束）；量化方案避开 FP8 / MX"
+    removal_condition: "更换到 capability >= (6, 0) 的卡型（如 MLU690）⇒ 本条对该卡型不适用"
+  - id: C-3
+    what: "triton 的模块树在 /opt/triton，只在经 shell 启动时进 PYTHONPATH；直调解释器导入失败"
+    detail: "本档 2026-12-27 实测：经 bash -lc 启动时裸 import triton 成功（无需先 import torch_mlu，也无需先 import torch），自报 3.4.0、模块文件 /opt/triton/triton/__init__.py；同一镜像直调 /flagos/bin/python3 -c \"import triton\" 报 ModuleNotFoundError。PYTHONPATH=/opt/triton 由镜像的 BASH_ENV（/etc/bash_env.sh 载入 /etc/profile.d/*.sh）设置。pip 元数据正常（pip show triton 输出 3.4.0+mlu2.1.1）"
+    workaround: "容器内执行一律经 bash -lc；不要用 TORCH_DEVICE_BACKEND_AUTOLOAD=0 绕过（会一并影响 mlu 后端注册）"
+    removal_condition: "上游把 triton 装进解释器自身的 site-packages（不再靠 shell 注入 PYTHONPATH）⇒ 本条删除"
+  - id: C-4
+    what: "CNCL 走 MLU_LINK 片间互联，运行期未加载 libibverbs / libmlx5 ⇒ RDMA 传输未启用，集合通信结论只覆盖单机多卡"
+    detail: "本档 2026-12-27 两卡训练段日志复现该告警（CNCL WARNING：Failed to open libmlx5.so / libibverbs.so，提示须把库路径加进 LD_LIBRARY_PATH）；归因（环境不提供 vs 容器未配置）待实测，核查脚本由 device-context 方向维护"
+    workaround: "跨机集合通信不在现行结论覆盖范围内；单机多卡路径不受影响"
+    removal_condition: "完成 RDMA 归因实测并给出可用配置（或确认平台不提供）⇒ 本条按结论改写或删除"
+  - id: C-5
+    what: "torch_mlu 的 torch.mlu.Stream(priority=…) 对区间 [-3, 0] 之外的取值静默钳位、不报错"
+    detail: "本档 2026-12-27 在 MLU590-M9 实测：priority=-7 回读为 -3、priority=5 回读为 0，均不抛异常；区间内取值（0 / -1 / -3）回读与设置值一致。上游参数校验缺失（厂商 PyTorch 插件），消费方若不回读就会拿到非预期的流优先级。另：torch.mlu 命名空间不提供 stream_priority_range()"
+    workaround: "消费方按设备执行上下文统一面的 stream_priority_range() 自行校验取值域并回读校验（适配层已在统一面兜住）"
+    removal_condition: "torch_mlu 上游补参数区间校验（越界报错而非静默钳位）⇒ 本条删除"
+  - id: C-6
+    what: "两腿的固化镜像均未推送镜像仓，没有可供他人直接拉取的 registry digest"
+    detail: "分发走两条路：按 ARCHIVE.md 从构建机取离线包，或按仓内配方重建。父镜像不受影响，可按 Harbor digest 公开匿名拉取"
+    workaround: "见各腿 registry_status 与镜像目录 ARCHIVE.md / REBUILD.md"
+    removal_condition: "推送到镜像仓后，把 registry digest 登记进镜像基线与归档说明 ⇒ 本条删除"
+  - id: C-7
+    what: "两腿镜像均未做过二次重建的逐字比对，不能保证照配方重建会得到逐字相同的镜像（repro_status 🟡）"
+    detail: "重建配方（Dockerfile.repro 与 build.sh）、构建输入锁定清单与全部输入校验值均已登记，构建入口的输入校验全部通过，本次发布的镜像即末轮构建产物；在另一台同平台机器上重建并与发布基线逐字比对没有实际执行过"
+    workaround: "以 image.baseline.yaml 的 image.id 与各 wheel sha256 作版本锚；跨机 image id 不同属预期"
+    removal_condition: "在同平台另行完整重建一次，与发布基线逐字比较并归档结果 ⇒ repro_status 升 🟢，本条删除"
+
+# ---------------------------------------------------------------
+# 变更记录
+# ---------------------------------------------------------------
+changelog:
+  - date: "2026-12-27"
+    who: "总组（ADR-0038 / ADR-0044；指挥台 ADR-0041 设备上下文发布轴 0.5.0）"
+    what: |
+      建立 v2 锁定声明，两腿同时换锁到 NEUWARE 4.7.2 档的本组派生固化镜像：
+      lock.runtime 由 cambricon-mlu-runtime v1（4.4.3 档登记式官方基座）改指 v2
+      （image id c96c30ab…），lock.infer 由 cambricon-infer-vllm v1（4.4.3 档登记式官方应用镜像）
+      改指 v2（image id 7a36b768…）。两腿各固化设备上下文 0.5.0、FlagMemory 0.3.0、
+      框架接入 0.4.0（同一批文件，逐字节 identical），repro_status 由登记式 🟢 变为
+      本组配方 🟡。档位决策依据 ADR-0044（两机宿主驱动实测 v6.5.52 ⇒ 4.7.2 档；
+      v1 中「实测 6.2.29 ⇒ 取 4.4.3」的事实基础作废）。
+      已知限制：C-1 早于 v1 期已删除；C-3 前半条（import triton 须先 import torch_mlu）
+      在 4.7.2 档实测不复现，该条改写为只保留仍成立的 /opt/triton 经 shell 入
+      PYTHONPATH 一项；C-2 / C-4 / C-5 在本档逐条复测仍成立、读数回填；
+      新增 C-6（未推 registry）与 C-7（重建等价性未验证），均为本组派生镜像形态带来的条目。
+      运行环境由 demo/ 形态改为 env/v0（首发正式环境，训练腿 env_packages 一条
+      transformers 4.57.1、推理腿为空）。发版事实、限制清单与解除条件见
+      docs/基座发版说明-20261227-寒武纪训练.md 与 docs/基座发版说明-20261227-寒武纪推理.md。
+      同步 dev/lib/release_index.py 声明表（cambricon-train / cambricon-infer 两键改指 v2
+      与各自 env/v0、stack_lock 改指本文件）、dev/images/RELEASE_INDEX.yaml（工具重生成）、
+      USAGE_MATRIX.md 第 ⑤⑥ 两列、dev/images/image_list.md 与 dev/images/README.md §1。
+      发版复核（HWJ_1）：训练腿全量 17 段 17/17 PASS（证据 run_v2_baked_20261227 一线），
+      推理腿服务化两段 2/2 PASS（证据 run_v2_infer_baked_20261227），两腿 env/v0
+      严格启动退出码 0、镜像基线核对 PASS、离线包导出并三重核验通过。
+  - date: "2026-10-24"
+    who: "总组"
+    what: |
+      （v1 期）推理腿定档（T-041，解已知限制 C-1——其删除条件满足）：flagos-app 线 vLLM 应用镜像
+      2.2.0-0.2.2 通过本组服务化验收（serve_standard.sh 口径，HWJ_1 真机 SERVE_STANDARD_PASS
+      ready=1 smoke=1），入锁为推理腿发布物（lock.infer；dev/images/cambricon-infer-vllm/v1
+      四件套 + demo env.baseline.yaml 首登）。candidates 段随之撤销；C-1 删除；
+      训练/设备上下文腿不变（cambricon-mlu-runtime v1 基座）。
+  - date: "2026-10-15"
+    who: "总组"
+    what: |
+      （v1 期）首次建立寒武纪 MLU590 锁定声明（此前该芯片无 stack.lock 文件）：发布物锁定为
+      cambricon-mlu-runtime v1（FlagOS 官方运行时基座镜像，登记式基线 ADR-0007，
+      Harbor digest 锚）；设备注册（档位由宿主驱动决定、无带卡容器独占、cnmon 选卡、
+      MLU_VISIBLE_DEVICES 重编号、18 设备节点、宿主无 neuware）按寒武纪实情分叉，
+      不照抄昇腾/昆仑芯/PPU；已知限制 C-1~C-5 各带删除条件。

@@ -1,0 +1,7 @@
+== 句柄扩展字段探针（离线 · 假后端）==
+  [PASS] P1 常量导出 + 与 MEMORY_HANDLE_KEYS 不相交 HANDLE_EXT_KEYS=('usage_label', 'owning_stream') ｜ MEMORY_HANDLE_KEYS=['backend', 'handle_id', 'kind', 'ordinal', 'size_bytes']
+  [PASS] P2 缺省句柄携两扩展键（均为 0）+ 五键 + 无厂商指针 keys=['backend', 'handle_id', 'kind', 'ordinal', 'owning_stream', 'size_bytes', 'usage_label']
+  [PASS] P3 显式 usage_label=2 / owning_stream=7 原样透传 usage_label=2 owning_stream=7
+  [PASS] P4 值域越界/类型错 ⇒ ValueError（9 例） 9 例全部 ValueError
+  [PASS] P5 负向调用不泄漏句柄（在世数回到基线） 基线 0 → 负向后 0
+HANDLE_EXT_PROBE_PASS 5/5

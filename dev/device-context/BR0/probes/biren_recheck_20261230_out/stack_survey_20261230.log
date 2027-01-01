@@ -1,0 +1,37 @@
+=== S0 环境与用卡记录 ===
+2026-12-30 10:51:06 CST
+wz-server008
+BIREN_VISIBLE_DEVICES=5,7
+[W1230 10:51:08.976114939 GeneratorForPrivateuseone.cpp:17] Warning: REGISTER_GENERATOR_PRIVATEUSE1 is deprecated.       Please derive PrivateUse1HooksInterface to implememt getNewGenerator instead. (function _GeneratorRegister)
+/usr/local/lib/python3.10/dist-packages/torch_br/__init__.py:152: UserWarning: edgeitems of torch print options has been change to 4 for BR166. If you want to change it, please call torch.set_printoptions.Please NOTE that odd edgeitems can cause error when you print supa tensor on BR166 device.
+  warnings.warn(
+torch 2.8.0+cpu | torch_br 1.8.7.20800+br1xx
+cuda False 0
+supa_count 2
+  ordinal 0 | Biren166M | free/total (56438554624, 68182605824)
+  ordinal 1 | Biren166M | free/total (67645734912, 68182605824)
+ns npu present False count 无
+ns mlu present False count 无
+ns xpu present True count 0
+=== S1 依赖链 / 推理腿平台路径 ===
+triton 3.6.0
+flag_gems None
+vllm ModuleSpec(name='vllm', loader=<_frozen_importlib_external.SourceFileLoader object at 0x7ff2aca2c430>, origin='/usr/local/lib/python3.10/dist-packages/vllm/__init__.py', submodule_search_locations=['/usr/local/lib/python3.10/dist-packages/vllm'])
+vllm_fl None
+    
+  warnings.warn(msg, ImportWarning)
+INFO 12-30 10:51:16 [__init__.py:238] Platform plugin biren is activated
+current_platform <vllm_br.platform.SUPAPlatform object at 0x7f9a4dbbee60>
+=== S2 集合通信后端名（权威依据 = 注册点，不是 is_backend_available） ===
+179:    torch.distributed.Backend.register_backend("sccl", create_fn, extended_api=True, devices=["supa", "cpu"])
+/usr/local/lib/python3.10/dist-packages/torch_br/__init__.py:152: UserWarning: edgeitems of torch print options has been change to 4 for BR166. If you want to change it, please call torch.set_printoptions.Please NOTE that odd edgeitems can cause error when you print supa tensor on BR166 device.
+  warnings.warn(
+is_backend_available(sccl) True
+is_backend_available(gloo) True
+=== S3 最小算子探针（只用 ordinal 1 = card_7，避开他人占用的卡 5） ===
+[W1230 10:51:26.669410603 GeneratorForPrivateuseone.cpp:17] Warning: REGISTER_GENERATOR_PRIVATEUSE1 is deprecated.       Please derive PrivateUse1HooksInterface to implememt getNewGenerator instead. (function _GeneratorRegister)
+/usr/local/lib/python3.10/dist-packages/torch_br/__init__.py:152: UserWarning: edgeitems of torch print options has been change to 4 for BR166. If you want to change it, please call torch.set_printoptions.Please NOTE that odd edgeitems can cause error when you print supa tensor on BR166 device.
+  warnings.warn(
+CARD_PROBE ordinal=1 expected=64.0 got= 64.0 PASS
+Stream Stream
+=== DONE ===

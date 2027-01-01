@@ -1,0 +1,1389 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "case": "telemetry-ascend910c",
+  "mode": "host-dcmi-container-infer",
+  "executed_at": "2026-12-20T12:11:16+08:00",
+  "flagperf": "039ed9a6f1f1589715ea7d5df2b6ce94741f362f",
+  "result": "PASS",
+  "criteria": "REPORT.md#criteria",
+  "image": {
+    "ref": "flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64",
+    "id": "sha256:69db39d9e82f68708edf7e0422f6eccca9648cf2457b151cf8e9a57cb9483581",
+    "archive_sha256": "7e1e2f5ca9088d9444adde85c372d700b36d06e5fd42edea619dbff8a2ee2e30",
+    "parent_ref": "quay.io/ascend/vllm-ascend:v0.20.2rc1-a3",
+    "parent_digest": "sha256:5cf8a2b6db8b06eb1bc7fc7d191d667aebf2b197351bdba13f776918c11ec7a7"
+  },
+  "env": {
+    "dir": "dev/images/ascend-infer-vllm/v2/env/v0",
+    "mounted_repos": {},
+    "baked_packages": {
+      "flagos-device-context": "0.4.0",
+      "flagmemory": "0.3.0",
+      "flagrt-framework-adapter": "0.4.0"
+    }
+  },
+  "tests": {
+    "T01": "pass",
+    "T02": "pass",
+    "T03": "pass",
+    "T04": "pass",
+    "T05": "pass",
+    "T06": "pass",
+    "T07": "pass",
+    "T08": "pass",
+    "T09": "pass"
+  },
+  "log_directory": "telemetry-ascend910c-20261220-121116-cswhw8v3",
+  "before": {
+    "0": {
+      "npu": 0,
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 3154,
+      "processes": 0
+    }
+  },
+  "strict": "pass",
+  "metrics": {
+    "phyid": 0,
+    "card_entity": "card:0",
+    "device": {
+      "flagperf_version": "0.3.0",
+      "baked_packages": {
+        "flagos-device-context": "0.4.0",
+        "flagmemory": "0.3.0",
+        "flagrt-framework-adapter": "0.4.0"
+      },
+      "python": "3.11.15",
+      "torch": "2.10.0+cpu",
+      "torch_npu": "2.10.0",
+      "transformers": "5.5.3",
+      "device_count": 1,
+      "logical_device": "npu:0",
+      "phyid": 0,
+      "entity": "chip:0",
+      "torch_fl_loaded": false
+    },
+    "host_telemetry_check": {
+      "source": "dcmi",
+      "driver_version": "26.1.1",
+      "metric_count": 17,
+      "entities": [
+        {
+          "entity": "chip:0",
+          "name": null,
+          "pci": "0000:9d:00.0"
+        },
+        {
+          "entity": "card:0",
+          "name": null,
+          "pci": null
+        }
+      ],
+      "unavailable": {
+        "power.limit": "registered provider does not measure a verified power limit",
+        "ascend.acg": "no registered ACG metric",
+        "restriction.cumulative": "DCMI registered source has no validated cumulative restriction duration",
+        "restriction.instant.named": "raw DCMI reason mask retained; named bit meanings not validated"
+      }
+    },
+    "container_telemetry_check": {
+      "source": "dsmi",
+      "metric_count": 5,
+      "metrics": [
+        "memory.used",
+        "memory.total",
+        "temperature.chip",
+        "ascend.health",
+        "ascend.aicore.activity"
+      ],
+      "unavailable": {
+        "power.draw": "card power domain not established by chip enumeration",
+        "process.device_memory": "process enumeration not collected by DSMI provider"
+      }
+    },
+    "node_session": {
+      "session_id": "164e25cbc0894f8e9af331d403a2d1cb",
+      "status": "stopped",
+      "source": "dcmi",
+      "effective_interval_ms": 1000,
+      "minimum_interval_ms": 100,
+      "raw_counter_events": 107,
+      "gaps": [],
+      "capability_missing": {
+        "ascend.acg": "no registered ACG metric",
+        "power.limit": "registered provider does not measure a verified power limit",
+        "restriction.cumulative": "DCMI registered source has no validated cumulative restriction duration",
+        "restriction.instant.named": "raw DCMI reason mask retained; named bit meanings not validated"
+      },
+      "sampling_calibration": {
+        "binding": {
+          "boot_id": "4b44c6d3-36f8-4ae4-9701-745022e07c92",
+          "collector": "3699a8e9e87f0d599dce90b5ae003f90e50a25cc9e2b1068fc2e49f3392feb1d",
+          "driver": "26.1.1",
+          "hardware": "e03f20d8f9ce10522cc78153c6272c1d6729029d579215c67a0d88b6e668f1f2",
+          "metrics": "a4f734ef45d6e57b06fbffd51c555e077d230067dbadfd3148717a39c84923fd",
+          "sdk": "26.1.1",
+          "source": "dcmi",
+          "topology": "agent",
+          "vendor": "ascend"
+        },
+        "minimum_interval_ms": 100,
+        "rounds_ms": [
+          2.6764441281557083,
+          1.494506374001503,
+          1.5484383329749107
+        ]
+      }
+    },
+    "series": {
+      "chip": {
+        "ascend.aic.activity": {
+          "valid": 32,
+          "missing": 0,
+          "minimum": 0,
+          "maximum": 3,
+          "unit": "%"
+        },
+        "ascend.aicore.activity": {
+          "valid": 32,
+          "missing": 0,
+          "minimum": 0,
+          "maximum": 21,
+          "unit": "%"
+        },
+        "ascend.aicpu.activity": {
+          "valid": 32,
+          "missing": 0,
+          "minimum": 0,
+          "maximum": 0,
+          "unit": "%"
+        },
+        "ascend.aiv.activity": {
+          "valid": 32,
+          "missing": 0,
+          "minimum": 0,
+          "maximum": 16,
+          "unit": "%"
+        },
+        "ascend.clock.reasons": {
+          "valid": 32,
+          "missing": 0,
+          "minimum": 0,
+          "maximum": 1,
+          "unit": "bitmask"
+        },
+        "ascend.cube.activity": {
+          "valid": 32,
+          "missing": 0,
+          "minimum": 0,
+          "maximum": 3,
+          "unit": "%"
+        },
+        "ascend.hbm.activity": {
+          "valid": 32,
+          "missing": 0,
+          "minimum": 0,
+          "maximum": 1,
+          "unit": "%"
+        },
+        "ascend.npu.activity": {
+          "valid": 32,
+          "missing": 0,
+          "minimum": 0,
+          "maximum": 21,
+          "unit": "%"
+        },
+        "clock.compute": {
+          "valid": 32,
+          "missing": 0,
+          "minimum": 800000000.0,
+          "maximum": 1800000000.0,
+          "unit": "Hz"
+        },
+        "clock.compute.max": {
+          "valid": 32,
+          "missing": 0,
+          "minimum": 1800000000.0,
+          "maximum": 1800000000.0,
+          "unit": "Hz"
+        },
+        "clock.memory": {
+          "valid": 32,
+          "missing": 0,
+          "minimum": 1600000000.0,
+          "maximum": 1600000000.0,
+          "unit": "Hz"
+        },
+        "memory.total": {
+          "valid": 32,
+          "missing": 0,
+          "minimum": 68719476736,
+          "maximum": 68719476736,
+          "unit": "B"
+        },
+        "memory.used": {
+          "valid": 32,
+          "missing": 0,
+          "minimum": 3305111552,
+          "maximum": 4693426176,
+          "unit": "B"
+        },
+        "temperature.memory": {
+          "valid": 32,
+          "missing": 0,
+          "minimum": 29,
+          "maximum": 29,
+          "unit": "C"
+        },
+        "ascend.error.count": {
+          "valid": 17,
+          "missing": 0,
+          "minimum": 0,
+          "maximum": 0,
+          "unit": "count"
+        },
+        "ascend.health": {
+          "valid": 17,
+          "missing": 0,
+          "minimum": 0,
+          "maximum": 0,
+          "unit": "code"
+        },
+        "process.count": {
+          "valid": 17,
+          "missing": 0,
+          "minimum": 0,
+          "maximum": 1,
+          "unit": "count"
+        },
+        "temperature.chip": {
+          "valid": 17,
+          "missing": 0,
+          "minimum": 31,
+          "maximum": 32,
+          "unit": "C"
+        }
+      },
+      "card": {
+        "power.draw": {
+          "valid": 32,
+          "missing": 0,
+          "minimum": 152.3,
+          "maximum": 176.3,
+          "unit": "W"
+        }
+      },
+      "host": {
+        "host.memory.available": {
+          "valid": 17,
+          "missing": 0,
+          "minimum": 2077173747712,
+          "maximum": 2078887268352,
+          "unit": "B"
+        }
+      },
+      "process_cpu": {
+        "process.cpu": {
+          "valid": 5,
+          "missing": 1,
+          "minimum": 89.05070066424527,
+          "maximum": 224.12933054363006,
+          "unit": "%"
+        },
+        "process.rss": {
+          "valid": 6,
+          "missing": 0,
+          "minimum": 549933056,
+          "maximum": 2105688064,
+          "unit": "B"
+        }
+      },
+      "process_device": {
+        "process.device_memory": {
+          "valid": 3,
+          "missing": 0,
+          "minimum": 121835520,
+          "maximum": 1451495424,
+          "unit": "B"
+        }
+      },
+      "process_entity": "proc:4026567250:245:509707782"
+    },
+    "task": {
+      "run_id": "20261220T041158Z-npu1-25-f576f7fc",
+      "batch_size": 4,
+      "warmup": 3,
+      "forwards": 40,
+      "panels": {
+        "compile.health": "unavailable",
+        "memory": "unavailable",
+        "perf.device": "unavailable",
+        "perf.gap": "unavailable",
+        "perf.layer": "ok",
+        "perf.op": "unavailable",
+        "perf.timeline": "ok",
+        "resource": "ok",
+        "route.coverage": "unavailable"
+      },
+      "resource_row_count": 1081,
+      "resource_summary": [
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.593484083437752,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062745608930,
+            5097062788734070
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.578922657560619,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062789887270,
+            5097062832909730
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.918687573037812,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062834048150,
+            5097062878978040
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.569206778048449,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062880117480,
+            5097062923074340
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.451153475814533,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097061676558060,
+            5097061720356980
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.493665152546164,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062924224830,
+            5097062966814950
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 73.46063262600835,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "warmup",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097061278609530,
+            5097061720982500
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.540540245227098,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062968372590,
+            5097063011293000
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.847933892551217,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097063012427670,
+            5097063057165410
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.463719424850264,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097063058295350,
+            5097063100907160
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.4859240188602945,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097063102050420,
+            5097063144852320
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.477874265969312,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097063145978980,
+            5097063188798420
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.959203896657392,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097063189941610,
+            5097063235587300
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.4720878430227655,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097063236723960,
+            5097063279642120
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.440797049938606,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097063280792890,
+            5097063323595260
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.680241400276926,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097063324725180,
+            5097063368972090
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.425318680914381,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097063370111060,
+            5097063412954500
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.315803410445744,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097061721791330,
+            5097061764564770
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.438719876601258,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097063414100970,
+            5097063457086310
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.377967269722979,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097063459306200,
+            5097063502006180
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 311.33807807201083,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "measure",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097061721487610,
+            5097063502858780
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.369780400039925,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097061766311490,
+            5097061809172210
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 734.1206488876403,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "load",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097056633088030,
+            5097061276743680
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.4319249281155555,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097061810364880,
+            5097061853361460
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.384380870174968,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097061854524660,
+            5097061897025440
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.43846667468668,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097061898345690,
+            5097061940980660
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.427152683459415,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097061942138960,
+            5097061984678540
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.447767123663278,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097061985848420,
+            5097062028486310
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 53.13358985598153,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097061279180100,
+            5097061601504790
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.8118710307643875,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062030011100,
+            5097062074712070
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.515824921489788,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062076069060,
+            5097062119055440
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.468038764386409,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062120198300,
+            5097062162891510
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.484080980349911,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062164026230,
+            5097062206791320
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.506842041386372,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062207919030,
+            5097062250794270
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.458740132002859,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062252353590,
+            5097062294934180
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.612593030759902,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062296080590,
+            5097062339519250
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.547024072371115,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062340737890,
+            5097062383782210
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.888641588687838,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062384977300,
+            5097062429948590
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.478058324480784,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062431220510,
+            5097062473830920
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.7030963077039845,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097061629836110,
+            5097061675366890
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.574271787460164,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062475001230,
+            5097062518139850
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.729957286521688,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062519284570,
+            5097062563289160
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.616464432657099,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062564455570,
+            5097062607793620
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.793344255460083,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062608937940,
+            5097062653261470
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.529804934821218,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062654475980,
+            5097062697280510
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 7.973877786478883,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "<root>",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097062698455580,
+            5097062743762980
+          ]
+        },
+        {
+          "coverage": 1.0,
+          "entity": "card:0",
+          "evidence": "time_candidate",
+          "generated_tokens": null,
+          "includes_other_chips": true,
+          "joules": 2538.666554816602,
+          "joules_per_token": null,
+          "method": "power_trapezoid_estimate",
+          "name": "run",
+          "power_domain": "card:0",
+          "preexisting_usage": false,
+          "primary": true,
+          "resets": 0,
+          "source_metric": "power.draw",
+          "token_reason": "power_domain_includes_other_chips",
+          "window": [
+            5097052129989430,
+            5097067981310540
+          ]
+        }
+      ],
+      "device_mapping": [
+        {
+          "entity": "chip:0",
+          "logical_device": "npu:0",
+          "phyid": 0,
+          "rank": 0,
+          "source": "registration",
+          "status": "available"
+        }
+      ]
+    },
+    "archive": {
+      "status": "verified",
+      "files": 31,
+      "bytes": 552432
+    },
+    "restored": {
+      "status": "ok",
+      "resource_rows": 1081
+    },
+    "offline_html": {
+      "node": {
+        "monitor.series": 23,
+        "monitor.minutes": 23
+      },
+      "task": {
+        "identity.files": 1,
+        "perf.layer": 14,
+        "perf.layer.quality": 3,
+        "perf.layer.forwards": 35,
+        "resource.series": 297,
+        "resource": 1081,
+        "resource.stages": 115,
+        "resource.energy": 47,
+        "resource.memory": 92,
+        "resource.frequency": 3
+      },
+      "task_redrawn": {
+        "identity.files": 1,
+        "perf.layer": 14,
+        "perf.layer.quality": 3,
+        "perf.layer.forwards": 35,
+        "resource.series": 297,
+        "resource": 1081,
+        "resource.stages": 115,
+        "resource.energy": 47,
+        "resource.memory": 92,
+        "resource.frequency": 3
+      }
+    }
+  },
+  "container_removed": true,
+  "after": {
+    "0": {
+      "npu": 0,
+      "health": "OK",
+      "core": 0,
+      "hbm_mb": 3151,
+      "processes": 0
+    }
+  },
+  "exit_code": 0,
+  "state": "completed",
+  "counts": {
+    "total": 9,
+    "passed": 9,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

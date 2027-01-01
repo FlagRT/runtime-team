@@ -9,7 +9,7 @@ from pathlib import Path
 
 DEFAULT_EMBEDDING_REPO = "Qwen/Qwen3-Embedding-0.6B"
 DEFAULT_RERANKER_REPO = "Qwen/Qwen3-Reranker-0.6B"
-SUPPORTED_RETRIEVAL_BACKENDS = frozenset({"elasticsearch", "milvus"})
+SUPPORTED_RETRIEVAL_BACKENDS = frozenset({"elasticsearch", "milvus", "faiss"})
 
 
 @dataclass(frozen=True)
@@ -36,6 +36,7 @@ class Settings:
     generation_model_path: Path = Path('/mnt/onerec/OneRec-8B')
     generation_max_input_tokens: int = 4096
     generation_max_new_tokens: int = 1024
+    faiss_path: Path | None = None
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -66,9 +67,12 @@ class Settings:
         retrieval_backends = tuple(dict.fromkeys(
             item.strip() for item in os.getenv('RAG_RETRIEVAL_BACKENDS', retrieval_backend).split(',') if item.strip()))
         if not retrieval_backends or any(item not in SUPPORTED_RETRIEVAL_BACKENDS for item in retrieval_backends):
-            raise ValueError('RAG_RETRIEVAL_BACKENDS must list milvus and/or elasticsearch')
+            raise ValueError('RAG_RETRIEVAL_BACKENDS must list milvus, elasticsearch or faiss')
         if retrieval_backend not in retrieval_backends:
             raise ValueError('Default retrieval backend must be enabled in RAG_RETRIEVAL_BACKENDS')
+        faiss_path = os.getenv("RAG_FAISS_PATH", "").strip()
+        if "faiss" in retrieval_backends and not faiss_path:
+            raise ValueError("Set RAG_FAISS_PATH to a local FAISS store file")
         password = os.getenv("ELASTICSEARCH_PASSWORD") or os.getenv(
             "ELASTIC_PASSWORD", ""
         )
@@ -82,6 +86,7 @@ class Settings:
         return cls(
             retrieval_backend=retrieval_backend,
             retrieval_backends=retrieval_backends,
+            faiss_path=Path(faiss_path).expanduser() if faiss_path else None,
             elasticsearch_url=os.getenv(
                 "ELASTICSEARCH_URL", f"http://127.0.0.1:{port}"
             ),
@@ -134,6 +139,8 @@ class Settings:
 
     @property
     def resource_name(self) -> str:
+        if self.retrieval_backend == "faiss":
+            return str(self.faiss_path)
         if self.retrieval_backend == "elasticsearch":
             return self.elasticsearch_index_name
         return self.milvus_collection_name

@@ -1,0 +1,16 @@
+baked package isolation verified at before_import: /tmp/case-evidence/imports-offload.json
+XCCL /opt/kunlun/lib/libbkcl.so loaded
+[35mSYMBOL_REWRITE [0m[32mtorch success[0m
+baked package isolation verified at before_checks: /tmp/case-evidence/imports-offload.json
+============================= test session starts ==============================
+platform linux -- Python 3.10.18, pytest-9.0.2, pluggy-1.6.0 -- /root/miniconda/envs/python310_torch29_cuda/bin/python
+rootdir: /case-src/FlagMemory
+configfile: pyproject.toml
+plugins: anyio-4.9.0, repeat-0.9.4, timeout-2.4.0, xdist-3.8.0, typeguard-4.3.0
+collecting ... collected 4 items / 3 deselected / 1 selected
+
+../case-src/FlagMemory/tests/tiering/test_offload_realcard.py::test_栈可导入且取到导出类[flagmemory.tiering.offload.xpu-XpuSimpleCPUOffloadConnector] PASSED [100%]
+
+----------- generated xml file: /tmp/case-evidence/junit-offload.xml -----------
+======================= 1 passed, 3 deselected in 5.92s ========================
+baked package isolation assertion failed at after_checks: /tmp/case-evidence/imports-offload.json

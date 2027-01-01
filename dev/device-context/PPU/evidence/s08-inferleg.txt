@@ -1,0 +1,14 @@
+# cmd: env C=flagrt-ppu-infer-v3-env-v0-ppu P=/acceptance-src/dev/device-context/prototype R=/usr/local/lib/python3.12/site-packages/runtime O=/acceptance-out HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind HP=/bmcp_lvm_fs/xliu969/runtime-team-ppu-bake/dev/device-context/PPU/probes PY=/usr/local/bin/python3 DEV=0 DEVS=0,1 MODEL=/workspace/models/Qwen3-Embedding-0.6B T3_O=/acceptance-out/dc_t3 T3_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/dc_t3 T456_O=/acceptance-out/dc_t456 T456_HO=/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/dc_t456 RUNID=stage6-v0bind bash dev/device-context/PPU/probes/run_acceptance_ppu.sh --only s03,s04,s05,s06,s07,s08,s09,s10,s11,s12,s13
+# cwd: <repo root>
+# 原件取回位置（执行机 PTG_1）：/bmcp_lvm_fs/xliu969/ppu-acceptance/stage56-20261222-v0bind/stage6-v0bind/s08-inferleg.log
+
+[model] DC_MODEL=/workspace/models/Qwen3-Embedding-0.6B（来源=DC_MODEL）→ 解析 /workspace/models/Qwen3-Embedding-0.6B
+[1] 设备上下文: backend=ppu dev=cuda:0 count=1 mem={'total_mb': 98304, 'used_mb': -17, 'free_mb': 98321, 'alloc
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 7416.81it/s]
+[2] 模型加载完成 → cuda:0
+[3] 向量: dim=1024 同主题 0.7825 / 异主题 0.1435 / 范数 1.0
+[4] 吞吐: 132.85 句/s, p50 22.64 ms, avg 22.58 ms
+[5] 错误分级: L2_PARAM → raise (graded_by=message_hint)
+
+[rank0] INFER_LEG_PASS 13/13 | backend=ppu dev=cuda:0 | dim 1024 | 132.85 句/s p50 22.64ms | 区分度 0.6389 -> /acceptance-out/stage6-v0bind/s08_infer_leg.json
+  （如实跳过：vendor_code_map）

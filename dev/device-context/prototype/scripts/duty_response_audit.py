@@ -34,7 +34,8 @@ import time
 import traceback
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+if not getattr(sys.flags, "safe_path", 0):   # py3.10 无该标志（寒武纪镜像 Python 3.10）
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 RESULTS = []          # (domain, sid, title, status, detail)
 

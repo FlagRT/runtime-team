@@ -1,0 +1,9 @@
+74  [ai-server][632:632][1][init.cc:1927] NCCL INFO ncclCommInitRank comm 0x55f46da125d0 rank 1 nranks 2 hggcDev 1 hgmlDev 1 busId 10b000 commHash bfef0d755ca70d4f - Init COMPLETE
+75  [ai-server][631:631][0][init.cc:1927] NCCL INFO ncclCommInitRank comm 0x5608611fb1f0 rank 0 nranks 2 hggcDev 0 hgmlDev 0 busId 10a000 commHash bfef0d755ca70d4f - Init COMPLETE
+116  [ai-server][632:632][1][init.cc:1927] NCCL INFO ncclCommInitRank comm 0x55f4701cfb10 rank 1 nranks 2 hggcDev 1 hgmlDev 1 busId 10b000 commHash d5f59180e5019e5c - Init COMPLETE
+117  [ai-server][631:631][0][init.cc:1927] NCCL INFO ncclCommInitRank comm 0x560864e6b780 rank 0 nranks 2 hggcDev 0 hgmlDev 0 busId 10a000 commHash d5f59180e5019e5c - Init COMPLETE
+124  [step   0] loss=15.4498
+134  [step  49] loss=11.1530
+135  [rank0] TRAIN_LEG_PASS 6/6 | backend=ppu dist=nccl | loss 15.4498→11.1530 | 4293.9 tok/s(两卡合计) -> /out/parent-02/train_leg_result_rank0.json
+136  [rank1] TRAIN_LEG_PASS 6/6 | backend=ppu dist=nccl | loss 15.4498→11.1530 | 4279.8 tok/s(两卡合计) -> /out/parent-02/train_leg_result_rank1.json
+140  [ai-server][632:632][1][init.cc:2615] NCCL INFO comm 0x55f46da125d0 rank 1 nranks 2 hggcDev 1 busId 10b000 - Destroy COMPLETE

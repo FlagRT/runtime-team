@@ -136,12 +136,14 @@ def validate_vllm_workflow(health):
         raise RuntimeError('This test requires the complete RAG-to-vLLM generation workflow')
     readings = health.get('device_memory_by_stage', {})
     if health.get('memory_topology') == 'shared_device':
-        card = int(os.environ['RAG_WORKFLOW_P800_CARD'])
+        ppu = 'RAG_WORKFLOW_PPU_CARD' in os.environ
+        backend = 'ppu' if ppu else 'kunlun'
+        card = int(os.environ['RAG_WORKFLOW_PPU_CARD' if ppu else 'RAG_WORKFLOW_P800_CARD'])
         if set(readings) != {'embedding_rerank', 'generation'} or health.get('physical_card') != card or any(
-                reading.get('backend') != 'kunlun' or reading.get('device') != 'cuda:0' or
+                reading.get('backend') != backend or reading.get('device') != 'cuda:0' or
                 reading.get('source') != 'device-context.runtime.memory_stats'
                 for reading in readings.values()):
-            raise RuntimeError('Unexpected shared P800 assignment or telemetry')
+            raise RuntimeError(f'Unexpected shared {backend} assignment or telemetry')
         return
     for stage, die in (('embedding_rerank', int(os.getenv('RAG_WORKFLOW_EMBEDDING_DIE', '7'))), ('generation', int(os.getenv('RAG_WORKFLOW_GENERATION_DIE', '6')))):
         reading = readings.get(stage, {})
@@ -151,7 +153,7 @@ def validate_vllm_workflow(health):
 
 def validate_priority_service(health):
     memory = health.get('device_memory', {})
-    prefixes = {'ascend': 'npu:', 'kunlun': 'cuda:'}
+    prefixes = {'ascend': 'npu:', 'kunlun': 'cuda:', 'ppu': 'cuda:'}
     prefix = prefixes.get(memory.get('backend'))
     if prefix is None or not str(memory.get('device', '')).startswith(prefix):
         raise RuntimeError('This priority experiment requires real accelerator telemetry')
@@ -355,7 +357,7 @@ def replay(args, queries, before, out):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run',action='store_true')
-    parser.add_argument('--backend',choices=['milvus','elasticsearch'],required=True)
+    parser.add_argument('--backend',choices=['milvus','elasticsearch','faiss'],required=True)
     parser.add_argument('--url',default='http://127.0.0.1:8088')
     parser.add_argument('--queries',type=Path,default=ROOT/'data/queries/nfcorpus-50.jsonl')
     parser.add_argument('--output-root',type=Path,default=ROOT/'experiment_outputs/benchmarks')
@@ -398,7 +400,7 @@ def main():
         from rag_engine.generation import checkpoint_manifest
         model=checkpoint_manifest(before['generation']['execution_profile']['model_path'])
         packages={}
-        for name in ('torch','torch-npu','transformers','vllm','vllm-ascend','elasticsearch','pymilvus'):
+        for name in ('torch','torch-npu','transformers','vllm','vllm-ascend','elasticsearch','pymilvus','faiss-cpu'):
             try:
                 packages[name]=importlib.metadata.version(name)
             except importlib.metadata.PackageNotFoundError:

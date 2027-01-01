@@ -1,0 +1,28 @@
+4    [PASS] 初始无后端 got []
+5    [PASS] 未注册时 use 抛 BackendNotFound
+6    [PASS] 注册后可见 got ['mock']
+7    [PASS] use 返回后端实例
+8    [PASS] current 一致
+[...]
+39    [PASS] ascend 加载
+40    [SKIP] 本地缺少依赖（No module named 'torch_npu'），昇腾后端留待 910C 真机验证
+41           （判定：SKIP，不计入失败）
+45    [PASS] device_count > 0 n=1
+46    [PASS] memory_stats 结构 {'total_mb': 98304, 'used_mb': -17, 'free_mb': 98321, 'allocated_mb': 0}
+47    [PASS] memory_stats total_mb > 0 {'total_mb': 98304, 'used_mb': -17, 'free_mb': 98321, 'allocated_mb': 0}
+48    [PASS] 统一 Stream 可用 Stream
+49    [PASS] 统一 Event 可用 Event
+50    [PASS] Stream.context 上下文可用
+51    [PASS] Event.record + wait_host 有界返回
+52    [PASS] probe_device(0)
+53    [PASS] recover_device 返回 dict（统一契约） {'ordinal': 0, 'mode': 'probe', 'recovered': True, 'state': 'available', 'detail': 'probe 级探活：设备当前可用', 'context_supported': True, 'context_count': 0, 'context_recreated': False}
+54    [PASS] translate_error 返回统一类型
+55    [PASS] translate_error 回填后端名 ppu
+56    [PASS] 未声明 error_map → 分级来源非 code_map（如实） graded_by=message_hint
+57    [PASS] 未声明 error_map → mapped 必须为 False（诚实性） mapped=False
+58    [PASS] 码表内码串入 → graded_by 不得为 code_map default
+59    [PASS] 码表内码串入 → mapped 必须为 False（否则=冒充确定分级） mapped=False
+60    [PASS] 码表内码串入 → error_code 必须为 None（非本厂商码） None
+61    [PASS] info.capabilities 与 supports() 自洽 []
+62    [PASS] info.supports 与 supports() 一致 []
+64  === 结果: 46 通过 / 0 失败 ===

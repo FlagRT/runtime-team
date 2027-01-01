@@ -1,0 +1,35 @@
+# 在昆仑芯 P800 运行时底座 kunlun-operator-runtime v2 之上固化运行时三组件的发行 wheel：
+# 设备执行上下文、显存池管理器、框架接入。三个 wheel 均为纯 Python（py3-none-any），
+# 以 --no-index --no-deps 装入底座目标 env 的解释器，底座的 torch / torch_xmlir / flagtree /
+# FlagGems 等资产原样保留，本层不改底座任何已有内容。
+ARG PARENT_IMAGE=flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-x86_64
+FROM ${PARENT_IMAGE}
+
+ARG PARENT_IMAGE
+# conda 多环境底座：PATH 上的 python3 是 miniconda base 的 3.13.11，不是目标 env。
+# 目标 env 解释器绝对路径（镜像内实查）：Python 3.10.18。
+ARG PYTHON_BIN=/root/miniconda/envs/python310_torch29_cuda/bin/python3
+
+LABEL org.opencontainers.image.title="FlagRT Kunlun operator runtime with baked components" \
+      org.opencontainers.image.version="2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-components-v3-x86_64" \
+      org.opencontainers.image.base.name="${PARENT_IMAGE}" \
+      io.flagrt.release.stage="release"
+
+COPY assets/wheels/flagos_device_context-0.5.0-py3-none-any.whl \
+     assets/wheels/flagmemory-0.3.0-py3-none-any.whl \
+     assets/wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl \
+     /opt/flagrt/runtime-wheels/
+
+# 使用父镜像的目标解释器。只从上下文装指定文件，跳过依赖解析，保留父镜像的 torch 等依赖。
+# 每条 pip install 只写一个 wheel 路径，便于基线工具从 COPY 追溯到原文件。
+RUN "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagos_device_context-0.5.0-py3-none-any.whl \
+    && "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagmemory-0.3.0-py3-none-any.whl \
+    && "$PYTHON_BIN" -m pip install --no-index --no-deps --no-cache-dir /opt/flagrt/runtime-wheels/flagrt_framework_adapter-0.4.0-py3-none-any.whl
+
+# 同一条 RUN 内自检，任一断言不满足即构建失败：三个发行包的版本等于登记值；三个顶层模块
+# 都自镜像内 site-packages 加载（不是仓内副本被遮蔽）。自检写成单行 -c：基线工具按行解析 Dockerfile。
+# 目标解释器为 Python 3.10，无 -P / PYTHONSAFEPATH（3.11 起才有）：等效办法用 -I（隔离模式），
+# 进程内由 sys.flags.isolated 自证，脚本目录与当前目录均不进搜索路径。
+RUN "$PYTHON_BIN" -I -c 'import importlib.metadata as m, importlib.util as u, pathlib, sys, sysconfig; assert sys.flags.isolated == 1, sys.flags; site = pathlib.Path(sysconfig.get_path("purelib")).resolve(); want = {"flagos-device-context": ("runtime", "0.5.0"), "flagmemory": ("flagmemory", "0.3.0"), "flagrt-framework-adapter": ("flagrt_adapter", "0.4.0")}; rows = [(name, module, version, m.distribution(name).version, str(pathlib.Path(u.find_spec(module).origin).resolve())) for name, (module, version) in want.items()]; bad = [row for row in rows if row[2] != row[3] or not pathlib.Path(row[4]).is_relative_to(site / row[1])]; print(*rows, sep="\n"); assert not bad, bad'
+
+WORKDIR /root

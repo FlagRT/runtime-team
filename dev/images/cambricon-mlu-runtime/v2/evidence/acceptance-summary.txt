@@ -1,0 +1,65 @@
+寒武纪 MLU590 全量验收 · 17 段 · cambricon-mlu-runtime v2（NEUWARE 4.7.2 档）
+
+镜像      flagrt/cambricon-mlu-runtime:2.3.0-neuware4.7.2-py312-torch2.11-torchmlu1.33.1-triton3.4.0mlu2.1.1-components-v2-x86_64
+image id  sha256:c96c30abca147e8917f79b3f2075a5fa44ec4ec52c4585f40a60186128151c74
+执行机    HWJ_1（tza-0a06-ai02-em9）· 2026-12-27
+用卡      单卡段 MLU_VISIBLE_DEVICES=6；双卡段 6,7（卡 3/4 为他人 elasticsearch 作业，未使用）
+容器      运行时 flagrt-mlu-v2-demo-mlu2（本目录 demo/，up.sh --strict）
+          服务   flagrt-mlu-v2-serve-accept-mlu2（同档应用镜像
+                 harbor.baai.ac.cn/flagos-app/vllm0.24.0-cambricon-neuware4.7.2:2.3.0-0.3.0）
+口径      s01–s13 / c01 / c02 / l1 为固化物口径（R=baked ⇒ 组件包取镜像内
+          /flagos/lib/python3.12/site-packages/runtime，PYTHONSAFEPATH=1 且 PYTHONPATH 置空）。
+          sv2 的消费方进程跑在服务容器内，该容器为同档应用镜像、不含本组三个固化 wheel
+          ⇒ 该段按仓内副本口径执行，单列一次运行。
+
+证据目录（协作仓 dev/device-context/MLU590/probes/acceptance_cambricon_out/ 下，按 run-id 分目录、历史批次保留）
+  A = run_v2_baked_20261227          13 段首轮（s01 以 as-is 形态留证）
+  B = run_v2_baked_20261227_fix      s01/s02 复跑 + s10 + l1 + sv1
+  C = run_v2_sv2_repo_20261227       sv2（仓内副本口径）
+
+段     口径    rc  verdict                                                  证据
+s01    baked   0   113 通过 / 0 失败 / 0 跳过                                B/s01-offline.log、B/s01-imports.json
+s02    baked   0   7 通过 / 0 失败                                           B/s02-symmetry.log、B/s02-imports.json
+c01    baked   0   MLU_CAPABILITY_MATRIX_PASS                                A/c01-capability_matrix.log、A/capability_matrix.json
+c02    baked   0   "PASS": true                                              A/c02-bc_contract.log、A/c02_bc_contract.json
+s03    baked   0   46 通过 / 0 失败                                           A/s03-smoke.log
+s04    baked   0   CONFORMANCE_PASS（13/13）                                  A/s04-conf13.log、A/s04_conf13.json
+s05    baked   0   CONFORMANCE_PASS（6/6）                                    A/s05-confinfer6.log、A/s05_confinfer6.json
+s06    baked   0   CONTRACT_INVARIANTS_PASS（4/4）                            A/s06-invariants.log、A/s06_invariants.json
+s07    baked   0   STREAM_SEMANTICS_PASS（8/8，单卡）                         A/s07-stream_sem.log
+s07b   baked   0   STREAM_SEMANTICS_PASS（8/8，双可见卡）                     A/s07b-stream_sem_2card.log
+s10    baked   0   T4=ERROR_RECOVERY_LOOP_PASS 闭环 5 / 跳过 0 / 失败 0 ·      B/s10-t4_errorloop.log
+                   T5=STREAM_SEMANTICS_PASS ·                                B/s10-t5_stream_semantics.log
+                   T6=STREAM_PRIORITY_SCHED_EFFECT_PASS ⇒ ALL_PASS           B/s10-t6_sched_effect.log、B/s10/
+s11    baked   0   GRAPH_CAPTURE_PASS（4/4）                                  A/s11-graphcapture.log
+s12    baked   0   STREAM_QUOTA_PASS（3/3）                                   A/s12-quota.log
+s13    baked   0   DUTY_RESPONSE_PASS（OK 68 / FAIL 0 / SKIP 10，共 78）      A/s13-duty.log、A/s13_duty.json
+l1     baked   0   VERDICT: LEGPARITY_PASS                                   B/l1-legparity.log、B/l1_legparity_run/
+                   （P2/P3/P4 全过；推理腿 13/13 · 训练腿 6/6 ·
+                     loss 15.4498→11.1479 · |Δloss|=0.000000）
+sv1    baked   0   SERVE_STANDARD_PASS (ready=1 smoke=1)                      B/sv1-serve_driver.log、B/sv1/
+sv2    仓内    0   SERVE_LEG_PASS | 10/10                                     C/sv2-consumer.log、C/sv2/
+                   （区分度 0.4091 · 12.20 句/s · p50 246.1 ms）
+
+overall: 17/17 段 rc=0 且 verdict 为 PASS。
+
+与历史基线逐条对照（4.4.3 档 · 仓内副本口径，证据见 run_prefreeze443_demo_20261226{,_fix} 与 run_prefreeze443_demo_l1_20261227）
+  s13  68/0/10（78 项）        → 68/0/10（78 项）                      逐字相同
+  s02  7 通过 / 0 失败         → 7 通过 / 0 失败                       逐字相同
+  s10  T4 闭环 5/0/0           → T4 闭环 5/0/0                         逐字相同
+       T6 PASS（净效应 3.57–4.62 ms）→ T6 PASS（净效应 3.46–4.84 ms）   同判定；数值在同量级
+  s01  113 通过 / 0 失败       → 113 通过 / 0 失败                     逐字相同（固化物口径下）
+  s03  46 通过 / 0 失败        → 46 通过 / 0 失败                      逐字相同
+  l1   LEGPARITY_FAIL（4.4.3 档镜像无 transformers，四次真跑全崩于 import）
+       → LEGPARITY_PASS                                                本轮解除
+  sv1  SERVE_STANDARD_PASS     → SERVE_STANDARD_PASS                   同判定（换同档应用镜像）
+  sv2  SERVE_LEG_PASS 10/10    → SERVE_LEG_PASS 10/10                  逐字相同
+
+首轮 s01 的 as-is 读数（A/s01-offline.log：95 通过 / 1 失败）为公共线
+`prototype/scripts/backend_offline_check.py` 的 `--installed` 取数路径缺陷所致，与本镜像无关：
+`fresh_import()` 清理已载模块时把 `runtime*` 的清理条件绑在 `proto_dir is not None` 上，
+`--installed`（`proto_dir=None`）下不清 ⇒ 第 [8] 段「缺厂商扩展时抛错」之后的厂商模块状态
+残留到后续段，`runtime.create_stream()` 被阻断器拦截并判 1 条失败。同容器同一次取数里
+cambricon 95/1、ascend 68/1（崩在更早处），ppu 118/0、kunlun 114/0 不受影响。
+去掉该条件后四家均为 0 失败、且 cambricon 的 `--installed` 与 `--proto` 两条路径
+逐字同为 113/0/0；`--proto` 路径读数不变（无回归）。修复在本轮个人分支上，合入公共线待裁定。
