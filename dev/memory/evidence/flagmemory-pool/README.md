@@ -4,6 +4,7 @@
 > 入仓前泄漏核查（IP / 主机名与家目录 / 账号形态 / 口令与密钥形态四类）：本批命中仅自家家目录与账号名，已按占位符脱敏（`/home/<user>`、`<user>`）；无 IP、无主机名、无密钥形态命中。
 > （2026-11-06 追加集 `ppu-tier-closeout-536bf3b/`：前 5 件四类零命中；ab-* 3 件含真机内网 IP / 主机名 / 账号共 7 处，已占位符脱敏（`<host-ip>`/`<host>`/`<user>`），环回与绑定通配地址 `127.0.0.1`/`0.0.0.0` 为服务日志通用形态、非机器标识，保留。）
 > （2026-11-06 追加集 `ppu-tier-closeout-536bf3b/` 泄漏核查四类零命中，无脱敏动作，原件与公开副本逐字节一致。）
+> （2027-01-01 追加集 `ascend-budget-arbiter-b735479/`：泄漏核查命中 1 处自家家目录与账号名（`check-layering-final.log` 的仓根路径），已按占位符脱敏为 `/home/<user>`；无 IP、无主机名、无口令与密钥形态命中。）
 
 ## 证据集
 
@@ -14,6 +15,7 @@
 | `ppu-tier-closeout-536bf3b/` | 2026-11-06 | `536bf3bb7a2b26abf4fffb2f907b4674e3fe069e` | 平头哥 PPU 真卡收尾三件：manager 端到端编排（T-8 负例 + 注册探测 + 分类 + 换出换入全链路）与真卡全套 15 通过 0 跳过；真模型 A/B（Qwen2.5-0.5B，A 基线 27.2 tok/s / B 开卸载 17.3 tok/s、store 398 块 + load 召回 DMA 实锤、**卸载往返后重放输出与首放逐字一致**）；主机回归 10 失败均环境性（ascend_profile 于正规环境 25/25 过） |
 | `ppu-tier-closeout-536bf3b/` | 2026-11-06 | `536bf3bb7a2b26abf4fffb2f907b4674e3fe069e` | 平头哥 PPU 真卡收尾：manager 端到端编排（T-8 负例 + 注册探测 + 分类 + 换出换入全链路）与真卡全套 15 通过 0 跳过；泄漏核查四类零命中（无脱敏）；主机回归 10 失败均环境性（ascend_profile 于正规环境 25/25 过） |
 | `ascend-tiering-assembly-4edf347/` | 2027-01-01 | `4edf347c6938682c1dfc2ae69f165b0822469cd4` | 910C die 3 真卡：分层存储管理器 E2E 异步轨套件 3 通过；装配层（池压力回收 → 管理器 → 真卡搬运）E2E 套件 2 通过（连续两轮一致）；`pool.query_capability().backend_name` 实读 `ascend`；die 3 占用 2881 → 2881 MB（与他人容器共存，未停他人容器）；泄漏核查四类零命中（无脱敏） |
+| `ascend-budget-arbiter-b735479/` | 2027-01-01 | `b735479f794ec447d2e001a4f02b2502ca9b152b` | 910C die 3 真卡：预算仲裁套件 3 通过（提交终态连续两轮一致）；带 `budget_policy` 装配成功且 `.budget` 非 None、不给策略为 None；`report()` 经 `query_budget()` 取按用途在用字节（KV 4 块=8388608），`reusable_by_purpose` 六项全 None + 降级条目；按用途超支 4194304 → 按 `target_bytes` 够量即停（4 候选只换 2 块=4194304）；级二/审计对账 `evicted_bytes == tier_offloaded_bytes == 4194304`、`evicted_entries=2`、`copy_failures=0`；D2H 主机侧逐字节一致；未超支不调池不报成功；die 3 占用 2881 → 2881 MB（与他人容器共存，未停他人容器）；泄漏核查命中 1 处家目录已脱敏，余三类零命中 |
 
 ## 已验范围声明（不冒充）
 

@@ -1,0 +1,150 @@
+can not use command: npu-smi info
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-8.3.2, pluggy-1.6.0 -- /usr/local/python3.11.15/bin/python
+rootdir: /ws
+configfile: pyproject.toml
+plugins: xdist-3.6.1, anyio-4.13.0
+collecting ... collected 3 items
+
+tests/assembly/test_budget_ascend_realcard.py::test_带预算策略装配一次成功_不给策略时budget为None INFO 01-01 08:40:44 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 01-01 08:40:44 [__init__.py:46] - fl -> vllm_fl:register
+INFO 01-01 08:40:44 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+======================================================================
+  SHMEM 安装前环境检测
+  开始时间：2027-01-01 08:40:45
+======================================================================
+
+[34m============================================================[0m
+[34m  第一步：确定芯片平台[0m
+[34m============================================================[0m
+[31m[ERROR][0m npu-smi 命令不可用，无法检测芯片平台
+
+[34m============================================================[0m
+[34m  第二步：检查版本基线[0m
+[34m============================================================[0m
+[32m[INFO][0m HDK 版本：UNKNOWN
+[32m[INFO][0m CANN 版本：9.0.0
+[32m[INFO][0m CANN 版本基线判定：OK (>= 8.2.0)
+[32m[INFO][0m HDK 版本基线判定：UNKNOWN（无法获取版本）
+
+[34m============================================================[0m
+[34m  第三步：检测拓扑链路[0m
+[34m============================================================[0m
+[31m[ERROR][0m npu-smi 命令不可用，无法检测拓扑
+
+[34m============================================================[0m
+[34m  第四步：检测 SDMA（适用平台：910B/C）[0m
+[34m============================================================[0m
+[32m[INFO][0m SDMA 支持：N/A（当前平台为 UNKNOWN，SDMA 仅适用于 910B/C）
+
+[34m============================================================[0m
+[34m  第五步：检测 UDMA（适用平台：Ascend950）[0m
+[34m============================================================[0m
+[32m[INFO][0m UDMA 支持：N/A（当前平台为 UNKNOWN，UDMA 仅适用于 Ascend950）
+
+[34m============================================================[0m
+[34m  第六步：检测 RDMA（适用平台：所有平台）[0m
+[34m============================================================[0m
+[32m[INFO][0m 芯片型号未知，尝试通用 RDMA 检测...
+[32m[INFO][0m 910B/C 平台 RDMA 检测
+[33m[WARN][0m RDMA 检测：未检测到 IP 配置
+[32m[INFO][0m 请手动执行以下命令设置 RDMA QoS 环境变量：
+  export HCCL_RDMA_TC=132
+  export HCCL_RDMA_SL=4
+
+[34m============================================================[0m
+[34m  第七步：包级别检查[0m
+[34m============================================================[0m
+[32m[INFO][0m 包 CANN 版本：9.0.0
+[32m[INFO][0m 包 UDMA 支持：是
+[32m[INFO][0m 目标 backend：910（检测芯片：UNKNOWN）
+[32m[INFO][0m 找到 libshmem.so（910 backend）：/usr/local/python3.11.15/lib/python3.11/site-packages/shmem/backends/910/libshmem.so
+[32m[INFO][0m SdmaTransportManager 符号：已找到 ✓
+[32m[INFO][0m RdmaTransportManager 符号：已找到 ✓
+[32m[INFO][0m UdmaTransportManager 符号：N/A（UDMA 仅 Ascend950 支持）
+[32m[INFO][0m 包 910 RDMA 后端：默认
+[32m[INFO][0m root_info_generate 工具：已包含 ✓
+
+[34m============================================================[0m
+[34m  环境检测总结[0m
+[34m============================================================[0m
+  芯片：UNKNOWN，0 卡
+  MTE  ：UNKNOWN
+  SDMA ：N/A（非 910B/C 平台）
+  UDMA ：N/A（非 Ascend950 平台）
+  RDMA ：否（未检测到 IP 配置）
+  RDMA 后端：DEFAULT
+  包 RDMA 后端：默认
+[34m============================================================[0m
+INFO 01-01 08:40:52 [__init__.py:238] Platform plugin fl is activated
+device_index: 3
+block_bytes: 2097152
+with policy -> manager_error: None
+with policy -> budget is not None: True
+with policy -> budget.policy: BudgetPolicy(total_bytes=8388608, per_purpose={<Purpose.KV_CACHE: 'KV缓存'>: 4194304}, limit_at=0.85, reclaim_at=0.95)
+registration: TierRegistration(backend_id='realcard-tensor-level', declared=TierBackendCapability(transfer_granularity_bytes=2097152, supports_pinned=True, has_batch_copy=False), probed=TierBackendCapability(transfer_granularity_bytes=2097152, supports_pinned=True, has_batch_copy=False), degradations=())
+without policy -> budget: None
+without policy -> manager is not None: True
+PASSED
+tests/assembly/test_budget_ascend_realcard.py::test_超支仲裁_让量精确可控_账本审计对账_D2H字节一致 block_bytes: 2097152
+candidates: (1, 2, 3, 4)
+before report: pool_total= 8388608 in_use= 8388608 over_by_purpose= {<Purpose.KV_CACHE: 'KV缓存'>: 4194304} over_bytes= 4194304 zone= BudgetZone.OBSERVE source= 池自统计（设备方向提供按标签聚合口时改为复用那一侧）
+before reusable_by_purpose: {<Purpose.WEIGHT: '权重'>: None, <Purpose.KV_CACHE: 'KV缓存'>: None, <Purpose.ACTIVATION: '激活'>: None, <Purpose.COMM_BUFFER: '通信缓冲'>: None, <Purpose.SCRATCH: '临时工作区'>: None, <Purpose.UNDECLARED: '未声明'>: None}
+before degradations: ['per_purpose_reusable_unavailable']
+arbitrate target/requested: 4194304 4194304
+reclaim: ReclaimResult(requested_bytes=4194304, released_bytes=2097152, released_blocks=1, met_target=True, released_by_purpose={<Purpose.KV_CACHE: 'KV缓存'>: 2097152}, tier_offloaded_bytes=4194304, note='达到目标量（进程内释放 2097152 字节、分层换出 4194304 字节）。')
+tier watermark: TierWatermarkView(level1=Watermark(device_total=65796046848, device_used=604114944, device_free=65191931904, pool_in_use=4194304, pool_reusable=0, pool_pending=2097152, pool_quarantined=0), level2=Tier2Watermark(capacity_bytes=131592093696, used_bytes=4194304, entry_count=2), level3='未实现（级三结构留位，设计第八节第 2 条）')
+tier audit: TierAuditView(evict_calls=1, evicted_bytes=4194304, evicted_entries=2, promote_calls=0, promoted_bytes=0, promoted_entries=0, cooldown_rejected_prefetch=0, min_residency_deferred=0, budget_gate_deferred=0, backoff_deferrals=0, bypass_window_evicts=0, unmet_target_evicts=0, copy_failures=0, cross_stream_declarations=0, tier3_missing_drops=0, inflight_reschedule_rejected=0)
+after report: over_bytes= 0 in_use= 4194304 resolved= True
+evicted_ids: [1, 2] remaining_ids: [3, 4]
+D2H host compare equal: True
+PASSED
+tests/assembly/test_budget_ascend_realcard.py::test_未超支时不调池不报成功 not-over: in_use= 2097152 over_bytes= 0 pool_reclaim_calls= 0
+arbitrate: requested= 0 target= 0 reclaim= None met_target= None resolved= None
+note: 未超预算，无需仲裁（不调池、不报成功：I-10 空操作不报成功）。
+PASSED
+
+=============================== warnings summary ===============================
+tests/assembly/test_budget_ascend_realcard.py::test_带预算策略装配一次成功_不给策略时budget为None
+  /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/contrib/transfer_to_npu.py:362: ImportWarning: 
+      *************************************************************************************************************
+      The torch.Tensor.cuda and torch.nn.Module.cuda are replaced with torch.Tensor.npu and torch.nn.Module.npu now..
+      The torch.cuda.DoubleTensor is replaced with torch.npu.FloatTensor cause the double type is not supported now..
+      The backend in torch.distributed.init_process_group set to hccl now..
+      The torch.cuda.* and torch.cuda.amp.* are replaced with torch.npu.* and torch.npu.amp.* now..
+      The device parameters have been replaced with npu in the function below:
+      torch.logspace, torch.randint, torch.hann_window, torch.rand, torch.full_like, torch.ones_like, torch.rand_like, torch.randperm, torch.arange, torch.frombuffer, torch.normal, torch._empty_per_channel_affine_quantized, torch.empty_strided, torch.empty_like, torch.scalar_tensor, torch.tril_indices, torch.bartlett_window, torch.ones, torch.sparse_coo_tensor, torch.randn, torch.kaiser_window, torch.tensor, torch.triu_indices, torch.as_tensor, torch.zeros, torch.randint_like, torch.full, torch.eye, torch._sparse_csr_tensor_unsafe, torch.empty, torch._sparse_coo_tensor_unsafe, torch.blackman_window, torch.zeros_like, torch.range, torch.sparse_csr_tensor, torch.randn_like, torch.from_file, torch._cudnn_init_dropout_state, torch._empty_affine_quantized, torch.linspace, torch.hamming_window, torch.empty_quantized, torch._pin_memory, torch.load, torch.set_default_device, torch.get_device_module, torch.sparse_compressed_tensor, torch.Tensor.new_empty, torch.Tensor.new_empty_strided, torch.Tensor.new_full, torch.Tensor.new_ones, torch.Tensor.new_tensor, torch.Tensor.new_zeros, torch.Tensor.to, torch.Tensor.pin_memory, torch.nn.Module.to, torch.nn.Module.to_empty
+      *************************************************************************************************************
+      
+    warnings.warn(msg, ImportWarning)
+
+tests/assembly/test_budget_ascend_realcard.py::test_带预算策略装配一次成功_不给策略时budget为None
+  /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/contrib/transfer_to_npu.py:291: RuntimeWarning: torch.jit.script and torch.jit.script_method will be disabled by transfer_to_npu, which currently does not support them, if you need to enable them, please do not use transfer_to_npu.
+    warnings.warn(msg, RuntimeWarning)
+
+tests/assembly/test_budget_ascend_realcard.py::test_带预算策略装配一次成功_不给策略时budget为None
+  /usr/local/python3.11.15/lib/python3.11/site-packages/flag_gems/utils/libentry.py:728: DeprecationWarning: use_cuda_graph is deprecated; use benchmark_mode='replay' or benchmark_mode='event'
+    super().__init__(*args, **kwargs)
+
+tests/assembly/test_budget_ascend_realcard.py::test_带预算策略装配一次成功_不给策略时budget为None
+  /usr/local/python3.11.15/lib/python3.11/site-packages/flag_gems/utils/libentry.py:411: RuntimeWarning: active Triton backend does not provide a replay benchmarker; falling back to event timing
+    resolved_benchmark = resolve_benchmarker(
+
+tests/assembly/test_budget_ascend_realcard.py::test_带预算策略装配一次成功_不给策略时budget为None
+  /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/npu/__init__.py:539: UserWarning: You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. The return value of get_device_capability is only for compatibility with PyTorch and does not represent the actual capability of the NPU device.
+    warnings.warn(f"You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. {warning_str}")
+
+tests/assembly/test_budget_ascend_realcard.py::test_带预算策略装配一次成功_不给策略时budget为None
+  /usr/local/python3.11.15/lib/python3.11/site-packages/flag_gems/utils/device_info.py:58: UserWarning: [device_info] torch_device_fn.get_device_capability returned None for device_id=3, fallback to (0, 0).
+    warnings.warn(
+
+tests/assembly/test_budget_ascend_realcard.py::test_带预算策略装配一次成功_不给策略时budget为None
+  <frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+tests/assembly/test_budget_ascend_realcard.py::test_带预算策略装配一次成功_不给策略时budget为None
+  <frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 3 passed, 8 warnings in 17.95s ========================
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+EXIT=0
