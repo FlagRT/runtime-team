@@ -1,0 +1,52 @@
+=== closeout_in START=2026-12-30 16:47:33 CST TAG=clean ===
+PYTHONPATH=/tmp/dc_proto_20261230/prototype:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/tensor-engine/python:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/tensor-engine/python/tvm/python:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/sulib/lib:/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/python
+--- 环境探针 ---
+/usr/local/lib/python3.10/dist-packages/torch_br/__init__.py:152: UserWarning: edgeitems of torch print options has been change to 4 for BR166. If you want to change it, please call torch.set_printoptions.Please NOTE that odd edgeitems can cause error when you print supa tensor on BR166 device.
+  warnings.warn(
+PY 3.10.12
+SUPA_COUNT 1
+TORCH_BR 1.8.7.20800+br1xx
+BR_GENERATOR _NamespacePath(['/usr/local/birensupa/sdk/1.10.0.0-24145.lkg/sulib/lib/br_generator'])
+--- [clean_conf6] START=2026-12-30 16:47:39 CST LIM=240s CMD=python3 -u runtime/conformance/runner.py --backend biren --cases infer_cases --out /tmp/dc_proto_20261230/out_closeout_20261230/clean_conf6.json
+--- [clean_conf6] RC=0 ELAPSED=10s
+  [PASS   ] i6_pipeline_overlap          流水线依赖链: 末轮数据正确(rel_err=7.04e-05)=True | 观测: pipe=0.424s serial=0.002s 重叠率=-23323
+
+=== 汇总: 6/6 通过 ===
+结论: CONFORMANCE_PASS
+结果已写入 /tmp/dc_proto_20261230/out_closeout_20261230/clean_conf6.json
+--- [clean_coninvariants] START=2026-12-30 16:47:49 CST LIM=300s CMD=python3 -u runtime/conformance/runner.py --backend biren --cases contract_invariants --out /tmp/dc_proto_20261230/out_closeout_20261230/clean_coninvariants.json
+--- [clean_coninvariants] RC=0 ELAPSED=6s
+  [PASS   ] i4_degradation_observable    ② .native 计数 0→1、退化保持 0 ✓；④ 无原生 record_stream ⇒ 保守路径 + 退化 +1 ✓
+
+=== 汇总: 4/4 通过 ===
+结论: CONTRACT_INVARIANTS_PASS
+结果已写入 /tmp/dc_proto_20261230/out_closeout_20261230/clean_coninvariants.json
+--- [clean_duty_audit] START=2026-12-30 16:47:55 CST LIM=700s CMD=python3 -u scripts/duty_response_audit.py --backend biren --out /tmp/dc_proto_20261230/out_closeout_20261230/clean_duty_audit.json
+--- [clean_duty_audit] RC=1 ELAPSED=0s
+Traceback (most recent call last):
+  File "/tmp/dc_proto_20261230/prototype/scripts/duty_response_audit.py", line 37, in <module>
+    if not sys.flags.safe_path:
+AttributeError: 'sys.flags' object has no attribute 'safe_path'
+--- [clean_c5_only] START=2026-12-30 16:47:55 CST LIM=200s CMD=python3 -u scripts/duty_response_audit.py --backend biren --only C5 --out /tmp/dc_proto_20261230/out_closeout_20261230/clean_c5_only.json
+--- [clean_c5_only] RC=1 ELAPSED=0s
+Traceback (most recent call last):
+  File "/tmp/dc_proto_20261230/prototype/scripts/duty_response_audit.py", line 37, in <module>
+    if not sys.flags.safe_path:
+AttributeError: 'sys.flags' object has no attribute 'safe_path'
+--- [clean_stream_semantics] START=2026-12-30 16:47:55 CST LIM=700s CMD=env DC_BACKEND=biren DC_TAG=_biren DC_OUT_DIR=/tmp/dc_proto_20261230/out_closeout_20261230 python3 -u probes/probe_stream_semantics_full.py --rounds 5
+--- [clean_stream_semantics] RC=1 ELAPSED=0s
+Traceback (most recent call last):
+  File "/tmp/dc_proto_20261230/prototype/probes/probe_stream_semantics_full.py", line 50, in <module>
+    if not sys.flags.safe_path:
+AttributeError: 'sys.flags' object has no attribute 'safe_path'
+=== 判据行汇总 ===
+--- clean_c5_only.log
+--- clean_conf6.log
+结论: CONFORMANCE_PASS
+--- clean_coninvariants.log
+结论: CONTRACT_INVARIANTS_PASS
+--- clean_duty_audit.log
+--- clean_stream_semantics.log
+=== 残留清理（手册坑 4） ===
+=== closeout_in END=2026-12-30 16:47:56 CST ===
+=== DONE ===

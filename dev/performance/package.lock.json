@@ -1,15 +1,15 @@
 {
   "schema": 2,
   "repository": "https://github.com/FlagRT/FlagPerf",
-  "commit": "a35bc3310a67b05ff77669264353246560fdab11",
+  "commit": "40c52e9be5676d42d5cb1bb57bba4b48a88bed0b",
   "branch": "dev-1.0",
   "source_subdirectory": "inference",
-  "tag": "v0.3.1",
-  "release_url": "https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.1",
+  "tag": "v0.3.2",
+  "release_url": "https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.2",
   "published": true,
-  "published_at": "2026-12-21T03:20:41Z",
+  "published_at": "2026-12-30T15:18:26Z",
   "distribution": "flagperf-inference",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "release_kind": "stable GitHub Release",
   "delivery_mode": "container-startup-install",
   "delivery_policy": "2026-12-29 decision with base-image maintainers: do not bake FlagPerf into base images (avoid image bloat; FlagPerf is not required for runtime execution). Install this locked wheel at container startup (or on demand) via pip --no-index --no-deps; see BAKE-REQUEST.md.",
@@ -22,27 +22,27 @@
     "accelerate (required by transformers==5.5.3 tp_plan='auto' for TP2 builtin runner; install on demand at container startup, see BAKE-REQUEST.md)"
   ],
   "wheel": {
-    "filename": "flagperf_inference-0.3.1-py3-none-any.whl",
-    "size_bytes": 803665,
-    "url": "https://github.com/FlagRT/FlagPerf/releases/download/v0.3.1/flagperf_inference-0.3.1-py3-none-any.whl",
-    "sha256": "976125978d0c114c210b18537b46d14c3dad5dd92d30fffbdb2c85827286918c"
+    "filename": "flagperf_inference-0.3.2-py3-none-any.whl",
+    "size_bytes": 806469,
+    "url": "https://github.com/FlagRT/FlagPerf/releases/download/v0.3.2/flagperf_inference-0.3.2-py3-none-any.whl",
+    "sha256": "2da39d995ebb713e9792c1461cf5e5428631fe04d600434f398d7f846a823302"
   },
   "sdist": {
-    "filename": "flagperf_inference-0.3.1.tar.gz",
-    "size_bytes": 694752,
-    "url": "https://github.com/FlagRT/FlagPerf/releases/download/v0.3.1/flagperf_inference-0.3.1.tar.gz",
-    "sha256": "e23df323366563cbcb2c560e8e210caa818f1921465ed48ada3d9b3dc09af160"
+    "filename": "flagperf_inference-0.3.2.tar.gz",
+    "size_bytes": 697547,
+    "url": "https://github.com/FlagRT/FlagPerf/releases/download/v0.3.2/flagperf_inference-0.3.2.tar.gz",
+    "sha256": "28da1eadd916d3f5506f46df0bc9a682d13ed77f921d43b809aaf1cf17978a2b"
   },
   "build": {
-    "source": "git archive inference/ at tag v0.3.1 (commit a35bc3310a67b05ff77669264353246560fdab11) or Release sdist",
+    "source": "git archive inference/ at tag v0.3.2 (commit 40c52e9be5676d42d5cb1bb57bba4b48a88bed0b) or Release sdist",
     "builder_script": "dev/performance/tools/build_wheel.sh",
     "builder_image": "flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64",
     "python": "3.11.15",
     "pip": "26.1.1",
     "setuptools": "79.0.1",
     "wheel": "0.47.0",
-    "SOURCE_DATE_EPOCH": 1797819969,
-    "command": "SOURCE_DATE_EPOCH=1797819969 python3 -m pip wheel --no-index --no-deps --no-build-isolation --no-cache-dir --wheel-dir rebuilt ./flagperf_inference-0.3.1.tar.gz"
+    "SOURCE_DATE_EPOCH": 1798643843,
+    "command": "SOURCE_DATE_EPOCH=1798643843 python3 -m pip wheel --no-index --no-deps --no-build-isolation --no-cache-dir --wheel-dir rebuilt ./flagperf_inference-0.3.2.tar.gz"
   },
   "verification": {
     "import_name": "flagprof",
@@ -65,10 +65,10 @@
     ],
     "rebuild_matches_wheel": true,
     "direct_source_matches_wheel": true,
-    "stdlib_unittest": "477 ran, 367 passed, 110 skipped (optional deps), 0 failed (Python 3.9.9 -B -S)",
+    "stdlib_unittest": "481 ran, 371 passed, 110 skipped (optional deps), 0 failed (Python 3.9.9 -B -S)",
     "public_distribution_unittest": "15 ran, 15 passed, 0 failed (Python 3.11.15 in infer-v2 container)",
     "baked_form_smoke_script": "dev/performance/tools/smoke_wheel.py",
-    "baked_form_smoke_evidence": "dev/performance/evidence/wheel-smoke-0.3.1.json",
+    "baked_form_smoke_evidence": "dev/performance/evidence/wheel-smoke-0.3.2.json",
     "baked_form_smoke_images": [
       {
         "ref": "flagrt/ascend-infer-vllm:v0.20.2rc1-a3-components-v2-arm64",
@@ -81,9 +81,15 @@
         "result": "PASS"
       }
     ],
-    "scope": "Device-free offline wheel installation (--no-index --no-deps), zero parent package drift, PYTHONSAFEPATH=1 site-packages/RECORD provenance, coexistence with flagos-device-context/flagmemory/flagrt-framework-adapter, 6 vendor contract locks, ObservationSession no-op without torch import, and end-to-end cpu-demo HTML report generation. Real-card NPU behavior remains anchored by 910C r1-r4 evidence."
+    "scope": "Device-free offline wheel installation (--no-index --no-deps), zero parent package drift, PYTHONSAFEPATH=1 site-packages/RECORD provenance, coexistence with flagos-device-context/flagmemory/flagrt-framework-adapter, 6 vendor contract locks, ObservationSession no-op without torch import, and end-to-end cpu-demo HTML report generation. Real-card hardware behavior is anchored by 910C r1-r4 and P800 stage evidence."
   },
   "historical_releases": {
+    "v0.3.1": {
+      "commit": "a35bc3310a67b05ff77669264353246560fdab11",
+      "release_url": "https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.1",
+      "wheel_sha256": "976125978d0c114c210b18537b46d14c3dad5dd92d30fffbdb2c85827286918c",
+      "note": "Initial container-startup-install wheel release with ObservationSession packaged into flagprof.training"
+    },
     "v0.3.0": {
       "commit": "7ea7b03126e398c26c5f3a7f4f41f2e879ee0977",
       "release_url": "https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.0",

@@ -1,0 +1,456 @@
+{
+  "schema": "flagrt.case-summary/v1",
+  "case": "oracle-kunlunxin",
+  "flagperf": "2bd521ffeeb87dba38b676c9a4ba54ba57025ed9",
+  "runtime_team_base": "438c8b10704991cd737fe918f6a2f2e64d60f4e3",
+  "executed_at": "2026-12-30T21:25:11+08:00",
+  "mode": "native+components",
+  "groups": {
+    "native": {
+      "group": "native",
+      "started": "2026-12-30T21:25:11+08:00",
+      "image": {
+        "ref": "flagrt/kunlun-infer-vllm:tele4-vllm0.20.2-gems5.0.0-triton3.0.0-plugin0.2.0-poolingfix-components-v2-x86_64",
+        "id": "sha256:672ec5d07df4dad70c82a6ef20253d6e7fe75e33dcb641fac35c06c20bffa830"
+      },
+      "environment": "dev/images/kunlun-infer-vllm/v2/env/v0",
+      "checks": {
+        "all_31_boundaries_and_tensors_paired": true,
+        "fixed_input_and_outputs": true,
+        "two_accuracy_stores_verified": true,
+        "oracle_four_panels": true,
+        "undeclared_difference_rejected": true,
+        "archive_restored_and_recomputed": true,
+        "offline_html_redrawn": true,
+        "environment": true,
+        "cleanup": true
+      },
+      "metrics": {
+        "cards": [
+          7
+        ],
+        "logical_devices": [
+          0
+        ],
+        "model_sha256": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd",
+        "inputs_sha256": "31dcd38100f43acb9da540f9ffb003f05723b29de68785cc04324b981cd1d083",
+        "mode": "native",
+        "numerics": {
+          "bf16_reduced_precision_reduction": false,
+          "cudnn_benchmark": false,
+          "cudnn_tf32": false,
+          "deterministic_algorithms": true,
+          "matmul_tf32": false,
+          "mode": "reference"
+        },
+        "precision_semantics": true,
+        "comparison_status": "comparable",
+        "declaration": {
+          "differences": [
+            "dtype"
+          ],
+          "note": "P800 团队推理环境同机跨精度逐层与第 0 层算子 Oracle 差分（FP32 参考 vs BF16 候选）。"
+        },
+        "paired_tensors": 145,
+        "paired_boundaries": 31,
+        "first_status": "ok",
+        "aligned": true,
+        "alignment": {
+          "call_config_mismatch": 0,
+          "call_config_unknown": 0,
+          "expected_dtype_cast": 5,
+          "expected_noop_cast_producer": 2,
+          "misaligned_producer": 0,
+          "misaligned_shape": 0,
+          "only_cmp": 0,
+          "only_ref": 0,
+          "source_unknown": 0,
+          "unscoped": 0
+        },
+        "block_count": 28,
+        "boundary_gaps": {
+          "missing": [],
+          "unexpected": [],
+          "incomplete": []
+        },
+        "final_output": {
+          "scope": "<root>",
+          "boundary": "output",
+          "digest_equal": false,
+          "sample_cosine_min": 0.9998609432934703,
+          "valid_elements": 1024,
+          "differing_elements": 1024,
+          "nonfinite_pair_mismatches": 0,
+          "cosine_similarity": 0.9998609432934703,
+          "mae": 0.0004083962122827245,
+          "max_abs": 0.0023144595324993134,
+          "mse": 2.715951322337806e-07,
+          "relative_l2": 0.016676732968313488,
+          "relative_max": 2.435479241770552,
+          "relative_mean": 0.057568800238147
+        },
+        "first_divergence": {
+          "scope": "<root>.layers.0",
+          "boundary": "out",
+          "call_key": "<root>.layers.0#0#out#0",
+          "max_abs": 0.01922130584716797,
+          "relative_l2": 0.008331770327896353,
+          "numeric_difference_observed": true
+        },
+        "op_count": 104,
+        "op_status": "ok",
+        "routed_ops": {},
+        "introduced": 0,
+        "replay_statuses": {
+          "replay_cross_precision": 104
+        },
+        "sides": {
+          "ref": {
+            "dtype": "float32",
+            "device": "cuda:0",
+            "communication": null,
+            "output_sha256": [
+              "f5041fc6ba589253029893e7c9cd8b2bb9133d56bfa290cc8b3ff144f8fa6c55"
+            ],
+            "output_finite": true,
+            "mean_ms": 7209.314,
+            "run_id": "20261230T132526Z-ca7ab0c24231-a7b453d0",
+            "flaggems": "off",
+            "include": [],
+            "compiler": {
+              "provider": "vendor",
+              "source_sha256": "d8f058cfa2a8c5618592a5e9ed5ba4799a58403533d68c3970f6c8c8b410910f",
+              "status": "available",
+              "version": "3.0.0"
+            },
+            "jit_calls": 0,
+            "flaggems_source_sha256": null,
+            "verified_blobs": 145
+          },
+          "cmp": {
+            "dtype": "bfloat16",
+            "device": "cuda:0",
+            "communication": null,
+            "output_sha256": [
+              "bc51ce139a0b743fc30931ece8473f6a76296fbaea067e2b7007b1a3053320f7"
+            ],
+            "output_finite": true,
+            "mean_ms": 2431.477,
+            "run_id": "20261230T132542Z-ca7ab0c24231-ea11481a",
+            "flaggems": "off",
+            "include": [],
+            "compiler": {
+              "provider": "vendor",
+              "source_sha256": "d8f058cfa2a8c5618592a5e9ed5ba4799a58403533d68c3970f6c8c8b410910f",
+              "status": "available",
+              "version": "3.0.0"
+            },
+            "jit_calls": 0,
+            "flaggems_source_sha256": null,
+            "verified_blobs": 145
+          }
+        },
+        "all_blobs_paired": true,
+        "negative_undeclared": {
+          "status": "not_comparable",
+          "blocking_fields": [
+            "dtype",
+            "oracle_id"
+          ]
+        },
+        "offline_html": {
+          "oracle.identity_diff": 18,
+          "oracle.layer": 31,
+          "oracle.first_divergence": 1,
+          "oracle.propagation": 6,
+          "oracle.layer.quality": 1,
+          "oracle.first_divergence.quality": 1,
+          "oracle.op_sensitivity": 104,
+          "oracle.op_sensitivity.amplification": 93,
+          "oracle.op_sensitivity.quality": 1,
+          "oracle.samples": 145
+        },
+        "archive": {
+          "status": "verified",
+          "files": 30,
+          "bytes": 12991344
+        },
+        "restored": "inspect+oracle-parity"
+      },
+      "artifacts": [
+        "archive-oracle",
+        "job/compare-report",
+        "negative-oracle",
+        "redrawn-oracle",
+        "restored-oracle",
+        "job/inputs/declare.json",
+        "health.json"
+      ],
+      "limitations": [],
+      "devices": [
+        {
+          "host_device_node": "/dev/xpu6",
+          "device_minor": 6,
+          "uuid": "107fa4e9-6837-5f91-aab6-95691e7ef869",
+          "driver": "5.0.21.47",
+          "xpu_smi_runtime": "10.2",
+          "total_memory_mib": 98304,
+          "used_memory_mib": 0,
+          "free_memory_mib": 98304,
+          "utilization_percent": 0,
+          "processes_empty": true,
+          "uncorrectable_ecc_counts": [
+            0,
+            0
+          ],
+          "health_status": "observed-clean",
+          "temperature_c": 44.0,
+          "power_w": 94.0,
+          "model": "P800",
+          "pci_bdf": "0000:bb:00.0",
+          "physical_id": 7,
+          "device_major": 195
+        }
+      ],
+      "compose_sha256": "2fc86300bc9b6f3561cf01b544a637b74c62979d711fd1143d89cff5c47feb51",
+      "finished": "2026-12-30T21:26:23+08:00"
+    },
+    "components": {
+      "group": "components",
+      "started": "2026-12-30T21:26:23+08:00",
+      "image": {
+        "ref": "flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-components-v3-x86_64",
+        "id": "sha256:c7f5fae7901279096d0df971222564b86b8133a342929179a54f3b28dc0d2d5d"
+      },
+      "environment": "dev/images/kunlun-operator-runtime/v3/env/v0",
+      "checks": {
+        "all_31_boundaries_and_tensors_paired": true,
+        "fixed_input_and_outputs": true,
+        "two_accuracy_stores_verified": true,
+        "oracle_four_panels": true,
+        "undeclared_difference_rejected": true,
+        "archive_restored_and_recomputed": true,
+        "offline_html_redrawn": true,
+        "flaggems_routes_and_flagtree_jit": true,
+        "environment": true,
+        "cleanup": true
+      },
+      "metrics": {
+        "cards": [
+          7
+        ],
+        "logical_devices": [
+          0
+        ],
+        "model_sha256": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd",
+        "inputs_sha256": "31dcd38100f43acb9da540f9ffb003f05723b29de68785cc04324b981cd1d083",
+        "mode": "components",
+        "comparison_status": "comparable",
+        "declaration": {
+          "differences": [
+            "flaggems",
+            "include"
+          ],
+          "note": "P800 团队运行环境同精度 BF16、同 FlagTree 编译器下 FlagGems(mul, rsqrt) 开关逐层与第 0 层算子 Oracle 差分。"
+        },
+        "paired_tensors": 194,
+        "paired_boundaries": 31,
+        "first_status": "ok",
+        "aligned": true,
+        "alignment": {
+          "call_config_mismatch": 0,
+          "call_config_unknown": 0,
+          "misaligned_producer": 0,
+          "misaligned_shape": 0,
+          "only_cmp": 0,
+          "only_ref": 0,
+          "source_unknown": 0,
+          "unscoped": 0
+        },
+        "block_count": 28,
+        "boundary_gaps": {
+          "missing": [],
+          "unexpected": [],
+          "incomplete": []
+        },
+        "final_output": {
+          "scope": "<root>",
+          "boundary": "output",
+          "digest_equal": false,
+          "sample_cosine_min": 0.9996426536413494,
+          "valid_elements": 1024,
+          "differing_elements": 1024,
+          "nonfinite_pair_mismatches": 0,
+          "cosine_similarity": 0.9996426536413494,
+          "mae": 0.0006558832777443513,
+          "max_abs": 0.0029431432485580444,
+          "mse": 6.979421542443984e-07,
+          "relative_l2": 0.02673373763820768,
+          "relative_max": 22.447185828585376,
+          "relative_mean": 0.13811603578952159
+        },
+        "first_divergence": {
+          "scope": "<root>.layers.0",
+          "boundary": "out",
+          "call_key": "<root>.layers.0#0#out#0",
+          "max_abs": 0.0625,
+          "relative_l2": 0.013321034432182351,
+          "numeric_difference_observed": true
+        },
+        "op_count": 146,
+        "op_status": "ok",
+        "routed_ops": {
+          "rsqrt": 4,
+          "mul": 14
+        },
+        "introduced": 10,
+        "replay_statuses": {
+          "replay_operator": 133,
+          "replay_same_input": 3,
+          "replay_ready": 10
+        },
+        "sides": {
+          "ref": {
+            "dtype": "bfloat16",
+            "device": "cuda:0",
+            "communication": null,
+            "output_sha256": [
+              "332676d173e957fe15e5839b1986b8141d1130cb1d42a7eefc09a26f73939f7a"
+            ],
+            "output_finite": true,
+            "mean_ms": 5528.409,
+            "run_id": "20261230T132644Z-VM-20-169-ubuntu-28819046",
+            "flaggems": "off",
+            "include": [],
+            "compiler": {
+              "provider": "flagtree",
+              "source_sha256": "b7f466b35876e9deb9a6c47e091d4a5b971519e5fa259609b814801ec7c94d85",
+              "status": "available",
+              "version": "3.6.0"
+            },
+            "jit_calls": 0,
+            "flaggems_source_sha256": null,
+            "verified_blobs": 194
+          },
+          "cmp": {
+            "dtype": "bfloat16",
+            "device": "cuda:0",
+            "communication": null,
+            "output_sha256": [
+              "3349f4c6c2d7f96c4665094eed91fd60490cf7fa356f474a6553997bdd7413ad"
+            ],
+            "output_finite": true,
+            "mean_ms": 25555.666,
+            "run_id": "20261230T132710Z-VM-20-169-ubuntu-7fb9ad2f",
+            "flaggems": "on",
+            "include": [
+              "mul",
+              "rsqrt"
+            ],
+            "compiler": {
+              "provider": "flagtree",
+              "source_sha256": "b7f466b35876e9deb9a6c47e091d4a5b971519e5fa259609b814801ec7c94d85",
+              "status": "available",
+              "version": "3.6.0"
+            },
+            "jit_calls": 16,
+            "flaggems_source_sha256": "d1f9d5b983686742504c8e3e25d48f23a5d3547532e3dde0fba4aa5e09bbc0f5",
+            "verified_blobs": 194
+          }
+        },
+        "all_blobs_paired": true,
+        "negative_undeclared": {
+          "status": "not_comparable",
+          "blocking_fields": [
+            "flaggems",
+            "include"
+          ]
+        },
+        "offline_html": {
+          "oracle.identity_diff": 18,
+          "oracle.layer": 31,
+          "oracle.first_divergence": 1,
+          "oracle.propagation": 6,
+          "oracle.layer.quality": 1,
+          "oracle.first_divergence.quality": 1,
+          "oracle.op_sensitivity": 146,
+          "oracle.op_sensitivity.introduced": 10,
+          "oracle.op_sensitivity.introduced_routes": 1,
+          "oracle.op_sensitivity.amplification": 112,
+          "oracle.op_sensitivity.quality": 1,
+          "oracle.samples": 194
+        },
+        "archive": {
+          "status": "verified",
+          "files": 30,
+          "bytes": 137075240
+        },
+        "restored": "inspect+oracle-parity"
+      },
+      "artifacts": [
+        "archive-oracle",
+        "job/compare-report",
+        "negative-oracle",
+        "redrawn-oracle",
+        "restored-oracle",
+        "job/inputs/declare.json",
+        "health.json"
+      ],
+      "limitations": [],
+      "devices": [
+        {
+          "host_device_node": "/dev/xpu6",
+          "device_minor": 6,
+          "uuid": "107fa4e9-6837-5f91-aab6-95691e7ef869",
+          "driver": "5.0.21.47",
+          "xpu_smi_runtime": "10.2",
+          "total_memory_mib": 98304,
+          "used_memory_mib": 0,
+          "free_memory_mib": 98304,
+          "utilization_percent": 0,
+          "processes_empty": true,
+          "uncorrectable_ecc_counts": [
+            0,
+            0
+          ],
+          "health_status": "observed-clean",
+          "temperature_c": 44.0,
+          "power_w": 94.0,
+          "model": "P800",
+          "pci_bdf": "0000:bb:00.0",
+          "physical_id": 7,
+          "device_major": 195
+        }
+      ],
+      "compose_sha256": "200c36d0dc04a263191ed7ca8f4cf72ebc0cdd7c23376c8443c49a2873e14edc",
+      "finished": "2026-12-30T21:29:35+08:00"
+    }
+  },
+  "result": "PASS",
+  "tests": {
+    "native.all_31_boundaries_and_tensors_paired": "pass",
+    "native.fixed_input_and_outputs": "pass",
+    "native.two_accuracy_stores_verified": "pass",
+    "native.oracle_four_panels": "pass",
+    "native.undeclared_difference_rejected": "pass",
+    "native.archive_restored_and_recomputed": "pass",
+    "native.offline_html_redrawn": "pass",
+    "native.environment": "pass",
+    "native.cleanup": "pass",
+    "components.all_31_boundaries_and_tensors_paired": "pass",
+    "components.fixed_input_and_outputs": "pass",
+    "components.two_accuracy_stores_verified": "pass",
+    "components.oracle_four_panels": "pass",
+    "components.undeclared_difference_rejected": "pass",
+    "components.archive_restored_and_recomputed": "pass",
+    "components.offline_html_redrawn": "pass",
+    "components.flaggems_routes_and_flagtree_jit": "pass",
+    "components.environment": "pass",
+    "components.cleanup": "pass"
+  },
+  "finished": "2026-12-30T21:29:35+08:00",
+  "counts": {
+    "total": 19,
+    "passed": 19
+  }
+}

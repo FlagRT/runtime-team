@@ -1,0 +1,167 @@
+=========== 新芯片接入 · 环境普查 2026-12-30 10:50:06 ===========
+host=wz-server008  user=hliu553  vendor_arg=biren
+输出：/home/hliu553/dc_probe_20261230/preflight/preflight_env_20261230.log
+
+------------------------------------------------------------------------
+## 1. 基础环境（OS / 内核 / python / 容器）
+------------------------------------------------------------------------
+-- uname:
+Linux wz-server008 5.15.0-119-generic #129-Ubuntu SMP Fri Aug 2 19:25:20 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+-- os-release:
+NAME="Ubuntu"
+VERSION="22.04.5 LTS (Jammy Jellyfish)"
+-- CPU / 内存:
+   核数: 192
+   内存: 1507.7 GiB
+-- python（多解释器并列）：
+   python3      Python 3.10.12  (/usr/bin/python3)
+   python3.8    Python 3.8.20  (/usr/bin/python3.8)
+   python3.10   Python 3.10.12  (/usr/bin/python3.10)
+   python3.12   Python 3.12.16  (/usr/bin/python3.12)
+-- conda / venv 环境:
+   未安装 conda
+   venv: /data/liuqingping/vtest/pyvenv.cfg
+-- 容器可见性:
+   docker: Docker version 29.1.3, build 29.1.3-0ubuntu3~22.04.2
+running: kfc-milvus-biren-20261229-102734-functional | vector-accept-milvus-biren:r2
+running: kfc-faiss-biren-20261229-102458-functional | vector-accept-faiss-biren:r2
+running: cyl-naflex64-1225 | 83a5fc4edb35
+running: cyl-retest-1223 | flagtree-biren-validation:br166m-fp32-eager-20261214-r2
+running: br-faiss-retest | vector-accept-faiss-biren:r2
+running: gitlab-runner-ext-test | registry.gitlab.cn/jihulab/gitlab-runner:alpine-v19.6.0
+running: guoyudi-dev-biren | biren-kernel-dev:torch-20260931
+running: baozihan-biren-sdpa | 83a5fc4edb35
+   Up 容器数: 15
+   本用户是否在 docker 组: 是
+-- sudo: 需密码 / 不可用
+
+------------------------------------------------------------------------
+## 2. 芯片与驱动（厂商工具 + torch 侧双路取证）
+------------------------------------------------------------------------
+-- 厂商工具（容器内通常没有，属正常）：
+-- 设备节点 / 驱动模块:
+crw------- 1 root root 10, 223 Dec 16 16:32 /dev/uinput
+
+/dev/input:
+total 0
+drwxr-xr-x 2 root root     100 Dec 16 16:32 by-id
+drwxr-xr-x 2 root root     100 Dec 16 16:32 by-path
+crw-rw---- 1 root input 13, 64 Dec 16 16:32 event0
+crw-rw---- 1 root input 13, 65 Dec 16 16:32 event1
+crw-rw---- 1 root input 13, 66 Dec 16 16:32 event2
+crw-rw---- 1 root input 13, 67 Dec 16 16:32 event3
+crw-rw---- 1 root input 13, 63 Dec 16 16:32 mice
+crw-rw---- 1 root input 13, 32 Dec 16 16:32 mouse0
+sed: -e expression #1, char 9: unknown option to `s'
+-- 驱动 / SDK 版本（按厂商候选路径）:
+-- torch 侧（同一段代码依次尝试各命名空间，如实报告哪个可用）:
+   torch: 导入失败: ModuleNotFoundError No module named 'torch'
+
+------------------------------------------------------------------------
+## 3. 集合通信可用性（训练腿前置）
+------------------------------------------------------------------------
+   flagcx: 不可导入（ModuleNotFoundError）
+   torch.distributed: 不可导入（ModuleNotFoundError）
+   torch_mlu: 不可导入（ModuleNotFoundError）
+   torch_npu: 不可导入（ModuleNotFoundError）
+-- 通信库文件（按厂商候选）:
+
+------------------------------------------------------------------------
+## 4. 磁盘与 docker 数据目录（★ P800 曾误判根分区，必须看真实挂载点）
+------------------------------------------------------------------------
+-- 文件系统总览:
+   Filesystem                   Size  Used Avail Use% Mounted on
+   tmpfs                        151G  8.4M  151G   1% /run
+   /dev/sda2                    879G  717G  118G  86% /
+   tmpfs                        754G     0  754G   0% /dev/shm
+   tmpfs                        5.0M     0  5.0M   0% /run/lock
+   /dev/sda1                    1.1G  6.1M  1.1G   1% /boot/efi
+   /dev/nvme1n1                 3.5T  3.2T   65G  99% /share
+   /dev/mapper/vg_data-lv_data  3.5T  2.5T  805G  76% /data
+   shm                           64M     0   64M   0% /data/sucloud/run-containerd/io.containerd.grpc.v1.cri/sandboxes/eaa9f41c9410a7e42857fe4f87a834a740669fafc8493be3b8afb687f65b2b97/shm
+   shm                           64M     0   64M   0% /data/sucloud/run-containerd/io.containerd.grpc.v1.cri/sandboxes/fa7901b666d5bd1af7daefe693478e2e4a928e80d91538d7e51409f45e9bacc9/shm
+   shm                           64M     0   64M   0% /data/sucloud/run-containerd/io.containerd.grpc.v1.cri/sandboxes/5787cfc97bdadf80e478a9b6129b2c9e0f510d3ca85e8acb21e1a21ff352d5e5/shm
+   shm                           64M     0   64M   0% /data/sucloud/run-containerd/io.containerd.grpc.v1.cri/sandboxes/0f3e30393929d2dd87317c084703a12298510a18fb4ff9386113d06828c38a18/shm
+-- docker 数据目录的真实挂载点:
+   DockerRootDir = /data/docker
+   readlink -f /var/lib/docker = /var/lib/docker
+   findmnt -T /data/docker:
+     TARGET SOURCE                      FSTYPE OPTIONS
+     /data  /dev/mapper/vg_data-lv_data ext4   rw,noatime
+-- 逐目录可用空间（P800 教训：du -x 跨文件系统即停，不可用于判断容量）:
+   /                  118G 可用 / 879G 总 (86% 已用)
+   /var/lib/docker    118G 可用 / 879G 总 (86% 已用)
+   /srv               118G 可用 / 879G 总 (86% 已用)
+   /data              805G 可用 / 3.5T 总 (76% 已用)
+   /mnt               118G 可用 / 879G 总 (86% 已用)
+   /home              118G 可用 / 879G 总 (86% 已用)
+-- 现有镜像（体积口径：docker images 显示磁盘占用，inspect Size 是镜像层）:
+docker.cnb.idea.edu.cn/model-validation/model-images:sentence-transformers--all-minilm-l6-v2-biren-v1.0.0 | images=14.3GB
+minilm-biren-env:validation-v1.0.0 | images=30GB
+easyrec-accept:biren-v1.1 | images=6.68GB
+docker.m.daocloud.io/library/golang:1.26-alpine | images=242MB
+easyrec-accept:biren-v1.0 | images=6.68GB
+easyrec-acceptance:0.8.8-cpu | images=6.68GB
+easyrec-acceptance:latest | images=6.68GB
+vector-accept-es-biren:r2 | images=24.7GB
+vector-accept-faiss-biren:r2 | images=21.5GB
+vector-accept-milvus-biren:r2 | images=22.4GB
+vector-accept-full-biren:r2 | images=21.5GB
+hivemall-acceptance:0.6.2 | images=5.7GB
+flagtree-biren-validation:br166m-fp32-eager-20261214-r2 | images=29.9GB
+flagtree-biren-validation:br166m-fp32-eager-20261214 | images=29.9GB
+docker.m.daocloud.io/moby/buildkit:v0.35.2-rootless | images=269MB
+-- 共享目录判定（本机是否有 NFS/共享挂载）:
+
+------------------------------------------------------------------------
+## 5. 网络可达性（镜像 / whl 源；决定能否在线补依赖）
+------------------------------------------------------------------------
+   https://resource.flagos.net/repository/flagos-pypi-hosted/simple         HTTP 404
+   https://pypi.org/simple                                                  HTTP 301
+   https://mirrors.aliyun.com/pypi/simple                                   HTTP 301
+-- 代理环境变量: env | grep -i proxy
+-- 网卡与 RoCE/IB 设备（训练腿拓扑参考）:
+   lo 127.0.0.1/8
+   ens3f0 192.168.3.8/24
+   ens3f1 192.168.4.8/24
+   ens1f0 192.168.1.8/24
+   ens1f1 192.168.2.8/24
+   ens7f0 192.168.7.8/24
+   ens7f1 192.168.8.8/24
+   ens5f0 192.168.5.8/24
+sed: -e expression #1, char 11: unknown option to `s'
+   （无 /sys/class/infiniband）
+
+------------------------------------------------------------------------
+## 6. 拓扑（多卡实验的用卡选择依据）
+------------------------------------------------------------------------
+-- NUMA 与设备亲和（有 lspci 时按 PCI 归属推断；无则如实标注）:
+   03:00.0 3D controller [0302]: Device [1ee0:0004]
+   05:00.0 3D controller [0302]: Device [1ee0:0004]
+   63:00.0 3D controller [0302]: Device [1ee0:0004]
+   65:00.0 3D controller [0302]: Device [1ee0:0004]
+   83:00.0 3D controller [0302]: Device [1ee0:0004]
+   85:00.0 3D controller [0302]: Device [1ee0:0004]
+   a3:00.0 3D controller [0302]: Device [1ee0:0004]
+   a5:00.0 3D controller [0302]: Device [1ee0:0004]
+-- NUMA 节点:
+   NUMA 0
+:
+   NUMA 1
+:
+-- 共享机提醒：用卡前务必确认目标卡空闲（厂商工具或 torch 查询），并记录用卡号
+
+------------------------------------------------------------------------
+## 7. 结论与待补（如实标注，不猜测）
+------------------------------------------------------------------------
+   请逐项核对并填入「已取得 / 待确认」：
+     [ ] 1 连接：SSH 端口、认证方式（密钥/密码）、是否需跳板
+     [ ] 2 权限：docker 组、（如需改 docker data-root 则需）sudo
+     [ ] 3 镜像：目标镜像是否已在位；不在位则 pull 来源与体积
+     [ ] 4 共享用户：是否共享机、并发上限（P800/910C 均实测有上限）
+     [ ] 5 磁盘：数据目录与 docker 数据目录各自的可用空间
+     [ ] 6 网络：whl / 镜像源可达性（决定能否在线补依赖）
+     [ ] 7 拓扑：NUMA 归属与组内/跨组链路，2 卡实验的取卡建议
+   缺失项照实写「未取得」——不猜、不补零（本方向证据规范）。
+
+=========== 普查结束 2026-12-30 10:50:29  报告：/home/hliu553/dc_probe_20261230/preflight/preflight_env_20261230.log ===========

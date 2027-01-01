@@ -1,5 +1,9 @@
 # FlagPerf 阶段交付
 
+## 昆仑芯 P800
+
+累计纳入 9/9 格，达标 8 格，部分达标 1 格（O1 失败项源于团队 FlagGems 算子栈，非 FlagPerf 缺陷），未达标或受阻 0 格，累计通过 261/262 项检查。[阶段交付清单](kunlunxin-p800-stage-20261230/README.md) · [对照口径](kunlunxin-p800-stage-20261230/COMPARISON.md) · [适用范围与限制](kunlunxin-p800-stage-20261230/LIMITATIONS.md) · [离线归档](ARCHIVE.md)
+
 从[功能与芯片矩阵](MATRIX.md)定位本期结论，再进入[第一批清单（F01）](ascend910c-profile-r1/README.md)、[第二批清单（F02/F03）](ascend910c-oracle-diag-r2/README.md)、[第三批清单（F04/F05/F06）](ascend910c-comm-telemetry-replay-r3/README.md)、[第四批清单（B1/B2/O1）](ascend910c-base-toolkit-op-r4/README.md)、[离线归档清单](ARCHIVE.md)或[样例索引](../cases/README.md)复验。这里记录监控诊断组件的功能级实测，供总组汇总。项目级多厂商、模型数量、精度和效率目标另行验收。
 
 ## 增加一批时怎么做

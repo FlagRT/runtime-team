@@ -1,0 +1,22 @@
+schema_version: 1
+mode: single
+name: p800-request-progress
+target:
+  type: command
+  command: [python3, -B, /case/scripts/workload.py, normal]
+hardware:
+  vendor: kunlunxin
+  device: cuda:0
+profile:
+  preset: perf-lite
+monitor:
+  enabled: true
+  topology: agent
+  root: /case/out/node
+  diagnose: true
+collection:
+  timeout: 120
+output:
+  dir: /case/out/jobs
+  verify: true
+  report: true

@@ -1,0 +1,22 @@
+Could not create log file: File exists
+COULD NOT CREATE LOGFILE '20261230-110209.748'!
+Could not create log file: File exists
+COULD NOT CREATE LOGFILE '20261230-110209.748'!
+2026-12-30T03:02:09.490561261Z FRAMEWORK [torch_br] [ERROR] 748 Throwing exception ERROR (SUPA):/home/jenkins/agent/workspace/BR_PACKAGE/buildSystem/on_demand/full-stack/br_pytorch/torch_br/csrc/core/supa/SUPAFunctions.cpp:84 ErrorCode: 100, no device
+backtrace: 1: /usr/local/lib/python3.10/dist-packages/torch_br/lib/libbr_common.so: torch_br::utils::BaseException::traceOnThrow()+0x71
+backtrace: 2: /usr/local/lib/python3.10/dist-packages/torch_br/lib/libtorch_br.so: torch_br::utils::SUPAException::SUPAException(suError, char const*, char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&&)+0x9e
+backtrace: 3: /usr/local/lib/python3.10/dist-packages/torch_br/lib/libbr_common.so: ()+0x407cc7
+backtrace: 4: /usr/local/lib/python3.10/dist-packages/torch_br/lib/libbr_common.so: torch_br::utils::IsBR166()+0x1d
+backtrace: 5: /usr/local/lib/python3.10/dist-packages/torch_br/lib/libbr_common.so: ()+0x131315d
+backtrace: 6: /lib/x86_64-linux-gnu/libc.so.6: ()+0x99ee8
+backtrace: 7: /usr/local/lib/python3.10/dist-packages/torch_br/lib/libbr_common.so: torch_br::utils::GetDefaultMemArchByDevice()+0x65
+backtrace: 8: /usr/local/lib/python3.10/dist-packages/torch_br/lib/libtorch_supa_op.so: ()+0x126b43b
+backtrace: 9: /lib64/ld-linux-x86-64.so.2: ()+0x647e
+backtrace:10: /lib64/ld-linux-x86-64.so.2: ()+0x6568
+backtrace:11: /lib/x86_64-linux-gnu/libc.so.6: _dl_catch_exception()+0xe5
+backtrace:12: /lib64/ld-linux-x86-64.so.2: ()+0xdff6
+backtrace:13: /lib/x86_64-linux-gnu/libc.so.6: _dl_catch_exception()+0x88
+backtrace:14: /lib64/ld-linux-x86-64.so.2: ()+0xe34e
+backtrace:15: /lib/x86_64-linux-gnu/libc.so.6: ()+0x9063c
+terminate called after throwing an instance of 'torch_br::utils::SUPAException'
+  what():  ERROR (SUPA):/home/jenkins/agent/workspace/BR_PACKAGE/buildSystem/on_demand/full-stack/br_pytorch/torch_br/csrc/core/supa/SUPAFunctions.cpp:84 ErrorCode: 100, no device

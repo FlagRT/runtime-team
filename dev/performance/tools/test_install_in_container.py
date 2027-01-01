@@ -26,7 +26,7 @@ class InstallInContainerTests(unittest.TestCase):
     def test_load_package_lock_reads_repo_lock(self) -> None:
         lock = inst.load_package_lock()
         self.assertEqual(lock["distribution"], "flagperf-inference")
-        self.assertEqual(lock["version"], "0.3.1")
+        self.assertEqual(lock["version"], "0.3.2")
         self.assertEqual(lock["delivery_mode"], "container-startup-install")
         self.assertEqual(len(lock["wheel"]["sha256"]), 64)
 
@@ -108,7 +108,7 @@ class InstallInContainerTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         plan = json.loads(stdout.getvalue())
         self.assertEqual(plan["mode"], "dry-run")
-        self.assertEqual(plan["version"], "0.3.1")
+        self.assertEqual(plan["version"], "0.3.2")
         self.assertTrue(plan["with_accelerate"])
 
     def test_install_wheel_in_container_is_idempotent_and_cleans_tmp(self) -> None:

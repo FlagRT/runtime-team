@@ -1,18 +1,28 @@
-# 功能 × 芯片 · 2026-12-20 第一批至第四批
+# 功能 × 芯片 · 监控诊断阶段验收
 
-截至第四批累计纳入 **9 格，达标 9 格（昇腾 910C 阶段矩阵全部 9/9 格 F01–F06 + B1/B2/O1 完成验收，其中 B1 注明含 FlagCX 析构限制，累计 101/101 项真机检查通过）**：第一批 F01 固定 `FlagPerf dev-1.0@2a4d0197`；第二批 F02/F03 锁定 `FlagPerf dev-1.0@7ea7b031` / Tag [`v0.3.0`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.0)；第三批 F04/F05/F06 锁定 `FlagPerf dev-1.0@039ed9a6`；第四批 B1/B2/O1 锁定 `FlagPerf dev-1.0@840971be`（[PR #22](https://github.com/FlagRT/FlagPerf/pull/22) 仅修复 `operation/runtime/__init__.py` PEP-420 包声明与回归测试，`base/` 与 `039ed9a6` 零改动，B1/B2 沿用 `039ed9a6` 真机证据，O1 零 shim 原生全量重测；全程采用团队锁定镜像 `ascend-infer-vllm/v2/env/v0`、`ascend-train-comm/v4/env/v0` 及宿主机非 root 诊断环境）。其余芯片、Training 观测格与两段 Demo 联合验收留待后续批次。
+**昆仑芯 P800 · 2026-12-30 阶段交付**　累计纳入 9/9 格，达标 8 格，部分达标 1 格，未达标或受阻 0 格，累计通过 261/262 项检查。产品代码固定在 [FlagPerf dev-1.0@40c52e9b](https://github.com/FlagRT/FlagPerf/tree/40c52e9be5676d42d5cb1bb57bba4b48a88bed0b)（[PR #26](https://github.com/FlagRT/FlagPerf/pull/26) / Tag [`v0.3.2`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.2)）：受本轮修复影响的 4 格（F01/F02/B1/O1）在直接祖先 `2bd521ff`（与 `v0.3.2` 零功能代码差异）完成真机复验（F01 归因率提升至 98.22% / 98.25%，F02 跨精度总体与算子面板原生 `comparable` / `ok`，B1 10/10 适用用例测量与监控全部原生 `passed` 且零补丁，O1 本地三次诊断全 `passed`、18 项设备错误零未分类且零补丁）；F03–F06 与 B2 沿用 `FlagPerf dev-1.0@18fa059e` 实测证据（F01–F03 使用 P800-C，F04–F06 及 B1/B2/O1 使用 P800-A）。
+
+[阶段交付清单](kunlunxin-p800-stage-20261230/README.md) · [对照口径](kunlunxin-p800-stage-20261230/COMPARISON.md) · [适用范围与限制](kunlunxin-p800-stage-20261230/LIMITATIONS.md) · [固定版本清单](kunlunxin-p800-stage-20261230/versions.json)
+
+### P800 部分达标项
+
+| 验收格 | 已取得的证据 | 部分达标的原因 |
+|---|---|---|
+| [O1 Operation](../cases/operation-kunlunxin/REPORT.md) | 原生 PyTorch 154/154 全通；代表任务通过 14/16，全量适用任务通过 281/308 | 团队挂载的 FlagGems / XPyTorch 算子栈在 27 项任务上存在 4 项布尔错误、5 项浮点超差与 18 项设备错误（绕开 FlagPerf 直接调用同样复现，并非 FlagPerf 缺陷） |
+
+**910C 历史基线**　截至第四批累计纳入 **9 格，达标 9 格（昇腾 910C 阶段矩阵全部 9/9 格 F01–F06 + B1/B2/O1 完成验收，其中 B1 注明含 FlagCX 析构限制，累计 101/101 项真机检查通过）**：第一批 F01 固定 `FlagPerf dev-1.0@2a4d0197`；第二批 F02/F03 锁定 `FlagPerf dev-1.0@7ea7b031` / Tag [`v0.3.0`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.0)；第三批 F04/F05/F06 锁定 `FlagPerf dev-1.0@039ed9a6`；第四批 B1/B2/O1 锁定 `FlagPerf dev-1.0@840971be`（[PR #22](https://github.com/FlagRT/FlagPerf/pull/22) 仅修复 `operation/runtime/__init__.py` PEP-420 包声明与回归测试，`base/` 与 `039ed9a6` 零改动，B1/B2 沿用 `039ed9a6` 真机证据，O1 零 shim 原生全量重测；全程采用团队锁定镜像 `ascend-infer-vllm/v2/env/v0`、`ascend-train-comm/v4/env/v0` 及宿主机非 root 诊断环境）。
 
 | 功能 | 910C | 昆仑芯 P800 | 平头哥 PPU | 壁仞 BR166 | 寒武纪 MLU590 |
 |---|---|---|---|---|---|
-| F01 单卡推理 Profiling | [达标](../cases/profile-ascend910c/REPORT.md) | — | — | — | — |
-| F02 逐层精度 | [达标](../cases/oracle-ascend910c/REPORT.md) | — | — | — | — |
-| F03 停滞诊断与重放 | [达标](../cases/runtime-diagnosis-ascend910c/REPORT.md) | — | — | — | — |
-| F04 双卡通信 | [达标](../cases/comm-tp2-ascend910c/REPORT.md) | — | — | — | — |
-| F05 设备遥测 | [达标](../cases/telemetry-ascend910c/REPORT.md) | — | — | — | — |
-| F06 组件对照或算子重放 | [达标](../cases/components-replay-ascend910c/REPORT.md) | — | — | — | — |
-| B1 Base Benchmark | [达标（含 FlagCX 析构限制）](../cases/base-benchmark-ascend910c/REPORT.md) | — | — | — | — |
-| B2 厂商 Toolkit | [达标](../cases/toolkit-ascend910c/REPORT.md) | — | — | — | — |
-| O1 Operation | [达标](../cases/operation-ascend910c/REPORT.md) | — | — | — | — |
+| F01 单卡推理 Profiling | [达标](../cases/profile-ascend910c/REPORT.md) | [达标](../cases/profile-kunlunxin/REPORT.md) | — | — | — |
+| F02 逐层精度 | [达标](../cases/oracle-ascend910c/REPORT.md) | [达标](../cases/oracle-kunlunxin/REPORT.md) | — | — | — |
+| F03 停滞诊断与重放 | [达标](../cases/runtime-diagnosis-ascend910c/REPORT.md) | [达标](../cases/runtime-diagnosis-kunlunxin/REPORT.md) | — | — | — |
+| F04 双卡通信 | [达标](../cases/comm-tp2-ascend910c/REPORT.md) | [达标](../cases/comm-tp2-kunlunxin/REPORT.md) | — | — | — |
+| F05 设备遥测 | [达标](../cases/telemetry-ascend910c/REPORT.md) | [达标](../cases/telemetry-kunlunxin/REPORT.md) | — | — | — |
+| F06 组件对照或算子重放 | [达标](../cases/components-replay-ascend910c/REPORT.md) | [达标](../cases/components-replay-kunlunxin/REPORT.md) | — | — | — |
+| B1 Base Benchmark | [达标（含 FlagCX 析构限制）](../cases/base-benchmark-ascend910c/REPORT.md) | [达标](../cases/base-benchmark-kunlunxin/REPORT.md) | — | — | — |
+| B2 厂商 Toolkit | [达标](../cases/toolkit-ascend910c/REPORT.md) | [达标](../cases/toolkit-kunlunxin/REPORT.md) | — | — | — |
+| O1 Operation | [达标](../cases/operation-ascend910c/REPORT.md) | [部分达标](../cases/operation-kunlunxin/REPORT.md) | — | — | — |
 
 “—”表示截至本批未纳入。其余芯片、其他功能保留索引，后续按芯片独立选版，壁仞另定版本。功能编号用于本方向盘点。
 

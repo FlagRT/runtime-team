@@ -1,6 +1,8 @@
 # performance — 性能评测、观测与诊断
 
-最近更新：2026-12-29。总组通过 [STATUS](STATUS.md) 查看验收进度与当前阻塞。生产代码由独立仓库 [FlagRT/FlagPerf](https://github.com/FlagRT/FlagPerf) 维护，本目录提供**团队成员日常上手入口**、发行制品锁、容器启动安装说明、12 月 910C 阶段验收样例及多芯片实测记录。
+**昆仑芯 P800**　累计纳入 9/9 格，达标 8 格，部分达标 1 格（O1 失败项源于团队 FlagGems 算子栈，非 FlagPerf 缺陷），未达标或受阻 0 格，累计通过 261/262 项检查（产品固定 [`FlagPerf v0.3.2`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.2) / `dev-1.0@40c52e9b`，F01/F02/B1/O1 真机锚定直接祖先 `2bd521ff`，F03–F06/B2 沿用 `18fa059e` 证据）。[阶段交付](delivery/kunlunxin-p800-stage-20261230/README.md) · [矩阵](delivery/MATRIX.md) · [离线归档](delivery/ARCHIVE.md) · [一键复验](cases/_kunlunxin/README.md)
+
+最近更新：2026-12-30。总组通过 [STATUS](STATUS.md) 查看验收进度与当前阻塞。生产代码由独立仓库 [FlagRT/FlagPerf](https://github.com/FlagRT/FlagPerf) 维护，本目录提供**团队成员日常上手入口**、发行制品锁、容器启动安装说明、12 月 910C 阶段验收样例及多芯片实测记录。
 
 > 2026 年 9–11 月历史研发演进（`FlagPerf_advance` / V1–V4 / `inference_v2` 快照、历史结果状态口径表与旧镜像清单）已完整归档至 [历史研发演进归档](docs/HISTORY.md)。
 
@@ -12,7 +14,7 @@
 
 2026-12-29 与基座管理员确认：为避免基座镜像体积膨胀且 FlagPerf 非业务运行必需，**FlagPerf 整体（含 `flagperf-inference` wheel 与 `base/`、`operation/` 基准套件）均不固化进团队基座镜像**，改为在**启动容器时安装**（或进入容器后按需安装）。
 
-`flagperf-inference 0.3.1`（CLI 入口 `flagprof`）是**纯 Python、零强依赖**通用 wheel（`785 KiB`，不改写 `torch`/`vllm`/`transformers` 版本，已在 `ascend-infer-vllm/v2` 与 `ascend-train-comm/v4` 上完成断网离线安装兼容性冒烟）。推荐使用一键安装脚本 [`tools/install_in_container.py`](tools/install_in_container.py)（自动按 [`package.lock.json`](package.lock.json) 核验 SHA-256，断网自动从仓内 `FlagPerf/inference` 离线构建，幂等安装不污染镜像）：
+`flagperf-inference 0.3.2`（CLI 入口 `flagprof`）是**纯 Python、零强依赖**通用 wheel（`788 KiB`，不改写 `torch`/`vllm`/`transformers` 版本，已在 `ascend-infer-vllm/v2` 与 `ascend-train-comm/v4` 上完成断网离线安装兼容性冒烟）。推荐使用一键安装脚本 [`tools/install_in_container.py`](tools/install_in_container.py)（自动按 [`package.lock.json`](package.lock.json) 核验 SHA-256，断网自动从仓内 `FlagPerf/inference` 离线构建，幂等安装不污染镜像）：
 
 ```bash
 # 方式 1（推荐）：在宿主机一键幂等装进任意运行中的团队容器（也可加 --host 同时装到宿主机，TP2 加 --with-accelerate）
@@ -24,8 +26,8 @@ python3 dev/performance/tools/install_in_container.py compose-override \
   --service runtime-infer --mode wheel --out /tmp/compose.flagperf.yml
 
 # 方式 3：已在容器内且手头已有 wheel 时直接离线 pip 安装
-python3 -m pip install --no-index --no-deps --no-cache-dir flagperf_inference-0.3.1-py3-none-any.whl
-flagprof --version   # flagprof 0.3.1
+python3 -m pip install --no-index --no-deps --no-cache-dir flagperf_inference-0.3.2-py3-none-any.whl
+flagprof --version   # flagprof 0.3.2
 ```
 
 > `base/` 与 `operation/` 为基准/算子评测套件，同样不入基座镜像；按下方场景 4 直接在宿主机或容器内从仓内 `FlagPerf/` 目录运行。
@@ -152,11 +154,11 @@ python3 FlagPerf/operation/run.py diagnose --source-task <task-dir> [--replay]
 
 | 文件 | 用途 |
 | --- | --- |
-| [`package.lock.json`](package.lock.json) | `flagperf-inference 0.3.1` 制品锁（Release [`v0.3.1`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.1)，`published: true`，`delivery_mode: container-startup-install`，wheel/sdist SHA-256、零强依赖及伴随包说明） |
+| [`package.lock.json`](package.lock.json) | `flagperf-inference 0.3.2` 制品锁（Release [`v0.3.2`](https://github.com/FlagRT/FlagPerf/releases/tag/v0.3.2)，`published: true`，`delivery_mode: container-startup-install`，wheel/sdist SHA-256、零强依赖及伴随包说明） |
 | [`BAKE-REQUEST.md`](BAKE-REQUEST.md) | 容器启动时安装说明及原镜像固化申请撤回记录（保留原文件名防断链；含 compose 启动安装示例、伴随依赖说明与历史配方存档） |
 | [`tools/install_in_container.py`](tools/install_in_container.py) | 按 `package.lock.json` 校验 SHA-256 的一键容器/宿主机离线安装与 `compose-override` 生成工具（支持断网离线构建、幂等安装与可选 `--with-accelerate`，附单测 [`tools/test_install_in_container.py`](tools/test_install_in_container.py)） |
 | [`tools/build_wheel.sh`](tools/build_wheel.sh) | 断网可复现纯 Python wheel / sdist 构建脚本（固定 `SOURCE_DATE_EPOCH`，三方逐字节 SHA-256 一致） |
-| [`tools/smoke_wheel.py`](tools/smoke_wheel.py) | 现行锁定推理 `v2` 与训练 `v4` 镜像上的断网离线安装兼容性冒烟验收脚本（实测记录见 [`evidence/wheel-smoke-0.3.1.json`](evidence/wheel-smoke-0.3.1.json)） |
+| [`tools/smoke_wheel.py`](tools/smoke_wheel.py) | 现行锁定推理 `v2` 与训练 `v4` 镜像上的断网离线安装兼容性冒烟验收脚本（最新 `0.3.2` 实测记录见 [`evidence/wheel-smoke-0.3.2.json`](evidence/wheel-smoke-0.3.2.json)） |
 | [`tools/run_with_host_watch.py`](tools/run_with_host_watch.py) | 宿主机 DCMI `watch` + 非特权容器一键跨容器包装脚本（附离线单测 [`tools/test_run_with_host_watch.py`](tools/test_run_with_host_watch.py)） |
 
 ---
