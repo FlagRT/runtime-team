@@ -1,0 +1,229 @@
+can not use command: npu-smi info
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-8.3.2, pluggy-1.6.0 -- /usr/local/python3.11.15/bin/python
+rootdir: /ws
+configfile: pyproject.toml
+plugins: xdist-3.6.1, anyio-4.13.0
+collecting ... collected 4 items
+
+tests/assembly/test_fragmentation_ascend_realcard.py::test_带整理策略装配一次成功_不给策略时compactor为None INFO 01-02 02:42:03 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 01-02 02:42:03 [__init__.py:46] - fl -> vllm_fl:register
+INFO 01-02 02:42:03 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+======================================================================
+  SHMEM 安装前环境检测
+  开始时间：2027-01-02 02:42:04
+======================================================================
+
+[34m============================================================[0m
+[34m  第一步：确定芯片平台[0m
+[34m============================================================[0m
+[31m[ERROR][0m npu-smi 命令不可用，无法检测芯片平台
+
+[34m============================================================[0m
+[34m  第二步：检查版本基线[0m
+[34m============================================================[0m
+[32m[INFO][0m HDK 版本：UNKNOWN
+[32m[INFO][0m CANN 版本：9.0.0
+[32m[INFO][0m CANN 版本基线判定：OK (>= 8.2.0)
+[32m[INFO][0m HDK 版本基线判定：UNKNOWN（无法获取版本）
+
+[34m============================================================[0m
+[34m  第三步：检测拓扑链路[0m
+[34m============================================================[0m
+[31m[ERROR][0m npu-smi 命令不可用，无法检测拓扑
+
+[34m============================================================[0m
+[34m  第四步：检测 SDMA（适用平台：910B/C）[0m
+[34m============================================================[0m
+[32m[INFO][0m SDMA 支持：N/A（当前平台为 UNKNOWN，SDMA 仅适用于 910B/C）
+
+[34m============================================================[0m
+[34m  第五步：检测 UDMA（适用平台：Ascend950）[0m
+[34m============================================================[0m
+[32m[INFO][0m UDMA 支持：N/A（当前平台为 UNKNOWN，UDMA 仅适用于 Ascend950）
+
+[34m============================================================[0m
+[34m  第六步：检测 RDMA（适用平台：所有平台）[0m
+[34m============================================================[0m
+[32m[INFO][0m 芯片型号未知，尝试通用 RDMA 检测...
+[32m[INFO][0m 910B/C 平台 RDMA 检测
+[33m[WARN][0m RDMA 检测：未检测到 IP 配置
+[32m[INFO][0m 请手动执行以下命令设置 RDMA QoS 环境变量：
+  export HCCL_RDMA_TC=132
+  export HCCL_RDMA_SL=4
+
+[34m============================================================[0m
+[34m  第七步：包级别检查[0m
+[34m============================================================[0m
+[32m[INFO][0m 包 CANN 版本：9.0.0
+[32m[INFO][0m 包 UDMA 支持：是
+[32m[INFO][0m 目标 backend：910（检测芯片：UNKNOWN）
+[32m[INFO][0m 找到 libshmem.so（910 backend）：/usr/local/python3.11.15/lib/python3.11/site-packages/shmem/backends/910/libshmem.so
+[32m[INFO][0m SdmaTransportManager 符号：已找到 ✓
+[32m[INFO][0m RdmaTransportManager 符号：已找到 ✓
+[32m[INFO][0m UdmaTransportManager 符号：N/A（UDMA 仅 Ascend950 支持）
+[32m[INFO][0m 包 910 RDMA 后端：默认
+[32m[INFO][0m root_info_generate 工具：已包含 ✓
+
+[34m============================================================[0m
+[34m  环境检测总结[0m
+[34m============================================================[0m
+  芯片：UNKNOWN，0 卡
+  MTE  ：UNKNOWN
+  SDMA ：N/A（非 910B/C 平台）
+  UDMA ：N/A（非 Ascend950 平台）
+  RDMA ：否（未检测到 IP 配置）
+  RDMA 后端：DEFAULT
+  包 RDMA 后端：默认
+[34m============================================================[0m
+INFO 01-02 02:42:11 [__init__.py:238] Platform plugin fl is activated
+device_index: 3
+block_bytes: 2097152
+tier table: (2097152, 4194304, 8388608, 16777216, 33554432, 67108864, 134217728, 268435456)
+with policy -> manager_error: None
+with policy -> compactor is not None: True
+with policy -> compactor.policy: FragmentationPolicy(target_tiers=None, allow_return_to_base=True, keep_reusable_bytes=2097152, min_pool_bytes=0, trigger_min_engine_ratio=None)
+without policy -> compactor: None
+without policy -> manager is not None: True
+PASSED
+tests/assembly/test_fragmentation_ascend_realcard.py::test_失败到成功_底座在管字节真实下降_二次扫描幂等 FAILED
+tests/assembly/test_fragmentation_ascend_realcard.py::test_不误伤_在用与待回收块前后一个不少租约仍有效 block_bytes: 2097152 tier table: (2097152, 4194304, 8388608, 16777216, 33554432, 67108864, 134217728, 268435456)
+in_use block: BlockView(block_id=4, storage_id=4, state=<BlockState.IN_USE: '在用'>, tier_bytes=2097152, nbytes=2097152, purpose=<Purpose.KV_CACHE: 'KV缓存'>, owner_stream=0, borrowers=frozenset(), device_index=3)
+weight block: BlockView(block_id=5, storage_id=5, state=<BlockState.IN_USE: '在用'>, tier_bytes=2097152, nbytes=2097152, purpose=<Purpose.WEIGHT: '权重'>, owner_stream=0, borrowers=frozenset(), device_index=3)
+pending lease id: 8
+compact returned: 2 4194304 {2097152: (2, 4194304)}
+audit before: AuditView(live_blocks=5, pending_depth=1, quarantined_blocks=0, quarantined_bytes=0, quarantine_reasons={}, alloc_requests=5, reuse_hits=0, base_fetches=5)
+audit after: AuditView(live_blocks=3, pending_depth=1, quarantined_blocks=0, quarantined_bytes=0, quarantine_reasons={}, alloc_requests=5, reuse_hits=0, base_fetches=5)
+pending_depth before/after: 1 1 | pool_pending: 4194304 4194304
+pending block_view after compact raises OwnershipViolation (by design: require_live only for IN_USE)
+live_blocks before/after: 5 3
+block_view equal (in_use/weight): True (no OwnershipViolation)
+PASSED
+tests/assembly/test_fragmentation_ascend_realcard.py::test_保留水线按整档粒度并如实带降级 block_bytes: 2097152 keep_reusable_bytes: 2097152 tier table: (2097152, 4194304, 8388608, 16777216, 33554432, 67108864, 134217728, 268435456)
+reusable_by_tier: {2097152: (2, 4194304), 4194304: (0, 0), 8388608: (1, 8388608), 16777216: (0, 0), 33554432: (0, 0), 67108864: (0, 0), 134217728: (0, 0), 268435456: (0, 0)}
+report eligible/skipped/eligible_bytes: (8388608,) (2097152,) 8388608
+compact acted/skipped/per_tier: (8388608,) (2097152,) {8388608: (1, 8388608)}
+returned_blocks/bytes: 1 8388608
+kept_reusable_bytes: 4194304 | pool_reusable after: 4194304
+base used delta: 8388608
+degradations: (DegradationNotice(key='keep_line_per_tier_granularity', action='保留水线按整档粒度执行：池的 compact 只能整档交回、不能部分保留；档位 [2097152] 整档保留（可复用 4194304 字节）', cost='可交回字节可能少于按水线精确计算的量（宁可多留，不把复用命中清空）'),)
+PASSED
+
+=================================== FAILURES ===================================
+_________________________ test_失败到成功_底座在管字节真实下降_二次扫描幂等 _________________________
+
+assemble = <function assemble.<locals>._make at 0xfffedf909300>
+measured_tier_spec = TierSpec(base_bytes=2097152, step_bytes=2097152, tier_count=8)
+
+    def test_失败到成功_底座在管字节真实下降_二次扫描幂等(assemble, measured_tier_spec):
+        """证据 2 / 3 / 5：真卡上一次「碎片挡住 → 整理 → 同一请求成功」链路。"""
+        block_bytes = measured_tier_spec.base_bytes
+        cap = 4 * block_bytes
+        assembly = assemble(compact_policy=FragmentationPolicy(), cap_bytes=cap)
+        tiered = assembly.tiered
+        pool = tiered.pool
+        controller = tiered.compactor
+        allocator = assembly.allocator
+        assert controller is not None
+    
+        tiers = tuple(pool.tier_table.tiers)
+        t_small = tiers[0]  # 基档（2 MiB 实例）
+        t_big = tiers[1]    # 上一档（4 MiB 实例）
+        assert t_small == block_bytes
+    
+        in_use_a = pool.alloc_on_stream(t_small, purpose=Purpose.KV_CACHE)
+        recyclable = pool.alloc_on_stream(t_small, purpose=Purpose.KV_CACHE)
+        in_use_c = pool.alloc_on_stream(t_small, purpose=Purpose.KV_CACHE)
+        assert allocator.used_bytes == 3 * block_bytes
+        # 归还并排空 ⇒ 该档出现一块「可复用」块（底座仍管着它：碎片占着底座）
+        pool.free_block(recyclable.block_id)
+        pool.drain_stream(timeout_s=5.0)
+        assert _reusable_by_tier(pool)[t_small] == (1, block_bytes)
+        assert allocator.used_bytes == 3 * block_bytes
+    
+        try:
+            # —— 证据 2 前半：请求上一档，该档无空闲块且底座已到上限 ⇒ CapacityExhausted ——
+            prompt = (
+                f"底座在管 {allocator.used_bytes} / 上限 {cap}：{t_big} 档没有空闲块、"
+                f"底座给不出新块"
+            )
+            with pytest.raises(CapacityExhausted) as excinfo:
+                pool.alloc_on_stream(t_big, purpose=Purpose.KV_CACHE)
+            failed = excinfo.value
+            assert failed.tier_bytes == t_big
+            assert failed.nbytes == t_big
+            verdict, reason = controller.should_compact()
+            assert verdict is True, reason
+    
+            # —— 整理前读数（证据 3 对照）——
+            used_before = allocator.used_bytes
+            mem_alloc_before = _mem_allocated()
+            wm_before = pool.query_watermark()
+            audit_before = pool.query_audit()
+            device_free_before = wm_before.device_free
+    
+            rep = controller.compact()
+    
+            # —— 证据 2 / 3：确实交回了那一块可复用块 ——
+            assert rep.action == "return_to_base" and rep.improved is True
+            assert rep.acted_tiers == (t_small,)
+            assert rep.per_tier == {t_small: (1, block_bytes)}
+            assert rep.returned_blocks == 1 and rep.returned_bytes == block_bytes
+            assert rep.skipped_tiers == ()
+    
+            used_after = allocator.used_bytes
+            mem_alloc_after = _mem_allocated()
+            wm_after = pool.query_watermark()
+            # 底座在管字节（底座在册活张量）下降量 == 交回字节
+            assert used_before - used_after == rep.returned_bytes
+            # 设备显存实测（真闸：memory_allocated 下降量 == 交回字节）
+>           assert mem_alloc_before - mem_alloc_after == rep.returned_bytes
+E           AssertionError: assert (408947712 - 406850048) == 2097152
+E            +  where 2097152 = CompactionReport(policy=FragmentationPolicy(target_tiers=None, allow_return_to_base=True, keep_reusable_bytes=0, min_pool_bytes=0, trigger_min_engine_ratio=None), action='return_to_base', target_tiers=(2097152, 4194304, 8388608, 16777216, 33554432, 67108864, 134217728, 268435456), acted_tiers=(2097152,), skipped_tiers=(), before=FragmentationView(watermark=Watermark(device_total=65796046848, device_used=604098560, device_free=65191948288, pool_in_use=4194304, pool_reusable=2097152, pool_pending=0, pool_quarantined=0), tiers=(TierFree(tier_bytes=2097152, reusable_blocks=1, reusable_bytes=2097152), TierFree(tier_bytes=4194304, reusable_blocks=0, reusable_bytes=0), TierFree(tier_bytes=8388608, reusable_blocks=0, reusable_bytes=0), TierFree(tier_bytes=16777216, reusable_blocks=0, reusable_bytes=0), TierFree(tier_bytes=33554432, reusable_blocks=0, reusable_bytes=0), TierFree(tier_bytes=67108864, reusable_blocks=0, reusable_bytes=0), TierFree(tier_bytes=134217728, reusable_blocks=0, reusable_bytes=0), TierFree(tier_bytes=268435456, reusable_blocks=0, reusable_bytes=0)), largest_servable_bytes=2097152, engine_fragmentation=0.3333333333333333, device_free_ratio=0.9908186192189392), after...erFree(tier_bytes=67108864, reusable_blocks=0, reusable_bytes=0), TierFree(tier_bytes=134217728, reusable_blocks=0, reusable_bytes=0), TierFree(tier_bytes=268435456, reusable_blocks=0, reusable_bytes=0)), largest_servable_bytes=0, engine_fragmentation=0.0, device_free_ratio=0.9908186192189392), audit_before=AuditView(live_blocks=3, pending_depth=0, quarantined_blocks=0, quarantined_bytes=0, quarantine_reasons={}, alloc_requests=4, reuse_hits=0, base_fetches=3), audit_after=AuditView(live_blocks=2, pending_depth=0, quarantined_blocks=0, quarantined_bytes=0, quarantine_reasons={}, alloc_requests=4, reuse_hits=0, base_fetches=3), per_tier={2097152: (1, 2097152)}, returned_blocks=1, returned_bytes=2097152, kept_reusable_bytes=0, improved=True, note='按档交回底座 1 块 / 2097152 字节（档位 [2097152]）；目标档保留可复用 0 字节（水线 keep_reusable_bytes=0）。本层的整理动作只有「交回底座」。', basis='触发入口：显式调用（独立入口为主；压力时是否顺带由调用方决定，未写死进预算仲裁）。有效性判据：整理前后同一请求失败→成功、底座在管字节真实下降、在用与不可回收块不误伤、二次扫描幂等如实、可复跑 —— 不看 engine_fragmentation / largest_servable_bytes。', limits='本层整理动作只有「可复用块交回底座」：不含相邻空闲块合并、不含在用块压缩迁移；不承诺 device_free 下降；整理后同档请求需重新向底座取块；engine_fragmentation（可复用 ÷ 持有，不是碎片率）与 largest_servable_bytes（整理后只会持平或下降）均不能用来说明整理起了作用。', degradations=()).returned_bytes
+
+tests/assembly/test_fragmentation_ascend_realcard.py:462: AssertionError
+=============================== warnings summary ===============================
+tests/assembly/test_fragmentation_ascend_realcard.py::test_带整理策略装配一次成功_不给策略时compactor为None
+  /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/contrib/transfer_to_npu.py:362: ImportWarning: 
+      *************************************************************************************************************
+      The torch.Tensor.cuda and torch.nn.Module.cuda are replaced with torch.Tensor.npu and torch.nn.Module.npu now..
+      The torch.cuda.DoubleTensor is replaced with torch.npu.FloatTensor cause the double type is not supported now..
+      The backend in torch.distributed.init_process_group set to hccl now..
+      The torch.cuda.* and torch.cuda.amp.* are replaced with torch.npu.* and torch.npu.amp.* now..
+      The device parameters have been replaced with npu in the function below:
+      torch.logspace, torch.randint, torch.hann_window, torch.rand, torch.full_like, torch.ones_like, torch.rand_like, torch.randperm, torch.arange, torch.frombuffer, torch.normal, torch._empty_per_channel_affine_quantized, torch.empty_strided, torch.empty_like, torch.scalar_tensor, torch.tril_indices, torch.bartlett_window, torch.ones, torch.sparse_coo_tensor, torch.randn, torch.kaiser_window, torch.tensor, torch.triu_indices, torch.as_tensor, torch.zeros, torch.randint_like, torch.full, torch.eye, torch._sparse_csr_tensor_unsafe, torch.empty, torch._sparse_coo_tensor_unsafe, torch.blackman_window, torch.zeros_like, torch.range, torch.sparse_csr_tensor, torch.randn_like, torch.from_file, torch._cudnn_init_dropout_state, torch._empty_affine_quantized, torch.linspace, torch.hamming_window, torch.empty_quantized, torch._pin_memory, torch.load, torch.set_default_device, torch.get_device_module, torch.sparse_compressed_tensor, torch.Tensor.new_empty, torch.Tensor.new_empty_strided, torch.Tensor.new_full, torch.Tensor.new_ones, torch.Tensor.new_tensor, torch.Tensor.new_zeros, torch.Tensor.to, torch.Tensor.pin_memory, torch.nn.Module.to, torch.nn.Module.to_empty
+      *************************************************************************************************************
+      
+    warnings.warn(msg, ImportWarning)
+
+tests/assembly/test_fragmentation_ascend_realcard.py::test_带整理策略装配一次成功_不给策略时compactor为None
+  /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/contrib/transfer_to_npu.py:291: RuntimeWarning: torch.jit.script and torch.jit.script_method will be disabled by transfer_to_npu, which currently does not support them, if you need to enable them, please do not use transfer_to_npu.
+    warnings.warn(msg, RuntimeWarning)
+
+tests/assembly/test_fragmentation_ascend_realcard.py::test_带整理策略装配一次成功_不给策略时compactor为None
+  /usr/local/python3.11.15/lib/python3.11/site-packages/flag_gems/utils/libentry.py:728: DeprecationWarning: use_cuda_graph is deprecated; use benchmark_mode='replay' or benchmark_mode='event'
+    super().__init__(*args, **kwargs)
+
+tests/assembly/test_fragmentation_ascend_realcard.py::test_带整理策略装配一次成功_不给策略时compactor为None
+  /usr/local/python3.11.15/lib/python3.11/site-packages/flag_gems/utils/libentry.py:411: RuntimeWarning: active Triton backend does not provide a replay benchmarker; falling back to event timing
+    resolved_benchmark = resolve_benchmarker(
+
+tests/assembly/test_fragmentation_ascend_realcard.py::test_带整理策略装配一次成功_不给策略时compactor为None
+  /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/npu/__init__.py:539: UserWarning: You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. The return value of get_device_capability is only for compatibility with PyTorch and does not represent the actual capability of the NPU device.
+    warnings.warn(f"You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. {warning_str}")
+
+tests/assembly/test_fragmentation_ascend_realcard.py::test_带整理策略装配一次成功_不给策略时compactor为None
+  /usr/local/python3.11.15/lib/python3.11/site-packages/flag_gems/utils/device_info.py:58: UserWarning: [device_info] torch_device_fn.get_device_capability returned None for device_id=3, fallback to (0, 0).
+    warnings.warn(
+
+tests/assembly/test_fragmentation_ascend_realcard.py::test_带整理策略装配一次成功_不给策略时compactor为None
+  <frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+tests/assembly/test_fragmentation_ascend_realcard.py::test_带整理策略装配一次成功_不给策略时compactor为None
+  <frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/assembly/test_fragmentation_ascend_realcard.py::test_失败到成功_底座在管字节真实下降_二次扫描幂等
+=================== 1 failed, 3 passed, 8 warnings in 18.24s ===================
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

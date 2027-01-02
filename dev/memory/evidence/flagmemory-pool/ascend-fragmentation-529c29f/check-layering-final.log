@@ -1,0 +1,5 @@
+分层门禁 · 仓根 /home/<user>/runtime-team/FlagMemory
+扫了 14 个文件（flagmemory/pool/** 与 flagmemory/caps/**，用 ast 静态扫描，不做 import）
+规则 1 池本体与能力层不依赖推理框架 / 厂商运行时：通过
+规则 2 池本体不依赖 flagmemory.tiering / flagmemory.profiling / flagmemory.adapters：通过
+门禁通过，没有发现违规 import。
