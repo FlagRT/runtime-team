@@ -1,0 +1,50 @@
+{
+  "chip": "CPU control",
+  "backend": "gloo",
+  "platform": "cpu",
+  "global_train_rows": 199523,
+  "validation_rows": 49881,
+  "test_rows": 49881,
+  "epochs": 3,
+  "steps": 1170,
+  "selected_epoch": 3,
+  "validation_auc": [
+    [
+      0.9418392456660672,
+      0.9939584206961811
+    ],
+    [
+      0.9431425706529701,
+      0.9943151786417433
+    ],
+    [
+      0.943702047130224,
+      0.9944451712495975
+    ]
+  ],
+  "test_auc": [
+    0.9432196355108361,
+    0.9940655198693651
+  ],
+  "initial_digest": "c47900bf3f26b432927479cc9d9928f3c18998b052f0b8c9a5645f9ba6508a6d",
+  "final_digest": "1b13c1b6add33288a4c6957166b0274de7e16670fce2c800df5fbe0ad6537c81",
+  "selected_digest": "1b13c1b6add33288a4c6957166b0274de7e16670fce2c800df5fbe0ad6537c81",
+  "launcher_exits": [
+    0,
+    0
+  ],
+  "equal_replicas": true,
+  "matches_native_ddp": true,
+  "flagperf": "0.3.1",
+  "gradient_elements": 56720,
+  "communication": {
+    "paired_allreduces": 1170,
+    "events": 2340,
+    "verified_steps": 1170,
+    "gradient_input_bytes_per_rank": 265449600,
+    "trace_sha256": [
+      "b99468ea535dc545b3035c0c33a3e0aeb1d362022edd4df584b5c1ac7853f567",
+      "a5268c60fa31103470dd3863ee125a5aae2bc98f4bae807e5a7067552f4c728e"
+    ]
+  }
+}

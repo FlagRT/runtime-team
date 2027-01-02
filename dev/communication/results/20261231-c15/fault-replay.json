@@ -1,0 +1,29 @@
+{
+  "scope": "Offline mutations only. No device faults or process failures injected.",
+  "ascend_vl": {
+    "control_events": 5968,
+    "rejected": {
+      "missing_peer": "missing calls",
+      "wrong_device": "wrong device or empty payload",
+      "stale_sequence": "bad identity or call error",
+      "call_error": "bad identity or call error",
+      "wrong_size_on_both": "payload size mismatch",
+      "wrong_stage": "collective mismatch",
+      "wrong_duration": "invalid host duration",
+      "wrong_api": "collective mismatch"
+    }
+  },
+  "p800_ple": {
+    "control_events": 2340,
+    "rejected": {
+      "missing_peer": "missing rank or exchange",
+      "wrong_device": "bad gradient exchange",
+      "stale_sequence": "wrong sequence",
+      "call_error": "bad gradient exchange",
+      "wrong_size_on_both": "bad gradient payload",
+      "wrong_step": "wrong sequence",
+      "missing_both_and_resequenced": "wrong sequence",
+      "missing_last_bucket": "different buckets"
+    }
+  }
+}

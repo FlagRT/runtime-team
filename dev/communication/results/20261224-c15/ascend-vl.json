@@ -1,0 +1,56 @@
+{
+  "scope": "Bounded COCO training via explicit BF16 replica sync. No full COCO run or saved model.",
+  "image": "ascend-train-comm/v4",
+  "flagprof": "0.3.1",
+  "input_shards_verified": 25,
+  "batch_per_rank": 8,
+  "accumulation": 4,
+  "train_pairs_per_epoch": 64,
+  "validation_pairs_per_epoch": 16,
+  "test_pairs": 16,
+  "peak_allocated_bytes_two_workers": [
+    47425265664,
+    47427642368
+  ],
+  "event_sha256_by_rank": [
+    "846b0ad2b3460c44a287173d8b16dfc9a805309b08073070cc96ff07b19564bb",
+    "fb05434e2c8ed75e14ae388514edc44afb8ac5e9e9109888600f0f29e3bd52fb"
+  ],
+  "world_size": 2,
+  "backend": "hccl",
+  "chip": "Ascend910_9382",
+  "task": "vl_embedding",
+  "optimizer": "Adafactor",
+  "steps": 3,
+  "trainable_parameters": 7572599808,
+  "initial_sha256": "55c035e85bb100697f1b91e8be59daffc8d06ed2070dd19e7f9e9395cf9837b7",
+  "final_sha256": "8998016877ade5b6360d6c82987e2c554f0f9bd72212a34f75f6e1a16c9b06c0",
+  "frozen_visual_parameters": 576388336,
+  "launcher_exit": 0,
+  "equal_replicas": true,
+  "epochs": 3,
+  "train_loss": 0.0010035252198576927,
+  "validation_loss": 0.03977595269680023,
+  "test_loss": 0.001088697463274002,
+  "communication": {
+    "paired_calls": 2984,
+    "calls_by_op": {
+      "broadcast": 1011,
+      "allgather": 2,
+      "allreduce": 1966,
+      "barrier": 5
+    },
+    "rank_events": 5968,
+    "host_duration_ns_per_rank": [
+      3565422820,
+      2621399340
+    ],
+    "gradient_input_bytes_per_rank": 45435598848,
+    "errors": 0,
+    "gradient_calls_by_step": [
+      652,
+      652,
+      652
+    ]
+  }
+}
