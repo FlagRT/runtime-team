@@ -1,8 +1,9 @@
 # 碎片整理真卡验收证据（昇腾 910C，2027-01-02）
 
-环境锚：910c-11（npu1-11）；目标 die 3（`/dev/davinci3`，NPU1/Chip1）；FlagMemory 提交
-`529c29fa1c8df9693e88170646f9ff1e9fb2a994`（分支 `xliu969/fragmentation-controller-20270101`，自 S2 的
-`539167f03179ac4ea84f6291244308f9ac247473` 追加 1 笔）；容器镜像 = 910C 现行训练腿镜像 v4 实例
+环境锚：910c-11（npu1-11）；目标 die 3（`/dev/davinci3`，NPU1/Chip1）；FlagMemory 取证提交
+`529c29fa1c8df9693e88170646f9ff1e9fb2a994`（新增真卡套件；分支 `xliu969/fragmentation-controller-20270101`，
+自 S2 的 `539167f03179ac4ea84f6291244308f9ac247473` 追加 2 笔，终态 `d54def432e9c5e6374dd69020594eb4ab45c384f`
+＝取证提交 + 指针登记提交 RUNBOOK §11 / `reports/INDEX.md`）；容器镜像 = 910C 现行训练腿镜像 v4 实例
 （image id `sha256:9d3b597d60b6…`，版本事实以 runtime-team 现行锁定声明为准）；
 `FLAGMEMORY_REALCARD_DEVICE=3`（容器内逻辑号 3 = 物理 davinci3）。
 
